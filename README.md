@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.330.0
+- **Genera mail: i dipendenti dei fornitori ora finiscono in copia.** «✉️ Apri Outlook (destinatari)» cercava le email solo nel pool operatori interno, quindi chi è in Griglia come dipendente di un fornitore veniva scartato come «nome non corrispondente a un operatore attivo». Ora l'email viene presa dall'anagrafica Fornitori; se il dipendente non ce l'ha, compare nell'avviso «senza email» con il nome del fornitore. Nessuna modifica a Supabase.
+
 ## v18.329.0
 - **Controllo Produzione: nuova colonna «Q.Dato» prima di Note.** Mostra la «Qualità Dato Fornito» della board Programmazione SINFI WALKOUT (Conforme, Non Conforme, Da Lavorare…, con i colori della board) per l'elemento collegato al cantiere/attività della riga, così si vede dove ricontrollare i km arrivati da «📡 Importa da board». Abbinamento solo dal collegamento alla Griglia dell'elemento («🔗 Collega alla Griglia»), mai per nome: le righe WO senza elemento collegato mostrano «—». Sola lettura, si aggiorna in tempo reale quando cambia nella Programmazione; clic sull'etichetta apre l'elemento. La colonna compare solo nelle settimane con una commessa che ha quella board (oggi Sinfi). Nessuna modifica a Supabase.
 

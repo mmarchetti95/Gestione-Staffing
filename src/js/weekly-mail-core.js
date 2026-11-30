@@ -605,7 +605,16 @@ function pwGeneraMail() {
     const nonAttivi = [];
     const emailDipendenti = [];
     nomiSettimana.forEach(n => {
-      if (!nomiAttivi.has(n)) { nonAttivi.push(n); return; }
+      if (!nomiAttivi.has(n)) {
+        // Dipendenti dei fornitori: non sono nel pool interno, l'email sta in
+        // state.fornitori[].dipendenti[] (stesso lookup di opEmailDi).
+        const fd = fornitoreDiNome(n);
+        if (!fd) { nonAttivi.push(n); return; }
+        const em = (fd.dipendente.email || '').trim();
+        if (em) emailDipendenti.push(em);
+        else senzaEmail.push(n + ' (' + (fd.fornitore.nome || 'fornitore') + ')');
+        return;
+      }
       if (emailByNome[n]) emailDipendenti.push(emailByNome[n]);
       else senzaEmail.push(n);
     });

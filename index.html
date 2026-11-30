@@ -2667,7 +2667,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.329.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.330.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -15531,7 +15531,16 @@ function pwGeneraMail() {
     const nonAttivi = [];
     const emailDipendenti = [];
     nomiSettimana.forEach(n => {
-      if (!nomiAttivi.has(n)) { nonAttivi.push(n); return; }
+      if (!nomiAttivi.has(n)) {
+        // Dipendenti dei fornitori: non sono nel pool interno, l'email sta in
+        // state.fornitori[].dipendenti[] (stesso lookup di opEmailDi).
+        const fd = fornitoreDiNome(n);
+        if (!fd) { nonAttivi.push(n); return; }
+        const em = (fd.dipendente.email || '').trim();
+        if (em) emailDipendenti.push(em);
+        else senzaEmail.push(n + ' (' + (fd.fornitore.nome || 'fornitore') + ')');
+        return;
+      }
       if (emailByNome[n]) emailDipendenti.push(emailByNome[n]);
       else senzaEmail.push(n);
     });
