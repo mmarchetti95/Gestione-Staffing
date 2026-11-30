@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.328.0
+- **Controllo Produzione: clic sulla colonna Meteo apre lo storico meteo di quel giorno e comune.** Si apre il dettaglio dello Storico meteo (tempo, temperature, pioggia per fasce orarie, bollettino Protezione Civile, operatori) del cantiere della riga in quel giorno; con più cantieri nella riga parte dal più piovoso (quello mostrato nella cella) e si passa agli altri con un clic. Dal dettaglio «🌦️ Apri nello Storico meteo» porta alla tab filtrata su quel cantiere e giorno, «📅 Apri in Griglia» alla cella. Solo giorni passati. Nessuna modifica a Supabase.
+
 ## v18.327.0
 - **Controllo Produzione, «✎ Sistema sottotask»: lo stato si può cambiare liberamente, anche all'indietro.** Nel menu «Stato finale» ci sono sempre TO DO, IN PROGRESS, IN PENDING, DONE, CANCELLED e KO (tranne lo stato attuale): un sottotask DONE si può riportare in TO DO (o in IN PROGRESS / IN PENDING), uno in IN PROGRESS o IN PENDING si può rimettere in TO DO, e qualsiasi sottotask si può annullare. Da DONE, CANCELLED e KO si rientra con la transizione «To do» di Jira e da lì si prosegue; l'assegnatario viene rimesso dopo ogni passaggio e i worklog che l'automazione crea uscendo da IN PROGRESS vengono eliminati come prima (non quando si torna in TO DO, che è un annullo). I worklog già scritti restano: la finestra avvisa e si possono eliminare con 🗑. Se Jira non concede una transizione all'account dell'app (condizioni del workflow), l'errore lo dice. **Edge Function `jira-worklog-edit` aggiornata (già pubblicata).**
 

@@ -972,6 +972,15 @@ function msSetCatFilter(col, sel) {
 async function msOpenDettaglio(i) {
   const r = _msRows[i];
   if (!r) return;
+  return msDettaglioRiga(r);
+}
+
+/* Dettaglio di una riga (stessa forma di msBuildRows). opts.altri = altre righe dello stesso
+   giorno fra cui passare (cantieri della stessa cella), opts.linkTab = mostra «Apri nello
+   Storico meteo» (aperto da fuori dalla tab, es. colonna Meteo del Controllo Produzione). */
+async function msDettaglioRiga(r, opts) {
+  opts = opts || {};
+  if (r.pcInfo === undefined) r.pcInfo = typeof pcInfoFor === 'function' ? pcInfoFor(r.cantiere, r.dateISO) : null;
   const geo = meteoGeoFor(r.cantiere);
   if (geo) {
     const e = _meteoStorico[meteoPosKey(geo) + '|' + r.dateISO];
@@ -1006,22 +1015,67 @@ async function msOpenDettaglio(i) {
     pcHtml = (r.pcInfo.zona ? '<div class="text-xs text-slate-500 mb-1">Zona di allerta: ' + esc(r.pcInfo.zona) + '</div>' : '') +
       riga('Rischio idraulico', r.pcInfo.idraulico) + riga('Rischio temporali', r.pcInfo.temporali) + riga('Rischio idrogeologico', r.pcInfo.idrogeologico);
   }
-  const puoGriglia = typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:griglia');
+  const puoGriglia = r.loc && (typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:griglia'));
+  const puoTab = opts.linkTab && (typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:meteo-storico'));
+  const altri = (opts.altri || []).filter(x => x !== r);
+  const altriHtml = altri.length
+    ? '<div class="flex flex-wrap items-center gap-1 mb-2 text-xs text-slate-500">Altri cantieri del giorno:' +
+      altri.map((x, j) => '<button type="button" data-ms-altro="' + j + '" class="px-2 py-0.5 border border-slate-300 rounded hover:bg-slate-50">' +
+        esc(x.cantiere) + '</button>').join('') + '</div>'
+    : '';
   const root = document.getElementById('modal-root');
   if (!root) return;
   root.innerHTML = '<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4 my-8 p-5">' +
-    '<h3 class="font-semibold text-slate-900 mb-1">🌦️ ' + esc(r.cantiere) + '</h3>' +
+    '<h3 class="font-semibold text-slate-900 mb-1">🌦️ ' + esc(r.cantiere) + '</h3>' + altriHtml +
     '<p class="text-xs text-slate-500 mb-3">' + esc(msFormatData(r.dateISO)) + ' · ' + esc(r.commessa) + (r.squadra ? ' · ' + esc(r.squadra) : '') + ' · meteo osservato</p>' +
     '<div class="pw-meteo-modal-block">' + meteoHtml + '</div>' +
     '<div class="pw-meteo-modal-block"><div class="pw-meteo-modal-cantiere">📋 Bollettino Protezione Civile</div>' + pcHtml + '</div>' +
     '<div class="text-xs text-slate-500 mt-2">Operatori: ' + esc(r.operatori.join(', ') || '—') + '</div>' +
     '<div class="flex justify-end gap-2 mt-4">' +
+      (puoTab ? '<button id="ms-dett-tab" class="px-3 py-1.5 text-sm border border-sky-300 text-sky-700 rounded hover:bg-sky-50">🌦️ Apri nello Storico meteo</button>' : '') +
       (puoGriglia ? '<button id="ms-dett-griglia" class="px-3 py-1.5 text-sm border border-indigo-300 text-indigo-700 rounded hover:bg-indigo-50">📅 Apri in Griglia</button>' : '') +
       '<button onclick="closeModal()" class="px-3 py-1.5 text-sm border border-slate-300 rounded">Chiudi</button>' +
     '</div>' +
   '</div></div>';
   const btn = document.getElementById('ms-dett-griglia');
   if (btn) btn.onclick = () => { closeModal(); mlGoToGriglia(r.loc); };
+  const btnTab = document.getElementById('ms-dett-tab');
+  if (btnTab) btnTab.onclick = () => { closeModal(); msOpenStoricoGiorno(r.cantiere, r.dateISO); };
+  root.querySelectorAll('[data-ms-altro]').forEach(b => {
+    b.onclick = () => msDettaglioRiga(altri[Number(b.dataset.msAltro)], opts);
+  });
+}
+
+/* Colonna Meteo del Controllo Produzione: dettaglio osservato del giorno sui cantieri della
+   riga, aperto sul più piovoso (quello mostrato nella cella). Le righe vengono da msBuildRows
+   (operatori e cella di Griglia per «Apri in Griglia»), preferendo la stessa commessa+squadra. */
+function msApriGiornoCantieri(cantieri, dateISO, commessa, squadra) {
+  if (!cantieri || !cantieri.length || !dateISO) return;
+  if (dateISO >= meteoTodayISO()) {
+    showAlertModal('Il meteo osservato di un giorno è disponibile dal giorno successivo: per oggi e i giorni futuri c\'è la previsione in Griglia.');
+    return;
+  }
+  const righe = msBuildRows(dateISO, dateISO);
+  const visti = new Set();
+  const scelte = [];
+  cantieri.forEach(c => {
+    const k = msKeyOf(c);
+    if (visti.has(k)) return;
+    visti.add(k);
+    const stessa = righe.filter(x => msKeyOf(x.cantiere) === k);
+    scelte.push(stessa.find(x => x.commessa === commessa && x.squadra === (squadra || '')) || stessa[0] ||
+      { dateISO, commessa: commessa || '(senza commessa)', squadra: squadra || '', cantiere: c, operatori: [], loc: null });
+  });
+  const mm = x => { const i = pwMeteoInfoFor(x.cantiere, dateISO); return i ? (i.precip || 0) : -1; };
+  const prima = scelte.reduce((a, b) => (mm(b) > mm(a) ? b : a));
+  msDettaglioRiga(prima, { altri: scelte, linkTab: true });
+}
+
+/* Tab Storico meteo filtrata su un cantiere e un giorno. */
+function msOpenStoricoGiorno(cantiere, dateISO) {
+  _msFiltri = { dal: dateISO, al: dateISO, q: '' };
+  _msColFiltri = cantiere ? { cantiere: new Set([cantiere]) } : {};
+  pwSwitchTab('meteo-storico');
 }
 
 function msExportExcel() {

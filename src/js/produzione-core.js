@@ -340,7 +340,7 @@ function pwControlloRender() {
       <td class="cp-wrap" style="color:#64748b" title="${esc(op.cantiere)}">${esc(op.cantiere)}</td>
       <td class="cp-wrap" style="color:#64748b" title="${esc(op.attivita)}">${esc(op.attivita)}</td>
       <td class="cp-stato" data-keys="${esc(JSON.stringify(statoKeys))}" data-date="${dateISOs[g]}" style="vertical-align:top;padding-top:4px;text-align:center">${cpStatoCellHtml(statoKeys, dateISOs[g])}</td>
-      <td class="cp-meteo" data-cantieri="${esc(JSON.stringify(op.cantieri))}" data-date="${dateISOs[g]}" style="text-align:center">${cpMeteoCellHtml(op.cantieri, dateISOs[g])}</td>
+      <td class="cp-meteo" data-cantieri="${esc(JSON.stringify(op.cantieri))}" data-date="${dateISOs[g]}" data-commessa="${esc(bl.commessa)}" data-squadra="${esc(sq.nome)}" style="text-align:center" onclick="cpMeteoApri(this)">${cpMeteoCellHtml(op.cantieri, dateISOs[g])}</td>
       <td class="cp-oj-cell" style="${cpOreJiraStyle(jVal, g)}" data-date="${dateISOs[g]}" data-giorno="${esc(DAY_NAMES[g] + ' ' + dates[g])}" onmouseenter="cpOreJiraShow(this)" onmouseleave="cpOreJiraHide()"><span id="cp-j-${ri}" data-jval="${esc(String(jRiga))}">${jDisplay}</span><div class="cp-oj-live-slot"></div></td>
       <td class="cp-mysond" style="text-align:center">${cpMysondCellHtml(op.nome, g, jVal, op.cantieri)}</td>
       <td style="vertical-align:top;padding-top:4px;">${ticketHtml}</td>
@@ -396,8 +396,17 @@ function cpMeteoCellHtml(cantieri, dateISO) {
   const mmHtml = mm >= 1
     ? '<span style="font-size:10px;color:' + (mm >= 10 ? '#1d4ed8;font-weight:700' : '#2563eb') + ';margin-left:2px">' + Math.round(mm) + 'mm</span>'
     : '';
-  return '<span title="' + esc('Meteo osservato\n' + ttl) + '" style="cursor:default;white-space:nowrap">' +
+  return '<span title="' + esc('Meteo osservato\n' + ttl + '\n\nClic: dettaglio per fasce orarie e bollettino PC del giorno') + '" style="cursor:pointer;white-space:nowrap">' +
     pwMeteoIconFor(main.info.code) + mmHtml + '</span>';
+}
+
+/* Clic sulla cella Meteo: storico osservato di quel giorno sui cantieri della riga (meteo-storico.js). */
+function cpMeteoApri(td) {
+  if (!td || typeof msApriGiornoCantieri !== 'function') return;
+  let cantieri = [];
+  try { cantieri = JSON.parse(td.dataset.cantieri || '[]'); } catch (_) {}
+  if (!cantieri.length || !td.dataset.date) return;
+  msApriGiornoCantieri(cantieri, td.dataset.date, td.dataset.commessa || '', td.dataset.squadra || '');
 }
 
 /* Ridisegna solo le celle meteo, senza un render completo (non fa perdere il focus agli input). */

@@ -2667,7 +2667,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.327.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.328.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -23200,7 +23200,7 @@ function pwControlloRender() {
       <td class="cp-wrap" style="color:#64748b" title="${esc(op.cantiere)}">${esc(op.cantiere)}</td>
       <td class="cp-wrap" style="color:#64748b" title="${esc(op.attivita)}">${esc(op.attivita)}</td>
       <td class="cp-stato" data-keys="${esc(JSON.stringify(statoKeys))}" data-date="${dateISOs[g]}" style="vertical-align:top;padding-top:4px;text-align:center">${cpStatoCellHtml(statoKeys, dateISOs[g])}</td>
-      <td class="cp-meteo" data-cantieri="${esc(JSON.stringify(op.cantieri))}" data-date="${dateISOs[g]}" style="text-align:center">${cpMeteoCellHtml(op.cantieri, dateISOs[g])}</td>
+      <td class="cp-meteo" data-cantieri="${esc(JSON.stringify(op.cantieri))}" data-date="${dateISOs[g]}" data-commessa="${esc(bl.commessa)}" data-squadra="${esc(sq.nome)}" style="text-align:center" onclick="cpMeteoApri(this)">${cpMeteoCellHtml(op.cantieri, dateISOs[g])}</td>
       <td class="cp-oj-cell" style="${cpOreJiraStyle(jVal, g)}" data-date="${dateISOs[g]}" data-giorno="${esc(DAY_NAMES[g] + ' ' + dates[g])}" onmouseenter="cpOreJiraShow(this)" onmouseleave="cpOreJiraHide()"><span id="cp-j-${ri}" data-jval="${esc(String(jRiga))}">${jDisplay}</span><div class="cp-oj-live-slot"></div></td>
       <td class="cp-mysond" style="text-align:center">${cpMysondCellHtml(op.nome, g, jVal, op.cantieri)}</td>
       <td style="vertical-align:top;padding-top:4px;">${ticketHtml}</td>
@@ -23256,8 +23256,17 @@ function cpMeteoCellHtml(cantieri, dateISO) {
   const mmHtml = mm >= 1
     ? '<span style="font-size:10px;color:' + (mm >= 10 ? '#1d4ed8;font-weight:700' : '#2563eb') + ';margin-left:2px">' + Math.round(mm) + 'mm</span>'
     : '';
-  return '<span title="' + esc('Meteo osservato\n' + ttl) + '" style="cursor:default;white-space:nowrap">' +
+  return '<span title="' + esc('Meteo osservato\n' + ttl + '\n\nClic: dettaglio per fasce orarie e bollettino PC del giorno') + '" style="cursor:pointer;white-space:nowrap">' +
     pwMeteoIconFor(main.info.code) + mmHtml + '</span>';
+}
+
+/* Clic sulla cella Meteo: storico osservato di quel giorno sui cantieri della riga (meteo-storico.js). */
+function cpMeteoApri(td) {
+  if (!td || typeof msApriGiornoCantieri !== 'function') return;
+  let cantieri = [];
+  try { cantieri = JSON.parse(td.dataset.cantieri || '[]'); } catch (_) {}
+  if (!cantieri.length || !td.dataset.date) return;
+  msApriGiornoCantieri(cantieri, td.dataset.date, td.dataset.commessa || '', td.dataset.squadra || '');
 }
 
 /* Ridisegna solo le celle meteo, senza un render completo (non fa perdere il focus agli input). */
@@ -46604,6 +46613,7 @@ HELP_TEXTS['#pw-jira-confirm-create'] = 'SCRIVE SU JIRA. Crea davvero i sottotas
 // Commessa
 HELP_TEXTS['cpToggleComm'] = 'Apre o chiude tutte le righe di questa commessa nel Controllo Produzione. Solo visualizzazione: vale per questa settimana finché non ricarichi la pagina e non modifica dati.';
 // Squadra
+HELP_TEXTS['cpMeteoApri'] = 'Apre il meteo osservato di quel giorno sul cantiere della riga (lo stesso dello Storico meteo): tempo e temperature, pioggia per fasce orarie e bollettino della Protezione Civile. Con più cantieri nella riga parte dal più piovoso e puoi passare agli altri. Da lì puoi aprire la tab Storico meteo filtrata su quel cantiere e giorno, o la cella in Griglia.\n\nSolo giorni già passati: per oggi e i giorni futuri c\'è la previsione in Griglia. Non modifica nulla.';
 HELP_TEXTS['cpToggleSq'] = 'Apre o chiude le righe di questa squadra nel Controllo Produzione. Solo visualizzazione: non modifica dati.';
 // 🔄 Sincronizza squadra
 HELP_TEXTS['pwControlloSyncJira'] = 'Come «Sincronizza da Jira», ma solo per questa squadra in questa settimana. Legge da Jira i worklog degli operatori con email e SOVRASCRIVE «Ore Jira» e Ticket/Epic: un giorno senza worklog va a 0 e senza ticket. Per i ticket che qui non hanno ancora un Km/Cad, legge il valore da Jira e lo mette come «👁 da verificare».\n\nDopo una seconda conferma SCRIVE SU JIRA i Km/Cad verificati (da report o confermati a mano), ma solo la differenza rispetto all\'ultimo invio, nel campo scelto per la commessa. Su Actual Production la stessa differenza va anche sul Task padre, su KPI_Quantità lavorata solo sul sottotask. I valori «da verificare» non vengono inviati.\n\nTutto viene salvato nel Controllo Produzione condiviso. Gli operatori senza email vengono saltati. Riservato ad admin e responsabili.';
@@ -47781,6 +47791,15 @@ function msSetCatFilter(col, sel) {
 async function msOpenDettaglio(i) {
   const r = _msRows[i];
   if (!r) return;
+  return msDettaglioRiga(r);
+}
+
+/* Dettaglio di una riga (stessa forma di msBuildRows). opts.altri = altre righe dello stesso
+   giorno fra cui passare (cantieri della stessa cella), opts.linkTab = mostra «Apri nello
+   Storico meteo» (aperto da fuori dalla tab, es. colonna Meteo del Controllo Produzione). */
+async function msDettaglioRiga(r, opts) {
+  opts = opts || {};
+  if (r.pcInfo === undefined) r.pcInfo = typeof pcInfoFor === 'function' ? pcInfoFor(r.cantiere, r.dateISO) : null;
   const geo = meteoGeoFor(r.cantiere);
   if (geo) {
     const e = _meteoStorico[meteoPosKey(geo) + '|' + r.dateISO];
@@ -47815,22 +47834,67 @@ async function msOpenDettaglio(i) {
     pcHtml = (r.pcInfo.zona ? '<div class="text-xs text-slate-500 mb-1">Zona di allerta: ' + esc(r.pcInfo.zona) + '</div>' : '') +
       riga('Rischio idraulico', r.pcInfo.idraulico) + riga('Rischio temporali', r.pcInfo.temporali) + riga('Rischio idrogeologico', r.pcInfo.idrogeologico);
   }
-  const puoGriglia = typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:griglia');
+  const puoGriglia = r.loc && (typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:griglia'));
+  const puoTab = opts.linkTab && (typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:meteo-storico'));
+  const altri = (opts.altri || []).filter(x => x !== r);
+  const altriHtml = altri.length
+    ? '<div class="flex flex-wrap items-center gap-1 mb-2 text-xs text-slate-500">Altri cantieri del giorno:' +
+      altri.map((x, j) => '<button type="button" data-ms-altro="' + j + '" class="px-2 py-0.5 border border-slate-300 rounded hover:bg-slate-50">' +
+        esc(x.cantiere) + '</button>').join('') + '</div>'
+    : '';
   const root = document.getElementById('modal-root');
   if (!root) return;
   root.innerHTML = '<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4 my-8 p-5">' +
-    '<h3 class="font-semibold text-slate-900 mb-1">🌦️ ' + esc(r.cantiere) + '</h3>' +
+    '<h3 class="font-semibold text-slate-900 mb-1">🌦️ ' + esc(r.cantiere) + '</h3>' + altriHtml +
     '<p class="text-xs text-slate-500 mb-3">' + esc(msFormatData(r.dateISO)) + ' · ' + esc(r.commessa) + (r.squadra ? ' · ' + esc(r.squadra) : '') + ' · meteo osservato</p>' +
     '<div class="pw-meteo-modal-block">' + meteoHtml + '</div>' +
     '<div class="pw-meteo-modal-block"><div class="pw-meteo-modal-cantiere">📋 Bollettino Protezione Civile</div>' + pcHtml + '</div>' +
     '<div class="text-xs text-slate-500 mt-2">Operatori: ' + esc(r.operatori.join(', ') || '—') + '</div>' +
     '<div class="flex justify-end gap-2 mt-4">' +
+      (puoTab ? '<button id="ms-dett-tab" class="px-3 py-1.5 text-sm border border-sky-300 text-sky-700 rounded hover:bg-sky-50">🌦️ Apri nello Storico meteo</button>' : '') +
       (puoGriglia ? '<button id="ms-dett-griglia" class="px-3 py-1.5 text-sm border border-indigo-300 text-indigo-700 rounded hover:bg-indigo-50">📅 Apri in Griglia</button>' : '') +
       '<button onclick="closeModal()" class="px-3 py-1.5 text-sm border border-slate-300 rounded">Chiudi</button>' +
     '</div>' +
   '</div></div>';
   const btn = document.getElementById('ms-dett-griglia');
   if (btn) btn.onclick = () => { closeModal(); mlGoToGriglia(r.loc); };
+  const btnTab = document.getElementById('ms-dett-tab');
+  if (btnTab) btnTab.onclick = () => { closeModal(); msOpenStoricoGiorno(r.cantiere, r.dateISO); };
+  root.querySelectorAll('[data-ms-altro]').forEach(b => {
+    b.onclick = () => msDettaglioRiga(altri[Number(b.dataset.msAltro)], opts);
+  });
+}
+
+/* Colonna Meteo del Controllo Produzione: dettaglio osservato del giorno sui cantieri della
+   riga, aperto sul più piovoso (quello mostrato nella cella). Le righe vengono da msBuildRows
+   (operatori e cella di Griglia per «Apri in Griglia»), preferendo la stessa commessa+squadra. */
+function msApriGiornoCantieri(cantieri, dateISO, commessa, squadra) {
+  if (!cantieri || !cantieri.length || !dateISO) return;
+  if (dateISO >= meteoTodayISO()) {
+    showAlertModal('Il meteo osservato di un giorno è disponibile dal giorno successivo: per oggi e i giorni futuri c\'è la previsione in Griglia.');
+    return;
+  }
+  const righe = msBuildRows(dateISO, dateISO);
+  const visti = new Set();
+  const scelte = [];
+  cantieri.forEach(c => {
+    const k = msKeyOf(c);
+    if (visti.has(k)) return;
+    visti.add(k);
+    const stessa = righe.filter(x => msKeyOf(x.cantiere) === k);
+    scelte.push(stessa.find(x => x.commessa === commessa && x.squadra === (squadra || '')) || stessa[0] ||
+      { dateISO, commessa: commessa || '(senza commessa)', squadra: squadra || '', cantiere: c, operatori: [], loc: null });
+  });
+  const mm = x => { const i = pwMeteoInfoFor(x.cantiere, dateISO); return i ? (i.precip || 0) : -1; };
+  const prima = scelte.reduce((a, b) => (mm(b) > mm(a) ? b : a));
+  msDettaglioRiga(prima, { altri: scelte, linkTab: true });
+}
+
+/* Tab Storico meteo filtrata su un cantiere e un giorno. */
+function msOpenStoricoGiorno(cantiere, dateISO) {
+  _msFiltri = { dal: dateISO, al: dateISO, q: '' };
+  _msColFiltri = cantiere ? { cantiere: new Set([cantiere]) } : {};
+  pwSwitchTab('meteo-storico');
 }
 
 function msExportExcel() {
