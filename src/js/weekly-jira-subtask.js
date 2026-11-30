@@ -293,7 +293,7 @@ function pwJiraFlowConfirm(msg, label) {
     if (!root) { resolve(false); return; }
     const layer = document.createElement('div');
     layer.className = 'modal-backdrop';
-    layer.innerHTML = '<div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="mb-4 text-sm">' + esc(msg).replace(/\n/g, '<br>') + '</div><div class="flex justify-end gap-2"><button type="button" data-r="0" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Annulla</button><button type="button" data-r="1" class="px-3 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">' + esc(label || 'Conferma') + '</button></div></div>';
+    layer.innerHTML = '<div class="modal-dialog-box bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="modal-dialog-msg mb-4 text-sm">' + esc(msg).replace(/\n/g, '<br>') + '</div><div class="modal-dialog-btns flex justify-end gap-2"><button type="button" data-r="0" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Annulla</button><button type="button" data-r="1" class="px-3 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">' + esc(label || 'Conferma') + '</button></div></div>';
     layer.querySelectorAll('button').forEach(b => { b.onclick = () => { layer.remove(); resolve(b.dataset.r === '1'); }; });
     root.appendChild(layer);
   });
@@ -761,7 +761,7 @@ function pwJiraFlowAlert(msg) {
   if (!root) return;
   const layer = document.createElement('div');
   layer.className = 'modal-backdrop';
-  layer.innerHTML = '<div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="mb-4 whitespace-pre-line text-sm">' + esc(msg).replace(/\n/g, '<br>') + '</div><div class="flex justify-end"><button type="button" class="px-4 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">OK</button></div></div>';
+  layer.innerHTML = '<div class="modal-dialog-box bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="modal-dialog-msg mb-4 whitespace-pre-line text-sm">' + esc(msg).replace(/\n/g, '<br>') + '</div><div class="modal-dialog-btns flex justify-end"><button type="button" class="px-4 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">OK</button></div></div>';
   layer.querySelector('button').onclick = () => layer.remove();
   root.appendChild(layer);
 }

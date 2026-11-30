@@ -647,7 +647,7 @@ function parseEmailList(str) {
 
 function showConfirm(htmlMsg, onConfirm) {
   const root = document.getElementById('modal-root');
-  root.innerHTML = '<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="mb-4">' + htmlMsg + '</div><div class="flex justify-end gap-2"><button id="sc-cancel" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Annulla</button><button id="sc-confirm" class="px-3 py-1.5 text-sm bg-red-600 text-white rounded hover:bg-red-700">Conferma eliminazione</button></div></div></div>';
+  root.innerHTML = '<div class="modal-backdrop"><div class="modal-dialog-box bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="modal-dialog-msg mb-4">' + htmlMsg + '</div><div class="modal-dialog-btns flex justify-end gap-2"><button id="sc-cancel" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Annulla</button><button id="sc-confirm" class="px-3 py-1.5 text-sm bg-red-600 text-white rounded hover:bg-red-700">Conferma eliminazione</button></div></div></div>';
   document.getElementById('sc-cancel').onclick = () => closeModal();
   document.getElementById('sc-confirm').onclick = () => { closeModal(); onConfirm(); };
 }
@@ -655,7 +655,7 @@ function showConfirm(htmlMsg, onConfirm) {
 function showAlertModal(msg) {
   const root = document.getElementById('modal-root');
   const safeMsg = typeof msg === 'string' ? esc(msg).replace(/\n/g, '<br>') : String(msg);
-  root.innerHTML = '<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="mb-4 whitespace-pre-line">' + safeMsg + '</div><div class="flex justify-end"><button id="sa-ok" class="px-4 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">OK</button></div></div></div>';
+  root.innerHTML = '<div class="modal-backdrop"><div class="modal-dialog-box bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="modal-dialog-msg mb-4 whitespace-pre-line">' + safeMsg + '</div><div class="modal-dialog-btns flex justify-end"><button id="sa-ok" class="px-4 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">OK</button></div></div></div>';
   document.getElementById('sa-ok').onclick = () => closeModal();
 }
 
@@ -664,7 +664,7 @@ function showConfirmAsync(msg, btnLabel) {
     const root = document.getElementById('modal-root');
     const safeMsg = typeof msg === 'string' ? esc(msg).replace(/\n/g, '<br>') : String(msg);
     const label = btnLabel || 'Conferma';
-    root.innerHTML = '<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="mb-4 whitespace-pre-line">' + safeMsg + '</div><div class="flex justify-end gap-2"><button id="sca-cancel" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Annulla</button><button id="sca-confirm" class="px-3 py-1.5 text-sm bg-red-600 text-white rounded hover:bg-red-700">' + esc(label) + '</button></div></div></div>';
+    root.innerHTML = '<div class="modal-backdrop"><div class="modal-dialog-box bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-5"><div class="modal-dialog-msg mb-4 whitespace-pre-line">' + safeMsg + '</div><div class="modal-dialog-btns flex justify-end gap-2"><button id="sca-cancel" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Annulla</button><button id="sca-confirm" class="px-3 py-1.5 text-sm bg-red-600 text-white rounded hover:bg-red-700">' + esc(label) + '</button></div></div></div>';
     document.getElementById('sca-cancel').onclick = () => { closeModal(); resolve(false); };
     document.getElementById('sca-confirm').onclick = () => { closeModal(); resolve(true); };
   });

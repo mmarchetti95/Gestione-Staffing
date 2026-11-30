@@ -337,6 +337,34 @@
     position: fixed; inset: 0; background: var(--backdrop);
     display: flex; align-items: center; justify-content: center; z-index: 100050;
   }
+  /* ===== OGNI MODAL DENTRO LO SCHERMO (v18.325.0) =====
+     Un modal più alto dello schermo, centrato con align-items:center, perdeva la parte alta e
+     i bottoni in basso senza poter scorrere (es. conferma «Elimina su Jira» con molti sottotask).
+     Regola generale per tutti gli sfondi a tutto schermo: lo sfondo scorre, la finestra resta
+     al massimo alta quanto lo schermo e scorre al suo interno; margin auto la centra quando ci
+     sta e la allinea in alto quando no. :where() = specificità 0, quindi gli stili propri di
+     ciascun modal (inline o di classe) restano prevalenti. Un nuovo modal a tutto schermo
+     costruito con position:fixed;inset:0 inline o con .modal-backdrop è già coperto. */
+  :where(.modal-backdrop, .op-modal-backdrop, .av-pick-bg, .prg-modal-bg,
+         div[style*="position:fixed;inset:0"][style*="align-items:center"]) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :where(.modal-backdrop, .op-modal-backdrop, .av-pick-bg, .prg-modal-bg,
+         div[style*="position:fixed;inset:0"][style*="align-items:center"]) > * {
+    margin-top: auto;
+    margin-bottom: auto;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    max-width: calc(100vw - 16px);
+    overflow-y: auto;
+  }
+  :where(.apw-bg, .prgg-bg) { overflow-y: auto; overscroll-behavior: contain; }
+  :where(.apw-bg, .prgg-bg) > * { max-width: calc(100vw - 16px); }
+  /* Conferme e avvisi: il testo scorre, i bottoni restano sempre visibili in fondo. */
+  .modal-dialog-box { display: flex; flex-direction: column; overflow: hidden !important; }
+  .modal-dialog-msg { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
+  .modal-dialog-btns { flex-shrink: 0; }
   .ai-typing-dots { display: inline-flex; align-items: center; gap: 3px; }
   .ai-typing-dots span {
     width: 6px; height: 6px; border-radius: 50%; background: #94a3b8;
@@ -458,8 +486,10 @@
     background: #f0fdfa;
   }
   .pw-cantiere-list { display: flex; flex-direction: column; gap: 1px; }
-  .pw-cantiere-row { display: flex; align-items: center; gap: 2px; }
-  .pw-cantiere-row .pw-cantiere-input { flex: 1; min-width: 0; }
+  .pw-cantiere-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  /* width 0 + flex-basis 0: l'input non impone la sua larghezza intrinseca (~150px) alla
+     colonna, così sui monitor stretti la riga non sfora la cella e la ✕ resta visibile. */
+  .pw-cantiere-row .pw-cantiere-input { flex: 1 1 0; width: 0; min-width: 2.5em; }
   .pw-regione-slot { display: inline-flex; align-items: center; flex-shrink: 0; }
   .pw-regione-slot:empty { display: none; }
   .pw-regione-badge {
@@ -473,17 +503,26 @@
     cursor: default;
     letter-spacing: .02em;
   }
+  /* ✕ rimuovi cantiere: sempre visibile (anche con un solo cantiere nel giorno), mai
+     schiacciata né spinta fuori dalla cella dai badge Jira/regione. */
   .pw-cantiere-remove {
-    flex-shrink: 0;
-    font-size: 10px;
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px;
+    font-size: 11px;
+    font-weight: 700;
     line-height: 1;
     color: #b91c1c;
     background: transparent;
     border: none;
+    border-radius: 3px;
     cursor: pointer;
-    padding: 0 2px;
+    padding: 0;
   }
-  .pw-jira-sub-slot { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .pw-cantiere-remove:hover { background: #fee2e2; }
+  /* Il codice del sottotask può accorciarsi (con «…») per lasciare spazio alla ✕. */
+  .pw-jira-sub-slot { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .pw-jira-sub-slot .pw-jira-sub-link { display: inline-block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .pw-jira-sub-link {
     display: inline-flex;
     align-items: center;
@@ -2628,7 +2667,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.324.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.325.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>

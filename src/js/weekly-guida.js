@@ -150,7 +150,7 @@ HELP_TEXTS['pwRemoveOp'] = 'Toglie questo operatore dalla squadra insieme a tutt
 // + cantiere
 HELP_TEXTS['pwAddCantiereField'] = 'Aggiunge un altro campo cantiere, con la sua attività, nella cella di questo operatore e giorno: serve quando lavora su più cantieri nello stesso giorno.\n\nIl nuovo campo nasce vuoto. Si salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // ✕ togli cantiere
-HELP_TEXTS['pwRemoveCantiereField'] = 'Toglie questo cantiere, con la sua attività, dalla cella dell\'operatore per quel giorno; gli altri cantieri della cella restano. Non chiede conferma.\n\nCompare solo quando la cella ha più di un cantiere. Si salva nella Griglia condivisa con i colleghi. Un sottotask Jira eventualmente già creato per quel cantiere non viene toccato su Jira. Serve il ruolo admin o responsabile.';
+HELP_TEXTS['pwRemoveCantiereField'] = 'Toglie questo cantiere, con la sua attività, dalla cella dell\'operatore per quel giorno; gli altri cantieri della cella restano. Non chiede conferma.\n\nCompare accanto a ogni cantiere scritto (anche quando è l\'unico del giorno: la cella torna vuota). Si salva nella Griglia condivisa con i colleghi. Un sottotask Jira eventualmente già creato per quel cantiere non viene toccato su Jira. Serve il ruolo admin o responsabile.';
 // Apri / chiudi squadra
 HELP_TEXTS['pwToggleSq'] = 'Chiude o riapre il riquadro di questa squadra nella Griglia, per fare spazio.\n\nCambia solo la vista nel tuo browser e non modifica la pianificazione. Lo stato vale per la settimana mostrata e si perde ricaricando la pagina.';
 // + Operatore
