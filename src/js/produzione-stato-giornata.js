@@ -7,6 +7,8 @@
      4. messo in pausa e non riattivato        → aggiungere il tratto dopo la pausa;
      5. sta lavorando ma non l'ha attivato     → portarlo IN PROGRESS (da TO DO o IN PENDING,
                                                  v18.264.0): da lì Jira conta il tempo da solo.
+     6. stato sbagliato                         → stato libero (v18.327.0), anche all'indietro
+                                                 (DONE → TO DO) o CANCELLED / KO.
    La finestra mostra stato e worklog del sottotask (letti da Jira all'apertura, azione
    "giornata" di jira-worklog-edit) e propone i tratti di lavoro del giorno in base allo stato.
    «Applica su Jira», dopo una conferma:
@@ -25,7 +27,12 @@
 
 const CPGS_FN_NASCOSTA = 'controllo:stato-giornata';
 const CPGS_RANGO = [/^created$/i, /^to\s*do$/i, /^in\s*progress$/i, /pending/i, /^done$/i];
-const CPGS_IN_PROGRESS = 2, CPGS_IN_PENDING = 3, CPGS_DONE = 4;
+const CPGS_TO_DO = 1, CPGS_IN_PROGRESS = 2, CPGS_IN_PENDING = 3, CPGS_DONE = 4;
+/* Stati che si possono scegliere come «Stato finale» (v18.327.0: tutti, anche all'indietro) */
+const CPGS_STATI = [
+  ['TO DO', 'TO DO (da fare)'], ['IN PROGRESS', 'IN PROGRESS (al lavoro)'], ['IN PENDING', 'IN PENDING (in pausa)'],
+  ['DONE', 'DONE (finito)'], ['CANCELLED', 'CANCELLED (annullato, motivi interni)'], ['KO', 'KO (annullato, motivi del cliente/esterni)'],
+];
 
 let _cpGs = {
   aperto: false, key: '', nome: '', iso: '', label: '',
@@ -35,7 +42,7 @@ let _cpGs = {
   statoDa: null,             // { data, min, oggi, testo } dalla colonna Stato (solo se stesso stato)
   tratti: [],                // { id|null, orig: Wl|null, inizio, fine, commento, elimina, proposto }
   altri: [],                 // worklog del sottotask in altri giorni: { w, p }
-  voluto: '',                // '' (invariato) | 'IN PROGRESS' | 'IN PENDING' | 'DONE'
+  voluto: '',                // '' (invariato) | uno di CPGS_STATI
   riga: null,                // riga del Controllo Produzione: { cpk, commessa, squadra, g, cantiere, attivita, anno, week }
   prod: null,                // produzione su Jira (per DONE): { caricando, errore, valore, campo }
   prodValore: '',            // produzione da scrivere prima di DONE se su Jira manca ('' = non scrivere)
@@ -51,12 +58,24 @@ function cpGsPuo() {
 
 function _cpGsRango(stato) { return CPGS_RANGO.findIndex(r => r.test(String(stato || '').trim())); }
 
-/* Stato finale ammesso da quello attuale: in avanti, più IN PENDING → IN PROGRESS (ripresa dopo
-   la pausa, transizione normale del flusso). Un DONE non si riapre. Stessa regola nell'Edge Function. */
-function _cpGsAmmesso(rAttuale, voluto) {
+function _cpGsStessoStato(a, b) {
+  const x = String(a || '').trim().toLowerCase(), y = String(b || '').trim().toLowerCase();
+  return x === y || (_cpGsRango(a) >= 0 && _cpGsRango(a) === _cpGsRango(b));
+}
+
+/* Stato finale ammesso da quello attuale (v18.327.0): qualsiasi stato di CPGS_STATI diverso da
+   quello attuale, anche all'indietro (DONE → TO DO). L'Edge Function trova i passaggi (da DONE,
+   CANCELLED e KO si rientra con la transizione globale «To do»). */
+function _cpGsAmmesso(attuale, voluto) {
+  return !!voluto && CPGS_STATI.some(([v]) => v === voluto) && !_cpGsStessoStato(attuale, voluto);
+}
+
+/* Il cambio di stato fa uscire il sottotask da IN PROGRESS verso uno stato che non sia TO DO
+   (l'automazione Jira crea un worklog, che la funzione aspetta ed elimina)? */
+function _cpGsEsceDaInProgress(attuale, voluto) {
   const rV = _cpGsRango(voluto);
-  if (rAttuale < 0 || rV < CPGS_IN_PROGRESS || rAttuale === CPGS_DONE) return false;
-  return rV > rAttuale || (rV === CPGS_IN_PROGRESS && rAttuale === CPGS_IN_PENDING);
+  if (rV === CPGS_TO_DO || rV === CPGS_IN_PROGRESS) return false;
+  return _cpGsRango(attuale) === CPGS_IN_PROGRESS || rV === CPGS_IN_PENDING || rV === CPGS_DONE;
 }
 
 /* Pulsante accanto al badge (cpStatoCellHtml); t = stato già letto dalla colonna */
@@ -140,7 +159,7 @@ async function _cpGsCarica() {
   _cpGs.prod = null;
   _cpGs.prodValore = '';
   _cpGsRender();
-  if (_cpGsAmmesso(r, 'DONE')) _cpGsLeggiProd();
+  if (_cpGsAmmesso(res.stato, 'DONE')) _cpGsLeggiProd();
 }
 
 /* ---------- Produzione (per DONE) ----------
@@ -260,8 +279,11 @@ function _cpGsSituazione() {
     return 'È <b>IN PENDING' + esc(da) + '</b> (in pausa). Se l\'operatore ha ripreso a lavorare senza riattivarlo, aggiungi il tratto mancante con «＋ Aggiungi tratto», ' +
       'oppure, se sta ancora lavorando, rimettilo IN PROGRESS (le ore fatte finora scrivile qui).';
   }
-  if (r === CPGS_DONE) return 'È già <b>DONE</b>: puoi correggere le ore (es. attivato in ritardo: anticipa l\'inizio).';
-  return 'Stato <b>' + esc(G.info.stato) + '</b> non previsto dal flusso dei sottotask: puoi solo correggere le ore.';
+  if (r === CPGS_DONE) {
+    return 'È già <b>DONE</b>: puoi correggere le ore (es. attivato in ritardo: anticipa l\'inizio) o riportarlo a un altro stato ' +
+      '(es. TO DO se è stato chiuso per sbaglio: i worklog restano, eliminali qui se quel lavoro non c\'è stato).';
+  }
+  return 'È <b>' + esc(G.info.stato) + '</b>: puoi correggere le ore o riportarlo a un altro stato (si rientra da TO DO).';
 }
 
 function _cpGsRender() {
@@ -308,10 +330,10 @@ function _cpGsRender() {
     (urlJira ? ' <a href="' + esc(urlJira) + '" target="_blank" rel="noopener" class="text-xs text-teal-700 underline whitespace-nowrap">Apri su Jira ↗</a>' : '') +
     (info.assegnatario ? '<div class="text-[11px] text-slate-500">Assegnato a ' + esc(info.assegnatario.nome) + '</div>' : '<div class="text-[11px] text-amber-700">Non assegnato</div>') + '</div>';
 
-  // Stato finale: in avanti, più IN PENDING → IN PROGRESS (un DONE da qui non si riapre)
+  // Stato finale: qualsiasi, anche all'indietro (v18.327.0)
   let opz = '<option value=""' + (G.voluto === '' ? ' selected' : '') + '>Lascia «' + esc(info.stato) + '»</option>';
-  [['IN PROGRESS', 'IN PROGRESS (al lavoro)'], ['IN PENDING', 'IN PENDING (in pausa)'], ['DONE', 'DONE (finito)']].forEach(([v, testo]) => {
-    if (_cpGsAmmesso(r, v)) opz += '<option value="' + v + '"' + (G.voluto === v ? ' selected' : '') + '>' + testo + '</option>';
+  CPGS_STATI.forEach(([v, testo]) => {
+    if (_cpGsAmmesso(info.stato, v)) opz += '<option value="' + v + '"' + (G.voluto === v ? ' selected' : '') + '>' + testo + '</option>';
   });
 
   const righe = G.tratti.map((t, i) => {
@@ -382,7 +404,7 @@ function _cpGsVerifica() {
   const G = _cpGs, out = { errori: [], avvisi: [], crea: [], modifica: [], elimina: [], stato: '', prod: null };
   if (!G.info) return out;
   const r = _cpGsRango(G.info.stato), ora = cpOraRoma();
-  if (G.voluto && _cpGsAmmesso(r, G.voluto)) out.stato = G.voluto;
+  if (G.voluto && _cpGsAmmesso(G.info.stato, G.voluto)) out.stato = G.voluto;
   if (out.stato === 'DONE') {
     const pv = _cpGsProdDaScrivere();
     if (Number.isNaN(pv)) out.errori.push('Produzione: scrivi un numero maggiore di 0, oppure lascia vuoto.');
@@ -424,10 +446,17 @@ function _cpGsVerifica() {
   if (r === CPGS_IN_PROGRESS && !out.stato && sd && sd.data === G.iso && vivi.some(v => v.t.fine > sd.min)) {
     out.avvisi.push('Resta IN PROGRESS: il tempo dalle ' + _cpOjOra(sd.min) + ' lo registrerà Jira alla chiusura, un tratto scritto qui dopo quell\'ora sarebbe contato due volte.');
   }
-  if (out.stato && r === CPGS_IN_PROGRESS && !vivi.length) {
+  if (out.stato && _cpGsEsceDaInProgress(G.info.stato, out.stato) && !vivi.length && r === CPGS_IN_PROGRESS) {
     out.avvisi.push('Nessun tratto: il tempo passato in IN PROGRESS non resterà registrato (il worklog dell\'automazione viene eliminato).');
   }
-  if (out.stato && out.stato !== 'IN PROGRESS' && r < CPGS_IN_PROGRESS && !vivi.length) out.avvisi.push('Nessuna ora: il sottotask si chiude senza worklog.');
+  if ((out.stato === 'IN PENDING' || out.stato === 'DONE') && r >= 0 && r < CPGS_IN_PROGRESS && !vivi.length) out.avvisi.push('Nessuna ora: il sottotask si chiude senza worklog.');
+  const rS = _cpGsRango(out.stato);
+  if (out.stato && (rS === CPGS_TO_DO || rS < 0) && r !== CPGS_TO_DO && vivi.length) {
+    out.avvisi.push('Passa a ' + out.stato + ' ma i worklog di questo giorno restano su Jira: se quel lavoro non c\'è stato, eliminali qui con 🗑.');
+  }
+  if (out.stato && r === CPGS_DONE && rS >= 0 && rS < CPGS_DONE) {
+    out.avvisi.push('Riapre un sottotask DONE (passa da TO DO' + (rS > CPGS_IN_PROGRESS ? ' e IN PROGRESS' : '') + '): l\'Actual Production già scritta su Jira resta.');
+  }
   const P = G.prod;
   if (out.stato === 'DONE' && out.prod == null && !(P && P.valore > 0)) {
     out.avvisi.push(P && !P.errore && !P.caricando
@@ -494,7 +523,7 @@ async function cpGsApplica() {
   const righe = [];
   if (v.prod != null) righe.push('Produzione: scrivo ' + v.prod + ' su «' + G.prod.campo + '» (prima di chiuderlo)');
   if (v.stato) {
-    righe.push('Stato: ' + G.info.stato + ' → ' + v.stato + (_cpGsRango(G.info.stato) === CPGS_IN_PROGRESS || v.stato === 'DONE'
+    righe.push('Stato: ' + G.info.stato + ' → ' + v.stato + (_cpGsEsceDaInProgress(G.info.stato, v.stato)
       ? ' (i worklog che l\'automazione Jira crea uscendo da IN PROGRESS vengono eliminati)' : ''));
   }
   v.elimina.forEach(t => righe.push('Elimina worklog ' + _cpGsDove(t.inizio, t.fine)));
@@ -531,7 +560,7 @@ async function cpGsApplica() {
     // a. Stato (prima dei worklog: i worklog nuovi dell'automazione si riconoscono come "nuovi")
     if (v.stato) {
       // Uscendo da IN PROGRESS la funzione aspetta il worklog dell'automazione Jira per eliminarlo
-      const esce = _cpGsRango(G.info.stato) === CPGS_IN_PROGRESS || v.stato === 'DONE';
+      const esce = _cpGsEsceDaInProgress(G.info.stato, v.stato);
       const ps = _cpGsPasso('Porto ' + G.key + ' da «' + G.info.stato + '» a ' + v.stato + '…',
         esce ? 'Jira impiega 10–20 secondi: aspetto il worklog che l\'automazione crea uscendo da IN PROGRESS, per eliminarlo.' : '');
       const res = await _cpTlWlInvoca({ action: 'stato', issueKey: G.key, voluto: v.stato, atteso: { stato: G.info.stato }, operatore: G.nome });

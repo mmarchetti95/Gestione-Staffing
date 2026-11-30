@@ -44,11 +44,15 @@
 //   all'uscita da IN PROGRESS: le ore vere le scrive poi il client con create/update/delete.
 //   DONE senza Actual Production (> 0) Jira lo rifiuta: il sottotask si ferma in IN PENDING.
 //   v18.268.0: il controllo guarda solo l'Actual Production (un KPI_Quantità lavorata > 0 non basta).
+//   v18.327.0: stato libero, anche all'indietro (DONE → TO DO, DONE → IN PROGRESS…) e verso
+//   CANCELLED / KO. Da DONE, CANCELLED e KO si rientra con la transizione globale «To do» e da lì
+//   si va avanti. L'uscita da IN PROGRESS verso TO DO/CREATED non conta come uscita
+//   dell'automazione (è un annullo: l'automazione non lascia il suo worklog).
 //
 // Richiesta (POST, JSON):
 //   { action: "giornata", issueKey }
 //     → { ok, key, summary, stato, categoria, assegnatario: {accountId, nome} | null, worklogs: Wl[] }
-//   { action: "stato", issueKey, voluto: "IN PROGRESS" | "IN PENDING" | "DONE", atteso: { stato }, operatore }
+//   { action: "stato", issueKey, voluto: "TO DO" | "IN PROGRESS" | "IN PENDING" | "DONE" | "CANCELLED" | "KO", atteso: { stato }, operatore }
 //     → { ok, prima, dopo, passi: string[], rimossi: Wl[], avviso? }  (409 codice "cambiato" se
 //       lo stato su Jira non è più "atteso.stato")
 //   { action: "create" | "update" | "delete",
@@ -308,9 +312,19 @@ async function eliminaWl(issueKey: string, id: string): Promise<void> {
 /* ---------- Stato del sottotask (azione "stato") ---------- */
 
 // Flusso dei sottotask: CREATED → TO DO → IN PROGRESS ⇄ IN PENDING → DONE
+// (+ transizioni globali verso TO DO, CANCELLED e KO da ogni stato)
 const ORDINE = [/^created$/i, /^to\s*do$/i, /^in\s*progress$/i, /pending/i, /^done$/i];
-const IN_PROGRESS = 2, IN_PENDING = 3, DONE = 4;
+const TO_DO = 1, IN_PROGRESS = 2, IN_PENDING = 3, DONE = 4;
+const FUORI_FLUSSO = [/^cancell?ed$/i, /^ko$/i];   // stati finali raggiungibili con le transizioni globali
 function rango(nome: string): number { return ORDINE.findIndex((r) => r.test(String(nome || "").trim())); }
+// Stati che si possono chiedere con l'azione "stato" (CREATED no: da lì l'app lo porta subito in TO DO)
+function statoAmmesso(nome: string): boolean {
+  const n = String(nome || "").trim();
+  return rango(n) >= TO_DO || FUORI_FLUSSO.some((r) => r.test(n));
+}
+function statoUguale(a: string, b: string): boolean {
+  return stessoStato(a, b) || (rango(a) >= 0 && rango(a) === rango(b));
+}
 function stessoStato(a: string, b: string): boolean { return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase(); }
 
 const CAMPO_PRODUZIONE = /actual\s*production|kpi.?quantit\S*\s*lavorat/i;   // non «KPI_Quantità target»
@@ -352,8 +366,10 @@ async function produzioneCompilata(issueKey: string): Promise<boolean> {
 
 type EsitoStato = { prima: string; dopo: string; passi: string[]; usciteDaInProgress: number; errore?: string; avviso?: string };
 
-// Porta il sottotask da "attuale" a "voluto" (IN PROGRESS, IN PENDING o DONE) un passo alla volta, rimettendo
-// l'assegnatario dopo ogni transizione. Stessa logica di allineaStato in jira-fornitori-worklog.
+// Porta il sottotask da "attuale" a "voluto" (uno stato qualsiasi del flusso, anche all'indietro, o CANCELLED/KO)
+// un passo alla volta, rimettendo l'assegnatario dopo ogni transizione. In avanti stessa logica di
+// allineaStato in jira-fornitori-worklog; all'indietro si riapre da IN PROGRESS se c'è la transizione,
+// altrimenti da TO DO (globale), e da lì si va avanti.
 async function transita(issueKey: string, attuale: string, voluto: string, assegnatario: string): Promise<EsitoStato> {
   const out: EsitoStato = { prima: attuale, dopo: attuale, passi: [], usciteDaInProgress: 0 };
   if (rango(voluto) === DONE && !stessoStato(attuale, voluto) && !(await produzioneCompilata(issueKey))) {
@@ -363,26 +379,32 @@ async function transita(issueKey: string, attuale: string, voluto: string, asseg
     if (rango(attuale) === IN_PENDING) return out;
   }
   let cur = attuale;
-  for (let i = 0; i < 6 && !(rango(cur) === rango(voluto) && rango(cur) >= 0); i++) {
+  for (let i = 0; i < 8 && !statoUguale(cur, voluto); i++) {
     const res = await jira("GET", `/rest/api/3/issue/${encodeURIComponent(issueKey)}/transitions`);
     if (!res.ok) { out.errore = await jiraErr(res, "Lettura delle transizioni", "«Transition Issues»"); break; }
-    const trans: any[] = (await res.json())?.transitions || [];
     const verso = (t: any) => String(t?.to?.name || "");
+    // Solo transizioni disponibili che cambiano stato (le «looped» DONE → DONE non servono)
+    const trans: any[] = ((await res.json())?.transitions || [])
+      .filter((x: any) => x?.isAvailable !== false && !statoUguale(verso(x), cur));
     const rA = rango(cur), rV = rango(voluto);
-    let t = trans.find((x) => rango(verso(x)) === rV);
+    const verso1 = (r: number) => trans.find((x) => rango(verso(x)) === r);
+    let t = trans.find((x) => statoUguale(verso(x), voluto));
     if (!t) {
-      if (rA < 0) { out.errore = `stato «${cur}» non previsto`; break; }
-      if (rV > rA) {
+      if (rA < 0 || rV < 0) {
+        t = verso1(TO_DO);   // da/verso CANCELLED o KO senza transizione diretta: si rientra da TO DO
+      } else if (rV > rA) {
         // Avanti: da TO DO si passa sempre da IN PROGRESS
-        t = (rA < IN_PROGRESS && trans.find((x) => rango(verso(x)) === IN_PROGRESS))
+        t = (rA < IN_PROGRESS && verso1(IN_PROGRESS))
           || trans.find((x) => { const r = rango(verso(x)); return r > rA && r < rV; });
       } else if (rA > IN_PROGRESS) {
-        t = trans.find((x) => rango(verso(x)) === IN_PROGRESS);   // indietro: si riapre da IN PROGRESS
+        t = verso1(IN_PROGRESS) || verso1(TO_DO);   // indietro: si riapre da IN PROGRESS, altrimenti da TO DO
+      } else {
+        t = verso1(TO_DO);
       }
       // Nessun passo in avanti (es. IN PENDING → DONE non c'è): si ripassa da IN PROGRESS
-      if (!t && rA !== IN_PROGRESS) t = trans.find((x) => rango(verso(x)) === IN_PROGRESS);
+      if (!t && rA !== IN_PROGRESS) t = verso1(IN_PROGRESS);
     }
-    if (!t) { out.errore = `nessuna transizione da «${cur}» verso «${voluto}»`; break; }
+    if (!t) { out.errore = `nessuna transizione disponibile per l'account dell'app da «${cur}» verso «${voluto}» (condizioni del workflow Jira)`; break; }
     const r2 = await jira("POST", `/rest/api/3/issue/${encodeURIComponent(issueKey)}/transitions`, { transition: { id: t.id } });
     if (!r2.ok) {
       const err = await jiraErr(r2, `Transizione a ${verso(t)}`, "«Transition Issues»");
@@ -397,7 +419,8 @@ async function transita(issueKey: string, attuale: string, voluto: string, asseg
       t = p;
       voluto = verso(p);
     }
-    if (rA === IN_PROGRESS) out.usciteDaInProgress++;
+    // Uscita da IN PROGRESS: l'automazione crea un worklog, tranne verso TO DO/CREATED (annullo)
+    if (rA === IN_PROGRESS && ![0, TO_DO].includes(rango(verso(t)))) out.usciteDaInProgress++;
     out.passi.push(`${cur} → ${verso(t)}`);
     cur = verso(t);
     // L'automazione assegna il sottotask a chi lo porta in IN PROGRESS: si rimette com'era
@@ -547,10 +570,10 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // Sistema giornata: cambio di stato (IN PROGRESS / IN PENDING / DONE) + pulizia dei worklog dell'automazione
+  // Sistema giornata: cambio di stato (qualsiasi, anche all'indietro) + pulizia dei worklog dell'automazione
   if (action === "stato") {
     const voluto = String(p?.voluto || "").trim();
-    if (rango(voluto) < IN_PROGRESS) return json({ error: "Stato richiesto non valido (IN PROGRESS, IN PENDING o DONE)" }, 400);
+    if (!statoAmmesso(voluto)) return json({ error: "Stato richiesto non valido (TO DO, IN PROGRESS, IN PENDING, DONE, CANCELLED o KO)" }, 400);
     let esito: EsitoStato = { prima: "", dopo: "", passi: [], usciteDaInProgress: 0 };
     let rimossi: Wl[] = [];
     const avvisi: string[] = [];
@@ -559,12 +582,8 @@ Deno.serve(async (req: Request) => {
       if (p?.atteso?.stato !== undefined && !stessoStato(st.stato, String(p.atteso.stato))) {
         return json({ error: `Su Jira ${issueKey} è passato a «${st.stato}» nel frattempo: riapri la finestra e riprova.`, codice: "cambiato", stato: st.stato }, 409);
       }
-      if (rango(st.stato) < 0) return json({ error: `Stato «${st.stato}» non previsto dal flusso dei sottotask` }, 400);
-      // In avanti, più IN PENDING → IN PROGRESS (ripresa dopo la pausa); un DONE non si riapre
-      const ripresa = rango(st.stato) === IN_PENDING && rango(voluto) === IN_PROGRESS;
-      if (rango(st.stato) > rango(voluto) && !ripresa) {
-        return json({ error: `${issueKey} è già «${st.stato}»: da qui non si riapre` }, 400);
-      }
+      // v18.327.0: qualsiasi stato, anche all'indietro (DONE → TO DO) o verso CANCELLED/KO
+      if (statoUguale(st.stato, voluto)) return json({ ok: true, prima: st.stato, dopo: st.stato, passi: [], rimossi: [] });
       const primaIds = new Set((await leggiWorklogTutti(issueKey)).map((w) => w.id));
       esito = await transita(issueKey, st.stato, voluto, st.assegnatario?.accountId || "");
       if (esito.avviso) avvisi.push(esito.avviso);

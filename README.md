@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.327.0
+- **Controllo Produzione, «✎ Sistema sottotask»: lo stato si può cambiare liberamente, anche all'indietro.** Nel menu «Stato finale» ci sono sempre TO DO, IN PROGRESS, IN PENDING, DONE, CANCELLED e KO (tranne lo stato attuale): un sottotask DONE si può riportare in TO DO (o in IN PROGRESS / IN PENDING), uno in IN PROGRESS o IN PENDING si può rimettere in TO DO, e qualsiasi sottotask si può annullare. Da DONE, CANCELLED e KO si rientra con la transizione «To do» di Jira e da lì si prosegue; l'assegnatario viene rimesso dopo ogni passaggio e i worklog che l'automazione crea uscendo da IN PROGRESS vengono eliminati come prima (non quando si torna in TO DO, che è un annullo). I worklog già scritti restano: la finestra avvisa e si possono eliminare con 🗑. Se Jira non concede una transizione all'account dell'app (condizioni del workflow), l'errore lo dice. **Edge Function `jira-worklog-edit` aggiornata (già pubblicata).**
+
 ## v18.326.0
 - **Sottotask Jira: i nuovi sottotask di S.Ec.Am. Lotto 2 (WT037) tornano a passare in TO DO.** Da fine novembre il workflow di WT037 ha due transizioni verso TO DO: «To do», con una condizione che l'account dell'app non soddisfa, e «Stimato». La funzione prendeva sempre la prima, Jira la rifiutava e il sottotask restava in CREATED. Ora usa solo le transizioni disponibili, prova prima quelle dello stato CREATED e, se una fallisce, passa alla successiva. **Edge Function `jira-create-subtask` aggiornata (già pubblicata).** I sottotask rimasti in CREATED prima della correzione (WT037-180…189 del 30/11) vanno portati in TO DO a mano su Jira.
 
