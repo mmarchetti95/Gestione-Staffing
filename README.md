@@ -117,6 +117,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 ## Changelog
 
 ## v18.326.0
+- **Sottotask Jira: i nuovi sottotask di S.Ec.Am. Lotto 2 (WT037) tornano a passare in TO DO.** Da fine novembre il workflow di WT037 ha due transizioni verso TO DO: «To do», con una condizione che l'account dell'app non soddisfa, e «Stimato». La funzione prendeva sempre la prima, Jira la rifiutava e il sottotask restava in CREATED. Ora usa solo le transizioni disponibili, prova prima quelle dello stato CREATED e, se una fallisce, passa alla successiva. **Edge Function `jira-create-subtask` aggiornata (già pubblicata).** I sottotask rimasti in CREATED prima della correzione (WT037-180…189 del 30/11) vanno portati in TO DO a mano su Jira.
+
+## v18.326.0
 - **Controllo sottotask: un codice progetto Jira sbagliato non blocca più le ricerche.** Una commessa con un codice non valido (es. «WTO33RIL-2», che è una chiave di issue, non di progetto) faceva fallire per tutta la settimana le ricerche dei sottotask fatti a mano e sconosciuti, con il messaggio fuorviante «Edge Function jira-task-status da aggiornare». Ora quella commessa viene esclusa dalle ricerche e il controllo segnala quale codice correggere. Nessuna modifica a Supabase né alle Edge Function.
 
 ## v18.325.0

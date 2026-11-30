@@ -603,12 +603,21 @@ async function recalcTaskWeightsParallel(taskKey: string, createdKeys: string[])
 // Un errore qui non annulla la creazione: torna come "transizione" nel risultato.
 const STATO_TODO = /^(to\s*do|da\s*fare)$/i;
 
-async function findTodoTransitionId(key: string): Promise<string | null> {
+// Transizioni candidate verso TO DO, nell'ordine in cui provarle (v18.326.0).
+// Un workflow può averne più d'una (WT037, da fine novembre 2026: «To do» globale con
+// una condizione che l'utente del servizio non soddisfa + «Stimato» da CREATED).
+// GET /transitions restituisce anche quelle con condizione non soddisfatta
+// (isAvailable: false; si nascondono solo quelle con «Hide From User»): prima si
+// prendeva la prima che arrivava a TO DO, Jira la rifiutava e il sottotask restava
+// in CREATED. Ora: solo le disponibili, prima quelle proprie dello stato (non globali).
+async function findTodoTransitionIds(key: string): Promise<string[]> {
   const res = await jiraGet(`/rest/api/3/issue/${encodeURIComponent(key)}/transitions`);
   if (!res.ok) throw new Error(`lettura transizioni HTTP ${res.status}`);
   const data = await res.json();
-  const t = (data.transitions || []).find((t: any) => STATO_TODO.test(String(t?.to?.name || "").trim()));
-  return t ? String(t.id) : null;
+  return (data.transitions || [])
+    .filter((t: any) => STATO_TODO.test(String(t?.to?.name || "").trim()) && t?.isAvailable !== false)
+    .sort((a: any, b: any) => Number(!!a?.isGlobal) - Number(!!b?.isGlobal))
+    .map((t: any) => String(t.id));
 }
 
 async function transitionToTodo(key: string, projectKey: string, cache: Map<string, string | null>): Promise<string | null> {
@@ -619,13 +628,19 @@ async function transitionToTodo(key: string, projectKey: string, cache: Map<stri
       const res = await doPost(cached);
       if (res.ok) return null;
     }
-    const id = await findTodoTransitionId(key);
-    cache.set(projectKey, id);
-    if (!id) return "nessuna transizione verso TO DO disponibile: resta nello stato iniziale";
-    const res = await doPost(id);
-    if (res.ok) return null;
-    let detail = `transizione a TO DO HTTP ${res.status}`;
-    try { const b = await res.json(); if (b) detail += " " + JSON.stringify(b); } catch { /* ignore */ }
+    const ids = (await findTodoTransitionIds(key)).filter((id) => id !== cached);
+    if (!ids.length) {
+      cache.set(projectKey, null);
+      return "nessuna transizione verso TO DO disponibile: resta nello stato iniziale";
+    }
+    let detail = "";
+    for (const id of ids) {
+      const res = await doPost(id);
+      if (res.ok) { cache.set(projectKey, id); return null; }
+      detail = `transizione ${id} a TO DO HTTP ${res.status}`;
+      try { const b = await res.json(); if (b) detail += " " + JSON.stringify(b); } catch { /* ignore */ }
+    }
+    cache.set(projectKey, null);
     return detail;
   } catch (e) {
     return String((e as Error)?.message || e);
