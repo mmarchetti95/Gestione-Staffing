@@ -219,7 +219,7 @@ function _pwJchkRichiestaCerca() {
     if (a.tipo !== 'mancante' && a.tipo !== 'errore') return;
     const progetto = _pwJchkProgettoDi(a.commessa);
     const em = pwJiraOperatorEmail(a.operatore).toLowerCase();
-    if (!progetto || !em) return;
+    if (!_pwJchkProgettoValido(progetto) || !em) return;
     if (!perProgetto.has(progetto)) perProgetto.set(progetto, new Set());
     perProgetto.get(progetto).add(em);
   });
@@ -251,7 +251,7 @@ function _pwJchkRichiestaSconosciuti() {
   };
   pwGetWeekData().forEach(bc => {
     const progetto = bc && _pwJchkProgettoDi(bc.commessa);
-    if (!progetto) return;
+    if (!_pwJchkProgettoValido(progetto)) return;
     (bc.squadre || []).forEach(sq => (sq.operatori || []).forEach(op => { if (op && op.nome && !_pwJchkFornSenzaJira(op)) aggiungi(progetto, op.nome); }));
     Object.values(pwJiraSubtaskMappa(bc)).forEach(e => aggiungi(progetto, e.operatore));
   });
@@ -320,6 +320,25 @@ function _pwJchkSconosciuti(anomalie, data) {
 function _pwJchkProgettoDi(commessa) {
   const meta = (commessa && state.commesse_attive_meta && state.commesse_attive_meta[commessa]) || {};
   return String(meta.jira_project_code || '').trim().toUpperCase();
+}
+
+/* Chiave di progetto Jira valida (stessa regola di jira-task-status): lettere maiuscole,
+   cifre e "_", niente "-". Un codice scritto male (es. una chiave di issue «WTO33RIL-2»)
+   viene scartato dall'Edge Function, che allora non restituisce "trovati": senza questo
+   filtro la ricerca intera falliva con «Edge Function da aggiornare». */
+const PW_JCHK_PROGETTO_RE = /^[A-Z][A-Z0-9_]*$/;
+function _pwJchkProgettoValido(progetto) {
+  return PW_JCHK_PROGETTO_RE.test(progetto || '');
+}
+
+// Commesse della settimana con un codice progetto Jira compilato ma non valido.
+function _pwJchkCodiciNonValidi() {
+  const out = new Map();
+  pwGetWeekData().forEach(bc => {
+    const p = bc && _pwJchkProgettoDi(bc.commessa);
+    if (p && !_pwJchkProgettoValido(p)) out.set(bc.commessa, p);
+  });
+  return [...out].map(([commessa, codice]) => ({ commessa, codice }));
 }
 
 // Sottotask di quel giorno (aaaa-mm-gg): data nel titolo (gg/mm/aaaa, anche con "-" o "."
@@ -720,7 +739,10 @@ function _pwJchkStatoJiraHtml() {
   const v = _pwJchk.jira[_pwJchkWeekKey()];
   if (!v) return '';
   if (v.inflight) return '<div class="pw-jchk-jira">⏳ Verifica su Jira dei sottotask in corso…</div>';
-  const cerca = (v.erroreCerca
+  const cerca = _pwJchkCodiciNonValidi().map(x =>
+    '<div class="pw-jchk-jira pw-jchk-jira-err">⚠️ «' + esc(x.commessa) + '»: codice progetto Jira «' + esc(x.codice)
+      + '» non valido (una chiave di progetto non contiene «-»), commessa esclusa dalle ricerche su Jira. Correggilo nella scheda della commessa.</div>').join('')
+    + (v.erroreCerca
     ? '<div class="pw-jchk-jira pw-jchk-jira-err">⚠️ Ricerca su Jira dei sottotask fatti a mano non riuscita (' + esc(v.erroreCerca) + ').</div>'
     : '')
     + (v.erroreSconosciuti

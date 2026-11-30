@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.326.0
+- **Controllo sottotask: un codice progetto Jira sbagliato non blocca più le ricerche.** Una commessa con un codice non valido (es. «WTO33RIL-2», che è una chiave di issue, non di progetto) faceva fallire per tutta la settimana le ricerche dei sottotask fatti a mano e sconosciuti, con il messaggio fuorviante «Edge Function jira-task-status da aggiornare». Ora quella commessa viene esclusa dalle ricerche e il controllo segnala quale codice correggere. Nessuna modifica a Supabase né alle Edge Function.
+
 ## v18.325.0
 - **Griglia: la ✕ per togliere un cantiere c'è sempre.** Compare accanto a ogni cantiere scritto, anche quando è l'unico del giorno (la cella torna vuota), e non viene più spinta fuori dalla cella sugli schermi stretti: il campo cantiere si restringe e il codice del sottotask Jira si accorcia con «…».
 - **Tutti i modal restano dentro lo schermo.** Una finestra più alta dello schermo ora scorre (prima perdeva i bottoni in fondo, es. la conferma «Elimina su Jira» con molti sottotask dal Controllo sottotask). Conferme e avvisi tengono i bottoni sempre visibili e fanno scorrere solo il testo. Nessuna modifica a Supabase.
