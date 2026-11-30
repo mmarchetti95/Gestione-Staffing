@@ -62,6 +62,7 @@ JS_FILES = [
     'qfield-utenti.js',
     'produzione-report.js',
     'produzione-board.js',
+    'produzione-qualita-dato.js',
     'produzione-mysond.js',
     'produzione-anomalie-core.js',
     'produzione-anomalie.js',

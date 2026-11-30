@@ -245,6 +245,10 @@ function pwControlloRender() {
 
   const esc   = v => (v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const jsesc = v => (v||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  // Colonna «Q.Dato» (produzione-qualita-dato.js): solo se una commessa della settimana ha una
+  // board della Programmazione con la colonna «Qualità Dato Fornito».
+  const qd = cpQdServe(blocks.map(b => b.commessa));
+  const nCol = qd ? 19 : 18;
 
   let html = `<table class="cp-table">
     <thead><tr>
@@ -254,21 +258,21 @@ function pwControlloRender() {
       <th style="text-align:center;min-width:44px;max-width:56px" title="Meteo osservato nel giorno sul cantiere (passa il mouse per il dettaglio)">Meteo</th>
       <th style="text-align:center;max-width:50px">Ore Jira</th><th style="text-align:center;max-width:56px" title="Totale ore inserite in MySond dall'operatore nel giorno (📥 Carica MySond). In ambra se diverso dalle Ore Jira; clicca per il dettaglio">MySond</th><th style="min-width:66px;max-width:66px">Ticket</th><th style="min-width:80px;max-width:80px">Epic</th><th style="max-width:60px">Ore Report Prod.</th>
       <th style="min-width:40px;text-align:center">Δ Ore</th>
-      <th style="max-width:60px">Km / Cad</th><th style="text-align:center;min-width:60px" title="Stato del Km/Cad di ogni ticket rispetto a Jira (Actual Production): ✓ allineato · ↻ cambiato dopo l'ultimo invio · ⬆ mai inviato. Si invia con 🔄 Sincronizza">Su Jira</th><th style="max-width:90px">Note</th>
+      <th style="max-width:60px">Km / Cad</th><th style="text-align:center;min-width:60px" title="Stato del Km/Cad di ogni ticket rispetto a Jira (Actual Production): ✓ allineato · ↻ cambiato dopo l'ultimo invio · ⬆ mai inviato. Si invia con 🔄 Sincronizza">Su Jira</th>${qd ? '<th class="cp-qd" style="min-width:70px;max-width:110px" data-help-key="cp-qdato" title="Qualità Dato Fornito dalla Programmazione (board SINFI WALKOUT), per l\'elemento collegato al cantiere/attività della riga. Click destro per la guida">Q.Dato</th>' : ''}<th style="max-width:90px">Note</th>
     </tr></thead><tbody>`;
 
   let ri = 0;
   const ctxTk = cpCtxTicketCommessa();
 
   blocks.forEach((bl, blIdx) => {
-    html += `<tr class="cp-tr-commessa" data-comm-idx="${blIdx}"><td colspan="18"><span class="cp-carr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleComm(${blIdx})">▼</span>📁 ${esc(bl.commessa)}${cpCampoSelectHtml(bl.commessa)}${cpBrdAggBtnHtml(bl.commessa)}</td></tr>`;
+    html += `<tr class="cp-tr-commessa" data-comm-idx="${blIdx}"><td colspan="${nCol}"><span class="cp-carr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleComm(${blIdx})">▼</span>📁 ${esc(bl.commessa)}${cpCampoSelectHtml(bl.commessa)}${cpBrdAggBtnHtml(bl.commessa)}</td></tr>`;
     bl.squadre.forEach((sq, sqIdx) => {
       const sqKey = blIdx + '-' + sqIdx;
-      html += `<tr class="cp-tr-squadra" data-comm-idx="${blIdx}" data-sq-idx="${sqKey}"><td colspan="18">&nbsp;&nbsp;&nbsp;<span class="cp-sarr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleSq('${jsAttr(sqKey)}')">▼</span>👥 ${esc(sq.nome)}<button class="no-print pw-write-action" style="margin-left:10px;font-size:11px;font-weight:600;background:#4f46e5;color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" onclick="event.stopPropagation();pwControlloSyncJira('${jsesc(bl.commessa)}','${jsesc(sq.nome)}',this)">🔄 Sincronizza squadra</button><button class="no-print pw-write-action" style="margin-left:6px;font-size:11px;font-weight:600;background:#0ea5e9;color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" data-help-key="cp-carica-report" title="Click destro per la guida" onclick="event.stopPropagation();cpCaricaReportSquadra('${jsesc(bl.commessa)}','${jsesc(sq.nome)}')">📄 Carica Report</button>${cpBrdBtnHtml(bl.commessa, sq.nome)}<span class="cp-kmj-sum no-print" data-sq-idx="${sqKey}" onclick="event.stopPropagation();cpKmJiraVaiPrimo('${jsAttr(sqKey)}')"></span></td></tr>`;
+      html += `<tr class="cp-tr-squadra" data-comm-idx="${blIdx}" data-sq-idx="${sqKey}"><td colspan="${nCol}">&nbsp;&nbsp;&nbsp;<span class="cp-sarr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleSq('${jsAttr(sqKey)}')">▼</span>👥 ${esc(sq.nome)}<button class="no-print pw-write-action" style="margin-left:10px;font-size:11px;font-weight:600;background:#4f46e5;color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" onclick="event.stopPropagation();pwControlloSyncJira('${jsesc(bl.commessa)}','${jsesc(sq.nome)}',this)">🔄 Sincronizza squadra</button><button class="no-print pw-write-action" style="margin-left:6px;font-size:11px;font-weight:600;background:#0ea5e9;color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" data-help-key="cp-carica-report" title="Click destro per la guida" onclick="event.stopPropagation();cpCaricaReportSquadra('${jsesc(bl.commessa)}','${jsesc(sq.nome)}')">📄 Carica Report</button>${cpBrdBtnHtml(bl.commessa, sq.nome)}<span class="cp-kmj-sum no-print" data-sq-idx="${sqKey}" onclick="event.stopPropagation();cpKmJiraVaiPrimo('${jsAttr(sqKey)}')"></span></td></tr>`;
       sq.giorni.forEach((gBlock, gIdx) => {
         const g   = gBlock.giornoIdx;
         const sep = gIdx > 0 ? ' cp-day-sep' : '';
-        html += `<tr class="cp-tr-day${sep}" data-comm-idx="${blIdx}" data-sq-idx="${sqKey}" data-giorno="${g}" data-lbl="${DAY_NAMES[g]} ${dates[g]}"><td colspan="18">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📅 ${DAY_NAMES[g]} ${dates[g]}${cpCwBtnHtml(bl.commessa, sq.nome, g, gBlock.ops.length, dateISOs[g])}</td></tr>`;
+        html += `<tr class="cp-tr-day${sep}" data-comm-idx="${blIdx}" data-sq-idx="${sqKey}" data-giorno="${g}" data-lbl="${DAY_NAMES[g]} ${dates[g]}"><td colspan="${nCol}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📅 ${DAY_NAMES[g]} ${dates[g]}${cpCwBtnHtml(bl.commessa, sq.nome, g, gBlock.ops.length, dateISOs[g])}</td></tr>`;
 
         gBlock.ops.forEach(op => {
           const k     = `${bl.commessa}|||${sq.nome}|||${op.nome}|||${g}`;
@@ -350,7 +354,7 @@ function pwControlloRender() {
         onblur="pwControlloSaveCell('${ci}','${si}','${oi}',${g},'${dt}','${ca}','${at}','ore_report',this.value)"></td>
       <td id="cp-d-${ri}" style="text-align:center">${deltaHtml}</td>
       <td class="cp-td-edit" style="vertical-align:top;padding-top:4px;">${kmCellHtml}</td>
-      <td style="vertical-align:top;padding-top:4px;">${suJiraHtml}</td>
+      <td style="vertical-align:top;padding-top:4px;">${suJiraHtml}</td>${qd ? '<td class="cp-qd" data-commessa="' + esc(bl.commessa) + '" data-voci="' + esc(JSON.stringify(op.voci || [])) + '" style="vertical-align:top;padding-top:4px;">' + cpQdCellHtml(bl.commessa, op.voci) + '</td>' : ''}
       <td class="cp-td-edit"><input class="cp-input note pw-write-action" type="text"
         value="${esc(nVal)}"
         onblur="pwControlloSaveCell('${ci}','${si}','${oi}',${g},'${dt}','${ca}','${at}','note',this.value)"></td>

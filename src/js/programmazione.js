@@ -1501,6 +1501,8 @@ function _prgRtRender() {
   _prgRtTimer = setTimeout(() => {
     // La Mappa in vista Programmazione mostra gli stessi elementi (mappa-programmazione.js).
     if (typeof mlPrgOnDataChanged === 'function') mlPrgOnDataChanged();
+    // Colonna «Q.Dato» del Controllo Produzione (produzione-qualita-dato.js).
+    if (typeof cpQdOnDataChanged === 'function') cpQdOnDataChanged();
     const scr = document.getElementById('screen-programmazione');
     if (!scr || scr.classList.contains('hidden')) return;
     if (_prg.boardId && !_prg.boards.some(x => x.id === _prg.boardId)) { prgRender(); return; }

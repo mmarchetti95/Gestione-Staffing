@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.329.0
+- **Controllo Produzione: nuova colonna «Q.Dato» prima di Note.** Mostra la «Qualità Dato Fornito» della board Programmazione SINFI WALKOUT (Conforme, Non Conforme, Da Lavorare…, con i colori della board) per l'elemento collegato al cantiere/attività della riga, così si vede dove ricontrollare i km arrivati da «📡 Importa da board». Abbinamento solo dal collegamento alla Griglia dell'elemento («🔗 Collega alla Griglia»), mai per nome: le righe WO senza elemento collegato mostrano «—». Sola lettura, si aggiorna in tempo reale quando cambia nella Programmazione; clic sull'etichetta apre l'elemento. La colonna compare solo nelle settimane con una commessa che ha quella board (oggi Sinfi). Nessuna modifica a Supabase.
+
 ## v18.328.0
 - **Controllo Produzione: clic sulla colonna Meteo apre lo storico meteo di quel giorno e comune.** Si apre il dettaglio dello Storico meteo (tempo, temperature, pioggia per fasce orarie, bollettino Protezione Civile, operatori) del cantiere della riga in quel giorno; con più cantieri nella riga parte dal più piovoso (quello mostrato nella cella) e si passa agli altri con un clic. Dal dettaglio «🌦️ Apri nello Storico meteo» porta alla tab filtrata su quel cantiere e giorno, «📅 Apri in Griglia» alla cella. Solo giorni passati. Nessuna modifica a Supabase.
 

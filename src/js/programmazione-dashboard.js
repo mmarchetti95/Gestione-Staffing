@@ -794,6 +794,7 @@ async function prgGPrepara() {
       prgSubscribe();
     } catch (e) { console.warn('Programmazione per la Griglia:', e); }
     _prgG.prep = null;
+    if (typeof cpQdOnDataChanged === 'function') cpQdOnDataChanged();
   })();
   return _prgG.prep;
 }
