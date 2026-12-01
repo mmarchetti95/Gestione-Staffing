@@ -403,8 +403,18 @@ const OPENAI_COMPAT: Record<string, { nome: string; url: string; headers: Record
   },
 };
 
-async function stepOpenAICompat(provider: string, apiKey: string, model: string, system: string, msgs: Msg[], tools: ToolDef[] = TOOLS, maxTokens = MAX_TOKENS): Promise<Step> {
+/* Campo Modello condiviso con ai-assistant: "principale, riserva, riserva" (v18.333.0).
+   Le riserve valgono solo su OpenRouter (parametro `models`, provati in ordine quando il
+   modello prima è saturo, giù o in errore); gli altri provider usano il primo nome. */
+const MAX_MODELLI = 3;
+function modelliDa(campo: unknown): string[] {
+  return [...new Set(String(campo || "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX_MODELLI);
+}
+
+async function stepOpenAICompat(provider: string, apiKey: string, campoModello: string, system: string, msgs: Msg[], tools: ToolDef[] = TOOLS, maxTokens = MAX_TOKENS): Promise<Step> {
   const cfg = OPENAI_COMPAT[provider];
+  const modelli = modelliDa(campoModello);
+  const sceltaModello = provider === "openrouter" && modelli.length > 1 ? { models: modelli } : { model: modelli[0] };
   const messages: any[] = [{ role: "system", content: system }];
   for (const m of msgs) {
     if (m.role === "user") messages.push({ role: "user", content: m.text });
@@ -419,7 +429,7 @@ async function stepOpenAICompat(provider: string, apiKey: string, model: string,
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}`, ...cfg.headers },
     body: JSON.stringify({
-      model, messages, max_tokens: maxTokens,
+      ...sceltaModello, messages, max_tokens: maxTokens,
       ...(tools.length ? {
         tool_choice: "auto",
         tools: tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.parameters } })),
@@ -596,12 +606,13 @@ Deno.serve(async (req: Request) => {
     if (sErr) throw sErr;
     const enabled = !!settings?.enabled;
     const provider = settings?.provider || "gemini";
-    const model = settings?.model || "gemini-2.5-flash";
+    const campoModello = String(settings?.model || "gemini-2.5-flash");      // con le eventuali riserve
+    const model = modelliDa(campoModello)[0] || "gemini-2.5-flash";       // per Anthropic / Gemini / Groq
 
     if (action === "status") {
       const { data: conChiave, error: kErr } = await admin.rpc("ai_assistant_providers_with_key");
       if (kErr) throw kErr;
-      return json({ enabled, provider, model, has_key: Array.isArray(conChiave) && conChiave.includes(provider) });
+      return json({ enabled, provider, model: campoModello, has_key: Array.isArray(conChiave) && conChiave.includes(provider) });
     }
 
     if (action === "step") {
@@ -619,7 +630,7 @@ Deno.serve(async (req: Request) => {
 
       let step: Step;
       if (provider === "anthropic") step = await stepAnthropic(apiKey, model, system, msgs);
-      else if (provider === "groq" || provider === "openrouter") step = await stepOpenAICompat(provider, apiKey, model, system, msgs);
+      else if (provider === "groq" || provider === "openrouter") step = await stepOpenAICompat(provider, apiKey, campoModello, system, msgs);
       else if (provider === "gemini") step = await stepGemini(apiKey, model, system, msgs);
       else return json({ error: "Provider configurato non valido" }, 500);
       step.toolCalls = step.toolCalls.filter((c) => NOMI_TOOL.has(c.name));
@@ -642,7 +653,7 @@ Deno.serve(async (req: Request) => {
 
       let step: Step;
       if (provider === "anthropic") step = await stepAnthropic(apiKey, model, system, msgs, [], SOLL_MAX_TOKENS);
-      else if (provider === "groq" || provider === "openrouter") step = await stepOpenAICompat(provider, apiKey, model, system, msgs, [], SOLL_MAX_TOKENS);
+      else if (provider === "groq" || provider === "openrouter") step = await stepOpenAICompat(provider, apiKey, campoModello, system, msgs, [], SOLL_MAX_TOKENS);
       else if (provider === "gemini") step = await stepGemini(apiKey, model, system, msgs, [], SOLL_MAX_TOKENS);
       else return json({ error: "Provider configurato non valido" }, 500);
       return json({ messaggi: parseMessaggi(step.text, new Set(operatori.map((o: any) => o.nome))) });

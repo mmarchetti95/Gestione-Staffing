@@ -1329,9 +1329,11 @@ function _apcRenderComposer() {
   }
   if (sub) {
     const PROV = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', anthropic: 'Anthropic' };
+    // model può essere "principale, riserva, …" (v18.333.0): nel titolo solo il principale
+    const modelli = st && st.model ? String(st.model).split(',').map(s => s.trim()).filter(Boolean) : [];
     sub.textContent = 'Settimana ' + (_ap.week || '') + ' · ' + (_ap.anno || '') +
-      (st && st.model ? ' · ' + (PROV[st.provider] ? PROV[st.provider] + ' ' : '') + st.model : '');
-    sub.title = sub.textContent;
+      (modelli.length ? ' · ' + (PROV[st.provider] ? PROV[st.provider] + ' ' : '') + modelli[0] + (modelli.length > 1 ? ' (+' + (modelli.length - 1) + ' di riserva)' : '') : '');
+    sub.title = sub.textContent + (modelli.length > 1 ? '\nRiserve: ' + modelli.slice(1).join(', ') : '');
   }
 }
 

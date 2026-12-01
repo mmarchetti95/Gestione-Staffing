@@ -5,7 +5,8 @@
 // il JWT dell'utente (stesse RLS del browser) e usa il provider LLM/modello
 // scelti dall'admin nel modal "Gestione Assistente AI" (Edge Function
 // 'ai-assistant-config'). Storico conversazione tenuto solo in memoria,
-// azzerato al reload — nessun nuovo dominio di sync.
+// azzerato al reload — nessun nuovo dominio di sync. Dalla v18.333.0 la
+// domanda va in streaming (aiChiediStream): il testo compare mentre arriva.
 
 let _aiHistory = [];
 let _aiPanelOpen = false;
@@ -70,7 +71,7 @@ function aiFormatMarkdown(rawText) {
 
 function aiAppendMessage(role, text) {
   const box = document.getElementById('ai-assistant-messages');
-  if (!box) return;
+  if (!box) return null;
   const isUser = role === 'user';
   const bubble = document.createElement('div');
   bubble.style.cssText = 'max-width:88%;padding:8px 10px;border-radius:10px;line-height:1.45;' +
@@ -78,25 +79,79 @@ function aiAppendMessage(role, text) {
   bubble.innerHTML = isUser ? esc(text) : aiFormatMarkdown(text);
   box.appendChild(bubble);
   box.scrollTop = box.scrollHeight;
+  return bubble;
 }
 
 // Bollicina "sta scrivendo…" mostrata mentre si attende la risposta della Edge
-// Function (può richiedere qualche secondo per via del tool-use loop) — senza
-// questo l'utente non ha alcun segnale che la domanda è stata inviata.
-function aiShowTyping() {
+// Function — senza questo l'utente non ha alcun segnale che la domanda è stata
+// inviata. Con lo streaming (v18.332.0) mostra anche cosa sta facendo l'assistente
+// («Cerco Marinelli nella Griglia…»), testo che arriva dagli eventi 'stato'.
+function aiShowTyping(stato) {
   const box = document.getElementById('ai-assistant-messages');
-  if (!box || document.getElementById('ai-typing-indicator')) return;
-  const bubble = document.createElement('div');
-  bubble.id = 'ai-typing-indicator';
-  bubble.style.cssText = 'align-self:flex-start;background:#f1f5f9;padding:9px 12px;border-radius:10px;';
-  bubble.innerHTML = '<span class="ai-typing-dots"><span></span><span></span><span></span></span>';
-  box.appendChild(bubble);
+  if (!box) return;
+  let bubble = document.getElementById('ai-typing-indicator');
+  if (!bubble) {
+    bubble = document.createElement('div');
+    bubble.id = 'ai-typing-indicator';
+    bubble.style.cssText = 'align-self:flex-start;background:#f1f5f9;padding:9px 12px;border-radius:10px;display:flex;align-items:center;gap:8px;max-width:88%;';
+    bubble.innerHTML = '<span class="ai-typing-dots"><span></span><span></span><span></span></span><span class="ai-typing-stato" style="font-size:11px;color:#64748b;"></span>';
+    box.appendChild(bubble);
+  }
+  const st = bubble.querySelector('.ai-typing-stato');
+  if (st && stato !== undefined) st.textContent = stato || '';
   box.scrollTop = box.scrollHeight;
 }
 
 function aiHideTyping() {
   const el = document.getElementById('ai-typing-indicator');
   if (el) el.remove();
+}
+
+/* Domanda alla Edge Function in streaming (text/event-stream, un evento
+   "data: {json}" per blocco: stato / testo / reset / fine / errore — vedi
+   supabase/functions/ai-assistant). fetch diretto perché functions.invoke
+   aspetta la risposta intera. Gli errori prima dello stream (assistente
+   disattivato, chiave mancante) arrivano come JSON { error }. */
+async function aiChiediStream(body, onEvento) {
+  const { data: { session } } = await _sbClient.auth.getSession();
+  const token = session && session.access_token;
+  if (!token) throw new Error('Sessione scaduta: ricarica la pagina e rientra.');
+  const res = await fetch(SB_URL + '/functions/v1/ai-assistant', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: SB_ANON_KEY },
+    body: JSON.stringify(Object.assign({}, body, { stream: true })),
+  });
+  const tipo = res.headers.get('content-type') || '';
+  if (!tipo.includes('text/event-stream')) {
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* corpo non JSON */ }
+    if (data && data.error) throw new Error(data.error);
+    if (!res.ok || !data) throw new Error('HTTP ' + res.status);
+    return { answer: data.answer || '', modello_usato: data.modello_usato || null, riserva: !!data.riserva };
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  let risposta = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const blocco = buf.slice(0, i);
+      buf = buf.slice(i + 2);
+      const dati = blocco.split('\n').filter(r => r.startsWith('data:')).map(r => r.slice(5).trim()).join('');
+      if (!dati) continue;
+      let ev;
+      try { ev = JSON.parse(dati); } catch (_) { continue; }
+      if (ev.t === 'errore') throw new Error(ev.errore || 'errore');
+      if (ev.t === 'fine') risposta = { answer: ev.answer || '', modello_usato: ev.modello_usato || null, riserva: !!ev.riserva };
+      onEvento(ev);
+    }
+  }
+  if (risposta === null) throw new Error('Risposta interrotta: riprova.');
+  return risposta;
 }
 
 async function aiSendQuestion() {
@@ -107,31 +162,65 @@ async function aiSendQuestion() {
   if (!question) return;
   input.value = '';
   aiAppendMessage('user', question);
+  const storia = _aiHistory.slice(-12);
   _aiHistory.push({ role: 'user', content: question });
   if (btn) { btn.disabled = true; btn.textContent = '…'; }
-  aiShowTyping();
+  aiShowTyping('');
+  // Bolla della risposta creata al primo pezzo di testo, ridisegnata al più una
+  // volta per frame (il Markdown va riformattato sul testo intero).
+  let bolla = null;
+  let testo = '';
+  let ridisegno = 0;
+  const disegna = () => {
+    ridisegno = 0;
+    if (!bolla) return;
+    const box = document.getElementById('ai-assistant-messages');
+    const inFondo = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    bolla.innerHTML = aiFormatMarkdown(testo);
+    if (box && inFondo) box.scrollTop = box.scrollHeight;
+  };
   try {
-    const { data, error } = await _sbClient.functions.invoke('ai-assistant', {
-      body: {
-        action: 'ask',
-        question,
-        anno: typeof pwAnno !== 'undefined' ? pwAnno : new Date().getFullYear(),
-        settimana: typeof pwWeek !== 'undefined' ? pwWeek : 1,
-        history: _aiHistory.slice(-12),
+    const esito = await aiChiediStream({
+      action: 'ask',
+      question,
+      // settimana aperta in Griglia: "oggi" e la settimana corrente li calcola il server
+      anno: typeof pwAnno !== 'undefined' ? pwAnno : new Date().getFullYear(),
+      settimana: typeof pwWeek !== 'undefined' ? pwWeek : 1,
+      history: storia,
+    }, ev => {
+      if (ev.t === 'stato') {
+        if (!bolla) aiShowTyping(ev.testo);
+      } else if (ev.t === 'testo') {
+        testo += ev.d || '';
+        if (!bolla) { aiHideTyping(); bolla = aiAppendMessage('assistant', ''); }
+        if (!ridisegno) ridisegno = requestAnimationFrame(disegna);
+      } else if (ev.t === 'reset') {
+        // era un preambolo prima di una lettura di dati: si torna alla bolla di attesa
+        if (ridisegno) { cancelAnimationFrame(ridisegno); ridisegno = 0; }
+        testo = '';
+        if (bolla) { bolla.remove(); bolla = null; }
+        aiShowTyping('');
       }
     });
+    if (ridisegno) { cancelAnimationFrame(ridisegno); ridisegno = 0; }
     aiHideTyping();
-    if (error) throw new Error(await _cpEdgeErr(error, 'ai-assistant'));
-    if (data && data.answer) {
-      aiAppendMessage('assistant', data.answer);
-      _aiHistory.push({ role: 'assistant', content: data.answer });
-      _aiHistory = _aiHistory.slice(-12);
-      aiLogHistory(question, data.answer);
-    } else {
-      aiAppendMessage('assistant', (data && data.error) || 'Nessuna risposta.');
+    const finale = (esito.answer || '').trim() || 'Nessuna risposta.';
+    if (bolla) bolla.innerHTML = aiFormatMarkdown(finale);
+    else bolla = aiAppendMessage('assistant', finale);
+    // chi ha risposto, solo se non è il primo modello configurato (riserva o openrouter/free)
+    if (bolla && esito.modello_usato) {
+      const nota = document.createElement('div');
+      nota.style.cssText = 'margin-top:5px;font-size:10px;color:#94a3b8;';
+      nota.textContent = (esito.riserva ? '↪ ha risposto la riserva ' : 'modello: ') + esito.modello_usato;
+      bolla.appendChild(nota);
     }
+    _aiHistory.push({ role: 'assistant', content: finale });
+    _aiHistory = _aiHistory.slice(-12);
+    aiLogHistory(question, finale);
   } catch (e) {
+    if (ridisegno) { cancelAnimationFrame(ridisegno); ridisegno = 0; }
     aiHideTyping();
+    if (bolla) bolla.remove();
     aiAppendMessage('assistant', 'Errore: ' + e.message);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Invia'; }
@@ -255,7 +344,7 @@ const AI_PROVIDER_DEFAULT_MODEL = {
   gemini: 'gemini-2.5-flash',
   groq: 'llama-3.3-70b-versatile',
   openrouter: 'openrouter/free',
-  anthropic: 'claude-haiku-4-5-20251001',
+  anthropic: 'claude-haiku-5-5',
 };
 const AI_PROVIDER_NOME = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', anthropic: 'Anthropic' };
 
@@ -265,7 +354,7 @@ const AI_PROVIDER_MODELLI = {
   gemini: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'],
   groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'qwen/qwen3-32b'],
   openrouter: ['openrouter/free'],
-  anthropic: ['claude-haiku-4-5-20251001', 'claude-sonnet-5', 'claude-opus-5-5'],
+  anthropic: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-4-5-20251001'],
 };
 
 const AI_PROVIDER_NOTA = {
@@ -367,6 +456,9 @@ async function aiConfigSave() {
   const customInstructions = document.getElementById('ai-config-instructions').value.trim();
   const apiKey = document.getElementById('ai-config-apikey').value;
   if (!model) { aiConfigMsg('Il modello non può essere vuoto.', null); return; }
+  const nModelli = aiConfigModelli().length;
+  if (nModelli > 1 && provider !== 'openrouter') { aiConfigMsg('I modelli di riserva (separati da virgola) funzionano solo con OpenRouter: con ' + AI_PROVIDER_NOME[provider] + ' indica un solo modello.', null); return; }
+  if (nModelli > 1 + AI_OR_MAX_RISERVE) { aiConfigMsg('Al massimo ' + AI_OR_MAX_RISERVE + ' modelli di riserva oltre al principale.', null); return; }
   if (enabled && !apiKey.trim() && !(_aiCfg.providers_with_key || []).includes(provider)) {
     const ok = await showConfirmAsync('Non c\'è una chiave per ' + AI_PROVIDER_NOME[provider] + ': l\'assistente resterà attivo ma non potrà rispondere finché non la inserisci. Salvare comunque?', 'Salva comunque');
     if (!ok) return;
@@ -379,7 +471,7 @@ async function aiConfigSave() {
     document.getElementById('ai-config-apikey').value = '';
     await aiConfigPopulate();
     if (typeof _apc !== 'undefined') _apc.stato = null; // la chat dell'Auto-pianifica rilegge lo stato
-    aiConfigMsg(null, '✓ Configurazione salvata: ' + AI_PROVIDER_NOME[provider] + ' · ' + model);
+    aiConfigMsg(null, '✓ Configurazione salvata: ' + AI_PROVIDER_NOME[provider] + ' · ' + model.split(',').map(s => s.trim()).filter(Boolean).join(' → '));
   } catch (e) {
     aiConfigMsg('Errore salvataggio: ' + e.message, null);
   } finally {
@@ -448,27 +540,85 @@ function _aiOrPrezzo(m) {
   return perM(m.pin) + ' / ' + perM(m.pout) + ' $';
 }
 
+/* Campo Modello = "principale, riserva, riserva" (v18.333.0). Le riserve valgono solo su
+   OpenRouter: la Edge Function le manda come `models`, provate in ordine quando il
+   modello prima è saturo, giù o in errore. Al massimo AI_OR_MAX_RISERVE (il limite di
+   OpenRouter sull'elenco non è documentato con certezza; 3 modelli in tutto). */
+const AI_OR_MAX_RISERVE = 2;
+
+function aiConfigModelli() {
+  const el = document.getElementById('ai-config-model');
+  return [...new Set((el ? el.value : '').split(',').map(s => s.trim()).filter(Boolean))];
+}
+function aiConfigModelliScrivi(lista) {
+  document.getElementById('ai-config-model').value = lista.join(', ');
+  aiConfigOrRender();
+}
+
 function aiConfigOrRender() {
   const lista = document.getElementById('ai-config-or-lista');
   if (!lista || !_aiOrModelli) return;
   const q = (document.getElementById('ai-config-or-cerca').value || '').trim().toLowerCase();
   const pagamento = document.getElementById('ai-config-or-pagamento').checked;
-  const attuale = document.getElementById('ai-config-model').value.trim();
-  const voci = _aiOrModelli.filter(m => (pagamento || m.gratis) && (!q || m.id.toLowerCase().includes(q) || m.nome.toLowerCase().includes(q)));
+  const modelli = aiConfigModelli();
+  const principale = modelli[0] || '';
+  const riserve = modelli.slice(1);
+  const piene = riserve.length >= AI_OR_MAX_RISERVE;
+  aiConfigOrRenderOrdine(principale, riserve);
+  // principale e riserve restano visibili anche se la ricerca o il filtro gratis li escluderebbero
+  const voci = _aiOrModelli.filter(m => modelli.includes(m.id) ||
+    ((pagamento || m.gratis) && (!q || m.id.toLowerCase().includes(q) || m.nome.toLowerCase().includes(q))));
   if (!voci.length) { lista.innerHTML = '<div class="aic-or-vuoto">Nessun modello' + (pagamento ? '' : ' gratuito') + ' con strumenti corrisponde alla ricerca.</div>'; return; }
-  lista.innerHTML = voci.slice(0, 150).map(m =>
-    '<button type="button" class="aic-or-item' + (m.id === attuale ? ' sel' : '') + '" data-model="' + esc(m.id) + '" onclick="aiConfigOrScegli(this)" title="' + esc(m.id) + '">' +
-      '<span class="n"><b>' + esc(m.id === 'openrouter/free' ? 'Scelta automatica fra i gratuiti' : m.nome) + '</b><small>' + esc(m.id) + (m.ctx ? ' · ' + Math.round(m.ctx / 1000) + 'k token' : '') + '</small></span>' +
-      '<span class="aic-tag ' + (m.gratis ? 'free' : 'paid') + '" title="' + (m.gratis ? 'Nessun costo per token' : 'Costo per milione di token: ingresso / uscita') + '">' + esc(_aiOrPrezzo(m)) + '</span>' +
-    '</button>').join('') +
+  lista.innerHTML = voci.slice(0, 150).map(m => {
+    const isPrinc = m.id === principale;
+    const nRis = riserve.indexOf(m.id);
+    const coda = isPrinc
+      ? '<span class="aic-or-princ" title="Modello usato per primo">★ principale</span>'
+      : '<label class="aic-or-ris-cb" title="' + (nRis >= 0 ? 'Riserva n. ' + (nRis + 1) + ': togli la spunta per toglierla' : (piene ? 'Al massimo ' + AI_OR_MAX_RISERVE + ' riserve' : 'Usalo se il principale (o la riserva prima) è saturo o in errore')) + '">' +
+          '<input type="checkbox" data-model="' + esc(m.id) + '" onchange="aiConfigOrRiserva(this)"' + (nRis >= 0 ? ' checked' : '') + (nRis < 0 && (piene || !principale) ? ' disabled' : '') + '>' +
+          '<span>' + (nRis >= 0 ? 'riserva ' + (nRis + 1) : 'riserva') + '</span></label>';
+    return '<div class="aic-or-item' + (isPrinc ? ' sel' : nRis >= 0 ? ' ris' : '') + '" title="' + esc(m.id) + '">' +
+      '<button type="button" class="aic-or-scegli" data-model="' + esc(m.id) + '" onclick="aiConfigOrScegli(this)">' +
+        '<span class="n"><b>' + esc(m.id === 'openrouter/free' ? 'Scelta automatica fra i gratuiti' : m.nome) + '</b><small>' + esc(m.id) + (m.ctx ? ' · ' + Math.round(m.ctx / 1000) + 'k token' : '') + '</small></span>' +
+        '<span class="aic-tag ' + (m.gratis ? 'free' : 'paid') + '" title="' + (m.gratis ? 'Nessun costo per token' : 'Costo per milione di token: ingresso / uscita') + '">' + esc(_aiOrPrezzo(m)) + '</span>' +
+      '</button>' + coda +
+    '</div>';
+  }).join('') +
     (voci.length > 150 ? '<div class="aic-or-vuoto">… e altri ' + (voci.length - 150) + ': restringi la ricerca</div>' : '');
 }
 
+/* Riepilogo sotto l'elenco: ordine in cui OpenRouter prova i modelli, con gli avvisi */
+function aiConfigOrRenderOrdine(principale, riserve) {
+  const el = document.getElementById('ai-config-or-ordine');
+  if (!el) return;
+  if (!principale) { el.innerHTML = ''; return; }
+  const info = id => (_aiOrModelli || []).find(m => m.id === id);
+  const avvisi = [];
+  const pIsFree = !info(principale) || info(principale).gratis;
+  if (pIsFree && riserve.some(id => info(id) && !info(id).gratis)) avvisi.push('una riserva è a pagamento: se OpenRouter ci passa, la risposta si paga (e senza crediti fallisce)');
+  if (riserve.length && /^openrouter\//.test(principale)) avvisi.push('il principale sceglie già a caso fra i gratuiti: meglio un modello preciso come principale');
+  if (riserve.includes('openrouter/free')) avvisi.push('openrouter/free come riserva va bene come ultima spiaggia, ma può finire su un modello piccolo');
+  el.innerHTML = '<b>Ordine:</b> ' + [principale].concat(riserve).map((id, i) => (i ? '→ ' : '') + esc(id)).join(' ') +
+    (riserve.length ? '' : ' <span style="color:#94a3b8;">(nessuna riserva)</span>') +
+    avvisi.map(a => '<div class="warn">⚠ ' + esc(a) + '</div>').join('');
+}
+
+/* Clic su un modello: diventa il principale; le riserve restano (tolto lui, se c'era) */
 function aiConfigOrScegli(el) {
   const id = el && el.dataset.model;
   if (!id) return;
-  document.getElementById('ai-config-model').value = id;
-  aiConfigOrRender();
+  const riserve = aiConfigModelli().slice(1).filter(m => m !== id);
+  aiConfigModelliScrivi([id].concat(riserve).slice(0, 1 + AI_OR_MAX_RISERVE));
+}
+
+/* Casella «riserva»: aggiunge in coda (ordine = ordine delle spunte) o toglie */
+function aiConfigOrRiserva(cb) {
+  const id = cb && cb.dataset.model;
+  const modelli = aiConfigModelli();
+  if (!id || !modelli.length) return;
+  let riserve = modelli.slice(1).filter(m => m !== id);
+  if (cb.checked && riserve.length < AI_OR_MAX_RISERVE) riserve.push(id);
+  aiConfigModelliScrivi([modelli[0]].concat(riserve));
 }
 
 /* ----- Modal admin "Storico Assistente AI" ----- */

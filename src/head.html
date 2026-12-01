@@ -2203,9 +2203,16 @@
   .aic-or-bar label { font-size: 11px; color: #475569; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .aic-or-bar button { border: 1px solid #dde3ea; border-radius: 6px; background: #fff; width: 28px; height: 28px; color: #475569; }
   .aic-or-lista { max-height: 210px; overflow-y: auto; margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
-  .aic-or-item { display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; padding: 5px 7px; border-radius: 6px; border: 1px solid transparent; background: none; }
+  .aic-or-item { display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; padding: 5px 7px; border-radius: 6px; border: 1px solid transparent; background: none; box-sizing: border-box; }
   .aic-or-item:hover { background: #f0fdfa; border-color: #99f6e4; }
   .aic-or-item.sel { background: #f0fdfa; border-color: var(--accent); }
+  .aic-or-item.ris { background: #fffbeb; border-color: #fcd34d; }
+  .aic-or-scegli { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+  .aic-or-ris-cb { flex: none; display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: #475569; white-space: nowrap; cursor: pointer; }
+  .aic-or-ris-cb input:disabled + span { color: #cbd5e1; }
+  .aic-or-princ { flex: none; font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .aic-or-ordine { margin-top: 6px; font-size: 11px; color: #334155; line-height: 1.5; }
+  .aic-or-ordine .warn { color: #b45309; }
   .aic-or-item .n { flex: 1; min-width: 0; }
   .aic-or-item .n b { display: block; font-size: 12px; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .aic-or-item .n small { display: block; font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2711,7 +2718,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.332.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.333.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4314,7 +4321,7 @@
 
     <div style="margin-bottom:12px;">
       <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Modello</label>
-      <input id="ai-config-model" type="text" list="ai-config-model-list" placeholder="es. gemini-2.5-flash" autocomplete="off" oninput="aiConfigOrRender()" style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
+      <input id="ai-config-model" type="text" list="ai-config-model-list" placeholder="es. gemini-2.5-flash" autocomplete="off" oninput="aiConfigOrRender()" title="Con OpenRouter: principale, poi le riserve separate da virgola" style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
       <datalist id="ai-config-model-list"></datalist>
       <div id="ai-config-or" class="aic-or" style="display:none;">
         <div class="aic-or-bar">
@@ -4323,7 +4330,8 @@
           <button type="button" onclick="aiConfigOrCarica(true)" title="Ricarica l'elenco da OpenRouter">↻</button>
         </div>
         <div id="ai-config-or-lista" class="aic-or-lista"></div>
-        <div class="aic-note">Sono elencati solo i modelli che supportano gli strumenti (servono all'assistente). Il catalogo gratuito cambia spesso: <b>openrouter/free</b> sceglie da solo un modello gratuito adatto.</div>
+        <div id="ai-config-or-ordine" class="aic-or-ordine"></div>
+        <div class="aic-note">Sono elencati solo i modelli che supportano gli strumenti (servono all'assistente). Clic su un modello = <b>principale</b>; con <b>riserva</b> (al massimo 2) OpenRouter passa al modello successivo, nell'ordine in cui li spunti, quando quello prima è saturo, non risponde o va in errore. Per restare gratis usa solo modelli gratuiti anche come riserve. Il catalogo gratuito cambia spesso: <b>openrouter/free</b> sceglie a caso fra i gratuiti, anche fra quelli piccoli.</div>
       </div>
     </div>
 
