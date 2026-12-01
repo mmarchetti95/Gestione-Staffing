@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.331.0
+- **Pianifica spostamenti non è più un tab: si apre dalla Mappa.** Il tab «🧭 Pianifica spostamenti» della Pianificazione Settimanale è stato tolto; lo stesso strumento (tappe, strategie di ordinamento, export Excel/PDF) si apre ora in una finestra sopra la Mappa con il pulsante «🧭 Pianifica spostamenti» del pannello «Distanze in auto» (Ctrl+clic su almeno due pin o punti), già compilato con la catena. Esc o clic fuori chiudono. Tappe e ultimo percorso restano salvati nel browser come prima. In «🧩 Funzioni» la voce è ora fra le Schermate e nasconde il pulsante della Mappa. Nessuna modifica a Supabase.
+
 ## v18.330.0
 - **Genera mail: i dipendenti dei fornitori ora finiscono in copia.** «✉️ Apri Outlook (destinatari)» cercava le email solo nel pool operatori interno, quindi chi è in Griglia come dipendente di un fornitore veniva scartato come «nome non corrispondente a un operatore attivo». Ora l'email viene presa dall'anagrafica Fornitori; se il dipendente non ce l'ha, compare nell'avviso «senza email» con il nome del fornitore. Nessuna modifica a Supabase.
 

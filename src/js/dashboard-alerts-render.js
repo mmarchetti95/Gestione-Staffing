@@ -169,10 +169,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (gHistoric) gHistoric.addEventListener('change', e => { _ganttCfg.historic = e.target.checked; renderGantt(); });
   if (gSort) gSort.addEventListener('change', e => { _ganttCfg.sort = e.target.value; renderGantt(); });
 
-  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-mappa, #pw-tab-spostamenti, #pw-tab-controllo, #pw-tab-doppia';
-  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-spostamenti):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
+  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-mappa, #pw-tab-controllo, #pw-tab-doppia';
+  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-spostamenti):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
+      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       state.activeTab = b.dataset.tab;
       renderCommesse();
@@ -239,7 +239,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('pw-tab-griglia').onclick = () => pwSwitchTab('griglia');
   document.getElementById('pw-tab-ferie').onclick   = () => pwSwitchTab('ferie');
   document.getElementById('pw-tab-mappa').onclick   = () => pwSwitchTab('mappa');
-  document.getElementById('pw-tab-spostamenti').onclick = () => pwSwitchTab('spostamenti');
   document.getElementById('pw-tab-ricerca-squadre').onclick = () => pwSwitchTab('ricerca-squadre');
   document.getElementById('pw-tab-autoplan').onclick = () => pwSwitchTab('autoplan');
   const _spostCalc  = document.getElementById('pw-spost-calcola');

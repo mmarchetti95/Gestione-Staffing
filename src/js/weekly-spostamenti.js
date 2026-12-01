@@ -609,7 +609,30 @@ async function pwSpostClear() {
   pwSpostDrawMap();
 }
 
-/* ---------- entry point del tab ---------- */
+/* ---------- modal (dal v18.331.0 non è più un tab) ----------
+   Si apre solo dal pannello «Distanze in auto» della Mappa (mlPerApriSpostamenti), che
+   prima copia la catena in _pwSpost. Esc o clic fuori chiudono. */
+function _pwSpostEsc(ev) {
+  if (ev.key !== 'Escape') return;
+  // Una conferma/avviso aperto sopra (Pulisci) si chiude per conto suo.
+  if (document.querySelector('#modal-root .modal-backdrop')) return;
+  pwSpostChiudi();
+}
+
+function pwSpostApri() {
+  const m = document.getElementById('pw-spost-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  document.addEventListener('keydown', _pwSpostEsc);
+  pwSpostRender();
+}
+
+function pwSpostChiudi() {
+  const m = document.getElementById('pw-spost-modal');
+  if (m) m.style.display = 'none';
+  document.removeEventListener('keydown', _pwSpostEsc);
+}
+
 function pwSpostRender() {
   _pwSpostLoad();
   const pEl = document.getElementById('pw-spost-partenza');

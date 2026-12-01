@@ -11,8 +11,8 @@
      (_pwSpostOsrmTable/_pwSpostOsrmRoute in weekly-spostamenti.js): la matrice si rilegge
      solo quando entra un comune nuovo, riordinare o togliere non fa chiamate per i km.
    - Coordinate da mlGeo() (rubrica condivisa, sentinella «non trovato» esclusa).
-   - Solo memoria della sessione: non scrive nulla, né Supabase né Jira. «↗ Pianifica
-     spostamenti» copia la catena in quel tab (localStorage pw_spost_v1, come lì). */
+   - Solo memoria della sessione: non scrive nulla, né Supabase né Jira. «🧭 Pianifica
+     spostamenti» copia la catena nel suo modal (localStorage pw_spost_v1, come lì). */
 
 const ML_PER_MAX = 40;            // stesso limite di Pianifica spostamenti (demo OSRM)
 const ML_PER_RITARDO_MS = 350;    // Ctrl+clic in rapida successione = una sola chiamata OSRM
@@ -248,7 +248,8 @@ function mlPerOttimizza() {
   mlPerAggiorna();
 }
 
-/* Copia la catena in «Pianifica spostamenti» (ordine attuale, «Ordine inserito») e ci va. */
+/* Copia la catena in «Pianifica spostamenti» (ordine attuale, «Ordine inserito») e ne apre
+   il modal sopra la Mappa (dal v18.331.0 non è più un tab della Pianificazione). */
 function mlPerApriSpostamenti() {
   const t = _mlPer.tappe;
   if (t.length < 2) return;
@@ -277,8 +278,8 @@ function mlPerApriSpostamenti() {
   if (pEl) pEl.value = t[0].nome;
   if (tEl) tEl.value = t.slice(1).map(p => p.nome).join('\n');
   if (sEl) sEl.value = 'inserito';
-  _pwActiveTab = 'spostamenti';
-  switchScreen('weekly');
+  _pwSpostStatus('');
+  pwSpostApri();
 }
 
 /* ---------- pannello ---------- */
@@ -368,11 +369,12 @@ function _mlPerRender() {
   if (t.length === 1) {
     html += '<div class="ml-per-hint">Ctrl+clic su un altro comune o su un punto della mappa per vedere la distanza.</div>';
   } else {
-    const puoSpost = typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:spostamenti');
+    // Nascondibile da «🧩 Funzioni» (chiave storica del vecchio tab, anche nel CSS generato).
+    const puoSpost = typeof sbFnPaginaVisibile !== 'function' || sbFnPaginaVisibile('weekly:spostamenti');
     html += '<div class="ml-per-opz">' +
       '<label title="Aggiunge il ritorno dall\'ultimo comune al primo"><input type="checkbox" data-ml-per="chiuso"' + (_mlPer.chiuso ? ' checked' : '') + '> Ritorno al primo</label>' +
       (t.length >= 3 ? '<button data-ml-per="ottimizza" title="Riordina i comuni per fare meno km, tenendo fermo il primo">⚡ Ordine più breve</button>' : '') +
-      (puoSpost ? '<button data-ml-per="apri" title="Copia la catena nel tab «Pianifica spostamenti» (export Excel/PDF, strategie di ordinamento)">↗ Pianifica spostamenti</button>' : '') +
+      (puoSpost ? '<button data-ml-per="apri" data-help-key="ml-per-apri" title="Apre «Pianifica spostamenti» con questa catena (export Excel/PDF, strategie di ordinamento)">🧭 Pianifica spostamenti</button>' : '') +
       '</div>' +
       '<div class="ml-per-hint">Ctrl+clic su un pin o su un punto qualsiasi della mappa per aggiungerlo, di nuovo per toglierlo. Km e tempi di guida su strada (OSRM), indicativi.</div>';
   }

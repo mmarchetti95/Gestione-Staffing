@@ -12,11 +12,13 @@ const SB_FN_TABLE = 'app_funzioni_nascoste';
 const SB_FN_FUNZIONI = [
   { gruppo: 'Schermate', chiave: 'dashboard', label: '📊 Dashboard', sel: '#nav-dashboard' },
   { gruppo: 'Schermate', chiave: 'mappa', label: '🗺 Mappa (vista live)', sel: '#nav-mappa' },
+  // Chiave del vecchio tab (righe già salvate restano valide): dal v18.331.0 è il modal
+  // aperto da «Distanze in auto» della Mappa.
+  { gruppo: 'Schermate', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti (dalla Mappa, «Distanze in auto»)', sel: '[data-help-key="ml-per-apri"], #pw-spost-modal' },
   { gruppo: 'Schermate', chiave: 'programmazione', label: '📋 Programmazione (board tipo Monday)', sel: '#nav-programmazione' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:mappa', label: '🗺 Mappa squadre', sel: '#pw-tab-mappa' },
-  { gruppo: 'Pianificazione settimanale', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti', sel: '#pw-tab-spostamenti' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ricerca-squadre', label: '🔍 Ricerca Squadre', sel: '#pw-tab-ricerca-squadre' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:controllo', label: '📊 Controllo produzione', sel: '#pw-tab-controllo' },

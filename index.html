@@ -315,7 +315,6 @@
   #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
   #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
   #pw-tab-mappa            { --pwt-bg: #edf3ee; --pwt-bg-hover: #dbe8de; --pwt-ink: #3f6b4a; }
-  #pw-tab-spostamenti      { --pwt-bg: #f4eeea; --pwt-bg-hover: #e9ddd5; --pwt-ink: #7a5444; }
   #pw-tab-ricerca-squadre  { --pwt-bg: #eff0f6; --pwt-bg-hover: #dfe0ed; --pwt-ink: #4b5180; }
   #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
   #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
@@ -2667,7 +2666,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.330.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.331.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -2868,6 +2867,85 @@
      (src/js/produzione-worklog-transizioni.js). z-index sotto .modal-backdrop: le conferme compaiono sopra. -->
 <div id="cptw-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99990;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) cpTwChiudi()">
   <div id="cptw-root" style="background:#fff;border-radius:var(--radius-lg);width:980px;max-width:96vw;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);"></div>
+</div>
+
+<!-- Pianifica spostamenti (src/js/weekly-spostamenti.js), dal v18.331.0 modal aperto dal
+     pannello «Distanze in auto» della Mappa (mlPerApriSpostamenti → pwSpostApri). z-index sotto
+     .modal-backdrop (100050): la conferma di «Pulisci» deve comparire sopra. -->
+<div id="pw-spost-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99970;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) pwSpostChiudi()">
+  <div style="background:#f8fafc;border-radius:var(--radius-lg);width:1280px;max-width:96vw;max-height:92vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;">
+    <div style="background:white;padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🧭 Pianifica spostamenti</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">Ordine di visita, km e tempi su strada, export Excel/PDF. Non legge né modifica la Griglia; resta salvato solo in questo browser.</div>
+      </div>
+      <button id="pw-spost-chiudi" onclick="pwSpostChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
+    </div>
+    <div style="padding:16px 20px;overflow:auto;">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
+
+      <!-- Pannello tappe -->
+      <div class="lg:col-span-1 bg-white border border-slate-200 rounded-lg p-3 shadow-sm no-print">
+        <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">🧭 Tappe</div>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Comune di partenza <span class="font-normal text-slate-400">(facoltativo)</span></label>
+        <input id="pw-spost-partenza" type="text" placeholder="Es. Empoli — se vuoto parte dalla 1ª riga"
+          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tappe (una per riga, anche una sola) <span class="font-normal text-slate-400">— per i nomi ambigui aggiungi la provincia: Ivrea (TO)</span></label>
+        <textarea id="pw-spost-tappe" rows="10" placeholder="Firenze&#10;Prato&#10;Pistoia&#10;Lucca"
+          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400 font-mono"></textarea>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Ordinamento</label>
+        <select id="pw-spost-strategia"
+          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
+          <option value="lontano">Più lontano → rientro</option>
+          <option value="vicino">Più vicino → allontanamento</option>
+          <option value="ottimale">Percorso più breve in assoluto</option>
+          <option value="inserito">Nell'ordine inserito (come Maps)</option>
+        </select>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 mb-3">
+          <input type="checkbox" id="pw-spost-chiuso" class="rounded border-slate-300">
+          Giro chiuso (ritorno alla partenza)
+        </label>
+
+        <button id="pw-spost-calcola"
+          class="w-full px-3 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700 mb-2">
+          🧭 Calcola percorso
+        </button>
+        <button id="pw-spost-clear"
+          class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-slate-50">
+          🧹 Pulisci
+        </button>
+
+        <div id="pw-spost-status" class="text-xs text-slate-500 mt-2"></div>
+        <div class="text-xs text-slate-400 mt-3 leading-snug">
+          Distanze e tempi reali su strada (OSRM). Per un percorso rapido A → B
+          basta scrivere i due comuni (partenza + una tappa, o due righe).
+          Le tappe non trovate vengono escluse e segnalate sotto la tabella.
+        </div>
+      </div>
+
+      <!-- Mappa + itinerario -->
+      <div class="lg:col-span-3">
+        <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 mb-3 flex items-center justify-between gap-2 flex-wrap">
+          <div id="pw-spost-totali" class="flex items-center gap-2 flex-wrap text-xs"></div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="pwSpostExportXlsx()"
+              class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
+            <button onclick="pwSpostExportPdf()"
+              class="px-3 py-1.5 text-sm font-medium bg-rose-600 text-white rounded-lg hover:bg-rose-700">📄 PDF</button>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm mb-3">
+          <div id="pw-spost-map" style="height:420px;width:100%;"></div>
+        </div>
+        <div id="pw-spost-result"></div>
+      </div>
+    </div>
+    </div>
+  </div>
 </div>
 
 <!-- Lavagna Note/Variazioni della Griglia (src/js/weekly-note-variazioni.js). z-index sotto
@@ -3472,7 +3550,6 @@
     <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
     <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
     <button id="pw-tab-mappa" class="tab-btn text-sm py-3">🗺 Mappa squadre</button>
-    <button id="pw-tab-spostamenti" class="tab-btn text-sm py-3">🧭 Pianifica spostamenti</button>
     <button id="pw-tab-ricerca-squadre" class="tab-btn text-sm py-3">🔍 Ricerca Squadre</button>
     <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
@@ -3791,71 +3868,8 @@
     </div>
   </div>
 
-  <!-- Vista Pianifica Spostamenti -->
-  <div id="pw-view-spostamenti" class="hidden">
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
-
-      <!-- Pannello tappe -->
-      <div class="lg:col-span-1 bg-white border border-slate-200 rounded-lg p-3 shadow-sm no-print">
-        <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">🧭 Tappe</div>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Comune di partenza <span class="font-normal text-slate-400">(facoltativo)</span></label>
-        <input id="pw-spost-partenza" type="text" placeholder="Es. Empoli — se vuoto parte dalla 1ª riga"
-          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Tappe (una per riga, anche una sola) <span class="font-normal text-slate-400">— per i nomi ambigui aggiungi la provincia: Ivrea (TO)</span></label>
-        <textarea id="pw-spost-tappe" rows="10" placeholder="Firenze&#10;Prato&#10;Pistoia&#10;Lucca"
-          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400 font-mono"></textarea>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Ordinamento</label>
-        <select id="pw-spost-strategia"
-          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
-          <option value="lontano">Più lontano → rientro</option>
-          <option value="vicino">Più vicino → allontanamento</option>
-          <option value="ottimale">Percorso più breve in assoluto</option>
-          <option value="inserito">Nell'ordine inserito (come Maps)</option>
-        </select>
-
-        <label class="flex items-center gap-2 text-xs text-slate-600 mb-3">
-          <input type="checkbox" id="pw-spost-chiuso" class="rounded border-slate-300">
-          Giro chiuso (ritorno alla partenza)
-        </label>
-
-        <button id="pw-spost-calcola"
-          class="w-full px-3 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700 mb-2">
-          🧭 Calcola percorso
-        </button>
-        <button id="pw-spost-clear"
-          class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-slate-50">
-          🧹 Pulisci
-        </button>
-
-        <div id="pw-spost-status" class="text-xs text-slate-500 mt-2"></div>
-        <div class="text-xs text-slate-400 mt-3 leading-snug">
-          Distanze e tempi reali su strada (OSRM). Per un percorso rapido A → B
-          basta scrivere i due comuni (partenza + una tappa, o due righe).
-          Le tappe non trovate vengono escluse e segnalate sotto la tabella.
-        </div>
-      </div>
-
-      <!-- Mappa + itinerario -->
-      <div class="lg:col-span-3">
-        <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 mb-3 flex items-center justify-between gap-2 flex-wrap">
-          <div id="pw-spost-totali" class="flex items-center gap-2 flex-wrap text-xs"></div>
-          <div class="flex items-center gap-2 no-print">
-            <button onclick="pwSpostExportXlsx()"
-              class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
-            <button onclick="pwSpostExportPdf()"
-              class="px-3 py-1.5 text-sm font-medium bg-rose-600 text-white rounded-lg hover:bg-rose-700">📄 PDF</button>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm mb-3">
-          <div id="pw-spost-map" style="height:420px;width:100%;"></div>
-        </div>
-        <div id="pw-spost-result"></div>
-      </div>
-    </div>
-  </div>
+  <!-- Pianifica spostamenti: dal v18.331.0 non è più un tab ma il modal #pw-spost-modal
+       (insieme agli altri modal statici), aperto dal pannello «Distanze in auto» della Mappa. -->
 
   <!-- Vista Auto-pianifica (contenuto generato da weekly-autoplan.js) -->
   <div id="pw-view-autoplan" class="hidden">
@@ -4592,7 +4606,9 @@ function sbGuardWrite() {
 }
 
 // Chiavi pagina della Pianificazione Settimanale, stesso ordine/id dei tab in src/head.html
-const PW_TAB_KEYS = ['griglia', 'ferie', 'mappa', 'spostamenti', 'ricerca-squadre', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
+// («spostamenti» tolto dal v18.331.0: Pianifica spostamenti è un modal aperto dalla Mappa,
+// la sua chiave resta solo in «🧩 Funzioni».)
+const PW_TAB_KEYS = ['griglia', 'ferie', 'mappa', 'ricerca-squadre', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
 const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni'];
 
@@ -5717,11 +5733,13 @@ const SB_FN_TABLE = 'app_funzioni_nascoste';
 const SB_FN_FUNZIONI = [
   { gruppo: 'Schermate', chiave: 'dashboard', label: '📊 Dashboard', sel: '#nav-dashboard' },
   { gruppo: 'Schermate', chiave: 'mappa', label: '🗺 Mappa (vista live)', sel: '#nav-mappa' },
+  // Chiave del vecchio tab (righe già salvate restano valide): dal v18.331.0 è il modal
+  // aperto da «Distanze in auto» della Mappa.
+  { gruppo: 'Schermate', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti (dalla Mappa, «Distanze in auto»)', sel: '[data-help-key="ml-per-apri"], #pw-spost-modal' },
   { gruppo: 'Schermate', chiave: 'programmazione', label: '📋 Programmazione (board tipo Monday)', sel: '#nav-programmazione' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:mappa', label: '🗺 Mappa squadre', sel: '#pw-tab-mappa' },
-  { gruppo: 'Pianificazione settimanale', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti', sel: '#pw-tab-spostamenti' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ricerca-squadre', label: '🔍 Ricerca Squadre', sel: '#pw-tab-ricerca-squadre' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:controllo', label: '📊 Controllo produzione', sel: '#pw-tab-controllo' },
@@ -14822,10 +14840,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (gHistoric) gHistoric.addEventListener('change', e => { _ganttCfg.historic = e.target.checked; renderGantt(); });
   if (gSort) gSort.addEventListener('change', e => { _ganttCfg.sort = e.target.value; renderGantt(); });
 
-  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-mappa, #pw-tab-spostamenti, #pw-tab-controllo, #pw-tab-doppia';
-  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-spostamenti):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
+  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-mappa, #pw-tab-controllo, #pw-tab-doppia';
+  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-spostamenti):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
+      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       state.activeTab = b.dataset.tab;
       renderCommesse();
@@ -14892,7 +14910,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('pw-tab-griglia').onclick = () => pwSwitchTab('griglia');
   document.getElementById('pw-tab-ferie').onclick   = () => pwSwitchTab('ferie');
   document.getElementById('pw-tab-mappa').onclick   = () => pwSwitchTab('mappa');
-  document.getElementById('pw-tab-spostamenti').onclick = () => pwSwitchTab('spostamenti');
   document.getElementById('pw-tab-ricerca-squadre').onclick = () => pwSwitchTab('ricerca-squadre');
   document.getElementById('pw-tab-autoplan').onclick = () => pwSwitchTab('autoplan');
   const _spostCalc  = document.getElementById('pw-spost-calcola');
@@ -22062,10 +22079,13 @@ function switchScreen(screen) {
 let _pwActiveTab = (function(){ try { return localStorage.getItem('pw_last_tab') || 'griglia'; } catch(_) { return 'griglia'; } })();
 // Ricorda la posizione di scroll di ciascun tab (Griglia/Ferie/Mappa = scroll pagina,
 // Controllo Produzione = scroll interno alla tabella) finché non si fa il refresh.
-let _pwScrollY = { griglia: 0, ferie: 0, mappa: 0, spostamenti: 0, ricerca_squadre: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
+let _pwScrollY = { griglia: 0, ferie: 0, mappa: 0, ricerca_squadre: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
 function pwSwitchTab(tab) {
+  // «Pianifica spostamenti» non è più un tab dal v18.331.0 (modal aperto dalla Mappa):
+  // un pw_last_tab rimasto salvato riporta alla Griglia.
+  if (tab === 'spostamenti') tab = 'griglia';
   if (!sbCanSeePage('weekly:' + tab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed && allowed !== tab) { pwSwitchTab(allowed); }
@@ -22104,7 +22124,6 @@ function pwSwitchTab(tab) {
   const tg = document.getElementById('pw-tab-griglia');
   const tf = document.getElementById('pw-tab-ferie');
   const tm = document.getElementById('pw-tab-mappa');
-  const ts = document.getElementById('pw-tab-spostamenti');
   const trs = document.getElementById('pw-tab-ricerca-squadre');
   const tap = document.getElementById('pw-tab-autoplan');
   const tc = document.getElementById('pw-tab-controllo');
@@ -22115,7 +22134,6 @@ function pwSwitchTab(tab) {
   const vg = document.getElementById('pw-view-griglia');
   const vf = document.getElementById('pw-view-ferie');
   const vm = document.getElementById('pw-view-mappa');
-  const vs = document.getElementById('pw-view-spostamenti');
   const vrs = document.getElementById('pw-view-ricerca-squadre');
   const vap = document.getElementById('pw-view-autoplan');
   const vc = document.getElementById('pw-view-controllo');
@@ -22124,8 +22142,8 @@ function pwSwitchTab(tab) {
   const vav = document.getElementById('pw-view-avanzamento');
   const vpr = document.getElementById('pw-view-prestazioni');
 
-  [tg, tf, tm, ts, trs, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
-  [vg, vf, vm, vs, vrs, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  [tg, tf, tm, trs, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
+  [vg, vf, vm, vrs, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
 
   if (tab === 'mappa') {
     tm.classList.add('active');
@@ -22157,11 +22175,6 @@ function pwSwitchTab(tab) {
     vap.classList.remove('hidden');
     apInit();
     window.scrollTo(0, _pwScrollY.autoplan || 0);
-  } else if (tab === 'spostamenti') {
-    ts.classList.add('active');
-    vs.classList.remove('hidden');
-    pwSpostRender();
-    window.scrollTo(0, _pwScrollY.spostamenti || 0);
   } else if (tab === 'ferie') {
     tf.classList.add('active');
     vf.classList.remove('hidden');
@@ -35919,7 +35932,30 @@ async function pwSpostClear() {
   pwSpostDrawMap();
 }
 
-/* ---------- entry point del tab ---------- */
+/* ---------- modal (dal v18.331.0 non è più un tab) ----------
+   Si apre solo dal pannello «Distanze in auto» della Mappa (mlPerApriSpostamenti), che
+   prima copia la catena in _pwSpost. Esc o clic fuori chiudono. */
+function _pwSpostEsc(ev) {
+  if (ev.key !== 'Escape') return;
+  // Una conferma/avviso aperto sopra (Pulisci) si chiude per conto suo.
+  if (document.querySelector('#modal-root .modal-backdrop')) return;
+  pwSpostChiudi();
+}
+
+function pwSpostApri() {
+  const m = document.getElementById('pw-spost-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  document.addEventListener('keydown', _pwSpostEsc);
+  pwSpostRender();
+}
+
+function pwSpostChiudi() {
+  const m = document.getElementById('pw-spost-modal');
+  if (m) m.style.display = 'none';
+  document.removeEventListener('keydown', _pwSpostEsc);
+}
+
 function pwSpostRender() {
   _pwSpostLoad();
   const pEl = document.getElementById('pw-spost-partenza');
@@ -46295,8 +46331,8 @@ HELP_TEXTS['#pw-tab-griglia'] = 'Mostra la Griglia della settimana selezionata: 
 HELP_TEXTS['#pw-tab-ferie'] = 'Mostra il prospetto Ferie / Permessi della settimana selezionata. Per ogni operatore e giorno si segna Ferie o Non disponibile; sotto c\'è il riepilogo degli operatori disponibili per giorno.\n\nLe assenze sono condivise con i colleghi e vengono usate anche dalla Doppia Week. Per modificarle serve il ruolo admin o responsabile.';
 // 🗺 Mappa squadre
 HELP_TEXTS['#pw-tab-mappa'] = 'Mostra la settimana selezionata su due mappe. Nella prima ci sono i cantieri pianificati: per giorno o per tutta la settimana, filtrabili per regione, evidenziando operatori o strumenti. Nella seconda ci sono le residenze degli operatori.\n\nÈ una vista di consultazione. Le posizioni dei cantieri vengono cercate in automatico dal nome. Se correggi a mano una posizione (✏️), la correzione vale per tutti i colleghi e per tutte le settimane in cui compare quel cantiere.';
-// 🧭 Pianifica spostamenti
-HELP_TEXTS['#pw-tab-spostamenti'] = 'Apre il pianificatore di percorsi. Inserisci un comune di partenza e un elenco di tappe, e calcola l\'ordine di visita con distanze e tempi reali su strada.\n\nÈ uno strumento indipendente dalla Griglia: non legge e non modifica la pianificazione. Le tappe e l\'ultimo percorso restano salvati solo in questo browser.';
+// 🧭 Pianifica spostamenti (dal v18.331.0 modal aperto dal pannello «Distanze in auto» della Mappa)
+HELP_TEXTS['ml-per-apri'] = 'Apre «Pianifica spostamenti» con i comuni della catena, nell\'ordine attuale. Lì puoi aggiungere o togliere tappe a mano, scegliere una strategia di ordinamento (più lontano, più vicino, percorso più breve) ed esportare l\'itinerario in Excel o PDF.\n\nÈ uno strumento indipendente dalla Griglia: non legge e non modifica la pianificazione. Le tappe e l\'ultimo percorso restano salvati solo in questo browser.';
 // 🔍 Ricerca Squadre
 HELP_TEXTS['#pw-tab-ricerca-squadre'] = 'Apre la Ricerca Squadre. Indichi uno o più cantieri da coprire, con eventuali skill, strumenti e data entro cui intervenire. Le squadre pianificate nella settimana selezionata vengono ordinate per distanza stradale dal cantiere in cui si trovano.\n\nNon modifica la Griglia: è solo un supporto alla decisione.';
 // 🤖 Auto-pianifica
@@ -58233,8 +58269,8 @@ function mlPrgOnDataChanged() {
      (_pwSpostOsrmTable/_pwSpostOsrmRoute in weekly-spostamenti.js): la matrice si rilegge
      solo quando entra un comune nuovo, riordinare o togliere non fa chiamate per i km.
    - Coordinate da mlGeo() (rubrica condivisa, sentinella «non trovato» esclusa).
-   - Solo memoria della sessione: non scrive nulla, né Supabase né Jira. «↗ Pianifica
-     spostamenti» copia la catena in quel tab (localStorage pw_spost_v1, come lì). */
+   - Solo memoria della sessione: non scrive nulla, né Supabase né Jira. «🧭 Pianifica
+     spostamenti» copia la catena nel suo modal (localStorage pw_spost_v1, come lì). */
 
 const ML_PER_MAX = 40;            // stesso limite di Pianifica spostamenti (demo OSRM)
 const ML_PER_RITARDO_MS = 350;    // Ctrl+clic in rapida successione = una sola chiamata OSRM
@@ -58470,7 +58506,8 @@ function mlPerOttimizza() {
   mlPerAggiorna();
 }
 
-/* Copia la catena in «Pianifica spostamenti» (ordine attuale, «Ordine inserito») e ci va. */
+/* Copia la catena in «Pianifica spostamenti» (ordine attuale, «Ordine inserito») e ne apre
+   il modal sopra la Mappa (dal v18.331.0 non è più un tab della Pianificazione). */
 function mlPerApriSpostamenti() {
   const t = _mlPer.tappe;
   if (t.length < 2) return;
@@ -58499,8 +58536,8 @@ function mlPerApriSpostamenti() {
   if (pEl) pEl.value = t[0].nome;
   if (tEl) tEl.value = t.slice(1).map(p => p.nome).join('\n');
   if (sEl) sEl.value = 'inserito';
-  _pwActiveTab = 'spostamenti';
-  switchScreen('weekly');
+  _pwSpostStatus('');
+  pwSpostApri();
 }
 
 /* ---------- pannello ---------- */
@@ -58590,11 +58627,12 @@ function _mlPerRender() {
   if (t.length === 1) {
     html += '<div class="ml-per-hint">Ctrl+clic su un altro comune o su un punto della mappa per vedere la distanza.</div>';
   } else {
-    const puoSpost = typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:spostamenti');
+    // Nascondibile da «🧩 Funzioni» (chiave storica del vecchio tab, anche nel CSS generato).
+    const puoSpost = typeof sbFnPaginaVisibile !== 'function' || sbFnPaginaVisibile('weekly:spostamenti');
     html += '<div class="ml-per-opz">' +
       '<label title="Aggiunge il ritorno dall\'ultimo comune al primo"><input type="checkbox" data-ml-per="chiuso"' + (_mlPer.chiuso ? ' checked' : '') + '> Ritorno al primo</label>' +
       (t.length >= 3 ? '<button data-ml-per="ottimizza" title="Riordina i comuni per fare meno km, tenendo fermo il primo">⚡ Ordine più breve</button>' : '') +
-      (puoSpost ? '<button data-ml-per="apri" title="Copia la catena nel tab «Pianifica spostamenti» (export Excel/PDF, strategie di ordinamento)">↗ Pianifica spostamenti</button>' : '') +
+      (puoSpost ? '<button data-ml-per="apri" data-help-key="ml-per-apri" title="Apre «Pianifica spostamenti» con questa catena (export Excel/PDF, strategie di ordinamento)">🧭 Pianifica spostamenti</button>' : '') +
       '</div>' +
       '<div class="ml-per-hint">Ctrl+clic su un pin o su un punto qualsiasi della mappa per aggiungerlo, di nuovo per toglierlo. Km e tempi di guida su strada (OSRM), indicativi.</div>';
   }

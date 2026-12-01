@@ -315,7 +315,6 @@
   #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
   #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
   #pw-tab-mappa            { --pwt-bg: #edf3ee; --pwt-bg-hover: #dbe8de; --pwt-ink: #3f6b4a; }
-  #pw-tab-spostamenti      { --pwt-bg: #f4eeea; --pwt-bg-hover: #e9ddd5; --pwt-ink: #7a5444; }
   #pw-tab-ricerca-squadre  { --pwt-bg: #eff0f6; --pwt-bg-hover: #dfe0ed; --pwt-ink: #4b5180; }
   #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
   #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
@@ -2667,7 +2666,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.330.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.331.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -2868,6 +2867,85 @@
      (src/js/produzione-worklog-transizioni.js). z-index sotto .modal-backdrop: le conferme compaiono sopra. -->
 <div id="cptw-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99990;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) cpTwChiudi()">
   <div id="cptw-root" style="background:#fff;border-radius:var(--radius-lg);width:980px;max-width:96vw;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);"></div>
+</div>
+
+<!-- Pianifica spostamenti (src/js/weekly-spostamenti.js), dal v18.331.0 modal aperto dal
+     pannello «Distanze in auto» della Mappa (mlPerApriSpostamenti → pwSpostApri). z-index sotto
+     .modal-backdrop (100050): la conferma di «Pulisci» deve comparire sopra. -->
+<div id="pw-spost-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99970;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) pwSpostChiudi()">
+  <div style="background:#f8fafc;border-radius:var(--radius-lg);width:1280px;max-width:96vw;max-height:92vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;">
+    <div style="background:white;padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🧭 Pianifica spostamenti</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">Ordine di visita, km e tempi su strada, export Excel/PDF. Non legge né modifica la Griglia; resta salvato solo in questo browser.</div>
+      </div>
+      <button id="pw-spost-chiudi" onclick="pwSpostChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
+    </div>
+    <div style="padding:16px 20px;overflow:auto;">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
+
+      <!-- Pannello tappe -->
+      <div class="lg:col-span-1 bg-white border border-slate-200 rounded-lg p-3 shadow-sm no-print">
+        <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">🧭 Tappe</div>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Comune di partenza <span class="font-normal text-slate-400">(facoltativo)</span></label>
+        <input id="pw-spost-partenza" type="text" placeholder="Es. Empoli — se vuoto parte dalla 1ª riga"
+          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tappe (una per riga, anche una sola) <span class="font-normal text-slate-400">— per i nomi ambigui aggiungi la provincia: Ivrea (TO)</span></label>
+        <textarea id="pw-spost-tappe" rows="10" placeholder="Firenze&#10;Prato&#10;Pistoia&#10;Lucca"
+          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400 font-mono"></textarea>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Ordinamento</label>
+        <select id="pw-spost-strategia"
+          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
+          <option value="lontano">Più lontano → rientro</option>
+          <option value="vicino">Più vicino → allontanamento</option>
+          <option value="ottimale">Percorso più breve in assoluto</option>
+          <option value="inserito">Nell'ordine inserito (come Maps)</option>
+        </select>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 mb-3">
+          <input type="checkbox" id="pw-spost-chiuso" class="rounded border-slate-300">
+          Giro chiuso (ritorno alla partenza)
+        </label>
+
+        <button id="pw-spost-calcola"
+          class="w-full px-3 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700 mb-2">
+          🧭 Calcola percorso
+        </button>
+        <button id="pw-spost-clear"
+          class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-slate-50">
+          🧹 Pulisci
+        </button>
+
+        <div id="pw-spost-status" class="text-xs text-slate-500 mt-2"></div>
+        <div class="text-xs text-slate-400 mt-3 leading-snug">
+          Distanze e tempi reali su strada (OSRM). Per un percorso rapido A → B
+          basta scrivere i due comuni (partenza + una tappa, o due righe).
+          Le tappe non trovate vengono escluse e segnalate sotto la tabella.
+        </div>
+      </div>
+
+      <!-- Mappa + itinerario -->
+      <div class="lg:col-span-3">
+        <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 mb-3 flex items-center justify-between gap-2 flex-wrap">
+          <div id="pw-spost-totali" class="flex items-center gap-2 flex-wrap text-xs"></div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="pwSpostExportXlsx()"
+              class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
+            <button onclick="pwSpostExportPdf()"
+              class="px-3 py-1.5 text-sm font-medium bg-rose-600 text-white rounded-lg hover:bg-rose-700">📄 PDF</button>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm mb-3">
+          <div id="pw-spost-map" style="height:420px;width:100%;"></div>
+        </div>
+        <div id="pw-spost-result"></div>
+      </div>
+    </div>
+    </div>
+  </div>
 </div>
 
 <!-- Lavagna Note/Variazioni della Griglia (src/js/weekly-note-variazioni.js). z-index sotto
@@ -3472,7 +3550,6 @@
     <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
     <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
     <button id="pw-tab-mappa" class="tab-btn text-sm py-3">🗺 Mappa squadre</button>
-    <button id="pw-tab-spostamenti" class="tab-btn text-sm py-3">🧭 Pianifica spostamenti</button>
     <button id="pw-tab-ricerca-squadre" class="tab-btn text-sm py-3">🔍 Ricerca Squadre</button>
     <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
@@ -3791,71 +3868,8 @@
     </div>
   </div>
 
-  <!-- Vista Pianifica Spostamenti -->
-  <div id="pw-view-spostamenti" class="hidden">
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
-
-      <!-- Pannello tappe -->
-      <div class="lg:col-span-1 bg-white border border-slate-200 rounded-lg p-3 shadow-sm no-print">
-        <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">🧭 Tappe</div>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Comune di partenza <span class="font-normal text-slate-400">(facoltativo)</span></label>
-        <input id="pw-spost-partenza" type="text" placeholder="Es. Empoli — se vuoto parte dalla 1ª riga"
-          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Tappe (una per riga, anche una sola) <span class="font-normal text-slate-400">— per i nomi ambigui aggiungi la provincia: Ivrea (TO)</span></label>
-        <textarea id="pw-spost-tappe" rows="10" placeholder="Firenze&#10;Prato&#10;Pistoia&#10;Lucca"
-          class="w-full mb-3 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400 font-mono"></textarea>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Ordinamento</label>
-        <select id="pw-spost-strategia"
-          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
-          <option value="lontano">Più lontano → rientro</option>
-          <option value="vicino">Più vicino → allontanamento</option>
-          <option value="ottimale">Percorso più breve in assoluto</option>
-          <option value="inserito">Nell'ordine inserito (come Maps)</option>
-        </select>
-
-        <label class="flex items-center gap-2 text-xs text-slate-600 mb-3">
-          <input type="checkbox" id="pw-spost-chiuso" class="rounded border-slate-300">
-          Giro chiuso (ritorno alla partenza)
-        </label>
-
-        <button id="pw-spost-calcola"
-          class="w-full px-3 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700 mb-2">
-          🧭 Calcola percorso
-        </button>
-        <button id="pw-spost-clear"
-          class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-slate-50">
-          🧹 Pulisci
-        </button>
-
-        <div id="pw-spost-status" class="text-xs text-slate-500 mt-2"></div>
-        <div class="text-xs text-slate-400 mt-3 leading-snug">
-          Distanze e tempi reali su strada (OSRM). Per un percorso rapido A → B
-          basta scrivere i due comuni (partenza + una tappa, o due righe).
-          Le tappe non trovate vengono escluse e segnalate sotto la tabella.
-        </div>
-      </div>
-
-      <!-- Mappa + itinerario -->
-      <div class="lg:col-span-3">
-        <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 mb-3 flex items-center justify-between gap-2 flex-wrap">
-          <div id="pw-spost-totali" class="flex items-center gap-2 flex-wrap text-xs"></div>
-          <div class="flex items-center gap-2 no-print">
-            <button onclick="pwSpostExportXlsx()"
-              class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
-            <button onclick="pwSpostExportPdf()"
-              class="px-3 py-1.5 text-sm font-medium bg-rose-600 text-white rounded-lg hover:bg-rose-700">📄 PDF</button>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm mb-3">
-          <div id="pw-spost-map" style="height:420px;width:100%;"></div>
-        </div>
-        <div id="pw-spost-result"></div>
-      </div>
-    </div>
-  </div>
+  <!-- Pianifica spostamenti: dal v18.331.0 non è più un tab ma il modal #pw-spost-modal
+       (insieme agli altri modal statici), aperto dal pannello «Distanze in auto» della Mappa. -->
 
   <!-- Vista Auto-pianifica (contenuto generato da weekly-autoplan.js) -->
   <div id="pw-view-autoplan" class="hidden">

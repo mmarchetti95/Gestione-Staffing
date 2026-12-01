@@ -138,10 +138,13 @@ function switchScreen(screen) {
 let _pwActiveTab = (function(){ try { return localStorage.getItem('pw_last_tab') || 'griglia'; } catch(_) { return 'griglia'; } })();
 // Ricorda la posizione di scroll di ciascun tab (Griglia/Ferie/Mappa = scroll pagina,
 // Controllo Produzione = scroll interno alla tabella) finché non si fa il refresh.
-let _pwScrollY = { griglia: 0, ferie: 0, mappa: 0, spostamenti: 0, ricerca_squadre: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
+let _pwScrollY = { griglia: 0, ferie: 0, mappa: 0, ricerca_squadre: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
 function pwSwitchTab(tab) {
+  // «Pianifica spostamenti» non è più un tab dal v18.331.0 (modal aperto dalla Mappa):
+  // un pw_last_tab rimasto salvato riporta alla Griglia.
+  if (tab === 'spostamenti') tab = 'griglia';
   if (!sbCanSeePage('weekly:' + tab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed && allowed !== tab) { pwSwitchTab(allowed); }
@@ -180,7 +183,6 @@ function pwSwitchTab(tab) {
   const tg = document.getElementById('pw-tab-griglia');
   const tf = document.getElementById('pw-tab-ferie');
   const tm = document.getElementById('pw-tab-mappa');
-  const ts = document.getElementById('pw-tab-spostamenti');
   const trs = document.getElementById('pw-tab-ricerca-squadre');
   const tap = document.getElementById('pw-tab-autoplan');
   const tc = document.getElementById('pw-tab-controllo');
@@ -191,7 +193,6 @@ function pwSwitchTab(tab) {
   const vg = document.getElementById('pw-view-griglia');
   const vf = document.getElementById('pw-view-ferie');
   const vm = document.getElementById('pw-view-mappa');
-  const vs = document.getElementById('pw-view-spostamenti');
   const vrs = document.getElementById('pw-view-ricerca-squadre');
   const vap = document.getElementById('pw-view-autoplan');
   const vc = document.getElementById('pw-view-controllo');
@@ -200,8 +201,8 @@ function pwSwitchTab(tab) {
   const vav = document.getElementById('pw-view-avanzamento');
   const vpr = document.getElementById('pw-view-prestazioni');
 
-  [tg, tf, tm, ts, trs, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
-  [vg, vf, vm, vs, vrs, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  [tg, tf, tm, trs, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
+  [vg, vf, vm, vrs, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
 
   if (tab === 'mappa') {
     tm.classList.add('active');
@@ -233,11 +234,6 @@ function pwSwitchTab(tab) {
     vap.classList.remove('hidden');
     apInit();
     window.scrollTo(0, _pwScrollY.autoplan || 0);
-  } else if (tab === 'spostamenti') {
-    ts.classList.add('active');
-    vs.classList.remove('hidden');
-    pwSpostRender();
-    window.scrollTo(0, _pwScrollY.spostamenti || 0);
   } else if (tab === 'ferie') {
     tf.classList.add('active');
     vf.classList.remove('hidden');
