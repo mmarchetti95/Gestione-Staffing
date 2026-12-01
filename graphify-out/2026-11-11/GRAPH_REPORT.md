@@ -1,16 +1,16 @@
-# Graph Report - Gestione-Staffing  (2026-11-09)
+# Graph Report - Gestione-Staffing  (2026-11-11)
 
 ## Corpus Check
-- 102 files · ~607,268 words
+- 105 files · ~646,747 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2250 nodes · 4370 edges · 130 communities (92 shown, 38 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 81 edges (avg confidence: 0.66)
+- 2381 nodes · 4723 edges · 133 communities (95 shown, 38 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 91 edges (avg confidence: 0.65)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `95982d82`
+- Built from commit: `fb504be0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -142,12 +142,15 @@
 - jira-subtask-delete/index.ts
 - weekly-jira-bonifica.js
 - produzione-fornitori-worklog.js
+- produzione-stato-giornata.js
+- avanzamento-comuni.js
+- operatori-tipi-wo.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `mlRender()` - 31 edges
-2. `apRender()` - 31 edges
+1. `apRender()` - 31 edges
+2. `mlRender()` - 31 edges
 3. `cpaRender()` - 24 edges
-4. `esc()` - 21 edges
+4. `esc()` - 23 edges
 5. `pwGeneraMail()` - 20 edges
 6. `pwJiraSubtaskOpenComuniModal()` - 20 edges
 7. `_cpaS()` - 18 edges
@@ -180,7 +183,7 @@
 - **Modal layering under the .modal-backdrop ceiling** — src_head_modal_backdrop, src_head_modal_root, src_head_sb_admin_modals, src_head_ai_assistant_widget, src_head_ml_drawer_css, claude_modal_zindex_ceiling [INFERRED 0.85]
 - **Stack cartografico e geocoding** — readme_geo_cache, readme_nominatim, readme_carto_voyager_tiles, readme_satellite_default, readme_sentinella_non_trovato [INFERRED 0.85]
 
-## Communities (130 total, 38 thin omitted)
+## Communities (133 total, 38 thin omitted)
 
 ### Community 0 - "meteo-storico.js"
 Cohesion: 0.06
@@ -212,7 +215,7 @@ Nodes (41): commessaRegione(), _geoCache, _geoCacheSaveSingle(), geocodifica(), 
 
 ### Community 7 - "dashboard-crud-helpers.js"
 Cohesion: 0.05
-Nodes (55): closeHelpGuide(), closeModal(), cpSelectModal(), deleteCommessa(), deleteOperatore(), esc(), fabbisognoClona(), fabbisognoSummaryHtml() (+47 more)
+Nodes (56): closeHelpGuide(), closeModal(), cpSelectModal(), deleteCommessa(), deleteOperatore(), esc(), fabbisognoClona(), fabbisognoSummaryHtml() (+48 more)
 
 ### Community 8 - "weekly-meteo.js"
 Cohesion: 0.11
@@ -248,7 +251,7 @@ Nodes (55): _collapseByWeek, _collapseSets(), CP_KMJ_IN_SOSPESO, CP_KMJ_STATI, c
 
 ### Community 16 - "config.js"
 Cohesion: 0.12
-Nodes (22): ANNO, ATTESTATI_COLONNE, ATTESTATI_DURATA, distanzaLavorazione(), distanzaProvince(), DPI_DEFAULT, haversineKm(), INDUSTRIES (+14 more)
+Nodes (23): ANNO, ATTESTATI_COLONNE, ATTESTATI_DURATA, distanzaLavorazione(), distanzaProvince(), DPI_DEFAULT, haversineKm(), INDUSTRIES (+15 more)
 
 ### Community 17 - "dashboard-dpi-admin.js"
 Cohesion: 0.19
@@ -279,8 +282,8 @@ Cohesion: 0.20
 Nodes (21): addFornitore(), addFornitoreDipendente(), addFornitoreStrumento(), apriSpostaInFornitore(), deleteFornitore(), fornGenId(), fornitoreDiNome(), opEmailDi() (+13 more)
 
 ### Community 24 - "weekly-operatore-modal.js"
-Cohesion: 0.19
-Nodes (15): fornDipendenteByNome(), pwCloseOpModal(), pwConfirmOpModal(), pwOpenOpModal(), buildList(), passaFiltroGeo(), passaFiltroSeniorita(), passaFiltroSkillAttestati() (+7 more)
+Cohesion: 0.17
+Nodes (16): fornDipendenteByNome(), pwCloseOpModal(), pwConfirmOpModal(), pwOpenOpModal(), buildList(), passaFiltroGeo(), passaFiltroSeniorita(), passaFiltroSkillAttestati() (+8 more)
 
 ### Community 25 - "mlRender"
 Cohesion: 0.18
@@ -503,8 +506,8 @@ Cohesion: 0.23
 Nodes (18): _cpTlWl, cpTlWlApri(), cpTlWlChiudi(), _cpTlWlCoda(), cpTlWlControlla(), cpTlWlElimina(), _cpTlWlEsegui(), _cpTlWlHHMM() (+10 more)
 
 ### Community 121 - "jira-worklog-edit/index.ts"
-Cohesion: 0.13
-Nodes (24): accountIdDi(), adfText(), cambiato(), CORS_HEADERS, fmtRoma, jira(), JIRA_BASE_URL, jiraErr() (+16 more)
+Cohesion: 0.10
+Nodes (38): accountIdDi(), adfText(), attendi(), cambiato(), CORS_HEADERS, Elim, eliminaDaTempo(), eliminaWl() (+30 more)
 
 ### Community 122 - "jstOpenCreaModal"
 Cohesion: 0.12
@@ -515,8 +518,8 @@ Cohesion: 0.16
 Nodes (28): adfSostituisci(), CAMPI_ESCLUSI, campiCreazione(), campiData(), cerca(), chiaveTitolo(), CORS_HEADERS, creaIssue() (+20 more)
 
 ### Community 124 - "commessa-attivita.js"
-Cohesion: 0.19
-Nodes (18): CA_ATTIVITA_SERVIZIO, caCatalogo(), caClona(), caFmtNum(), caHaCatalogo(), caKpiTargetVoce(), caNomiTendina(), caNomiUsatiInGriglia() (+10 more)
+Cohesion: 0.18
+Nodes (19): CA_ATTIVITA_SERVIZIO, caCatalogo(), caClona(), caFmtNum(), caHaCatalogo(), caKpiTargetVoce(), caNomiTendina(), caNomiUsatiInGriglia() (+11 more)
 
 ### Community 125 - "weekly-jira-subtask-db.js"
 Cohesion: 0.24
@@ -538,12 +541,24 @@ Nodes (11): _pwJbon, pwJbonApplica(), pwJbonApri(), pwJbonDisponibile(), _pwJbon
 Cohesion: 0.27
 Nodes (11): _cpFornWl, cpFornWlApri(), cpFornWlAvvia(), cpFornWlEsegui(), _cpFornWlLink(), cpFornWlPrimaDellaSync(), _cpFornWlRender(), cpFornWlScegli() (+3 more)
 
+### Community 130 - "produzione-stato-giornata.js"
+Cohesion: 0.23
+Nodes (19): _cpGs, CPGS_RANGO, cpGsAggiungi(), cpGsApplica(), cpGsApri(), cpGsBtnHtml(), cpGsCampo(), _cpGsCarica() (+11 more)
+
+### Community 131 - "avanzamento-comuni.js"
+Cohesion: 0.09
+Nodes (66): _av, AV_COLS, AV_MOSTRA, AV_STATI, AV_STATO_ORD, avAggiorna(), _avApriComune(), _avAvanz() (+58 more)
+
+### Community 132 - "operatori-tipi-wo.js"
+Cohesion: 0.17
+Nodes (25): opSenioritaPer(), opSenioritaWo(), woAggiornaRigheModale(), woBadgesHtml(), woBindModale(), woChipOperatoreHtml(), woEtichettaGenerale(), woFiltroPoolSync() (+17 more)
+
 ## Ambiguous Edges - Review These
 - `Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages)` → `v18.58.0 removed unused sortablejs/chart.js CDN references`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **353 isolated node(s):** `CPA_GIORNI`, `CPA_GIORNI_LUNGHI`, `CPA_SOGLIE_ORE`, `_cpa`, `_cpaMeteoAvviato` (+348 more)
+- **365 isolated node(s):** `AP_STOPWORDS`, `AP_NON_PRODUTTIVE`, `AP_SINONIMI`, `AP_PESI_DEFAULT`, `AP_PESO_PRIORITA` (+360 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -552,15 +567,15 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages)` and `v18.58.0 removed unused sortablejs/chart.js CDN references`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `esc()` connect `dashboard-crud-helpers.js` to `meteo-storico.js`, `weekly-jira-check.js`, `weekly-jira-subtask.js`, `weekly-jira-bonifica.js`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **Why does `esc()` connect `dashboard-crud-helpers.js` to `meteo-storico.js`, `weekly-jira-bonifica.js`, `produzione-stato-giornata.js`, `weekly-jira-subtask.js`, `weekly-jira-check.js`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Why does `msOperatoriHtml()` connect `meteo-storico.js` to `dashboard-crud-helpers.js`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Why does `pwJiraSubtaskRenderPreview()` connect `weekly-jira-subtask.js` to `dashboard-crud-helpers.js`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
-- **Are the 9 inferred relationships involving `esc()` (e.g. with `msOperatoriHtml()` and `cpMysondImportFile()`) actually correct?**
-  _`esc()` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `CPA_GIORNI`, `CPA_GIORNI_LUNGHI`, `CPA_SOGLIE_ORE` to the rest of the system?**
-  _353 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Are the 10 inferred relationships involving `esc()` (e.g. with `msOperatoriHtml()` and `cpMysondImportFile()`) actually correct?**
+  _`esc()` has 10 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `AP_STOPWORDS`, `AP_NON_PRODUTTIVE`, `AP_SINONIMI` to the rest of the system?**
+  _365 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `meteo-storico.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0645045045045045 - nodes in this community are weakly interconnected._

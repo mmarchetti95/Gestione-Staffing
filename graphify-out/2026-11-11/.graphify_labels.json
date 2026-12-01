@@ -128,5 +128,8 @@
   "126": "weekly-regione-cantiere.js",
   "127": "jira-subtask-delete/index.ts",
   "128": "weekly-jira-bonifica.js",
-  "129": "produzione-fornitori-worklog.js"
+  "129": "produzione-fornitori-worklog.js",
+  "130": "produzione-stato-giornata.js",
+  "131": "avanzamento-comuni.js",
+  "132": "operatori-tipi-wo.js"
 }

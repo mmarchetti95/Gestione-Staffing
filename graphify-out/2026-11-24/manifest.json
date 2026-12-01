@@ -1,0 +1,788 @@
+{
+  ".claude/settings.local.json": {
+    "mtime": 1795170527.4110875,
+    "seen": 1795521152.9610782,
+    "ast_hash": "84a28c3895bceb2617213d5049ecccc6",
+    "semantic_hash": ""
+  },
+  "scripts/build.py": {
+    "mtime": 1795171540.3521955,
+    "seen": 1795521152.9610782,
+    "ast_hash": "304d2f9137eec5d5463482ef718294ed",
+    "semantic_hash": ""
+  },
+  "scripts/smoke_test.py": {
+    "mtime": 1788515076.9251947,
+    "seen": 1795521152.9610782,
+    "ast_hash": "2e85a79fee03aa0513b416e6d5ec81f7",
+    "semantic_hash": "2e85a79fee03aa0513b416e6d5ec81f7"
+  },
+  "src/js/config.js": {
+    "mtime": 1794406536.112611,
+    "seen": 1795521152.9610782,
+    "ast_hash": "e0d889d659c6f2e92091baecfc49fa36",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-alerts-render.js": {
+    "mtime": 1795100655.197117,
+    "seen": 1795521152.9610782,
+    "ast_hash": "8e876761944f847b07ecd766f05e852d",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-assegnazioni.js": {
+    "mtime": 1789122418.7453628,
+    "seen": 1795521152.9610782,
+    "ast_hash": "7f944a4d3eb6494dd844917dd350a950",
+    "semantic_hash": "7f944a4d3eb6494dd844917dd350a950"
+  },
+  "src/js/dashboard-commessa-attiva.js": {
+    "mtime": 1793178254.6639645,
+    "seen": 1795521152.9610782,
+    "ast_hash": "6c0bed32f5067a3123610a9a447eafd4",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-commesse.js": {
+    "mtime": 1791801447.7716994,
+    "seen": 1795521152.9610782,
+    "ast_hash": "9f9d311ebb37d11fb15a1437a5b258df",
+    "semantic_hash": "9f9d311ebb37d11fb15a1437a5b258df"
+  },
+  "src/js/dashboard-crud-helpers.js": {
+    "mtime": 1794998149.0363832,
+    "seen": 1795521152.9610782,
+    "ast_hash": "91b0d5b606c9ff6d61fc3fe3a839e1d5",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-dettaglio-mese.js": {
+    "mtime": 1791801447.7862265,
+    "seen": 1795521152.9610782,
+    "ast_hash": "8710abfc2e658afd587cf0ea4bdecaf0",
+    "semantic_hash": "8710abfc2e658afd587cf0ea4bdecaf0"
+  },
+  "src/js/dashboard-gantt.js": {
+    "mtime": 1791801447.798415,
+    "seen": 1795521152.9610782,
+    "ast_hash": "6496dbcceddad84e625c53218a09934e",
+    "semantic_hash": "6496dbcceddad84e625c53218a09934e"
+  },
+  "src/js/dashboard-gap-riconc.js": {
+    "mtime": 1791801447.8029819,
+    "seen": 1795521152.9610782,
+    "ast_hash": "47eeb6874238b23f8164eb37632cb61c",
+    "semantic_hash": "47eeb6874238b23f8164eb37632cb61c"
+  },
+  "src/js/dashboard-import-export.js": {
+    "mtime": 1788508407.8202696,
+    "seen": 1795521152.9610782,
+    "ast_hash": "eea83b833530f905d8f2233431d0cd56",
+    "semantic_hash": "eea83b833530f905d8f2233431d0cd56"
+  },
+  "src/js/dashboard-kpi.js": {
+    "mtime": 1791801447.8089905,
+    "seen": 1795521152.9610782,
+    "ast_hash": "c99e14b4ece7e7adcd4e7b2bbd8f4b4c",
+    "semantic_hash": "c99e14b4ece7e7adcd4e7b2bbd8f4b4c"
+  },
+  "src/js/dashboard-operatori.js": {
+    "mtime": 1794998098.4384952,
+    "seen": 1795521152.9610782,
+    "ast_hash": "6acaef154d2b09f53856eae75357661d",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-staffing-celle.js": {
+    "mtime": 1788508440.2623227,
+    "seen": 1795521152.9610782,
+    "ast_hash": "8e6a823f732f420868cbb6d40913d114",
+    "semantic_hash": "8e6a823f732f420868cbb6d40913d114"
+  },
+  "src/js/produzione-core.js": {
+    "mtime": 1794996381.3612726,
+    "seen": 1795521152.9610782,
+    "ast_hash": "3e41f5fc71b0a0186c5c76532019e722",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-report.js": {
+    "mtime": 1794997097.0373137,
+    "seen": 1795521152.9610782,
+    "ast_hash": "fd302927c8abbc8a22aac04ef781cc0b",
+    "semantic_hash": ""
+  },
+  "src/js/sb-admin.js": {
+    "mtime": 1795100655.1949525,
+    "seen": 1795521152.9610782,
+    "ast_hash": "8270980058cac2731df1afa53d3d940a",
+    "semantic_hash": ""
+  },
+  "src/js/storage-utils.js": {
+    "mtime": 1794406536.1387422,
+    "seen": 1795521152.9610782,
+    "ast_hash": "57b80b61118e4231edbbdf96c5ce41e8",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-collapse-cp.js": {
+    "mtime": 1794999524.8511457,
+    "seen": 1795521152.9610782,
+    "ast_hash": "47466b704048b25b11e8c6401102c824",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-doppiaweek.js": {
+    "mtime": 1795082248.8336143,
+    "seen": 1795521152.9610782,
+    "ast_hash": "d01f92f062c21ab575481856b8a2c142",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-mail-core.js": {
+    "mtime": 1795168015.046188,
+    "seen": 1795521152.9610782,
+    "ast_hash": "8a063cfb66184f65cc922f8c77746d20",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-mappa.js": {
+    "mtime": 1793959635.0367622,
+    "seen": 1795521152.9610782,
+    "ast_hash": "e04fd05a4757d3acf150774690edbd36",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-nav.js": {
+    "mtime": 1795100655.190359,
+    "seen": 1795521152.9610782,
+    "ast_hash": "f633409a96d97e86a15e798bd5bb9b7c",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-operatore-modal.js": {
+    "mtime": 1795168605.0972705,
+    "seen": 1795521152.9610782,
+    "ast_hash": "4c4eb984149612252c01cdda2dba47ac",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-popover-stats.js": {
+    "mtime": 1795168611.9140542,
+    "seen": 1795521152.9610782,
+    "ast_hash": "1466b0834b2d8978d055e523c95a8d96",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-strumenti.js": {
+    "mtime": 1795168632.6095767,
+    "seen": 1795521152.9610782,
+    "ast_hash": "708b8a7a92b2d79528bdc21dc4281469",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1795520376.3402603,
+    "seen": 1795521152.962078,
+    "ast_hash": "c412d0df17b4135dc37cff81eb58d66a",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1795520366.5939944,
+    "seen": 1795521152.962078,
+    "ast_hash": "679ae43416db1fe7fe6cf31c2a625d52",
+    "semantic_hash": ""
+  },
+  "SETUP_SUPABASE_GITHUB.md": {
+    "mtime": 1785747126.2439406,
+    "seen": 1795521152.962078,
+    "ast_hash": "5cbed361520fb899db43cb337d7ecfba",
+    "semantic_hash": "5cbed361520fb899db43cb337d7ecfba"
+  },
+  "index.html": {
+    "mtime": 1795520368.6414938,
+    "seen": 1795521152.962078,
+    "ast_hash": "2f7f9dd597c67a94f557bb98b78cc86b",
+    "semantic_hash": ""
+  },
+  "src/head.html": {
+    "mtime": 1795520358.6962385,
+    "seen": 1795521152.962078,
+    "ast_hash": "ae338a59ee7cfe2abd4e21af96ffdbf6",
+    "semantic_hash": ""
+  },
+  "src/tail.html": {
+    "mtime": 1786964086.4321604,
+    "seen": 1795521152.962078,
+    "ast_hash": "22bee081c51b823cd78735b576e80dd2",
+    "semantic_hash": "22bee081c51b823cd78735b576e80dd2"
+  },
+  ".impeccable/design.json": {
+    "mtime": 1787221677.886151,
+    "seen": 1795521152.9610782,
+    "ast_hash": "3d24e8bfa68f893f3b5946ce14d9db06",
+    "semantic_hash": ""
+  },
+  "DESIGN.md": {
+    "mtime": 1787221677.8907294,
+    "seen": 1795521152.962078,
+    "ast_hash": "7ac436cb302d67c7ffb5971ff6fdea08",
+    "semantic_hash": "7ac436cb302d67c7ffb5971ff6fdea08"
+  },
+  "PRODUCT.md": {
+    "mtime": 1787221677.893773,
+    "seen": 1795521152.962078,
+    "ast_hash": "4da1b793c710e28cf6b35bfa5f26af7b",
+    "semantic_hash": "4da1b793c710e28cf6b35bfa5f26af7b"
+  },
+  "src/js/weekly-jira-subtask.js": {
+    "mtime": 1795516335.7515862,
+    "seen": 1795521152.9610782,
+    "ast_hash": "f2ca1ea11249416e594696d49ed82bd4",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-meteo.js": {
+    "mtime": 1793959635.056278,
+    "seen": 1795521152.9610782,
+    "ast_hash": "f4dce23f06acdcb450f4c7a944533f96",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-clipboard-cantiere.js": {
+    "mtime": 1793959634.9682703,
+    "seen": 1795521152.9610782,
+    "ast_hash": "b3c26ec50298575b97471c79e5d0eb42",
+    "semantic_hash": ""
+  },
+  "docs/jira-custom-fields.html": {
+    "mtime": 1787825142.2105727,
+    "seen": 1795521152.962078,
+    "ast_hash": "6d02f955448efae88ac19884ad3de5c5",
+    "semantic_hash": "6d02f955448efae88ac19884ad3de5c5"
+  },
+  "docs/jira-custom-fields.md": {
+    "mtime": 1787825068.0664442,
+    "seen": 1795521152.962078,
+    "ast_hash": "bbaf3e242402a61845b1742660dd110b",
+    "semantic_hash": "bbaf3e242402a61845b1742660dd110b"
+  },
+  "src/js/weekly-ferie-import.js": {
+    "mtime": 1789122476.3496609,
+    "seen": 1795521152.9610782,
+    "ast_hash": "edee6895d966f7f74bdff208f81ee7b0",
+    "semantic_hash": "edee6895d966f7f74bdff208f81ee7b0"
+  },
+  "src/js/weekly-spostamenti.js": {
+    "mtime": 1793959635.0396338,
+    "seen": 1795521152.9610782,
+    "ast_hash": "068c7f40d710cb412997e3fbad5ade5c",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-attestati.js": {
+    "mtime": 1793614775.128821,
+    "seen": 1795521152.9610782,
+    "ast_hash": "d742ed99973da50d777aad4850737eac",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1790584857.550252,
+    "seen": 1795521152.9610782,
+    "ast_hash": "70a12a93070b14556aa3d1e57e556cc8",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-ricerca-squadre.js": {
+    "mtime": 1793959635.0425918,
+    "seen": 1795521152.9610782,
+    "ast_hash": "1a437d406a2fe313a48aa3d656b94eda",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-dpi-admin.js": {
+    "mtime": 1791801447.7922306,
+    "seen": 1795521152.9610782,
+    "ast_hash": "cfb3a577b490140c85dcba1638a9a042",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-anagrafica-import.js": {
+    "mtime": 1793959634.9367404,
+    "seen": 1795521152.9610782,
+    "ast_hash": "576a70846673314ef0a31d9020385b1d",
+    "semantic_hash": "576a70846673314ef0a31d9020385b1d"
+  },
+  ".claude/skills/checkpoint/SKILL.md": {
+    "mtime": 1788429215.1112866,
+    "seen": 1795521152.962078,
+    "ast_hash": "15f19b853a3ee8c92d6edd9caa7530dd",
+    "semantic_hash": "15f19b853a3ee8c92d6edd9caa7530dd"
+  },
+  ".claude/skills/new-project/SKILL.md": {
+    "mtime": 1788429215.1856413,
+    "seen": 1795521152.962078,
+    "ast_hash": "302ca57a1f241aee22ed5c8aece106f8",
+    "semantic_hash": "302ca57a1f241aee22ed5c8aece106f8"
+  },
+  ".claude/skills/new-project/references/gitignore-templates.md": {
+    "mtime": 1788429215.1808107,
+    "seen": 1795521152.962078,
+    "ast_hash": "7a18707e13821d69c1b17341ece0344c",
+    "semantic_hash": "7a18707e13821d69c1b17341ece0344c"
+  },
+  "src/js/dashboard-limitazioni.js": {
+    "mtime": 1791801447.8134909,
+    "seen": 1795521152.9610782,
+    "ast_hash": "2a6d0c64a1c9f0baa5312a3a1524e74c",
+    "semantic_hash": ""
+  },
+  "src/js/ai-assistant.js": {
+    "mtime": 1790767018.4278126,
+    "seen": 1795521152.9610782,
+    "ast_hash": "4e9493b0689d6b2faa6262a2659a24c2",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-fornitori.js": {
+    "mtime": 1793959634.9396746,
+    "seen": 1795521152.9610782,
+    "ast_hash": "d8d15ff6ca755b00a0ddda43d7a5ee79",
+    "semantic_hash": ""
+  },
+  "src/js/mappa-live.js": {
+    "mtime": 1795175627.293915,
+    "seen": 1795521152.9610782,
+    "ast_hash": "27e3e6b314788f232920bcd2bb576cd4",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-task-status/index.ts": {
+    "mtime": 1793264393.1342764,
+    "seen": 1795521152.9610782,
+    "ast_hash": "0eba3ff4efcc57d20d7d52b639da22bc",
+    "semantic_hash": ""
+  },
+  "src/js/meteo-storico.js": {
+    "mtime": 1793959635.0841968,
+    "seen": 1795521152.9610782,
+    "ast_hash": "73480d160e0e6a49c3bb374273affa4b",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-create-subtask/index.ts": {
+    "mtime": 1793867052.7751863,
+    "seen": 1795521152.9610782,
+    "ast_hash": "557e01c75e8651cb01207db049cbddba",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20260929_meteo_storico.sql": {
+    "mtime": 1790677216.7922373,
+    "seen": 1795521152.962078,
+    "ast_hash": "b53548451fadd2fd388d58d254c6f983",
+    "semantic_hash": ""
+  },
+  "src/js/autoplan-solver.js": {
+    "mtime": 1795086836.2601273,
+    "seen": 1795521152.9610782,
+    "ast_hash": "5684bb5d20dcb98e7d8710f447c0d901",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-autoplan.js": {
+    "mtime": 1795133351.7780497,
+    "seen": 1795521152.9610782,
+    "ast_hash": "ed2dc44233be7a03d1682ea6c54cfc51",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-autoplan-chat.js": {
+    "mtime": 1795087560.6154637,
+    "seen": 1795521152.9610782,
+    "ast_hash": "02403edcba2dea5f0c6c885d629afe1a",
+    "semantic_hash": ""
+  },
+  "supabase/functions/ai-assistant-config/index.ts": {
+    "mtime": 1790766537.469999,
+    "seen": 1795521152.9610782,
+    "ast_hash": "3ac1f0edd47be519b8cd98b6af0d75f8",
+    "semantic_hash": ""
+  },
+  "supabase/functions/ai-assistant/index.ts": {
+    "mtime": 1790766607.1286607,
+    "seen": 1795521152.9610782,
+    "ast_hash": "a26af18966ad4af9559f90dfde27456e",
+    "semantic_hash": ""
+  },
+  "supabase/functions/ai-autoplan/index.ts": {
+    "mtime": 1795087621.5675735,
+    "seen": 1795521152.9610782,
+    "ast_hash": "327f253a06504bc4a7013cd8ad71ec79",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20260930_ai_assistant_chiavi_per_provider.sql": {
+    "mtime": 1790766488.3133733,
+    "seen": 1795521152.962078,
+    "ast_hash": "6169ce4e87e5c607195c1eae5e46c72f",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-anomalie-core.js": {
+    "mtime": 1795087048.784267,
+    "seen": 1795521152.9610782,
+    "ast_hash": "5929aa7e017de729da2496f92170199d",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-anomalie-solleciti.js": {
+    "mtime": 1793959635.0218267,
+    "seen": 1795521152.9610782,
+    "ast_hash": "e08d53b964f394112533f7bae50e7dc1",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-anomalie.js": {
+    "mtime": 1795087048.7891617,
+    "seen": 1795521152.9610782,
+    "ast_hash": "eec8715f044e66a19d267cff7fbdb6c9",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-update-production/index.ts": {
+    "mtime": 1793004319.9981608,
+    "seen": 1795521152.9610782,
+    "ast_hash": "5334d63908c5055593734d4fe5d1b681",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-note-variazioni.js": {
+    "mtime": 1791878512.6741476,
+    "seen": 1795521152.9610782,
+    "ast_hash": "6283b1650cf2e3d1cc6be0b968233d92",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261013_pw_note_variazioni.sql": {
+    "mtime": 1791878488.8314688,
+    "seen": 1795521152.962078,
+    "ast_hash": "3e18624b932c1d4dcc682848b715b668",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-ferie-massiva.js": {
+    "mtime": 1794998106.5688646,
+    "seen": 1795521152.9610782,
+    "ast_hash": "a7ae9481994f5a50b4f4fd7105a98fc0",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-jira-check.js": {
+    "mtime": 1795516450.1979895,
+    "seen": 1795521152.9610782,
+    "ast_hash": "cc0f9ae333b11af52ffbf64e3b749be3",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-mysond.js": {
+    "mtime": 1793959635.009704,
+    "seen": 1795521152.9610782,
+    "ast_hash": "da10244ca826258b2421a95c67dd19c4",
+    "semantic_hash": ""
+  },
+  "src/js/sb-funzioni.js": {
+    "mtime": 1795162554.4668913,
+    "seen": 1795521152.9610782,
+    "ast_hash": "8cb082bf662ac0d6187e973b2a0483f5",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261019_mysond_ore.sql": {
+    "mtime": 1792406908.2969658,
+    "seen": 1795521152.962078,
+    "ast_hash": "c0f02453f6d0d18a302245f191d94c83",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-orari-jira.js": {
+    "mtime": 1793959635.000751,
+    "seen": 1795521152.9610782,
+    "ast_hash": "42a14e7e2f34c6bcc81039b20d9cb6a3",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-sync-worklogs/index.ts": {
+    "mtime": 1793174949.2126844,
+    "seen": 1795521152.9610782,
+    "ast_hash": "98d0bc62d1f58755a8d30b422dd37734",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261020_app_funzioni_nascoste.sql": {
+    "mtime": 1792488938.6713786,
+    "seen": 1795521152.962078,
+    "ast_hash": "cce834e16cb5299b5683d11cce51e15e",
+    "semantic_hash": ""
+  },
+  "src/js/dashboard-undo.js": {
+    "mtime": 1794406536.1463604,
+    "seen": 1795521152.9610782,
+    "ast_hash": "f6387b7f96aed5b7c53907c4f3884abc",
+    "semantic_hash": ""
+  },
+  "src/js/undo-history.js": {
+    "mtime": 1793959634.9277935,
+    "seen": 1795521152.9610782,
+    "ast_hash": "cbba09b89a067828ef0273b57a9ed645",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-undo.js": {
+    "mtime": 1794482138.4750524,
+    "seen": 1795521152.9610782,
+    "ast_hash": "f9092173a4518c1f06bc4ef912ffb99b",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-anomalie-pdf.js": {
+    "mtime": 1795087048.7918985,
+    "seen": 1795521152.9610782,
+    "ast_hash": "0ace1981535d4146683fc70fc1d57ae3",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-guida.js": {
+    "mtime": 1795516463.8561313,
+    "seen": 1795521152.9610782,
+    "ast_hash": "a7ed02e9ff2c4e597ca7837b4b009540",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261026_controllo_produzione_km_meta.sql": {
+    "mtime": 1793004320.0113566,
+    "seen": 1795521152.962078,
+    "ast_hash": "24dfb8a4bfca01744fdc3cf56e296baf",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261026_cp_campo_produzione.sql": {
+    "mtime": 1793004320.0213141,
+    "seen": 1795521152.962078,
+    "ast_hash": "7f9fd0d9e56c8f18f5cc8aecb97b159e",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-timeline.js": {
+    "mtime": 1795520272.3167515,
+    "seen": 1795521152.9610782,
+    "ast_hash": "0c57cd319dff36cef456582a8f984498",
+    "semantic_hash": ""
+  },
+  "src/js/commessa-attivita.js": {
+    "mtime": 1795081567.9796557,
+    "seen": 1795521152.9610782,
+    "ast_hash": "42a724261b8ca86146116407c214293b",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-timeline-worklog.js": {
+    "mtime": 1795520346.342215,
+    "seen": 1795521152.9610782,
+    "ast_hash": "7a08e2aefe8a3638b8a3c14b0e281e6e",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-jira-subtask-db.js": {
+    "mtime": 1793102657.3126929,
+    "seen": 1795521152.9610782,
+    "ast_hash": "375a9d4a81912862aaecd05d4cb70726",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-worklog-edit/index.ts": {
+    "mtime": 1794834755.96315,
+    "seen": 1795521152.962078,
+    "ast_hash": "d0250ede420a8776ba5104c5b6e4ca58",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261027_pw_jira_subtask.sql": {
+    "mtime": 1793102657.329131,
+    "seen": 1795521152.962078,
+    "ast_hash": "3286cfbcd10c59085d08941f144496de",
+    "semantic_hash": ""
+  },
+  "src/js/jira-struttura-comune.js": {
+    "mtime": 1795516300.8131187,
+    "seen": 1795521152.9610782,
+    "ast_hash": "dafb0b71c331025b7a27637c8d515234",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-struttura-comune/index.ts": {
+    "mtime": 1793263033.0656135,
+    "seen": 1795521152.9610782,
+    "ast_hash": "3e01f5cab51978c9c9bbb372a827e84e",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261028_jira_struttura_comune.sql": {
+    "mtime": 1793177985.516602,
+    "seen": 1795521152.962078,
+    "ast_hash": "fe76d867846fd328e36ae51a0943b272",
+    "semantic_hash": ""
+  },
+  ".impeccable/questions/25ecc0f9.state.json": {
+    "mtime": 1793186510.3495648,
+    "seen": 1795521152.9610782,
+    "ast_hash": "38dea8c653d59c9e0bad09c8445e4564",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261028_tempo_api_token.sql": {
+    "mtime": 1793187223.8336394,
+    "seen": 1795521152.962078,
+    "ast_hash": "c1b089384c0e867e935c21e365365088",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-regione-cantiere.js": {
+    "mtime": 1793959635.0595877,
+    "seen": 1795521152.9610782,
+    "ast_hash": "27312abe71131b2b5dbba06da69d8066",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-subtask-delete/index.ts": {
+    "mtime": 1793609048.3319066,
+    "seen": 1795521152.9610782,
+    "ast_hash": "90dd8067aed3426d4b6a0a27b0aa1a76",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-jira-bonifica.js": {
+    "mtime": 1793959635.0719388,
+    "seen": 1795521152.9610782,
+    "ast_hash": "c2f2181441d28a1c94ef199feafbbcde",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-fornitori-worklog.js": {
+    "mtime": 1793959574.3909526,
+    "seen": 1795521152.9610782,
+    "ast_hash": "e5bccef03dc659c64aa56940992f79b0",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-fornitori-worklog/index.ts": {
+    "mtime": 1794231915.161569,
+    "seen": 1795521152.9610782,
+    "ast_hash": "0c6000556dbbdff8077efe8825d44c2e",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261106_fornitori_worklog.sql": {
+    "mtime": 1793959403.201451,
+    "seen": 1795521152.962078,
+    "ast_hash": "a9009b589f4ec883bc47543a616e6e38",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261106_fornitori_worklog_cron.sql": {
+    "mtime": 1793959403.201451,
+    "seen": 1795521152.962078,
+    "ast_hash": "95d2219b34c9f6dd96988f466b0dcdb2",
+    "semantic_hash": ""
+  },
+  "src/js/avanzamento-comuni.js": {
+    "mtime": 1794244797.2566893,
+    "seen": 1795521152.9610782,
+    "ast_hash": "2f4e25a78845f8630bacfb8a311e5391",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-stato-giornata.js": {
+    "mtime": 1794834546.9709547,
+    "seen": 1795521152.9610782,
+    "ast_hash": "f71f97373b04eab21f8e6627bb44c2cc",
+    "semantic_hash": ""
+  },
+  "src/js/operatori-tipi-wo.js": {
+    "mtime": 1794407860.094597,
+    "seen": 1795521152.9610782,
+    "ast_hash": "ef7c3e0ba1ca00e4ab9783b740d533b9",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-copia-worklog.js": {
+    "mtime": 1795162346.6934776,
+    "seen": 1795521152.9610782,
+    "ast_hash": "ab770dca11399b1102335f978d99e55e",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-chiusura.js": {
+    "mtime": 1794841452.4772792,
+    "seen": 1795521152.9610782,
+    "ast_hash": "3b61c4c6f971401fe2300473c4b96cfb",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-board.js": {
+    "mtime": 1794999583.7982047,
+    "seen": 1795521152.9610782,
+    "ast_hash": "91397f6d8cf7394d3dbc1b02eb7cc544",
+    "semantic_hash": ""
+  },
+  "src/js/qfield-utenti.js": {
+    "mtime": 1794996905.9324138,
+    "seen": 1795521152.9610782,
+    "ast_hash": "26e492188b81727e57c0b9e56fe513d1",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-anomalie-ignorate.js": {
+    "mtime": 1795001873.8885148,
+    "seen": 1795521152.9610782,
+    "ast_hash": "11696cd7e05f7d2af7d4ab4d521cd21e",
+    "semantic_hash": ""
+  },
+  "src/js/prestazioni-core.js": {
+    "mtime": 1795080666.644619,
+    "seen": 1795521152.9610782,
+    "ast_hash": "3d5e207c09da25275abd4350b545911f",
+    "semantic_hash": ""
+  },
+  "src/js/prestazioni.js": {
+    "mtime": 1795084091.254764,
+    "seen": 1795521152.9610782,
+    "ast_hash": "ec7b10b797558a8c951445611a35ef49",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261118_cpa_anomalie_ignorate.sql": {
+    "mtime": 1795001832.7963028,
+    "seen": 1795521152.962078,
+    "ast_hash": "1185b0a16b00cc367171f270654eef4d",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-autoplan-wizard.js": {
+    "mtime": 1795086515.949993,
+    "seen": 1795521152.9610782,
+    "ast_hash": "0a6a22b95d7d7ed282ffcd9e65c32100",
+    "semantic_hash": ""
+  },
+  "src/js/autoplan-squadre.js": {
+    "mtime": 1795087714.7203074,
+    "seen": 1795521152.9610782,
+    "ast_hash": "5aed641905dae4b92f22d8c05ea62fd7",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261119_programmazione.sql": {
+    "mtime": 1795131530.8140666,
+    "seen": 1795521152.962078,
+    "ast_hash": "e0289a4040fdf3357fb74a8b0a9a498c",
+    "semantic_hash": ""
+  },
+  "src/js/programmazione-colonne.js": {
+    "mtime": 1795131981.130819,
+    "seen": 1795521152.9610782,
+    "ast_hash": "e87682598ec3c53bb6666588f48b2cfe",
+    "semantic_hash": ""
+  },
+  "src/js/programmazione-import.js": {
+    "mtime": 1795510831.661883,
+    "seen": 1795521152.9610782,
+    "ast_hash": "425638d567a2e65fae2b43c7230339f0",
+    "semantic_hash": ""
+  },
+  "src/js/programmazione.js": {
+    "mtime": 1795510831.6714895,
+    "seen": 1795521152.9610782,
+    "ast_hash": "04f2f58995a62b9a63e9699f2c2ca227",
+    "semantic_hash": ""
+  },
+  "src/js/programmazione-dashboard.js": {
+    "mtime": 1795510917.382063,
+    "seen": 1795521152.9610782,
+    "ast_hash": "c720b127a8a938ab17a9ee809c0a99cf",
+    "semantic_hash": ""
+  },
+  "src/js/produzione-timeline-copia.js": {
+    "mtime": 1795520335.4632738,
+    "seen": 1795521152.9610782,
+    "ast_hash": "aaf7acf0f393d09dc1697f92d51e9096",
+    "semantic_hash": ""
+  },
+  "src/js/programmazione-filtri.js": {
+    "mtime": 1795163282.7299857,
+    "seen": 1795521152.9610782,
+    "ast_hash": "a289002b2708e48b1ad86d6137bca72b",
+    "semantic_hash": ""
+  },
+  "src/js/weekly-strumenti-jira.js": {
+    "mtime": 1795168632.6143746,
+    "seen": 1795521152.9610782,
+    "ast_hash": "0fa6f2c06f2539ce4a1e352f86156c76",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-list-strumenti/index.ts": {
+    "mtime": 1795167337.3087008,
+    "seen": 1795521152.9610782,
+    "ast_hash": "754bdf591ad74c358cb99ea323b91756",
+    "semantic_hash": ""
+  },
+  "supabase/functions/jira-strumento-assegna/index.ts": {
+    "mtime": 1795167371.1228945,
+    "seen": 1795521152.9610782,
+    "ast_hash": "86f8d3a9215e2124426dce2c7e5e6899",
+    "semantic_hash": ""
+  },
+  "src/js/mappa-programmazione.js": {
+    "mtime": 1795175652.9231522,
+    "seen": 1795521152.9610782,
+    "ast_hash": "03e7c91f2aceb290969ef7c2934a6c5a",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261124_prg_monday_valori.sql": {
+    "mtime": 1795510840.8921955,
+    "seen": 1795521152.962078,
+    "ast_hash": "98a125fb25f8694997fc4fe5d9719c98",
+    "semantic_hash": ""
+  }
+}

@@ -1,16 +1,16 @@
-# Graph Report - Gestione-Staffing  (2026-11-11)
+# Graph Report - Gestione-Staffing  (2026-12-01)
 
 ## Corpus Check
-- 104 files · ~640,229 words
+- 132 files · ~944,847 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2284 nodes · 4452 edges · 131 communities (93 shown, 38 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.66)
+- 3313 nodes · 6977 edges · 159 communities (121 shown, 38 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 136 edges (avg confidence: 0.61)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a3e28b6c`
+- Built from commit: `ebde3333`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - weekly-mail-core.js
 - weekly-jira-subtask.js
 - weekly-ricerca-squadre.js
-- weekly-mappa.js
+- mappa-domicili.js
 - dashboard-crud-helpers.js
 - weekly-meteo.js
 - dashboard-attestati.js
@@ -41,7 +41,7 @@
 - dashboard-fornitori.js
 - weekly-operatore-modal.js
 - mlRender
-- mlOpenKpi
+- mlDisegnaJira
 - Mappa screen (ml*, mappa-live.js)
 - weekly-popover-stats.js
 - Categorical Color System (colori categorici)
@@ -58,13 +58,12 @@
 - jira-task-status/index.ts
 - scripts/smoke_test.py
 - Pianificazione Settimanale screen (pw*)
-- mlDates
+- mlRenderFiltri
 - mlEnter
 - weekly-doppiaweek.js
 - weekly-nav.js
 - _geoCache / geo_cache table
 - dashboard-import-export.js
-- mlRangeBounds
 - mlDettaglioHtml
 - Backup e ripristino dati section
 - smoke_test.py
@@ -140,21 +139,50 @@
 - weekly-jira-subtask-db.js
 - weekly-regione-cantiere.js
 - jira-subtask-delete/index.ts
-- weekly-jira-bonifica.js
+- produzione-copia-worklog.js
 - produzione-fornitori-worklog.js
 - produzione-stato-giornata.js
+- avanzamento-comuni.js
+- operatori-tipi-wo.js
+- weekly-jira-bonifica.js
+- weekly-chiusura.js
+- produzione-board.js
+- qfield-utenti.js
+- produzione-anomalie-ignorate.js
+- prestazioni.js
+- prestazioni-core.js
+- weekly-autoplan-wizard.js
+- mappa-programmazione.js
+- programmazione.js
+- programmazione-import.js
+- autoplan-squadre.js
+- programmazione-dashboard.js
+- programmazione-colonne.js
+- produzione-timeline-copia.js
+- weekly-strumenti-jira.js
+- jira-strumento-assegna/index.ts
+- jira-list-strumenti/index.ts
+- programmazione-filtri.js
+- esc
+- produzione-mysond.js
+- weekly-ferie-import.js
+- _mlWindyCarica
+- produzione-worklog-transizioni.js
+- mappa-percorso.js
+- geo-comune.js
+- produzione-qualita-dato.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `mlRender()` - 31 edges
-2. `apRender()` - 31 edges
-3. `cpaRender()` - 24 edges
-4. `esc()` - 22 edges
-5. `pwGeneraMail()` - 20 edges
-6. `pwJiraSubtaskOpenComuniModal()` - 20 edges
-7. `_cpaS()` - 18 edges
-8. `jstOpenCreaModal()` - 18 edges
-9. `renderAttestati()` - 18 edges
-10. `_apSalvaLocale()` - 17 edges
+1. `apRender()` - 31 edges
+2. `mlRender()` - 27 edges
+3. `prgRenderTabella()` - 26 edges
+4. `esc()` - 26 edges
+5. `cpaRender()` - 24 edges
+6. `pwJiraSubtaskOpenComuniModal()` - 23 edges
+7. `prgEsc()` - 22 edges
+8. `makeToolExecutor()` - 21 edges
+9. `pwGeneraMail()` - 20 edges
+10. `_cpaS()` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Creative North Star: The Site Foreman's Whiteboard` --semantically_similar_to--> `Principle: information density over whitespace`  [INFERRED] [semantically similar]
@@ -181,15 +209,15 @@
 - **Modal layering under the .modal-backdrop ceiling** — src_head_modal_backdrop, src_head_modal_root, src_head_sb_admin_modals, src_head_ai_assistant_widget, src_head_ml_drawer_css, claude_modal_zindex_ceiling [INFERRED 0.85]
 - **Stack cartografico e geocoding** — readme_geo_cache, readme_nominatim, readme_carto_voyager_tiles, readme_satellite_default, readme_sentinella_non_trovato [INFERRED 0.85]
 
-## Communities (131 total, 38 thin omitted)
+## Communities (159 total, 38 thin omitted)
 
 ### Community 0 - "meteo-storico.js"
 Cohesion: 0.06
-Nodes (74): METEO_DESCR, _meteoStorico, meteoTodayISO(), MS_COLS, MS_PC_RANK, MS_SEV_LABEL, msAddDays(), _msAllRows (+66 more)
+Nodes (77): METEO_DESCR, _meteoStorico, meteoTodayISO(), MS_COLS, MS_PC_RANK, MS_SEV_LABEL, msAddDays(), _msAllRows (+69 more)
 
 ### Community 1 - "sb-admin.js"
 Cohesion: 0.06
-Nodes (60): checkForNewVersion(), PW_TAB_KEYS, SB_PAGE_LABELS, sbAllPageKeys(), sbApplyPageVisibility(), sbApplyReadOnlyBanner(), sbApplyUserRole(), sbCallAdminUsers() (+52 more)
+Nodes (62): checkForNewVersion(), PW_TAB_KEYS, SB_PAGE_LABELS, SB_PAGINE_RESPONSABILI, sbAllPageKeys(), sbApplyPageVisibility(), sbApplyReadOnlyBanner(), sbApplyUserRole() (+54 more)
 
 ### Community 2 - "Dashboard Staffing Eagleprojects"
 Cohesion: 0.05
@@ -200,20 +228,20 @@ Cohesion: 0.07
 Nodes (59): formatDate(), isoWeekToMonday(), isoWeekYear(), pwCellAttivitaAt(), pwCellAttivitaElenco(), pwCellAttivitaRaw(), pwCellCantieri(), pwCellCantieriRaw() (+51 more)
 
 ### Community 4 - "weekly-jira-subtask.js"
-Cohesion: 0.07
-Nodes (64): PW_JIRA_EXTRA_FIELD_LABELS, _pwExtraFieldsByKey, pwExtraFieldSelectOpen(), pwExtraFieldSelectPick(), pwJiraActivityTypeGuess(), pwJiraAggiungiSpazio(), pwJiraAttivitaSottotask(), pwJiraBackButtonHtml() (+56 more)
+Cohesion: 0.06
+Nodes (67): PW_JIRA_EXTRA_FIELD_LABELS, _pwExtraFieldsByKey, pwExtraFieldSelectOpen(), pwExtraFieldSelectPick(), pwJiraActivityTypeGuess(), pwJiraAggiungiSpazio(), pwJiraAttivitaSottotask(), pwJiraBackButtonHtml() (+59 more)
 
 ### Community 5 - "weekly-ricerca-squadre.js"
-Cohesion: 0.10
-Nodes (48): _ricercaSquadre, RS_STATI, rsAddTappa(), _rsBadgeHtml(), _rsBuildSquadre(), rsCalcola(), _rsChipsHtml(), _rsCloseDropdowns() (+40 more)
+Cohesion: 0.08
+Nodes (62): _ricercaSquadre, RS_STATI, rsAddTappa(), rsApri(), _rsBadgeHtml(), _rsBuildSquadre(), rsCalcola(), _rsCaricaRotte() (+54 more)
 
-### Community 6 - "weekly-mappa.js"
-Cohesion: 0.09
-Nodes (41): commessaRegione(), _geoCache, _geoCacheSaveSingle(), geocodifica(), MAP_COLORS, _mapCollapsedCommesse, _mapCollapsedRegioniOp, _mapColor() (+33 more)
+### Community 6 - "mappa-domicili.js"
+Cohesion: 0.19
+Nodes (18): mlDomBuildItems(), mlDomDettaglioHtml(), mlDomDisegna(), mlDomFiltra(), _mlDomGeo, mlDomGeoSfondo(), mlDomKpiHtml(), _mlDomLavoroSettimana() (+10 more)
 
 ### Community 7 - "dashboard-crud-helpers.js"
-Cohesion: 0.05
-Nodes (55): closeHelpGuide(), closeModal(), cpSelectModal(), deleteCommessa(), deleteOperatore(), esc(), fabbisognoClona(), fabbisognoSummaryHtml() (+47 more)
+Cohesion: 0.10
+Nodes (22): closeHelpGuide(), deleteCommessa(), deleteOperatore(), getOperatoriAttivi(), getOperatoriAttiviSettimana(), _HELP_FN_SALTA, HELP_TEXTS, helpGuidaSuBottone() (+14 more)
 
 ### Community 8 - "weekly-meteo.js"
 Cohesion: 0.11
@@ -224,32 +252,32 @@ Cohesion: 0.10
 Nodes (40): ATT_STATI_FILTRO, attBadgeHtml(), attBadgesHtml(), attClasseStato(), attDataBreve(), attEtichettaMancanza(), attExcelData(), _attFiltri (+32 more)
 
 ### Community 10 - "ai-assistant.js"
-Cohesion: 0.08
-Nodes (39): AI_PROVIDER_DEFAULT_MODEL, AI_PROVIDER_MODELLI, AI_PROVIDER_NOME, AI_PROVIDER_NOTA, aiAppendMessage(), _aiCfg, aiCheckStatus(), aiConfigCall() (+31 more)
+Cohesion: 0.05
+Nodes (72): AI_FINESTRE, AI_GIORNI, AI_GIORNI_ESTESI, AI_PROVIDER_DEFAULT_MODEL, AI_PROVIDER_MODELLI, AI_PROVIDER_NOME, AI_PROVIDER_NOTA, AI_TAB_NOMI (+64 more)
 
 ### Community 11 - "mappa-live.js"
-Cohesion: 0.08
-Nodes (35): ML_COMM_SORT, ML_DAY_SHORT, ML_STATI_FILTRO, ML_STATUS_COLORS, ML_STATUS_LABELS, mlBindCommessa(), mlCantieriDiCommessa(), mlCommessaDocsHtml() (+27 more)
+Cohesion: 0.06
+Nodes (45): ML_COMM_SORT, ML_DAY_SHORT, ML_STATI_FILTRO, ML_STATUS_COLORS, ML_STATUS_LABELS, ML_WINDY_LEGENDE, ML_WINDY_LIVELLI, mlBindCommessa() (+37 more)
 
 ### Community 12 - "weekly-strumenti.js"
 Cohesion: 0.11
-Nodes (17): pwAddSquadra(), pwAddStrumento(), pwFornStrFromKey(), pwFornStrKey(), pwRemoveSquadra(), pwRemoveStrumento(), pwRinumeraSquadreDefault(), pwSetSqStrumentiJira() (+9 more)
+Nodes (18): pwAddSquadra(), pwAddStrumento(), pwFornStrFromKey(), pwFornStrKey(), pwRemoveSquadra(), pwRemoveStrumento(), pwRinumeraSquadreDefault(), pwSetSqStrumentiJira() (+10 more)
 
 ### Community 13 - "weekly-spostamenti.js"
-Cohesion: 0.13
-Nodes (34): PW_SPOST_GEO_COMUNI, PW_SPOST_GEO_FRAZIONI, _pwSpost, _pwSpost2opt(), _pwSpostBuildOrder(), pwSpostCalcola(), pwSpostClear(), _pwSpostCoordString() (+26 more)
+Cohesion: 0.08
+Nodes (43): _geoCache, _geoCacheSaveSingle(), geocodifica(), geoContestoCantiere(), _geoNomCoda, geoNominatimCerca(), MAP_COLORS, _mapColors (+35 more)
 
 ### Community 14 - "new-project"
 Cohesion: 0.08
 Nodes (22): Base (sempre incluso), Go (indicatore: go.mod), Java (indicatori: pom.xml, build.gradle), .NET (indicatori: *.csproj, *.sln), Node (indicatore: package.json), Python (indicatori: requirements.txt, pyproject.toml, Pipfile), Rust (indicatore: Cargo.toml), Template .gitignore per stack (+14 more)
 
 ### Community 15 - "produzione-core.js"
-Cohesion: 0.09
-Nodes (55): _collapseByWeek, _collapseSets(), CP_KMJ_IN_SOSPESO, CP_KMJ_STATI, cpApplyMeteoToDom(), cpApplyStatoToDom(), cpBuildRecord(), cpBuildRecordDa() (+47 more)
+Cohesion: 0.07
+Nodes (63): _collapseByWeek, _collapseSets(), CP_KMJ_IN_SOSPESO, CP_KMJ_STATI, cpApplyMeteoToDom(), cpApplyStatoToDom(), _cpAttesaAvvia(), cpAttesaHtml() (+55 more)
 
 ### Community 16 - "config.js"
 Cohesion: 0.12
-Nodes (22): ANNO, ATTESTATI_COLONNE, ATTESTATI_DURATA, distanzaLavorazione(), distanzaProvince(), DPI_DEFAULT, haversineKm(), INDUSTRIES (+14 more)
+Nodes (23): ANNO, ATTESTATI_COLONNE, ATTESTATI_DURATA, distanzaLavorazione(), distanzaProvince(), DPI_DEFAULT, haversineKm(), INDUSTRIES (+15 more)
 
 ### Community 17 - "dashboard-dpi-admin.js"
 Cohesion: 0.19
@@ -268,7 +296,7 @@ Cohesion: 0.12
 Nodes (34): aggiungiAlloSpazio(), collectTempoTeams(), CORS_HEADERS, EsitoAggiunta, fetchKnownExtraFields(), fetchSubtaskCreateFields(), fetchTaskSubtaskKeys(), fetchTempoTeamValues() (+26 more)
 
 ### Community 21 - "dashboard-operatori.js"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (17): aggiornaGgOpVistaCommessa(), apriVistaOperatore(), checkCoerenzaOperatori(), EMAIL_SEED, opDataGiorniFa(), opNuovoBadgeHtml(), opPassaFiltroAggiunta(), renderAttestatiFilters() (+9 more)
 
 ### Community 22 - "New-Project Skill"
@@ -280,16 +308,16 @@ Cohesion: 0.20
 Nodes (21): addFornitore(), addFornitoreDipendente(), addFornitoreStrumento(), apriSpostaInFornitore(), deleteFornitore(), fornGenId(), fornitoreDiNome(), opEmailDi() (+13 more)
 
 ### Community 24 - "weekly-operatore-modal.js"
-Cohesion: 0.19
-Nodes (15): fornDipendenteByNome(), pwCloseOpModal(), pwConfirmOpModal(), pwOpenOpModal(), buildList(), passaFiltroGeo(), passaFiltroSeniorita(), passaFiltroSkillAttestati() (+7 more)
+Cohesion: 0.17
+Nodes (16): fornDipendenteByNome(), pwCloseOpModal(), pwConfirmOpModal(), pwOpenOpModal(), buildList(), passaFiltroGeo(), passaFiltroSeniorita(), passaFiltroSkillAttestati() (+8 more)
 
 ### Community 25 - "mlRender"
-Cohesion: 0.18
-Nodes (19): mlApplyFilters(), mlApplyFiltroStato(), mlBindSearchColonna(), mlBindToolbar(), mlClearFiltri(), mlCloseDrawer(), mlGeoPending(), mlRangeSave() (+11 more)
-
-### Community 26 - "mlOpenKpi"
 Cohesion: 0.17
-Nodes (16): mlBindGeoFix(), mlBindGriglia(), mlDrawMarkers(), mlFocusGruppo(), mlGeo(), mlGeoFixSubmit(), mlGoToGriglia(), mlKpiNoGeoHtml() (+8 more)
+Nodes (20): mlAttesa(), mlBindToolbar(), mlClearFiltri(), mlDateISO(), mlDates(), mlGeoAttendiRubrica(), mlIsoFmt(), mlRangeBounds() (+12 more)
+
+### Community 26 - "mlDisegnaJira"
+Cohesion: 0.14
+Nodes (23): mlApplyFiltroStato(), mlBindGeoFix(), mlBindGriglia(), mlCloseDrawer(), mlDisegnaJira(), mlDrawMarkers(), mlFocusGruppo(), mlGeo() (+15 more)
 
 ### Community 27 - "Mappa screen (ml*, mappa-live.js)"
 Cohesion: 0.15
@@ -324,8 +352,8 @@ Cohesion: 0.33
 Nodes (10): cpApplyCollapse(), cpCollapseAllToggle(), cpGoToFirstMatch(), cpSearchOp(), cpToggleComm(), cpToggleSq(), pwApplyCollapseState(), pwCollapseAllToggle() (+2 more)
 
 ### Community 35 - "produzione-report.js"
-Cohesion: 0.29
-Nodes (10): cpCaricaReportSquadra(), cpGetSquadraOpsByDay(), cpHmToMin(), cpOreJiraRGB(), cpParseReportCsv(), cpProcessReport(), cpReportAttivitaPerTicket(), cpReportAttivitaTicket() (+2 more)
+Cohesion: 0.27
+Nodes (11): cpCaricaReportSquadra(), cpGetSquadraOpsByDay(), cpHmToMin(), cpOreJiraRGB(), cpOreReportDaMeta(), cpParseReportCsv(), cpProcessReport(), cpReportAttivitaPerTicket() (+3 more)
 
 ### Community 36 - "weekly-clipboard-cantiere.js"
 Cohesion: 0.40
@@ -344,8 +372,8 @@ Cohesion: 0.36
 Nodes (6): anagImportFile(), anagImportParseWorkbook(), anagImportPick(), anagImportShowConfirm(), anagNormComune(), anagNormProvincia()
 
 ### Community 40 - "jira-task-status/index.ts"
-Cohesion: 0.22
-Nodes (17): accountIdDaEmail(), Cerca, cercaSottotask(), changelogBulk(), changelogPerIssue(), changelogStato(), chunked(), CORS_HEADERS (+9 more)
+Cohesion: 0.19
+Nodes (20): accountIdDaEmail(), Cerca, cercaSottotask(), changelogBulk(), changelogPerIssue(), changelogStato(), chunked(), CORS_HEADERS (+12 more)
 
 ### Community 41 - "scripts/smoke_test.py"
 Cohesion: 0.32
@@ -355,21 +383,21 @@ Nodes (8): scripts/build.py (index.html generator), Deploy workflow (backup, bui
 Cohesion: 0.25
 Nodes (8): Dashboard screen, Doppia Week (dw*), Open-Meteo weather API, switchScreen (dashboard/weekly/mappa), Pianificazione Settimanale screen (pw*), v18.33.0 Doppia Week tab (consecutive double-week away assignments), AI assistant widget (button + panel), #screen-weekly markup (pw tab bar)
 
-### Community 43 - "mlDates"
-Cohesion: 0.29
-Nodes (8): mlDateISO(), mlDates(), mlEnsureStrumenti(), mlInvalidateItems(), mlIsActive(), mlOnDataChanged(), mlRefreshMeteo(), mlRenderDays()
+### Community 43 - "mlRenderFiltri"
+Cohesion: 0.22
+Nodes (10): mlApplyFilters(), mlBindSearchColonna(), mlGeocodificaGruppi(), mlGeoPending(), mlRegioneCantiere(), mlRenderChips(), mlRenderChipsStato(), mlRenderFiltri() (+2 more)
 
 ### Community 44 - "mlEnter"
-Cohesion: 0.25
-Nodes (9): mlEnter(), mlGoToday(), mlInit(), mlJiraCacheLoad(), mlRangeLoad(), mlStartAutoRefresh(), mlStopAutoRefresh(), mlTodayRef() (+1 more)
+Cohesion: 0.20
+Nodes (12): mlEnsureStrumenti(), mlEnter(), mlGoToday(), mlInvalidateItems(), mlIsActive(), mlJiraCacheLoad(), mlOnDataChanged(), mlRangeLoad() (+4 more)
 
 ### Community 45 - "weekly-doppiaweek.js"
-Cohesion: 0.24
-Nodes (14): PW_MESI_IT, pwDoppiaWeekExportPDF(), pwDoppiaWeekRender(), _pwDwFiltroLabel(), pwDwMonth, pwDwMonthNav(), pwDwOperatori(), pwDwProvenienza() (+6 more)
+Cohesion: 0.18
+Nodes (21): PW_MESI_IT, pwDoppiaWeekExportPDF(), pwDoppiaWeekRender(), _pwDwCerca, _pwDwCercaApplica(), _pwDwCercaLista(), pwDwCercaMostraTutti(), pwDwCercaTasto() (+13 more)
 
 ### Community 46 - "weekly-nav.js"
-Cohesion: 0.39
-Nodes (7): mapAddSatelliteToggle(), mapPreferredBase(), mapStreetLayer(), _pwActiveTab, _pwScrollY, pwSwitchTab(), switchScreen()
+Cohesion: 0.27
+Nodes (8): MAP_BASE_NOMI, mapAddSatelliteToggle(), mapPreferredBase(), _pwActiveTab, pwRidisegnaDopoSync(), _pwScrollY, pwSwitchTab(), switchScreen()
 
 ### Community 47 - "_geoCache / geo_cache table"
 Cohesion: 0.29
@@ -379,13 +407,9 @@ Nodes (7): _geoCache / geo_cache table, Geocoding not-found sentinel (0,0 '[non 
 Cohesion: 0.48
 Nodes (5): importXlsx(), normalizeForMatch(), parseDateCell(), parseXlsxToData(), riconcilia()
 
-### Community 49 - "mlRangeBounds"
-Cohesion: 0.24
-Nodes (12): mlIsoFmt(), mlIsoToLocalDate(), mlLoadProduzione(), mlLoadProduzioneRange(), mlLoadProduzioneStorico(), mlRangeBounds(), mlRangeDays(), mlRangeDaysOfWeek() (+4 more)
-
-### Community 50 - "mlDettaglioHtml"
-Cohesion: 0.20
-Nodes (10): mlBuildItems(), mlBuildItemsCached(), mlDettaglioHtml(), mlGroupByCantiere(), mlMeteoHtml(), mlProduzioneHtml(), mlScopeKey(), mlStatoGruppo() (+2 more)
+### Community 49 - "mlDettaglioHtml"
+Cohesion: 0.15
+Nodes (15): mlBuildItems(), mlBuildItemsCached(), mlDettaglioHtml(), mlIsoToLocalDate(), mlLoadProduzione(), mlLoadProduzioneRange(), mlLoadProduzioneStorico(), mlMeteoHtml() (+7 more)
 
 ### Community 51 - "Backup e ripristino dati section"
 Cohesion: 0.40
@@ -405,7 +429,7 @@ Nodes (5): _confrontoMeseSel, getNomiCommesseAttive(), renderCommessaPipelineCar
 
 ### Community 55 - "weekly-autoplan.js"
 Cohesion: 0.05
-Nodes (102): _ap, AP_COLONNE, AP_DD_MULTI, AP_IMP_REGISTRA, AP_STATO_STILE, apAggiungiRiga(), _apAggiungiRighe(), _apAncoraLibero() (+94 more)
+Nodes (112): _ap, AP_COLONNE, AP_DD_MULTI, AP_IMP_REGISTRA, AP_STATO_STILE, AP_VINCOLI_TIPI, apAccodaRighe(), apAggiungiRiga() (+104 more)
 
 ### Community 56 - "Supabase backend (Postgres, Auth, Realtime, Edge Functions)"
 Cohesion: 0.40
@@ -420,28 +444,28 @@ Cohesion: 0.67
 Nodes (3): build_bytes(), main(), Ritorna il contenuto di index.html così come lo produrrebbe la build, senza…
 
 ### Community 98 - "autoplan-solver.js"
-Cohesion: 0.12
-Nodes (26): AP_GIORNI, AP_NON_PRODUTTIVE, AP_PESI_DEFAULT, AP_PESO_PRIORITA, AP_SINONIMI, AP_STOPWORDS, apApplicaPrecedenze(), apAttivitaTokens() (+18 more)
+Cohesion: 0.09
+Nodes (39): AP_GIORNI, AP_NON_PRODUTTIVE, AP_PESI_DEFAULT, AP_PESO_PRIORITA, AP_REND_CLIP, AP_SINONIMI, AP_STOPWORDS, apApplicaPrecedenze() (+31 more)
 
 ### Community 99 - "weekly-autoplan-chat.js"
-Cohesion: 0.09
-Nodes (40): _apc, APC_ICONA, APC_MODIFICANO, APC_TOOLS, apcAnnulla(), _apcAutoAltezza(), _apcCarica(), _apcCelle() (+32 more)
+Cohesion: 0.08
+Nodes (45): _apc, APC_ICONA, APC_MODIFICANO, APC_TOOLS, apcAnnulla(), _apcAutoAltezza(), _apcCarica(), _apcCelle() (+37 more)
 
 ### Community 100 - "ai-autoplan/index.ts"
-Cohesion: 0.12
-Nodes (23): CAMPI_CANTIERE, CORS_HEADERS, cut(), GIORNI, json(), Msg, NOMI_TOOL, num() (+15 more)
+Cohesion: 0.11
+Nodes (25): CAMPI_CANTIERE, CORS_HEADERS, cut(), GIORNI, json(), modelliDa(), Msg, NOMI_TOOL (+17 more)
 
 ### Community 101 - "ai-assistant/index.ts"
-Cohesion: 0.29
-Nodes (9): CORS_HEADERS, json(), makeToolExecutor(), OPENAI_COMPAT, providerError(), runAnthropic(), runGemini(), runOpenAICompat() (+1 more)
+Cohesion: 0.06
+Nodes (49): Chiamata, compatto(), Contesto, contestoDa(), ContestoUi, corrisponde(), CORS_HEADERS, dataGiorno() (+41 more)
 
 ### Community 103 - "produzione-anomalie-solleciti.js"
 Cohesion: 0.11
 Nodes (25): CPA_CANALE, CPA_SOLL_FONTE, _cpaEmailByNome(), _cpaGiorniLabel(), _cpaRegistroConta(), _cpaRegistroHtml(), _cpaRegistroRighe(), _cpaRegistroStato() (+17 more)
 
 ### Community 104 - "produzione-anomalie-core.js"
-Cohesion: 0.13
-Nodes (33): CPA_GRAVITA_ORD, CPA_METEO_CODICI, CPA_METEO_FASCIA, CPA_PC_RANK, CPA_SOGLIE_DEFAULT, CPA_TIPI, _cpaAnnotaMeteo(), _cpaCantieriCella() (+25 more)
+Cohesion: 0.14
+Nodes (35): CPA_GRAVITA_ORD, CPA_METEO_CODICI, CPA_METEO_FASCIA, CPA_PC_RANK, CPA_SOGLIE_DEFAULT, CPA_TIPI, _cpaAnnotaMeteo(), _cpaCantieriCella() (+27 more)
 
 ### Community 105 - "jira-update-production/index.ts"
 Cohesion: 0.32
@@ -449,19 +473,19 @@ Nodes (11): addDeltaToField(), CORS_HEADERS, fetchJiraFields(), findFieldId(), g
 
 ### Community 106 - "produzione-anomalie.js"
 Cohesion: 0.07
-Nodes (73): _cpa, CPA_CERTEZZA, CPA_GIORNI, CPA_GIORNI_LUNGHI, CPA_GRAVITA, CPA_METEO_STILE, CPA_SOGLIE_ORE, _cpaAllinea() (+65 more)
+Nodes (78): _cpa, CPA_CERTEZZA, CPA_GIORNI, CPA_GIORNI_LUNGHI, CPA_GRAVITA, CPA_METEO_STILE, CPA_SOGLIE_ORE, _cpaAllinea() (+70 more)
 
 ### Community 107 - "weekly-note-variazioni.js"
 Cohesion: 0.27
 Nodes (15): PW_NV_GIORNI, _pwNv, _pwNvDataOra(), pwNvElimina(), pwNvFetch(), _pwNvGiornoLabel(), _pwNvKey(), _pwNvNomeUtente() (+7 more)
 
 ### Community 108 - "weekly-ferie-massiva.js"
-Cohesion: 0.13
-Nodes (20): PW_FERIE_TIPO_LABEL, pwFerieBulkBarRender(), _pwFerieBulkGiorni, pwFerieBulkToggleGiorno(), pwFerieCognomeNome(), _pwFerieHaAssenze(), _pwFerieLabel, pwFerieOperatoriOrdinati() (+12 more)
+Cohesion: 0.11
+Nodes (23): PW_FERIE_TIPO_LABEL, pwFerieBulkBarRender(), _pwFerieBulkGiorni, pwFerieBulkToggleGiorno(), pwFerieCognomeNome(), pwFerieDipendentiFornitori(), _pwFerieHaAssenze(), _pwFerieLabel (+15 more)
 
 ### Community 109 - "weekly-jira-check.js"
-Cohesion: 0.12
-Nodes (39): PW_JCHK_GIORNI, PW_JCHK_ORDINE, PW_JCHK_TIPI, _pwJchk, _pwJchkAbbinaManuali(), _pwJchkAccountDi(), pwJchkAnalizza(), pwJchkApplyHighlight() (+31 more)
+Cohesion: 0.11
+Nodes (48): PW_JCHK_GIORNI, PW_JCHK_ORDINE, PW_JCHK_TIPI, _pwJchk, _pwJchkAbbinaManuali(), _pwJchkAccountDi(), pwJchkAnalizza(), pwJchkApplyHighlight() (+40 more)
 
 ### Community 110 - "undoCreaCronologia"
 Cohesion: 0.26
@@ -492,32 +516,32 @@ Cohesion: 0.10
 Nodes (39): _accountId, accountIdDi(), adfDoc(), adfText(), allineaStato(), assegna(), cantieriCella(), Coppia (+31 more)
 
 ### Community 117 - "produzione-anomalie-pdf.js"
-Cohesion: 0.24
-Nodes (8): CPA_PDF_COLONNE, CPA_PDF_GRAVITA, cpaEsportaPdf(), _cpaPdfCorrezione(), _cpaPdfH(), _cpaPdfSoglia(), _cpaPdfTicket(), _cpaPdfTxt()
+Cohesion: 0.23
+Nodes (10): CPA_PDF_COLONNE, CPA_PDF_GRAVITA, CPA_PDF_MS_TIPO, cpaEsportaPdf(), _cpaPdfCorrezione(), _cpaPdfH(), _cpaPdfSezioneOltre(), _cpaPdfSoglia() (+2 more)
 
 ### Community 119 - "produzione-timeline.js"
 Cohesion: 0.09
-Nodes (49): _cpTl, CPTL_COLORI_COMMESSA, CPTL_SOGLIE, cpTlApri(), _cpTlAsseHtml(), _cpTlAutoLettura(), _cpTlBarra(), _cpTlCalcola() (+41 more)
+Nodes (52): _cpTl, CPTL_COLORI_COMMESSA, CPTL_SOGLIE, cpTlApri(), _cpTlAsseHtml(), _cpTlAutoLettura(), _cpTlBarra(), _cpTlBottoneRileggi() (+44 more)
 
 ### Community 120 - "produzione-timeline-worklog.js"
-Cohesion: 0.23
-Nodes (18): _cpTlWl, cpTlWlApri(), cpTlWlChiudi(), _cpTlWlCoda(), cpTlWlControlla(), cpTlWlElimina(), _cpTlWlEsegui(), _cpTlWlHHMM() (+10 more)
+Cohesion: 0.19
+Nodes (21): _cpTlWl, _cpTlWlAggiornaOreJira(), cpTlWlApri(), cpTlWlChiudi(), _cpTlWlCoda(), cpTlWlControlla(), cpTlWlElimina(), _cpTlWlEsegui() (+13 more)
 
 ### Community 121 - "jira-worklog-edit/index.ts"
 Cohesion: 0.10
-Nodes (38): accountIdDi(), adfText(), attendi(), cambiato(), CORS_HEADERS, Elim, eliminaDaTempo(), eliminaWl() (+30 more)
+Nodes (41): accountIdDi(), adfText(), attendi(), cambiato(), CORS_HEADERS, Elim, eliminaDaTempo(), eliminaWl() (+33 more)
 
 ### Community 122 - "jstOpenCreaModal"
 Cohesion: 0.12
-Nodes (33): _jst, _jstCantieriDallaGriglia(), jstCarica(), jstChiaviModello(), jstInvoke(), jstModelloDi(), _jstNota(), jstOpenCreaModal() (+25 more)
+Nodes (34): _jst, _jstCantieriDallaGriglia(), jstCarica(), jstChiaviModello(), jstInvoke(), jstModelloDi(), _jstNota(), jstOpenCreaModal() (+26 more)
 
 ### Community 123 - "jira-struttura-comune/index.ts"
 Cohesion: 0.16
 Nodes (28): adfSostituisci(), CAMPI_ESCLUSI, campiCreazione(), campiData(), cerca(), chiaveTitolo(), CORS_HEADERS, creaIssue() (+20 more)
 
 ### Community 124 - "commessa-attivita.js"
-Cohesion: 0.19
-Nodes (18): CA_ATTIVITA_SERVIZIO, caCatalogo(), caClona(), caFmtNum(), caHaCatalogo(), caKpiTargetVoce(), caNomiTendina(), caNomiUsatiInGriglia() (+10 more)
+Cohesion: 0.18
+Nodes (20): CA_ATTIVITA_SERVIZIO, caCatalogo(), caClona(), caFmtNum(), caHaCatalogo(), caKpiTargetVoce(), caNomiTendina(), caNomiUsatiInGriglia() (+12 more)
 
 ### Community 125 - "weekly-jira-subtask-db.js"
 Cohesion: 0.24
@@ -531,24 +555,140 @@ Nodes (7): PW_REGIONI, pwApplyRegioniToDom(), pwRegioneCantiere(), pwRegioneInne
 Cohesion: 0.32
 Nodes (11): CORS_HEADERS, esamina(), Esito, jira(), JIRA_BASE_URL, jiraErr(), json(), Prima (+3 more)
 
-### Community 128 - "weekly-jira-bonifica.js"
-Cohesion: 0.35
-Nodes (11): _pwJbon, pwJbonApplica(), pwJbonApri(), pwJbonDisponibile(), _pwJbonEffettoHtml(), _pwJbonGiorno(), _pwJbonGruppoHtml(), _pwJbonLink() (+3 more)
+### Community 128 - "produzione-copia-worklog.js"
+Cohesion: 0.15
+Nodes (29): _cpCw, _cpCwAbbina(), cpCwApplica(), cpCwApri(), _cpCwAttendiWorklog(), cpCwBtnHtml(), cpCwCampo(), _cpCwCarica() (+21 more)
 
 ### Community 129 - "produzione-fornitori-worklog.js"
 Cohesion: 0.27
 Nodes (11): _cpFornWl, cpFornWlApri(), cpFornWlAvvia(), cpFornWlEsegui(), _cpFornWlLink(), cpFornWlPrimaDellaSync(), _cpFornWlRender(), cpFornWlScegli() (+3 more)
 
 ### Community 130 - "produzione-stato-giornata.js"
+Cohesion: 0.15
+Nodes (33): _cpGs, CPGS_RANGO, CPGS_STATI, cpGsAggiungi(), _cpGsAmmesso(), cpGsApplica(), cpGsApri(), cpGsBtnHtml() (+25 more)
+
+### Community 131 - "avanzamento-comuni.js"
+Cohesion: 0.09
+Nodes (66): _av, AV_COLS, AV_MOSTRA, AV_STATI, AV_STATO_ORD, avAggiorna(), _avApriComune(), _avAvanz() (+58 more)
+
+### Community 132 - "operatori-tipi-wo.js"
+Cohesion: 0.17
+Nodes (25): opSenioritaPer(), opSenioritaWo(), woAggiornaRigheModale(), woBadgesHtml(), woBindModale(), woChipOperatoreHtml(), woEtichettaGenerale(), woFiltroPoolSync() (+17 more)
+
+### Community 133 - "weekly-jira-bonifica.js"
+Cohesion: 0.35
+Nodes (11): _pwJbon, pwJbonApplica(), pwJbonApri(), pwJbonDisponibile(), _pwJbonEffettoHtml(), _pwJbonGiorno(), _pwJbonGruppoHtml(), _pwJbonLink() (+3 more)
+
+### Community 134 - "weekly-chiusura.js"
+Cohesion: 0.11
+Nodes (37): _chs, CHS_AZIONI, CHS_PASSI, CHS_STATO_DI, CHS_STILI, chsAggiorna(), chsAggiornaTutto(), chsApri() (+29 more)
+
+### Community 135 - "produzione-board.js"
+Cohesion: 0.12
+Nodes (35): CP_BRD_FONTI, CP_BRD_GG, _cpBrdAgg, cpBrdAggBtnHtml(), cpBrdAggEtichetta(), cpBrdAggiorna(), cpBrdAggiornaDa(), cpBrdAggUi() (+27 more)
+
+### Community 136 - "qfield-utenti.js"
+Cohesion: 0.35
+Nodes (9): qfuAbbina(), qfuDalNome(), qfuDescriviAuto(), qfuEspliciti(), qfuHaRiferimento(), qfuNorm(), qfuOperatori(), qfuSenzaCifre() (+1 more)
+
+### Community 137 - "produzione-anomalie-ignorate.js"
+Cohesion: 0.33
+Nodes (10): _cpaIgn, _cpaIgnAggiornaVista(), _cpaIgnCambia(), _cpaIgnChiQuando(), cpaIgnLoad(), _cpaIgnLocali(), _cpaIgnMigraLocali(), _cpaIgnorate() (+2 more)
+
+### Community 138 - "prestazioni.js"
+Cohesion: 0.11
+Nodes (45): _prf, PRF_AFF_ORD, PRF_FONTI_VERIFICATE, PRF_ORD_CL, _prfBarra(), _prfCalcola(), _prfCaricaRighe(), prfChipHtml() (+37 more)
+
+### Community 139 - "prestazioni-core.js"
+Cohesion: 0.43
+Nodes (5): PRF_OPZ_DEFAULT, prfAffidabilita(), prfMedianaPesata(), prfStima(), _prfStimaPool()
+
+### Community 140 - "weekly-autoplan-wizard.js"
+Cohesion: 0.15
+Nodes (31): APW_COMUNI, APW_PASSI, _apwAggiornaGeo(), _apwAggiungi(), apwApri(), _apwAttivita(), _apwAttivitaHtml(), _apwCantiereHtml() (+23 more)
+
+### Community 141 - "mappa-programmazione.js"
+Cohesion: 0.10
+Nodes (37): ML_PRG_STATI, ML_PRG_VALID, _mlFiltroValid, mlPrgAppSfondo(), mlPrgApri(), mlPrgBind(), mlPrgBuildItems(), mlPrgCarica() (+29 more)
+
+### Community 142 - "programmazione.js"
+Cohesion: 0.08
+Nodes (94): _prg, PRG_LARG_NOME, PRG_T, _prgAggiornaCache(), prgAggiungiElemento(), prgApriDrawer(), prgAzione(), prgBind() (+86 more)
+
+### Community 143 - "programmazione-import.js"
+Cohesion: 0.13
+Nodes (34): _PRG_MESI_EN, _prgImp, prgImpAbbina(), prgImpAggiornamenti(), prgImpAnalizza(), prgImpAnteprima(), _prgImpBersaglio(), _prgImpCella() (+26 more)
+
+### Community 144 - "autoplan-squadre.js"
+Cohesion: 0.61
+Nodes (7): apPianificaSquadre(), apSpiegaSquadra(), _apSqKmFactory(), apSqValutaSquadra(), _apSqVerificaVincoli(), _apSqVincoliSquadra(), apSqVociOperatore()
+
+### Community 145 - "programmazione-dashboard.js"
+Cohesion: 0.07
+Nodes (73): PRG_APP_COLS, PRG_G_GIORNI, PRG_JIRA_COL, PRG_JIRA_LBL, PRG_RETE_TOK, PRG_STIMA_RE, _prgApp, _prgAppAggiorna() (+65 more)
+
+### Community 146 - "programmazione-colonne.js"
+Cohesion: 0.20
+Nodes (15): PRG_PALETTE, PRG_TIPI, prgApplicaValori(), _prgCe, prgCeChange(), prgCeClick(), _prgCeCol(), prgCeInput() (+7 more)
+
+### Community 147 - "produzione-timeline-copia.js"
+Cohesion: 0.15
+Nodes (27): _cpTlCp, cpTlCpApplica(), cpTlCpBottoni(), cpTlCpCampo(), _cpTlCpCarica(), cpTlCpChiudi(), cpTlCpControlla(), cpTlCpCopia() (+19 more)
+
+### Community 148 - "weekly-strumenti-jira.js"
+Cohesion: 0.16
+Nodes (33): pwStrAccetta(), pwStrAccettaTutti(), _pwStrAggiungi(), pwStrAssegnaApri(), pwStrAssegnaJira(), pwStrAutoRefresh(), pwStrBloccato(), pwStrCarica() (+25 more)
+
+### Community 149 - "jira-strumento-assegna/index.ts"
+Cohesion: 0.33
+Nodes (10): accountIdDaEmail(), CORS_HEADERS, jira(), JIRA_BASE_URL, jiraErr(), json(), leggi(), Lettura (+2 more)
+
+### Community 150 - "jira-list-strumenti/index.ts"
+Cohesion: 0.31
+Nodes (8): accountIdDaEmail(), CORS_HEADERS, JIRA_BASE_URL, jiraAuthHeader(), jiraGet(), jiraPost(), json(), normEmail()
+
+### Community 151 - "programmazione-filtri.js"
+Cohesion: 0.10
+Nodes (51): PRG_F_COND, PRG_F_REL_DATA, PRG_F_REL_TL, _prgF, prgFAvanzatiHtml(), prgFChange(), prgFChiavi(), prgFClick() (+43 more)
+
+### Community 152 - "esc"
+Cohesion: 0.20
+Nodes (19): closeModal(), cpSelectModal(), esc(), fabbisognoClona(), fabbisognoSummaryHtml(), openCommessaModal(), rebuildProvinciaOptionsCommessa(), openFabbisognoModal() (+11 more)
+
+### Community 153 - "produzione-mysond.js"
+Cohesion: 0.30
+Nodes (11): _cpMysond, cpMysondCellHtml(), _cpMysondConferma(), cpMysondDettaglio(), cpMysondImportFile(), _cpMysondIsoAdd(), cpMysondLoad(), _cpMysondMatch() (+3 more)
+
+### Community 154 - "weekly-ferie-import.js"
 Cohesion: 0.23
-Nodes (19): _cpGs, CPGS_RANGO, cpGsAggiungi(), cpGsApplica(), cpGsApri(), cpGsBtnHtml(), cpGsCampo(), _cpGsCarica() (+11 more)
+Nodes (8): PW_FERIE_ACCENTI, PW_FERIE_MESI, pwFerieImportFile(), pwFerieImportPick(), pwFerieImportShowConfirm(), listBox(), pwFerieMatchOperatore(), pwFerieNormTokens()
+
+### Community 155 - "_mlWindyCarica"
+Cohesion: 0.19
+Nodes (16): _mlWindyAgganciaEventi(), _mlWindyAllinea(), _mlWindyApplicaModo(), mlWindyCantieri(), _mlWindyCantieriPref(), _mlWindyCarica(), _mlWindyGeometria(), _mlWindyLivello() (+8 more)
+
+### Community 156 - "produzione-worklog-transizioni.js"
+Cohesion: 0.17
+Nodes (24): _cpTw, cpTwApri(), cpTwBuchi(), _cpTwChiavi(), cpTwChiudi(), _cpTwDaHHMM(), _cpTwGiorno(), _cpTwHHMM() (+16 more)
+
+### Community 157 - "mappa-percorso.js"
+Cohesion: 0.22
+Nodes (22): _mlPer, mlPerAggancia(), mlPerAggiorna(), mlPerAggiungiPunto(), mlPerApriSpostamenti(), _mlPerBox(), _mlPerCalcola(), mlPerClic() (+14 more)
+
+### Community 158 - "geo-comune.js"
+Cohesion: 0.28
+Nodes (14): GEO_PAROLE_SERVIZIO, GEO_TIPI_COMUNE, GEO_TIPI_FRAZIONE, geoCercaComune(), _geoContesto(), _geoKm(), _geoLivello(), geoNorm() (+6 more)
+
+### Community 159 - "produzione-qualita-dato.js"
+Cohesion: 0.40
+Nodes (10): cpQdApplicaDom(), cpQdApri(), cpQdBoards(), cpQdCellHtml(), cpQdColonna(), cpQdElementi(), _cpQdIdx(), cpQdOnDataChanged() (+2 more)
 
 ## Ambiguous Edges - Review These
 - `Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages)` → `v18.58.0 removed unused sortablejs/chart.js CDN references`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **359 isolated node(s):** `_cpData`, `_collapseByWeek`, `_cpMeteoCaricate`, `_cpStatoTicket`, `CP_KMJ_STATI` (+354 more)
+- **451 isolated node(s):** `_aiHistory`, `AI_TAB_NOMI`, `AI_GIORNI`, `AI_GIORNI_ESTESI`, `AI_FINESTRE` (+446 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -557,15 +697,15 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages)` and `v18.58.0 removed unused sortablejs/chart.js CDN references`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `esc()` connect `dashboard-crud-helpers.js` to `meteo-storico.js`, `weekly-jira-bonifica.js`, `produzione-stato-giornata.js`, `weekly-jira-subtask.js`, `weekly-jira-check.js`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
-- **Why does `msOperatoriHtml()` connect `meteo-storico.js` to `dashboard-crud-helpers.js`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
-- **Why does `apBuildContesto()` connect `weekly-autoplan.js` to `weekly-meteo.js`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
-- **Are the 10 inferred relationships involving `esc()` (e.g. with `msOperatoriHtml()` and `cpMysondImportFile()`) actually correct?**
-  _`esc()` has 10 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `_cpData`, `_collapseByWeek`, `_cpMeteoCaricate` to the rest of the system?**
-  _359 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `esc()` connect `esc` to `meteo-storico.js`, `produzione-copia-worklog.js`, `produzione-stato-giornata.js`, `weekly-jira-subtask.js`, `weekly-jira-bonifica.js`, `produzione-board.js`, `dashboard-crud-helpers.js`, `weekly-jira-check.js`, `produzione-timeline-copia.js`, `produzione-mysond.js`, `weekly-ferie-import.js`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `msOperatoriHtml()` connect `meteo-storico.js` to `esc`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Why does `cpBrdRender()` connect `produzione-board.js` to `esc`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Are the 13 inferred relationships involving `esc()` (e.g. with `msOperatoriHtml()` and `cpBrdRender()`) actually correct?**
+  _`esc()` has 13 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `_aiHistory`, `AI_TAB_NOMI`, `AI_GIORNI` to the rest of the system?**
+  _451 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `meteo-storico.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.0645045045045045 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06260406260406261 - nodes in this community are weakly interconnected._
