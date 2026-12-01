@@ -239,7 +239,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('pw-tab-griglia').onclick = () => pwSwitchTab('griglia');
   document.getElementById('pw-tab-ferie').onclick   = () => pwSwitchTab('ferie');
   document.getElementById('pw-tab-mappa').onclick   = () => pwSwitchTab('mappa');
-  document.getElementById('pw-tab-ricerca-squadre').onclick = () => pwSwitchTab('ricerca-squadre');
   document.getElementById('pw-tab-autoplan').onclick = () => pwSwitchTab('autoplan');
   const _spostCalc  = document.getElementById('pw-spost-calcola');
   const _spostClear = document.getElementById('pw-spost-clear');

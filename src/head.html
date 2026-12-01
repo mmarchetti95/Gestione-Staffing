@@ -315,8 +315,53 @@
   #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
   #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
   #pw-tab-mappa            { --pwt-bg: #edf3ee; --pwt-bg-hover: #dbe8de; --pwt-ink: #3f6b4a; }
-  #pw-tab-ricerca-squadre  { --pwt-bg: #eff0f6; --pwt-bg-hover: #dfe0ed; --pwt-ink: #4b5180; }
   #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
+
+  /* Ricerca squadre (modal #rs-modal): mappa e classifica, v18.332.0 */
+  .rs-layout {
+    flex: 1; min-height: 0; padding: 14px 16px; gap: 12px; display: grid;
+    grid-template-columns: 270px minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .rs-col { min-height: 0; overflow-y: auto; }
+  .rs-col-tab #rs-risultati { overflow-x: auto; }
+  .rs-col-map { min-height: 0; display: flex; flex-direction: column; }
+  .rs-col-map #rs-mappa-container { flex: 1; min-height: 300px; }
+  @media (max-width: 1100px) {
+    .rs-layout { display: block; overflow-y: auto; }
+    .rs-layout > * { margin-bottom: 12px; }
+    .rs-col { overflow: visible; }
+    .rs-col-map #rs-mappa-container { flex: none; height: 420px; }
+  }
+  .rs-tappa-wrap, .rs-sq-wrap { background: none; border: 0; }
+  .rs-tappa-pin {
+    width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    background: #e11d48; border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rs-tappa-pin span { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  .leaflet-tooltip.rs-tappa-tip {
+    background: #e11d48; color: #fff; border: 0; border-radius: 6px; font-weight: 700;
+    font-size: 12px; padding: 3px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  .leaflet-tooltip.rs-tappa-tip::before { border-top-color: #e11d48; }
+  .rs-sq-pin {
+    width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; color: #fff;
+    font: 700 12px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.45);
+  }
+  .rs-sq-lbl {
+    position: absolute; left: 22px; top: 2px; white-space: nowrap; z-index: -1;
+    background: #fff; border: 2px solid; border-left: 0; border-radius: 0 999px 999px 0;
+    padding: 0 9px 0 9px; font: 700 12px/18px system-ui, sans-serif; color: #0f172a;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .rs-sq-pin { position: relative; }
+  .rs-rank { color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+  .rs-dist { font-weight: 800; color: #0f172a; font-size: 15px; white-space: nowrap; }
+  .rs-dur { font-weight: 700; color: #4f46e5; font-size: 12px; white-space: nowrap; }
+  .rs-aria { font-size: 10px; color: #b45309; font-weight: 600; }
+  #rs-risultati tr.rs-riga { cursor: pointer; }
+  #rs-risultati tr.rs-riga:hover { background: #eef2ff !important; }
+  #rs-risultati tr.rs-riga-sel { background: #e0e7ff !important; box-shadow: inset 3px 0 0 #4f46e5; }
   #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
   #pw-tab-meteo-storico    { --pwt-bg: #edf2f6; --pwt-bg-hover: #dae5ee; --pwt-ink: #3d6380; }
   #pw-tab-avanzamento      { --pwt-bg: #eef5f0; --pwt-bg-hover: #dcebe0; --pwt-ink: #2f6a46; }
@@ -2666,7 +2711,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.331.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.332.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -2867,6 +2912,122 @@
      (src/js/produzione-worklog-transizioni.js). z-index sotto .modal-backdrop: le conferme compaiono sopra. -->
 <div id="cptw-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99990;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) cpTwChiudi()">
   <div id="cptw-root" style="background:#fff;border-radius:var(--radius-lg);width:980px;max-width:96vw;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);"></div>
+</div>
+
+<!-- Ricerca Squadre (src/js/weekly-ricerca-squadre.js), dal v18.332.0 modal aperto da
+     «🔍 Ricerca squadre» nella toolbar della Griglia (rsApri), sulla settimana della Griglia.
+     z-index sotto .modal-backdrop (100050): avvisi e conferme devono comparire sopra. -->
+<div id="rs-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99970;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) rsChiudi()">
+  <div style="background:#f8fafc;border-radius:var(--radius-lg);width:96vw;height:92vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;">
+    <div style="background:white;padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🔍 Ricerca squadre</div>
+        <div id="rs-modal-sub" style="font-size:12px;color:#64748b;margin-top:2px;"></div>
+      </div>
+      <button id="rs-chiudi" onclick="rsChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
+    </div>
+    <!-- Tre colonne affiancate (v18.332.0): ricerca | classifica | mappa, ognuna col suo
+         scorrimento, così la mappa resta sempre visibile mentre si scorre la classifica.
+         Sotto i 1100px tornano una sotto l'altra (.rs-layout in head.html). -->
+    <div class="rs-layout">
+      <!-- Pannello input -->
+      <div id="rs-input-panel" class="rs-col rs-col-input bg-white border border-slate-200 rounded-lg p-3 shadow-sm no-print">
+        <div class="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wide">🔍 Ricerca Squadre</div>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Comune / Cantiere</label>
+        <input id="rs-tappa-nome" type="text" placeholder='Es. Firenze, Via Roma 123 oppure "lat, lng"'
+          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Skills richieste <span class="text-slate-400 font-normal">(facoltative)</span></label>
+        <div class="relative mb-3" style="z-index:30;">
+          <button id="rs-tappa-skills-btn" type="button" onclick="rsToggleSkillsDropdown()"
+            class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded bg-white hover:bg-slate-50 text-left flex justify-between items-center gap-2">
+            <span id="rs-skills-label" class="truncate" style="color:#64748b;">Seleziona skills…</span>
+            <span class="text-slate-400 text-xs">▾</span>
+          </button>
+          <div id="rs-skills-dropdown" class="hidden absolute left-0 bg-white border border-slate-300 rounded mt-1 shadow-lg"
+            style="z-index:40;min-width:100%;width:max-content;max-width:340px;">
+            <input id="rs-skills-search" type="text" placeholder="Cerca skill…"
+              onkeyup="rsFilterSkills(this.value)"
+              class="w-full px-2 py-1.5 text-xs border-b border-slate-200 focus:outline-none">
+            <div id="rs-skills-list" style="max-height:220px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Strumenti richiesti <span class="text-slate-400 font-normal">(facoltativi)</span></label>
+        <div class="relative mb-3" style="z-index:20;">
+          <button id="rs-tappa-strumenti-btn" type="button" onclick="rsToggleStrumentiDropdown()"
+            class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded bg-white hover:bg-slate-50 text-left flex justify-between items-center gap-2">
+            <span id="rs-strumenti-label" class="truncate" style="color:#64748b;">Seleziona strumenti…</span>
+            <span class="text-slate-400 text-xs">▾</span>
+          </button>
+          <div id="rs-strumenti-dropdown" class="hidden absolute left-0 bg-white border border-slate-300 rounded mt-1 shadow-lg"
+            style="z-index:40;min-width:100%;width:max-content;max-width:340px;">
+            <input id="rs-strumenti-search" type="text" placeholder="Cerca strumento…"
+              onkeyup="rsFilterStrumenti(this.value)"
+              class="w-full px-2 py-1.5 text-xs border-b border-slate-200 focus:outline-none">
+            <div id="rs-strumenti-list" style="max-height:220px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Data priorità <span class="text-slate-400 font-normal">(facoltativa)</span></label>
+        <input id="rs-tappa-priorita" type="date"
+          title='Se compilata, indica la scadenza entro cui il cantiere va coperto'
+          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
+
+        <button onclick="rsAddTappa()"
+          class="w-full px-3 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700 mb-3">
+          ➕ Aggiungi tappa
+        </button>
+
+        <div class="text-xs font-semibold text-slate-700 mb-2">Tappe aggiunte:</div>
+        <div id="rs-tappe-list" class="mb-3 max-h-40 overflow-y-auto"></div>
+
+        <button onclick="rsCalcola()"
+          class="w-full px-3 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 mb-2 disabled:opacity-50"
+          id="rs-calcola-btn">
+          🔍 Calcola ranking
+        </button>
+        <button onclick="rsPulisci()"
+          class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-slate-50">
+          🧹 Pulisci
+        </button>
+
+        <div id="rs-status" class="text-xs text-slate-500 mt-2"></div>
+        <div class="text-xs text-slate-400 mt-3 leading-snug">
+          Ordina le squadre per <b>distanza stradale dal cantiere in cui si trovano</b> nei
+          <b>giorni residui della settimana</b> (da oggi in poi), dicendo quando andare e da
+          quale cantiere partire, e se coprono skill e strumenti richiesti.
+        </div>
+      </div>
+
+      <!-- Classifica -->
+      <div id="rs-risultati-card" class="rs-col rs-col-tab bg-white border border-slate-200 rounded-lg p-3">
+          <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
+            <div class="text-xs font-semibold text-slate-700 uppercase tracking-wide">📊 Squadre più vicine</div>
+            <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+              <input id="rs-solo-compatibili" type="checkbox">
+              Solo squadre che coprono tutti i requisiti
+            </label>
+          </div>
+          <div id="rs-risultati" class="text-xs text-slate-400 italic text-center py-8">
+            Aggiungi almeno una tappa e clicca "Calcola ranking".
+          </div>
+      </div>
+
+      <!-- Mappa: a tutta altezza, sempre visibile -->
+      <div class="rs-col-map bg-white border border-slate-200 rounded-lg p-3 shadow-sm">
+          <div class="text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wide">🗺️ Mappa</div>
+          <div class="text-xs text-slate-600 mb-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span><span style="display:inline-block;width:11px;height:11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e11d48;vertical-align:-1px;"></span> cantiere da coprire</span>
+            <span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#0d9488;color:#fff;font-size:10px;font-weight:700;text-align:center;line-height:16px;">1</span> da dove parte la squadra (n° in classifica)</span>
+            <span><span style="display:inline-block;width:18px;border-top:4px solid #0d9488;vertical-align:middle;"></span> percorso in auto, km e tempo</span>
+            <span class="text-slate-400">Sulla mappa le prime 5; clic su una squadra (numero in mappa o riga in classifica) per evidenziarla, di nuovo o clic sulla mappa per tornare a tutte.</span>
+          </div>
+          <div id="rs-mappa-container"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Pianifica spostamenti (src/js/weekly-spostamenti.js), dal v18.331.0 modal aperto dal
@@ -3550,7 +3711,6 @@
     <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
     <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
     <button id="pw-tab-mappa" class="tab-btn text-sm py-3">🗺 Mappa squadre</button>
-    <button id="pw-tab-ricerca-squadre" class="tab-btn text-sm py-3">🔍 Ricerca Squadre</button>
     <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
     <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
@@ -3576,6 +3736,7 @@
       <span id="pw-strumenti-status" class="text-xs text-slate-500 no-print whitespace-nowrap empty:hidden"></span>
       <button id="pw-weather-week-btn" class="px-3 py-1.5 text-sm border border-slate-200 bg-slate-50 text-slate-400 rounded no-print whitespace-nowrap" title="Criticità meteo nei cantieri pianificati questa settimana" onclick="pwOpenWeatherWeekModal()">⛈️ Meteo settimana…</button>
       <button id="pw-nv-btn" class="px-3 py-1.5 text-sm border border-slate-200 bg-slate-50 text-slate-500 rounded no-print whitespace-nowrap hover:bg-slate-100" title="Lavagna di note e variazioni rispetto alla programmazione della settimana" onclick="pwOpenNoteVariazioni()">📝 Note/Variazioni</button>
+      <button id="pw-rs-btn" class="px-3 py-1.5 text-sm border border-slate-200 bg-slate-50 text-slate-500 rounded no-print whitespace-nowrap hover:bg-slate-100" title="Squadre della settimana più vicine a uno o più cantieri da coprire — Click destro per la guida" onclick="rsApri()">🔍 Ricerca squadre</button>
       <button id="pw-jchk-btn" data-help-key="pw-jchk" class="px-3 py-1.5 text-sm border border-slate-200 bg-slate-50 text-slate-400 rounded no-print whitespace-nowrap hover:bg-slate-100" title="Controlla che ogni cella della settimana abbia il suo sottotask Jira — Click destro per la guida" onclick="pwOpenJiraCheck()">🎫 Sottotask</button>
       <button id="pw-chs-btn" class="px-3 py-1.5 text-sm border border-slate-300 bg-white text-slate-700 rounded no-print whitespace-nowrap hover:bg-slate-50" title="Passi guidati per chiudere la settimana mostrata — Click destro per la guida" onclick="chsApri()">🏁 Chiusura settimana</button>
       <span class="pw-tb-sep ml-auto"></span>
@@ -3881,105 +4042,8 @@
     </div>
   </div>
 
-  <!-- Vista Ricerca Squadre -->
-  <div id="pw-view-ricerca-squadre" class="hidden">
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
-      <!-- Pannello input -->
-      <div id="rs-input-panel" class="lg:col-span-1 bg-white border border-slate-200 rounded-lg p-3 shadow-sm no-print">
-        <div class="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wide">🔍 Ricerca Squadre</div>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Comune / Cantiere</label>
-        <input id="rs-tappa-nome" type="text" placeholder='Es. Firenze, Via Roma 123 oppure "lat, lng"'
-          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Skills richieste <span class="text-slate-400 font-normal">(facoltative)</span></label>
-        <div class="relative mb-3" style="z-index:30;">
-          <button id="rs-tappa-skills-btn" type="button" onclick="rsToggleSkillsDropdown()"
-            class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded bg-white hover:bg-slate-50 text-left flex justify-between items-center gap-2">
-            <span id="rs-skills-label" class="truncate" style="color:#64748b;">Seleziona skills…</span>
-            <span class="text-slate-400 text-xs">▾</span>
-          </button>
-          <div id="rs-skills-dropdown" class="hidden absolute left-0 bg-white border border-slate-300 rounded mt-1 shadow-lg"
-            style="z-index:40;min-width:100%;width:max-content;max-width:340px;">
-            <input id="rs-skills-search" type="text" placeholder="Cerca skill…"
-              onkeyup="rsFilterSkills(this.value)"
-              class="w-full px-2 py-1.5 text-xs border-b border-slate-200 focus:outline-none">
-            <div id="rs-skills-list" style="max-height:220px;overflow-y:auto;"></div>
-          </div>
-        </div>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Strumenti richiesti <span class="text-slate-400 font-normal">(facoltativi)</span></label>
-        <div class="relative mb-3" style="z-index:20;">
-          <button id="rs-tappa-strumenti-btn" type="button" onclick="rsToggleStrumentiDropdown()"
-            class="w-full px-2 py-1.5 text-sm border border-slate-300 rounded bg-white hover:bg-slate-50 text-left flex justify-between items-center gap-2">
-            <span id="rs-strumenti-label" class="truncate" style="color:#64748b;">Seleziona strumenti…</span>
-            <span class="text-slate-400 text-xs">▾</span>
-          </button>
-          <div id="rs-strumenti-dropdown" class="hidden absolute left-0 bg-white border border-slate-300 rounded mt-1 shadow-lg"
-            style="z-index:40;min-width:100%;width:max-content;max-width:340px;">
-            <input id="rs-strumenti-search" type="text" placeholder="Cerca strumento…"
-              onkeyup="rsFilterStrumenti(this.value)"
-              class="w-full px-2 py-1.5 text-xs border-b border-slate-200 focus:outline-none">
-            <div id="rs-strumenti-list" style="max-height:220px;overflow-y:auto;"></div>
-          </div>
-        </div>
-
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Data priorità <span class="text-slate-400 font-normal">(facoltativa)</span></label>
-        <input id="rs-tappa-priorita" type="date"
-          title='Se compilata, indica la scadenza entro cui il cantiere va coperto'
-          class="w-full mb-2 px-2 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:border-teal-400">
-
-        <button onclick="rsAddTappa()"
-          class="w-full px-3 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700 mb-3">
-          ➕ Aggiungi tappa
-        </button>
-
-        <div class="text-xs font-semibold text-slate-700 mb-2">Tappe aggiunte:</div>
-        <div id="rs-tappe-list" class="mb-3 max-h-40 overflow-y-auto"></div>
-
-        <button onclick="rsCalcola()"
-          class="w-full px-3 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 mb-2 disabled:opacity-50"
-          id="rs-calcola-btn">
-          🔍 Calcola ranking
-        </button>
-        <button onclick="rsPulisci()"
-          class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-slate-50">
-          🧹 Pulisci
-        </button>
-
-        <div id="rs-status" class="text-xs text-slate-500 mt-2"></div>
-        <div class="text-xs text-slate-400 mt-3 leading-snug">
-          Ordina le squadre per <b>distanza stradale dal cantiere in cui si trovano</b> nei
-          <b>giorni residui della settimana</b> (da oggi in poi), dicendo quando andare e da
-          quale cantiere partire, e se coprono skill e strumenti richiesti.
-        </div>
-      </div>
-
-      <!-- Risultati e mappa -->
-      <div class="lg:col-span-3">
-        <div id="rs-risultati-card" class="bg-white border border-slate-200 rounded-lg p-3 mb-3">
-          <div class="flex items-center justify-between mb-3 gap-3">
-            <div class="text-xs font-semibold text-slate-700 uppercase tracking-wide">📊 Squadre più vicine</div>
-            <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-              <input id="rs-solo-compatibili" type="checkbox">
-              Solo squadre che coprono tutti i requisiti
-            </label>
-          </div>
-          <div id="rs-risultati" class="text-xs text-slate-400 italic text-center py-8">
-            Aggiungi almeno una tappa e clicca "Calcola ranking".
-          </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">
-            🗺️ Mappa · <span style="color:#10b981;">●</span> cantieri da coprire ·
-            <span style="color:#6366f1;">●</span> dove sono le squadre
-          </div>
-          <div id="rs-mappa-container" style="height:420px;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Ricerca Squadre: dal v18.332.0 non è più un tab ma il modal #rs-modal (insieme agli
+       altri modal statici), aperto da «🔍 Ricerca squadre» nella toolbar della Griglia. -->
 
   <!-- CONTROLLO PRODUZIONE -->
   <div id="pw-view-controllo" class="hidden">

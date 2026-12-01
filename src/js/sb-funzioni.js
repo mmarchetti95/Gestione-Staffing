@@ -19,7 +19,6 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:mappa', label: '🗺 Mappa squadre', sel: '#pw-tab-mappa' },
-  { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ricerca-squadre', label: '🔍 Ricerca Squadre', sel: '#pw-tab-ricerca-squadre' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:controllo', label: '📊 Controllo produzione', sel: '#pw-tab-controllo' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:avanzamento', label: '📍 Avanzamento comuni', sel: '#pw-tab-avanzamento' },
@@ -29,6 +28,8 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Griglia', chiave: 'griglia:strumenti', label: '🔧 Aggiorna strumenti Jira', sel: '#pw-strumenti-refresh, #pw-strumenti-status' },
   { gruppo: 'Griglia', chiave: 'griglia:meteo-settimana', label: '⛈️ Meteo settimana', sel: '#pw-weather-week-btn' },
   { gruppo: 'Griglia', chiave: 'griglia:note-variazioni', label: '📝 Note/Variazioni', sel: '#pw-nv-btn' },
+  // Chiave del vecchio tab (righe già salvate restano valide): dal v18.332.0 è un modal.
+  { gruppo: 'Griglia', chiave: 'weekly:ricerca-squadre', label: '🔍 Ricerca squadre', sel: '#pw-rs-btn, #rs-modal' },
   { gruppo: 'Griglia', chiave: 'griglia:controllo-sottotask', label: '🎫 Controllo sottotask', sel: '#pw-jchk-btn' },
   { gruppo: 'Griglia', chiave: 'griglia:sottotask-jira', label: '🎫 Crea sottotask Jira (per commessa)', sel: '[data-help-key="pw-sottotask-jira"]' },
   { gruppo: 'Griglia', chiave: 'griglia:strutture-jira', label: '🏗️ Crea strutture comuni Jira (per commessa)', sel: '[data-help-key="pw-strutture-jira"]' },

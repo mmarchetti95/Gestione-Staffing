@@ -38,9 +38,9 @@ function sbGuardWrite() {
 }
 
 // Chiavi pagina della Pianificazione Settimanale, stesso ordine/id dei tab in src/head.html
-// («spostamenti» tolto dal v18.331.0: Pianifica spostamenti è un modal aperto dalla Mappa,
-// la sua chiave resta solo in «🧩 Funzioni».)
-const PW_TAB_KEYS = ['griglia', 'ferie', 'mappa', 'ricerca-squadre', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
+// («spostamenti» tolto dal v18.331.0 e «ricerca-squadre» dal v18.332.0: sono modal, aperti
+// dalla Mappa e dalla toolbar della Griglia; le loro chiavi restano solo in «🧩 Funzioni».)
+const PW_TAB_KEYS = ['griglia', 'ferie', 'mappa', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
 const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni'];
 

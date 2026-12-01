@@ -1,5 +1,6 @@
 /* ==================== RICERCA SQUADRE (GEO + SKILL MATCHING) ==================== */
-/* Tab "Ricerca Squadre" della Pianificazione settimanale: dato uno o più cantieri nuovi
+/* "Ricerca Squadre" della Pianificazione settimanale (dal v18.332.0 modal #rs-modal aperto
+   dalla toolbar della Griglia, prima era un tab): dato uno o più cantieri nuovi
    da coprire, propone le squadre della settimana ordinate per VICINANZA REALE, cioè la
    distanza stradale dal punto in cui la squadra sta già lavorando questa settimana (non
    dalla residenza: a metà settimana conta da dove si sposta, non da dove abita).
@@ -29,6 +30,19 @@ let _rsSelSkills = new Set();
 let _rsSelStrumenti = new Set();   // chiavi Jira, non label
 let _rsSoloCompatibili = false;
 let _rsBound = false;
+let _rsSel = null;          // sq.key della squadra scelta con un clic sulla tabella
+let _rsRotte = {};          // 'lat,lng>lat,lng' → [[lat,lng]] percorso OSRM | null (non trovato)
+let _rsMapGen = 0;
+
+const RS_MAPPA_SQUADRE = 5; // squadre disegnate sulla mappa (le prime della classifica)
+
+/* Coordinate di un cantiere dalla rubrica condivisa, scartando la riga sentinella
+   «[non trovato]» (riletta da Supabase come 0,0: finiva nel Golfo di Guinea). */
+function _rsGeo(nome) {
+  const g = _geoCache[_rsNorm(nome)];
+  if (!g || g.lat == null || g.lng == null || g.label === '[non trovato]' || (!g.lat && !g.lng)) return null;
+  return g;
+}
 
 /* Stati di disponibilità di una squadra in un giorno, con colore e label del chip */
 const RS_STATI = {
@@ -413,11 +427,13 @@ async function rsAddTappa() {
   _rsUpdateStrumentiLabel();
   _rsCloseDropdowns(null);
   rsRenderTappe();
+  rsRenderMappa();   // la tappa compare subito in mappa, prima ancora del calcolo
 }
 
 function rsRemoveTappa(idx) {
   _ricercaSquadre.tappe.splice(idx, 1);
   rsRenderTappe();
+  rsRenderMappa();
 }
 
 function rsPulisci() {
@@ -477,31 +493,53 @@ async function _rsGeocodeMancanti(nomi) {
   }
 }
 
-/* Matrice distanze origini × tappe in metri. Una sola chiamata OSRM /table con
-   sources/destinations; se fallisce (o è troppo grande) ripiega su haversine, che è
-   sempre meglio di un "—": l'ordine per vicinanza resta sostanzialmente lo stesso. */
+/* Matrice distanze origini × tappe: { dist: [][] metri, dur: [][] secondi | null,
+   strada: [][] bool }. Una sola chiamata OSRM /table con sources/destinations; se
+   fallisce (o è troppo grande) ripiega su haversine, che è sempre meglio di un "—":
+   l'ordine per vicinanza resta sostanzialmente lo stesso. `strada` = false dove il
+   valore è in linea d'aria, così la tabella e la mappa lo dicono (v18.332.0). */
 async function _rsMatriceDistanze(origini, tappe) {
   const n = origini.length, m = tappe.length;
-  const haversineMatrix = () => origini.map(o => tappe.map(t => haversineKm(o.lat, o.lng, t.lat, t.lng) * 1000));
-  if (!n || !m) return [];
+  const aria = (o, t) => haversineKm(o.lat, o.lng, t.lat, t.lng) * 1000;
+  const haversineMatrix = () => ({
+    dist: origini.map(o => tappe.map(t => aria(o, t))),
+    dur: origini.map(() => tappe.map(() => null)),
+    strada: origini.map(() => tappe.map(() => false))
+  });
+  if (!n || !m) return { dist: [], dur: [], strada: [] };
   if (n + m > 90) return haversineMatrix();
   try {
     const punti = origini.concat(tappe);
     const url = 'https://router.project-osrm.org/table/v1/driving/' +
       punti.map(p => p.lng.toFixed(6) + ',' + p.lat.toFixed(6)).join(';') +
-      '?annotations=distance' +
+      '?annotations=distance,duration' +
       '&sources=' + origini.map((_, i) => i).join(';') +
       '&destinations=' + tappe.map((_, j) => n + j).join(';');
     const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     if (!data || data.code !== 'Ok' || !Array.isArray(data.distances)) throw new Error('risposta non valida');
-    return data.distances.map((row, i) => row.map((v, j) =>
-      (v == null ? haversineKm(origini[i].lat, origini[i].lng, tappe[j].lat, tappe[j].lng) * 1000 : v)));
+    const durs = Array.isArray(data.durations) ? data.durations : [];
+    return {
+      dist: data.distances.map((row, i) => row.map((v, j) => (v == null ? aria(origini[i], tappe[j]) : v))),
+      dur: data.distances.map((row, i) => row.map((v, j) => {
+        const s = durs[i] ? durs[i][j] : null;
+        return (v == null || s == null || isNaN(s)) ? null : s;
+      })),
+      strada: data.distances.map(row => row.map(v => v != null))
+    };
   } catch (e) {
     console.warn('OSRM non disponibile, uso distanze in linea d\'aria:', e);
     return haversineMatrix();
   }
+}
+
+/* Durata "38 min" / "1h 05m" (stesso formato di Pianifica spostamenti). */
+function _rsDur(sec) {
+  if (sec == null || isNaN(sec)) return '';
+  const m = Math.round(sec / 60);
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
 }
 
 /* ---------- calcolo ---------- */
@@ -539,13 +577,14 @@ async function rsCalcola() {
     const origini = [];
     squadre.forEach((sq, si) => {
       sq.cantieri.forEach(c => {
-        const g = _geoCache[_rsNorm(c)];
-        if (g && g.lat != null) origini.push({ si, label: c, lat: g.lat, lng: g.lng });
+        const g = _rsGeo(c);
+        if (g) origini.push({ si, label: c, lat: g.lat, lng: g.lng });
       });
     });
 
     _rsStatus('Calcolo distanze stradali…');
-    const matrice = await _rsMatriceDistanze(origini, _ricercaSquadre.tappe);
+    const mat = await _rsMatriceDistanze(origini, _ricercaSquadre.tappe);
+    const matrice = mat.dist;
 
     /* Distanza minima di ogni luogo già programmato da una delle tappe: serve a
        valutare da quale giorno della Griglia conviene far partire lo spostamento. */
@@ -572,7 +611,12 @@ async function rsCalcola() {
         (matrice[oi] || []).forEach((dist, ti) => {
           if (dist == null || isNaN(dist)) return;
           if (!best || dist < best.dist) {
-            best = { dist, origine: o.label, tappa: _ricercaSquadre.tappe[ti].nome };
+            best = {
+              dist, origine: o.label, tappa: _ricercaSquadre.tappe[ti].nome,
+              durata: mat.dur[oi] ? mat.dur[oi][ti] : null,
+              strada: !!(mat.strada[oi] && mat.strada[oi][ti]),
+              da: { lat: o.lat, lng: o.lng }
+            };
           }
         });
       });
@@ -586,6 +630,9 @@ async function rsCalcola() {
         stati,
         consiglio: _rsGiornoConsigliato(sq, stati, distByLuogo, startDay),
         dist: best ? best.dist : null,
+        durata: best ? best.durata : null,
+        stradale: best ? best.strada : false,
+        da: best ? best.da : null,           // coordinate del cantiere di partenza
         origine: best ? best.origine : null,
         tappaVicina: best ? best.tappa : null,
         skills: {
@@ -612,6 +659,7 @@ async function rsCalcola() {
     });
 
     _ricercaSquadre.risultati = risultati;
+    _rsSel = null;
     _rsStatus(risultati.length + ' squadre valutate.');
     rsRenderRisultati();
     rsRenderMappa();
@@ -716,6 +764,10 @@ function rsRenderRisultati() {
 function _rsRenderRisultatiBody() {
   const container = document.getElementById('rs-risultati');
   if (!container) return;
+  // Il segnaposto iniziale in head.html ha classi «italic text-center…» che restavano
+  // sul contenitore e rendevano la classifica tutta in corsivo e centrata: ogni ramo
+  // qui sotto porta già il suo stile.
+  container.className = '';
 
   let risultati = _ricercaSquadre.risultati || [];
   if (!risultati.length) {
@@ -735,22 +787,29 @@ function _rsRenderRisultatiBody() {
   const righe = risultati.map((r, i) => {
     const distHtml = r.dist == null
       ? '<span style="color:#cbd5e1;">—</span>'
-      : '<div style="font-weight:700;color:#0f172a;font-size:13px;">' + _rsKm(r.dist) + '</div>' +
+      : '<div class="rs-dist">' + (r.stradale ? '' : '≈ ') + _rsKm(r.dist) + '</div>' +
+        (r.stradale
+          ? (r.durata != null ? '<div class="rs-dur">🚗 ' + _rsDur(r.durata) + '</div>' : '')
+          : '<div class="rs-aria" title="Servizio di routing non raggiungibile: distanza in linea d\'aria">in linea d\'aria</div>') +
         '<div style="font-size:10px;color:#64748b;">da ' + esc(r.origine || '') + '</div>' +
         (_ricercaSquadre.tappe.length > 1 ? '<div style="font-size:10px;color:#94a3b8;">→ ' + esc(r.tappaVicina || '') + '</div>' : '');
 
-    const rank = i === 0
-      ? '<span style="background:#0d9488;color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;">1</span>'
+    // Stesso numero e colore del segnaposto sulla mappa (prime RS_MAPPA_SQUADRE).
+    const sulla = i < RS_MAPPA_SQUADRE || r.sq.key === _rsSel;
+    const rank = r.dist != null && sulla
+      ? '<span class="rs-rank" style="background:' + _rsColore(i) + ';">' + (i + 1) + '</span>'
       : '<span style="color:#94a3b8;font-size:11px;font-weight:600;">' + (i + 1) + '</span>';
+    const sel = r.sq.key === _rsSel;
 
-    return '<tr style="border-bottom:1px solid #e2e8f0;' + (i % 2 ? '' : 'background:#f8fafc;') + '">' +
+    return '<tr class="rs-riga' + (sel ? ' rs-riga-sel' : '') + '" data-rs-key="' + esc(r.sq.key) + '" title="Clic: mostra il percorso di questa squadra sulla mappa" style="border-bottom:1px solid #e2e8f0;' + (i % 2 ? '' : 'background:#f8fafc;') + '">' +
       '<td style="padding:8px 6px;text-align:center;vertical-align:top;">' + rank + '</td>' +
       '<td style="padding:8px 6px;vertical-align:top;">' +
         '<div style="font-weight:700;color:#0f172a;font-size:12px;">' + esc(r.sq.nome) + '</div>' +
         '<div style="font-size:10px;color:#94a3b8;">' + esc(r.sq.commessa) + '</div>' +
+        // Operatori sotto il nome (prima colonna a sé): la classifica ora sta a metà
+        // larghezza, affiancata alla mappa.
+        '<div style="font-size:11px;color:#334155;margin-top:2px;">👷 ' + esc(r.sq.operatori.join(' · ')) + '</div>' +
       '</td>' +
-      '<td style="padding:8px 6px;vertical-align:top;font-size:11px;color:#334155;">👷 ' +
-        esc(r.sq.operatori.join(' · ')) + '</td>' +
       '<td style="padding:8px 6px;vertical-align:top;">' + _rsSitiHtml(r.sq) + '</td>' +
       '<td style="padding:8px 6px;vertical-align:top;text-align:right;">' + distHtml + '</td>' +
       '<td style="padding:8px 6px;vertical-align:top;">' + _rsConsiglioHtml(r) + '</td>' +
@@ -777,7 +836,6 @@ function _rsRenderRisultatiBody() {
       '<thead><tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">' +
         '<th style="' + th + 'text-align:center;">#</th>' +
         '<th style="' + th + '">Squadra</th>' +
-        '<th style="' + th + '">Operatori</th>' +
         '<th style="' + th + '">Dove sono questa settimana</th>' +
         '<th style="' + th + 'text-align:right;">Distanza</th>' +
         '<th style="' + th + '">Quando andare</th>' +
@@ -787,123 +845,269 @@ function _rsRenderRisultatiBody() {
     '<div style="font-size:10px;color:#64748b;margin-top:8px;">' + legenda + '</div>';
 }
 
-/* Allinea l'altezza della card dei risultati a quella del pannello di ricerca, così
-   le due colonne finiscono alla stessa quota invece di lasciare un vuoto accanto a una
-   tabella lunga. Il limite è un max-height: se le squadre sono poche la card resta
-   corta, se sono tante scorre. Sotto il breakpoint lg le card sono impilate e il
-   vincolo va tolto, altrimenti comprimerebbe la tabella senza motivo. */
+/* Dal v18.332.0 le colonne del modal (ricerca | classifica | mappa) hanno ciascuna il
+   proprio scorrimento in CSS (.rs-layout): non serve più pareggiare a mano l'altezza
+   della classifica col pannello di ricerca. Resta solo il riallineamento della mappa
+   quando cambia la finestra (Leaflet deve rimisurare il contenitore). */
 function _rsSyncAltezze() {
-  const panel = document.getElementById('rs-input-panel');
-  const card = document.getElementById('rs-risultati-card');
-  const body = document.getElementById('rs-risultati');
-  if (!panel || !card || !body) return;
-
-  if (window.innerWidth < 1024) {
-    body.style.maxHeight = '';
-    body.style.overflowY = '';
-    return;
-  }
-  const h = panel.offsetHeight;
-  if (!h) return; // pannello non ancora visibile (tab nascosto)
-  /* Spazio occupato dalla card oltre al corpo tabella (titolo, filtro, padding).
-     Resta stabile anche a chiamate ripetute, perché entrambe le misure scendono
-     insieme quando il corpo è già limitato. */
-  const chrome = card.offsetHeight - body.offsetHeight;
-  body.style.maxHeight = Math.max(180, h - chrome) + 'px';
-  body.style.overflowY = 'auto';
+  if (_ricercaSquadreMap) _ricercaSquadreMap.invalidateSize();
 }
 
-/* ---------- mappa ---------- */
-/* Mostra le tappe da coprire (verdi) e i cantieri dove le squadre proposte stanno
-   già lavorando (colorati), con una linea che collega la squadra più vicina alla
-   sua tappa: è la risposta visiva a "chi ho già in zona?". */
-function rsRenderMappa() {
+/* ---------- mappa (rifatta nel v18.332.0) ----------
+   Leggibile a colpo d'occhio:
+   - cantieri da coprire = segnaposto rossi con il nome sempre visibile;
+   - per ogni squadra UN solo punto, il cantiere da cui partirebbe (r.origine), con lo
+     stesso numero e colore della classifica; gli altri suoi cantieri non si disegnano
+     (prima erano tutti pallini simili e non si capiva cosa fosse cosa);
+   - le prime RS_MAPPA_SQUADRE squadre (più quella scelta con un clic sulla tabella)
+     collegate alla loro tappa dal PERCORSO STRADALE OSRM, con «km · 🚗 tempo» accanto
+     al numero sul punto di partenza. Finché il percorso non arriva (o se OSRM non
+     risponde) la linea è tratteggiata, in linea d'aria.
+   I percorsi sono in _rsRotte (memoria della sessione): ridisegnare non rifà chiamate. */
+function _rsColore(i) {
+  return MAP_COLORS[i % MAP_COLORS.length];
+}
+
+function _rsRisultatiVisibili() {
+  let r = _ricercaSquadre.risultati || [];
+  if (_rsSoloCompatibili) {
+    r = r.filter(x => x.skills.coperte === x.skills.richieste && x.strumenti.coperti === x.strumenti.richiesti);
+  }
+  return r;
+}
+
+function _rsChiaveRotta(a, b) {
+  return a.lat.toFixed(5) + ',' + a.lng.toFixed(5) + '>' + b.lat.toFixed(5) + ',' + b.lng.toFixed(5);
+}
+
+/* Squadre da disegnare: [{ r, i (posizione in classifica), t (tappa) }] */
+function _rsSquadreInMappa() {
+  const vis = _rsRisultatiVisibili();
+  const out = [];
+  vis.forEach((r, i) => {
+    if (!r.da || r.dist == null) return;
+    if (i >= RS_MAPPA_SQUADRE && r.sq.key !== _rsSel) return;
+    const t = _rsTappaByNome(r.tappaVicina);
+    if (t) out.push({ r, i, t });
+  });
+  return out;
+}
+
+function rsRenderMappa(opts) {
   const container = document.getElementById('rs-mappa-container');
   if (!container) return;
   if (!document.getElementById('rs-mappa')) {
     container.innerHTML = '<div id="rs-mappa" style="height:100%;width:100%;border-radius:6px;"></div>';
   }
+  const gen = ++_rsMapGen;
+  const inquadra = !opts || opts.inquadra !== false;
 
   setTimeout(() => {
+    if (gen !== _rsMapGen) return;
     if (!_ricercaSquadreMap) {
       _ricercaSquadreMap = L.map('rs-mappa', { preferCanvas: true }).setView([42.5, 12.5], 6);
       const _rsMapStreet = mapStreetLayer().addTo(_ricercaSquadreMap);
       mapAddSatelliteToggle(_ricercaSquadreMap, _rsMapStreet);
+      // Clic su un punto vuoto della mappa con una squadra scelta: torna a tutte.
+      // (Il clic sui segnaposto non arriva qui: Leaflet non lo propaga alla mappa.)
+      _ricercaSquadreMap.on('click', () => { if (_rsSel) _rsScegliSquadra(_rsSel); });
     }
     _ricercaSquadreMap.invalidateSize();
-
-    _rsMapLayers.forEach(l => _ricercaSquadreMap.removeLayer(l));
-    _rsMapLayers = [];
-
-    const bounds = [];
-
-    /* Tappe da coprire */
-    _ricercaSquadre.tappe.forEach(t => {
-      const icon = L.divIcon({
-        html: '<div style="width:20px;height:20px;border-radius:50%;background:#10b981;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.45);"></div>',
-        className: 'pw-map-marker', iconSize: [20, 20], iconAnchor: [10, 10]
-      });
-      const m = L.marker([t.lat, t.lng], { icon }).addTo(_ricercaSquadreMap)
-        .bindPopup('<div style="font-family:system-ui;font-size:12px;"><b>🎯 ' + esc(t.nome) + '</b><br>' +
-          '<span style="color:#64748b;">Cantiere da coprire</span></div>');
-      _rsMapLayers.push(m);
-      bounds.push([t.lat, t.lng]);
-    });
-
-    /* Cantieri delle squadre proposte (prime 8 per vicinanza) */
-    const top = (_ricercaSquadre.risultati || []).slice(0, 8);
-    top.forEach((r, i) => {
-      const color = MAP_COLORS[i % MAP_COLORS.length];
-      let ancora = null;
-
-      r.sq.cantieri.forEach(c => {
-        const g = _geoCache[_rsNorm(c)];
-        if (!g || g.lat == null) return;
-        if (!ancora || c === r.origine) ancora = { lat: g.lat, lng: g.lng };
-        const icon = L.divIcon({
-          html: '<div style="width:15px;height:15px;border-radius:50%;background:' + color + ';border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.4);"></div>',
-          className: 'pw-map-marker', iconSize: [15, 15], iconAnchor: [7, 7]
-        });
-        const popup = '<div style="font-family:system-ui;font-size:12px;min-width:160px;">' +
-          '<b>👥 ' + esc(r.sq.nome) + '</b>' +
-          '<div style="color:#0d9488;font-weight:600;margin:2px 0;">📍 ' + esc(c) + '</div>' +
-          '<div style="color:#64748b;font-size:11px;">👷 ' + esc(r.sq.operatori.join(', ')) + '</div>' +
-          '<div style="color:#475569;font-size:11px;">📋 ' + esc(r.sq.commessa) + '</div>' +
-          (r.dist != null ? '<div style="color:#4f46e5;font-weight:600;font-size:11px;margin-top:3px;">↗ ' +
-            _rsKm(r.dist) + ' da ' + esc(r.tappaVicina || '') + '</div>' : '') +
-          '</div>';
-        const m = L.marker([g.lat, g.lng], { icon }).addTo(_ricercaSquadreMap).bindPopup(popup);
-        _rsMapLayers.push(m);
-        bounds.push([g.lat, g.lng]);
-      });
-
-      /* Collegamento squadra → tappa più vicina, solo per le prime 3 */
-      if (i < 3 && ancora && r.tappaVicina) {
-        const t = _ricercaSquadre.tappe.find(x => x.nome === r.tappaVicina);
-        if (t) {
-          const line = L.polyline([[ancora.lat, ancora.lng], [t.lat, t.lng]], {
-            color, weight: 2, opacity: 0.55, dashArray: '5,6'
-          }).addTo(_ricercaSquadreMap);
-          _rsMapLayers.push(line);
-        }
-      }
-    });
-
-    if (bounds.length === 1) _ricercaSquadreMap.setView(bounds[0], 11);
-    else if (bounds.length > 1) _ricercaSquadreMap.fitBounds(bounds, { padding: [40, 40] });
+    _rsDisegna(inquadra);
+    _rsCaricaRotte(gen);
   }, 80);
 }
 
-/* ---------- init tab ---------- */
-function rsInit() {
-  _ricercaSquadre.anno = pwAnno;
-  _ricercaSquadre.week = pwWeek;
+function _rsDisegna(inquadra) {
+  const map = _ricercaSquadreMap;
+  if (!map) return;
+  _rsMapLayers.forEach(l => map.removeLayer(l));
+  _rsMapLayers = [];
+  const add = l => { l.addTo(map); _rsMapLayers.push(l); return l; };
+  const bounds = [];
+  const squadre = _rsSquadreInMappa();
+  const sel = squadre.find(x => x.r.sq.key === _rsSel) || null;
 
-  /* Cambiando settimana i risultati non valgono più: la settimana è il contesto */
+  /* Percorsi (sotto ai segnaposto). Squadre della stessa valle fanno l'ultimo tratto
+     sulla stessa strada, e vince graficamente l'ultima disegnata:
+     - senza selezione si disegna dalla più lontana alla più vicina, così sui tratti in
+       comune resta sopra la n° 1;
+     - con una squadra scelta le altre diventano sottili e grigie, e la sua tratta,
+       spessa e colorata, si disegna per ultima, sopra a tutte. */
+  const ordinati = squadre.slice().sort((a, b) => {
+    if (sel) { const d = (a === sel) - (b === sel); if (d) return d; }
+    return b.i - a.i;
+  });
+  ordinati.forEach(({ r, i, t }) => {
+    const colore = _rsColore(i);
+    const scelta = !!sel && sel.r === r;
+    const attenuata = !!sel && !scelta;
+    const geo = _rsRotte[_rsChiaveRotta(r.da, t)];
+    if (geo) {
+      if (attenuata) {
+        add(L.polyline(geo, { color: '#94a3b8', weight: 2.5, opacity: 0.6, interactive: false }));
+      } else {
+        add(L.polyline(geo, { color: '#ffffff', weight: scelta ? 12 : 9, opacity: 0.95, interactive: false }));
+        add(L.polyline(geo, { color: colore, weight: scelta ? 7 : 5, opacity: 1, interactive: false }));
+      }
+    } else {
+      add(L.polyline([[r.da.lat, r.da.lng], [t.lat, t.lng]], {
+        color: attenuata ? '#94a3b8' : colore, weight: scelta ? 3 : 2,
+        opacity: attenuata ? 0.5 : 0.85, dashArray: '5,7', interactive: false
+      }));
+    }
+    const coords = geo || [[r.da.lat, r.da.lng], [t.lat, t.lng]];
+    if (!sel || scelta) coords.forEach(c => bounds.push(c));
+  });
+
+  /* Punto di partenza di ciascuna squadra: numero della classifica con accanto km e
+     tempo. L'etichetta sta sul punto di partenza e non a metà percorso: le squadre
+     della stessa valle fanno l'ultimo tratto sulla stessa strada e le etichette a metà
+     si sovrapponevano; i punti di partenza invece sono distinti. */
+  squadre.forEach(({ r, i }) => {
+    const colore = _rsColore(i);
+    const giorni = _rsSitiHtmlTesto(r.sq, r.origine);
+    const enfasi = !sel || sel.r === r;
+    const testo = (r.stradale ? '' : '≈ ') + _rsKm(r.dist) +
+      (r.stradale ? (r.durata != null ? ' · 🚗 ' + _rsDur(r.durata) : '') : ' in linea d\'aria');
+    add(L.marker([r.da.lat, r.da.lng], {
+      icon: L.divIcon({
+        className: 'rs-sq-wrap',
+        html: '<div class="rs-sq-pin" style="background:' + (enfasi ? colore : '#94a3b8') + ';' + (enfasi ? '' : 'opacity:.75;') + '">' + (i + 1) + '</div>' +
+          (enfasi ? '<div class="rs-sq-lbl" style="border-color:' + colore + ';">' + esc(testo) + '</div>' : ''),
+        iconSize: [26, 26], iconAnchor: [13, 13]
+      }),
+      zIndexOffset: enfasi ? 900 : 800
+    })
+      /* Il clic sul numero sceglie la squadra (come la riga della classifica: prima
+         apriva solo un fumetto e la tratta restava sotto le altre); i dettagli sono nel
+         suggerimento al passaggio del mouse. */
+      .on('click', () => _rsScegliSquadra(r.sq.key, { scorri: true }))
+      .bindTooltip('<div style="font-family:system-ui;font-size:12px;min-width:170px;">' +
+        '<b>' + (i + 1) + '. 👥 ' + esc(r.sq.nome) + '</b>' +
+        '<div style="color:#475569;font-size:11px;">📋 ' + esc(r.sq.commessa) + '</div>' +
+        '<div style="color:#0d9488;font-weight:600;margin:3px 0;">📍 parte da ' + esc(r.origine || '') + (giorni ? ' (' + esc(giorni) + ')' : '') + '</div>' +
+        '<div style="color:#64748b;font-size:11px;">👷 ' + esc(r.sq.operatori.join(', ')) + '</div>' +
+        '<div style="color:#4f46e5;font-weight:700;font-size:12px;margin-top:4px;">' +
+          (r.stradale ? '' : '≈ ') + _rsKm(r.dist) + (r.durata != null ? ' · 🚗 ' + _rsDur(r.durata) : '') +
+          ' → ' + esc(r.tappaVicina || '') + '</div>' +
+        '<div style="color:#94a3b8;font-size:10px;margin-top:4px;">' +
+          (r.sq.key === _rsSel ? 'Clic: torna a tutte le squadre' : 'Clic: evidenzia questa squadra') + '</div></div>',
+        { direction: 'top', offset: [0, -14] }));
+    if (!sel || sel.r === r) bounds.push([r.da.lat, r.da.lng]);
+  });
+
+  /* Cantieri da coprire, sopra tutto, col nome sempre visibile. */
+  _ricercaSquadre.tappe.forEach(t => {
+    add(L.marker([t.lat, t.lng], {
+      icon: L.divIcon({
+        className: 'rs-tappa-wrap',
+        html: '<div class="rs-tappa-pin"><span></span></div>',
+        iconSize: [32, 40], iconAnchor: [16, 38]
+      }),
+      zIndexOffset: 1000
+    }).bindTooltip(esc(t.nome), { permanent: true, direction: 'top', offset: [0, -36], className: 'rs-tappa-tip' }));
+    if (!sel || sel.t === t) bounds.push([t.lat, t.lng]);
+  });
+
+  if (!inquadra) return;
+  if (bounds.length === 1) map.setView(bounds[0], 11);
+  else if (bounds.length > 1) map.fitBounds(bounds, { padding: [50, 50] });
+}
+
+/* Giorni in cui la squadra è sul cantiere di partenza: "Lun·Mar" */
+function _rsSitiHtmlTesto(sq, cantiere) {
+  const out = [];
+  for (let d = 0; d < 6; d++) {
+    if ((sq.cantieriByDay[d] || []).includes(cantiere)) out.push(PW_MAP_DAY_SHORT[d]);
+  }
+  return out.join('·');
+}
+
+/* Scarica i percorsi mancanti uno alla volta e ridisegna dopo ognuno (senza
+   reinquadrare, per non far saltare la mappa). */
+async function _rsCaricaRotte(gen) {
+  const mancanti = _rsSquadreInMappa().filter(({ r, t }) => !(_rsChiaveRotta(r.da, t) in _rsRotte));
+  for (const { r, t } of mancanti) {
+    if (gen !== _rsMapGen) return;
+    const k = _rsChiaveRotta(r.da, t);
+    if (k in _rsRotte) continue;
+    try {
+      _rsRotte[k] = await _pwSpostOsrmRoute([r.da, t]);
+    } catch (_) {
+      _rsRotte[k] = null;
+    }
+    if (gen !== _rsMapGen) return;
+    _rsDisegna(false);
+  }
+}
+
+/* Clic su una riga della classifica o sul numero di una squadra in mappa: mostra
+   quella squadra (di nuovo = torna a tutte). Dalla mappa (`scorri`) la classifica
+   scorre fino alla sua riga. */
+function _rsScegliSquadra(key, opts) {
+  _rsSel = _rsSel === key ? null : key;
+  _rsRenderRisultatiBody();
+  rsRenderMappa();
+  if (opts && opts.scorri && _rsSel) {
+    const tr = Array.from(document.querySelectorAll('#rs-risultati tr[data-rs-key]'))
+      .find(x => x.getAttribute('data-rs-key') === _rsSel);
+    /* Scorre SOLO la colonna della classifica, e solo se la riga non si vede già:
+       scrollIntoView scorreva anche la finestra e la mappa spariva dalla vista. */
+    const sc = tr && tr.closest('.rs-col-tab');
+    if (sc && sc.scrollHeight > sc.clientHeight) {
+      const r = tr.getBoundingClientRect(), c = sc.getBoundingClientRect();
+      if (r.top < c.top || r.bottom > c.bottom) {
+        sc.scrollTo({ top: sc.scrollTop + (r.top - c.top) - sc.clientHeight / 3, behavior: 'smooth' });
+      }
+    }
+  }
+}
+
+/* ---------- modal (dal v18.332.0 non è più un tab) ----------
+   Si apre da «🔍 Ricerca squadre» nella toolbar della Griglia e lavora sulla settimana
+   mostrata lì (pwAnno/pwWeek), che resta ferma finché il modal è aperto. */
+function _rsEsc(ev) {
+  if (ev.key !== 'Escape') return;
+  // Avviso/conferma aperto sopra: si chiude per conto suo.
+  if (document.querySelector('#modal-root .modal-backdrop')) return;
+  // Una tendina skill/strumenti aperta: Esc chiude prima quella (listener di rsInit).
+  if (document.querySelector('#rs-skills-dropdown:not(.hidden), #rs-strumenti-dropdown:not(.hidden)')) return;
+  rsChiudi();
+}
+
+function rsApri() {
+  const m = document.getElementById('rs-modal');
+  if (!m) return;
+  const sub = document.getElementById('rs-modal-sub');
+  if (sub) {
+    const lun = isoWeekToMonday(pwAnno, pwWeek);
+    const sab = new Date(lun); sab.setUTCDate(lun.getUTCDate() + 5);
+    sub.textContent = 'Week ' + pwWeek + ' · ' + formatDate(lun) + ' — ' + formatDate(sab) + ' ' + pwAnno +
+      ' · squadre ordinate per distanza su strada dal cantiere in cui sono. Non modifica la Griglia.';
+  }
+  m.style.display = 'flex';
+  // In cattura: deve vedere la tendina ancora aperta prima che la chiuda il listener di rsInit.
+  document.addEventListener('keydown', _rsEsc, true);
+  rsInit();
+}
+
+function rsChiudi() {
+  const m = document.getElementById('rs-modal');
+  if (m) m.style.display = 'none';
+  document.removeEventListener('keydown', _rsEsc, true);
+  _rsCloseDropdowns(null);
+}
+
+function rsInit() {
+  /* Cambiando settimana i risultati non valgono più: la settimana è il contesto
+     (confronto prima di aggiornare anno/week, altrimenti non scatta mai). */
   if (_ricercaSquadre.risultati.length &&
       (_ricercaSquadre.anno !== pwAnno || _ricercaSquadre.week !== pwWeek)) {
     _ricercaSquadre.risultati = [];
   }
+  _ricercaSquadre.anno = pwAnno;
+  _ricercaSquadre.week = pwWeek;
 
   _rsUpdateSkillsLabel();
   _rsUpdateStrumentiLabel();
@@ -938,6 +1142,14 @@ function rsInit() {
     if (filtro) filtro.addEventListener('change', () => {
       _rsSoloCompatibili = filtro.checked;
       rsRenderRisultati();
+      rsRenderMappa();   // la numerazione della classifica cambia: anche quella in mappa
+    });
+
+    /* Clic su una riga della classifica → percorso di quella squadra in mappa */
+    const tab = document.getElementById('rs-risultati');
+    if (tab) tab.addEventListener('click', e => {
+      const tr = e.target.closest && e.target.closest('tr[data-rs-key]');
+      if (tr) _rsScegliSquadra(tr.getAttribute('data-rs-key'));
     });
   }
 }
