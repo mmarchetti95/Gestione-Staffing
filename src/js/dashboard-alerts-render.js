@@ -1,8 +1,6 @@
 /* ===================== ALERT SOVRA-ALLOCAZIONE E CARENZE ===================== */
-// La sezione "problemi rilevati" parte sempre chiusa e si apre solo su click: renderAlerts()
-// viene richiamata ad ogni renderAll() (quindi ad ogni modifica), e senza questo stato
-// tracciato a parte l'innerHTML rigenerato riapriva la sezione ogni volta.
-let _alertBoxAperto = false;
+// I gruppi di «Da sistemare» partono chiusi: quelli aperti dall'utente restano aperti
+// fra un renderAll() e l'altro grazie a _alertAperti (in fondo a renderAlerts).
 
 function renderAlerts() {
   const mc = meseCorrente();
@@ -70,27 +68,65 @@ function renderAlerts() {
     errori.push({ tipo: 'attestato', testo: '<i>… e altri ' + (scadenzeAtt.length - MAX_ALERT_ATT) + ' attestati: vedi la sezione "Attestati &amp; scadenze"</i>' });
   }
 
+  // Commesse attive senza referente tecnico (prima era solo un'etichetta sulla card)
+  const senzaReferente = getNomiCommesseAttive().filter(n => !((state.commesse_attive_meta || {})[n] || {}).email_referente);
+  senzaReferente.forEach(n => errori.push({ tipo: 'referente', testo: '<b>' + esc(n) + '</b>' }));
+
   const el = document.getElementById('alert-box');
   if (!el) return;
-  if (!errori.length) { el.innerHTML = ''; return; }
 
-  const sovra       = errori.filter(e => e.tipo === 'sovra');
-  const carenze     = errori.filter(e => e.tipo === 'carenza');
-  const exImpiegati = errori.filter(e => e.tipo === 'exImpiegato');
-  const attScaduti  = errori.filter(e => e.tipo === 'attestato');
-  let inner = '';
-  if (sovra.length)       inner += '<div class="text-xs font-semibold text-red-700 mb-1">Sovra-allocazioni (' + sovra.length + '):</div>'   + sovra.map(e   => '<div class="text-xs text-red-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
-  if (carenze.length)     inner += '<div class="text-xs font-semibold text-orange-700 mb-1 mt-2">Carenze FTE (' + carenze.length + '):</div>' + carenze.map(e => '<div class="text-xs text-orange-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
-  if (exImpiegati.length) inner += '<div class="text-xs font-semibold text-purple-700 mb-1 mt-2">🚪 Ex collega ancora impiegato (' + exImpiegati.length + '):</div>' + exImpiegati.map(e => '<div class="text-xs text-purple-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
-  if (attScaduti.length)  inner += '<div class="text-xs font-semibold text-amber-700 mb-1 mt-2">🎓 Attestati scaduti o in scadenza (' + scadenzeAtt.length + '):</div>' + attScaduti.map(e => '<div class="text-xs text-amber-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
+  // «Da sistemare» (v18.336.0): un gruppo per tipo di problema, con il numero, il
+  // dettaglio apribile e il tab dove si risolve. Gli stessi controlli di prima.
+  const nAttScaduti = scadenzeAtt.filter(s => s.stato === 'scaduto').length;
+  const GRUPPI = [
+    { tipo: 'sovra', titolo: 'Operatori sovra-allocati', sub: 'più giorni dei lavorativi in un mese futuro', liv: 'r', vai: ['operatori'], dove: 'Operatori' },
+    { tipo: 'carenza', titolo: 'Commesse con carenza di FTE', sub: 'meno FTE di quelli dichiarati', liv: 'r', vai: ['commesse', 'carenza'], dove: 'Commesse' },
+    { tipo: 'exImpiegato', titolo: 'Ex colleghi ancora impiegati', sub: 'rapporto terminato, giorni ancora allocati', liv: 'r', vai: ['operatori', 'ex'], dove: 'Operatori' },
+    { tipo: 'attestato', titolo: 'Attestati scaduti o in scadenza', sub: nAttScaduti + ' scaduti, ' + (scadenzeAtt.length - nAttScaduti) + ' in scadenza', liv: nAttScaduti ? 'r' : 'a', vai: ['conformita', 'attestati'], dove: 'Conformità', n: scadenzeAtt.length },
+    { tipo: 'referente', titolo: 'Commesse senza referente tecnico', sub: 'da impostare nella scheda della commessa', liv: 'a', vai: ['commesse', 'avvisi'], dove: 'Commesse' },
+  ];
+  const COLORI = { r: '#ef4444', a: '#f59e0b' };
+  let righe = '';
+  GRUPPI.forEach(g => {
+    const voci = errori.filter(e => e.tipo === g.tipo);
+    if (!voci.length) return;
+    const n = g.n || voci.length;
+    const vaiArgs = g.vai.map(x => '&quot;' + x + '&quot;').join(', ');
+    righe += '<details class="db-todo" data-grp="' + g.tipo + '"' + (_alertAperti.has(g.tipo) ? ' open' : '') + ' ontoggle="_alertToggle(this)">' +
+      '<summary class="db-todo-row">' +
+        '<span class="db-todo-dot" style="background:' + COLORI[g.liv] + ';"></span>' +
+        '<span style="min-width:0;"><span style="font-weight:600;font-size:13px;color:#0f172a;">' + g.titolo + '</span>' +
+          '<span class="db-sub" style="display:block;">' + esc(g.sub) + '</span></span>' +
+        '<span class="db-pill ' + (g.liv === 'r' ? 't-carenza' : 't-surplus') + '">' + n + '</span>' +
+        '<button type="button" class="db-kpi-vai no-present" onclick="event.preventDefault(); event.stopPropagation(); dbVai(' + vaiArgs + ')">' + g.dove + ' →</button>' +
+      '</summary>' +
+      '<div class="db-todo-body">' + voci.map(e => '<div>• ' + e.testo + '</div>').join('') + '</div>' +
+    '</details>';
+  });
+  const nTot = GRUPPI.reduce((s, g) => { const v = errori.filter(e => e.tipo === g.tipo).length; return s + (v ? (g.n || v) : 0); }, 0);
+  el.innerHTML = '<section class="db-panel">' +
+    '<div class="db-panel-head" style="border-bottom:1px solid var(--border);">' +
+      '<h2 class="font-semibold text-slate-900" style="margin:0;font-size:15px;">Da sistemare</h2>' +
+      (nTot ? '<span class="db-pill t-carenza">' + nTot + '</span>' : '') +
+      '<span class="text-xs text-slate-500" style="margin-left:auto;">clic su una riga per il dettaglio</span>' +
+    '</div>' +
+    (righe || '<div class="db-vuoto">✓ Nessun problema rilevato.</div>') +
+  '</section>';
+}
 
-  el.innerHTML = '<div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4"><div class="flex items-center justify-between mb-2"><span class="font-semibold text-red-800 text-sm">⚠ ' + errori.length + ' problema/i rilevato/i</span><button onclick="_alertBoxAperto = !_alertBoxAperto; this.closest(\'.bg-red-50\').querySelector(\'.ab-body\').classList.toggle(\'hidden\')" class="text-xs text-red-600 hover:underline">mostra/nascondi</button></div><div class="ab-body' + (_alertBoxAperto ? '' : ' hidden') + '">' + inner + '</div></div>';
+// Gruppi di «Da sistemare» aperti: sopravvivono ai renderAll() (che rigenerano il riquadro)
+const _alertAperti = new Set();
+function _alertToggle(det) {
+  const g = det && det.dataset.grp;
+  if (!g) return;
+  if (det.open) _alertAperti.add(g); else _alertAperti.delete(g);
 }
 
 /* ===================== RENDER ALL ===================== */
 function renderAll() {
   renderKPI();
   renderAlerts();
+  renderDbCarico();
   renderGantt();
   renderSkillFilters();
   renderAttestatiFilters();
@@ -102,14 +138,13 @@ function renderAll() {
   renderCommesse();
   renderFornitori();
   renderGap();
-  // Se la vista operatore è aperta, aggiornala
-  if (_vistaOpId && !document.getElementById('op-vista-container')?.classList.contains('hidden')) {
-    renderVistaOperatore(_vistaOpId);
-  }
 }
 
 /* ===================== EVENT BINDING ===================== */
 document.addEventListener('DOMContentLoaded', async () => {
+  // Sotto-tab della Dashboard subito, prima del caricamento: altrimenti per qualche
+  // istante nessun pannello è visibile (il CSS nasconde quelli senza .on).
+  dbTabInit();
   await loadState();
   renderRiconciliazione();
   renderAll();
@@ -119,10 +154,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('op-search').addEventListener('input', e => {
     state.filters.search = e.target.value;
-    renderOperatori();
-  });
-  document.getElementById('filter-low-sat').addEventListener('change', e => {
-    state.filters.lowSat = e.target.checked;
     renderOperatori();
   });
   document.getElementById('op-filter-regione').addEventListener('change', e => {
@@ -146,10 +177,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.filters.aggiunta = e.target.value;
     renderOperatori();
   });
-  document.getElementById('filter-show-ex').addEventListener('change', e => {
-    state.filters.showEx = e.target.checked;
-    renderOperatori();
-  });
   document.getElementById('commesse-search').addEventListener('input', e => {
     state.searchCommesse = e.target.value;
     renderCommesse();
@@ -169,26 +196,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (gHistoric) gHistoric.addEventListener('change', e => { _ganttCfg.historic = e.target.checked; renderGantt(); });
   if (gSort) gSort.addEventListener('change', e => { _ganttCfg.sort = e.target.value; renderGantt(); });
 
-  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-controllo, #pw-tab-doppia';
-  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.activeTab = b.dataset.tab;
-      renderCommesse();
-    };
-  });
-
+  // Tab Commesse (Attive / In partenza / Chiuse): prima un handler generico su ogni
+  // .tab-btn della pagina, che toccava anche quelli della Pianificazione.
+  document.querySelectorAll('#commesse-panel .cm-tab').forEach(b => { b.onclick = () => cmImpostaTab(b.dataset.tab); });
   document.getElementById('btn-add-commessa').onclick = () => openCommessaModal(null);
-  const btnExpandAll = document.getElementById('btn-expand-all-commesse');
-  const btnCollapseAll = document.getElementById('btn-collapse-all-commesse');
-  if (btnExpandAll) btnExpandAll.onclick = () => document.querySelectorAll('.commessa-card').forEach(d => d.open = true);
-  if (btnCollapseAll) btnCollapseAll.onclick = () => document.querySelectorAll('.commessa-card').forEach(d => d.open = false);
   document.getElementById('btn-add-op').onclick = () => openOperatoreModal(null);
   document.getElementById('btn-export-op').onclick = () => exportOperatoriXlsx();
   document.getElementById('op-tab-pool').onclick = () => switchOpTab('pool');
   document.getElementById('op-tab-email').onclick = () => switchOpTab('email');
-  document.getElementById('op-tab-vista').onclick = () => { if (_vistaOpId) switchOpTab('vista'); };
+  document.getElementById('op-tab-fornitori').onclick = () => switchOpTab('fornitori');
+  opBindToolbar();
   // Anno selector
   const annoSel = document.getElementById('anno-selector');
   if (annoSel) {

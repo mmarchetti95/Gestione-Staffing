@@ -300,6 +300,165 @@
   .tab-btn:hover { color: #334155; background: rgba(15,23,42,.03); cursor: pointer !important; }
   .tab-btn.active { color: var(--accent); border-color: var(--accent); font-weight: 700; }
   .tab-btn.active:hover { color: var(--accent); background: none; cursor: pointer !important; }
+
+  /* ---- Dashboard a sotto-tab (v18.335.x, dashboard-schede.js) ---- */
+  .db-subtabs {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px;
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 0 16px; box-shadow: var(--shadow-sm);
+  }
+  .db-subtab {
+    background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 2px 10px;
+    font-size: 13.5px; font-weight: 500; color: #475569; cursor: pointer; white-space: nowrap;
+  }
+  .db-subtab:hover { color: #0f172a; }
+  .db-subtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 700; }
+  .db-subtab-n { font-size: 11px; font-weight: 600; color: #64748b; margin-left: 2px; }
+  .db-subtab-n.warn { color: #fff; background: #dc2626; border-radius: 999px; padding: 0 6px; }
+  .db-subtabs-anno { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  body:not(.present-mode) .db-pane:not(.on) { display: none; }
+  body.present-mode #db-subtabs { display: none; }
+
+  .db-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+  .db-panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .db-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 16px; }
+  .db-search { flex: 1 1 220px; min-width: 0; padding: 7px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; }
+  .db-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .db-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; font-size: 12.5px; font-weight: 600;
+    color: #334155; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .db-btn:hover { background: #f8fafc; }
+  .db-btn.on { background: #f0fdfa; border-color: #5eead4; color: #115e59; }
+  .db-btn-primary {
+    padding: 7px 13px; font-size: 12.5px; font-weight: 600; color: #fff; background: var(--accent);
+    border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .db-btn-primary:hover { background: var(--accent-dark); }
+  .db-ordina { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+  .db-menu { position: relative; }
+  .db-menu > summary { list-style: none; }
+  .db-menu > summary::-webkit-details-marker { display: none; }
+  .db-menu-pop {
+    position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 210px; padding: 4px;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-md);
+  }
+  .db-menu-pop button { display: block; width: 100%; text-align: left; padding: 7px 10px; font-size: 12.5px; color: #334155; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  .db-menu-pop button:hover { background: #f1f5f9; }
+
+  .db-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: #f1f5f9; border-radius: 8px; padding: 3px; }
+  .db-seg-btn { background: none; border: 0; padding: 6px 13px; font-size: 13px; font-weight: 500; color: #475569; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .db-seg-btn:hover { color: #0f172a; }
+  .db-seg-btn.on { background: #fff; color: #0f172a; font-weight: 600; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+  .db-seg-n { font-size: 11.5px; color: #64748b; font-weight: 500; }
+
+  .db-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 12px; }
+  .db-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; font-size: 12.5px; color: #334155;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .db-chip:hover { border-color: #cbd5e1; }
+  .db-chip.on { background: #ccfbf1; border-color: #5eead4; color: #115e59; font-weight: 600; }
+  .db-chip-n { color: #64748b; font-weight: 500; }
+  .db-chip.on .db-chip-n { color: var(--accent-dark); }
+  .db-fchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 9px; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; color: #0f172a; }
+  .db-fchip button { background: none; border: 0; padding: 0 4px; font-size: 13px; line-height: 1; color: #475569; cursor: pointer; border-radius: 4px; }
+  .db-fchip button:hover { background: #e2e8f0; color: #0f172a; }
+  .db-filtri-panel {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px;
+    margin: 0 16px 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .db-filtro-tit { font-size: 10.5px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+
+  /* Lista + pannello laterale: le due colonne scorrono ciascuna per conto suo */
+  .db-split { display: grid; grid-template-columns: minmax(0, 1fr) 560px; border-top: 1px solid var(--border); height: calc(100vh - 250px); min-height: 520px; }
+  .db-split-list { overflow: auto; min-width: 0; }
+  .db-drawer { overflow-y: auto; border-left: 1px solid var(--border); background: #fcfdfd; min-width: 0; }
+  .db-split.no-drawer { grid-template-columns: minmax(0, 1fr); }
+  .db-split.no-drawer .db-drawer { display: none; }
+  @media (max-width: 1180px) {
+    .db-split { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+    .db-split-list { max-height: 70vh; }
+    .db-drawer { border-left: 0; border-top: 1px solid var(--border); }
+  }
+  .db-drawer-vuoto { padding: 48px 24px; text-align: center; color: #64748b; font-size: 13px; }
+  .db-drawer-head { padding: 16px 18px 0; }
+  .db-drawer-body { padding: 14px 18px 20px; }
+  .db-dtabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border); margin-top: 14px; overflow-x: auto; }
+  .db-dtab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 1px; font-size: 13px; font-weight: 500; color: #475569; cursor: pointer; white-space: nowrap; }
+  .db-dtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 700; }
+  .db-dett-tit { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
+  .db-dett-tit:first-child { margin-top: 0; }
+
+  /* Righe delle liste (Commesse / Operatori): un <button> per riga, colonne a griglia */
+  .db-row-head, .db-row {
+    display: grid; align-items: center; gap: 10px; padding: 9px 16px;
+  }
+  .db-row-head {
+    position: sticky; top: 0; z-index: 2; background: #f8fafc; border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .db-row {
+    width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #eef2f6;
+    font-size: 13px; color: #0f172a; cursor: pointer; font-family: inherit;
+  }
+  .db-row:hover { background: #f8fafc; }
+  .db-row.sel { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .db-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .db-row.muted { color: #64748b; background: #fbfcfd; }
+  .db-row-head .db-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+  .db-row-head .db-sort.on { color: var(--accent-dark); }
+  .db-row-head .db-sort { justify-self: start; text-align: left; }
+  .cm-cols { grid-template-columns: minmax(200px, 2.4fr) 70px 80px 80px minmax(140px, 1.3fr) minmax(150px, 1.6fr) 16px; min-width: 860px; }
+  .op-cols { grid-template-columns: minmax(200px, 2.2fr) 92px minmax(140px, 1.2fr) 84px minmax(130px, 1.4fr) minmax(150px, 1.6fr) 16px; min-width: 900px; }
+  .db-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .db-sub { font-size: 12px; color: #64748b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .db-nome { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .db-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .db-pill.t-carenza { background: #fee2e2; color: #991b1b; }
+  .db-pill.t-surplus { background: #fef3c7; color: #92400e; }
+  .db-pill.t-ok { background: #d1fae5; color: #065f46; }
+  .db-pill.t-neutro { background: #e2e8f0; color: #334155; }
+  .db-avv { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .db-avv.r { background: #fee2e2; color: #991b1b; }
+  .db-avv.a { background: #fef3c7; color: #92400e; }
+  .db-avv.g { background: #f1f5f9; color: #334155; }
+  .db-avvs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .db-bar { flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+  .db-bar > div { height: 100%; border-radius: 4px; }
+  .db-m3 { display: flex; align-items: flex-end; gap: 3px; height: 24px; }
+  .db-m3 > span { width: 18px; border-radius: 3px 3px 0 0; min-height: 3px; }
+  .db-m3-lbl { display: flex; gap: 3px; font-size: 9.5px; color: #64748b; }
+  .db-m3-lbl > span { width: 18px; text-align: center; }
+  .db-vuoto { padding: 32px 16px; text-align: center; color: #64748b; font-size: 13px; }
+
+  /* Panoramica */
+  .db-kpi-gruppi { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .db-kpi-gruppo { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-sm); }
+  .db-kpi-gruppo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .db-kpi-gruppo-tit { font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .05em; }
+  .db-kpi-vai { background: none; border: 0; padding: 0; font-size: 12px; font-weight: 600; color: var(--accent-dark); cursor: pointer; }
+  .db-kpi-vai:hover { text-decoration: underline; }
+  .db-kpi-celle { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .db-kpi { text-align: left; border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; background: #f8fafc; cursor: pointer; font-family: inherit; }
+  .db-kpi:hover { border-color: #5eead4; box-shadow: var(--shadow-md); }
+  .db-kpi-num { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .db-kpi-lbl { font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.3; }
+  .db-pano-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1024px) { .db-pano-grid { grid-template-columns: minmax(0, 1fr); } }
+  .db-todo summary { list-style: none; }
+  .db-todo summary::-webkit-details-marker { display: none; }
+  .db-todo-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #eef2f6; cursor: pointer; }
+  .db-todo-row:hover { background: #f8fafc; }
+  .db-todo[open] .db-todo-row { background: #f8fafc; }
+  .db-todo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .db-todo-body { padding: 8px 16px 12px 38px; border-bottom: 1px solid #eef2f6; background: #fcfdfd; font-size: 12.5px; color: #334155; max-height: 260px; overflow-y: auto; }
+  .db-todo-body div { padding: 2px 0; }
+
+  /* Conformità: una sezione alla volta, già aperta (il titolo resta come intestazione) */
+  body:not(.present-mode) .db-conf-sez:not(.on) { display: none; }
+  .db-conf-sez > details > summary { list-style: none; pointer-events: none; cursor: default; }
+  .db-conf-sez > details > summary::-webkit-details-marker { display: none; }
   /* Tab Pianificazione settimanale: ogni strumento ha una tinta neutra propria (--pwt-bg sfondo,
      --pwt-ink testo/bordo attivo) per riconoscerlo a colpo d'occhio. */
   .pw-tabbar { gap: 4px; padding-top: 6px; padding-bottom: 0; }
@@ -2640,7 +2799,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.335.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.336.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3279,23 +3438,167 @@
   </div>
 </div>
 
-<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+<main class="max-w-screen-2xl mx-auto px-4 py-5 space-y-5">
 
-  <!-- Selettore anno Dashboard -->
-  <section class="flex items-center justify-end -mb-2">
-    <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-sm">
+  <!-- Sotto-tab della Dashboard (v18.335.x): una sezione alla volta, l'ultima aperta
+       resta in localStorage.db_tab. In modalità presentazione si vedono tutte le parti
+       non .no-present (KPI, avvisi, Vista mensile, Gap). Vedi dashboard-schede.js. -->
+  <nav id="db-subtabs" class="db-subtabs" aria-label="Sezioni della Dashboard">
+    <button type="button" class="db-subtab" data-db-tab="panoramica">Panoramica</button>
+    <button type="button" class="db-subtab" data-db-tab="commesse">Commesse <span id="db-subtab-n-commesse" class="db-subtab-n"></span></button>
+    <button type="button" class="db-subtab" data-db-tab="operatori">Operatori <span id="db-subtab-n-operatori" class="db-subtab-n"></span></button>
+    <button type="button" class="db-subtab" data-db-tab="mesi">Pianificazione mesi</button>
+    <button type="button" class="db-subtab" data-db-tab="conformita">Conformità <span id="db-subtab-n-conformita" class="db-subtab-n"></span></button>
+    <div class="db-subtabs-anno">
       <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Anno pipeline</span>
       <select id="anno-selector" class="text-sm border border-slate-300 rounded px-2 py-0.5 font-semibold text-slate-700 focus:outline-none focus:border-teal-400 cursor-pointer bg-slate-50"></select>
     </div>
+  </nav>
+
+  <!-- ===== PANORAMICA ===== -->
+  <div class="db-pane space-y-5" data-db-tab="panoramica">
+    <section id="section-kpi">
+      <div id="kpi-grid" class="db-kpi-gruppi"></div>
+    </section>
+    <div class="db-pano-grid">
+      <div id="alert-box"></div>
+      <section id="db-carico" class="db-card no-present"></section>
+    </div>
+  </div>
+
+  <!-- ===== COMMESSE ===== -->
+  <div class="db-pane no-present" data-db-tab="commesse">
+    <div id="commesse-panel" class="db-panel">
+      <div class="db-panel-head">
+        <div class="db-seg" role="tablist" aria-label="Stato commesse">
+          <button type="button" class="db-seg-btn cm-tab" data-tab="attive">Attive <span id="count-attive" class="db-seg-n"></span></button>
+          <button type="button" class="db-seg-btn cm-tab" data-tab="pipeline">In partenza <span id="count-pipeline" class="db-seg-n"></span></button>
+          <button type="button" class="db-seg-btn cm-tab" data-tab="chiuse">Chiuse <span id="count-chiuse" class="db-seg-n"></span></button>
+        </div>
+        <input id="commesse-search" type="text" placeholder="Cerca commessa per cliente o progetto…" class="db-search" aria-label="Cerca commessa">
+        <button id="btn-add-commessa" type="button" class="db-btn-primary">+ Nuova commessa</button>
+      </div>
+      <div id="cm-chips" class="db-chips"></div>
+      <div class="db-split" id="cm-split">
+        <div id="commesse-list" class="db-split-list"></div>
+        <aside id="cm-drawer" class="db-drawer" aria-label="Dettaglio commessa"></aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== OPERATORI ===== -->
+  <div class="db-pane no-present" data-db-tab="operatori">
+    <div id="op-panel" class="db-panel">
+      <div class="flex border-b border-slate-200 px-4">
+        <button id="op-tab-pool" class="tab-btn active text-sm">Pool operatori <span id="op-count" class="text-slate-400 text-xs font-normal"></span></button>
+        <button id="op-tab-fornitori" class="tab-btn text-sm">🏢 Fornitori <span id="op-tab-fornitori-n" class="text-slate-400 text-xs font-normal"></span></button>
+        <button id="op-tab-email" class="tab-btn text-sm">✉ Email/operatore</button>
+      </div>
+      <!-- Ricerca e filtri del pool (nascosti negli altri tab del pannello) -->
+      <div id="op-pool-filters">
+        <div class="db-panel-head">
+          <input id="op-search" type="text" placeholder="Cerca operatore…" class="db-search" aria-label="Cerca operatore">
+          <button id="op-filtri-btn" type="button" class="db-btn" aria-expanded="false" aria-controls="op-filtri-panel">▽ Filtri <span id="op-filtri-n"></span></button>
+          <label class="db-ordina">Ordina
+            <select id="op-ordine" class="text-xs border border-slate-300 rounded px-1.5 py-1">
+              <option value="nome">per nome</option>
+              <option value="carico">più liberi prima</option>
+              <option value="avvisi">con avvisi prima</option>
+            </select>
+          </label>
+          <details class="db-menu">
+            <summary class="db-btn" aria-label="Altre azioni">⋯</summary>
+            <div class="db-menu-pop">
+              <button id="btn-export-op" type="button" title="Scarica Excel del pool operatori">⬇ Scarica Excel</button>
+              <button type="button" onclick="this.closest('details').open=false; document.getElementById('anag-import-file').click()" title="Importa comune e provincia di residenza dall'export &quot;Anagrafica dipendenti&quot;">⬆ Importa anagrafica</button>
+            </div>
+          </details>
+          <input type="file" id="anag-import-file" accept=".xlsx" class="hidden" onchange="anagImportPick(this)">
+          <button id="btn-add-op" type="button" class="db-btn-primary">+ Nuovo operatore</button>
+        </div>
+        <div id="op-viste" class="db-chips"></div>
+        <div id="op-filtri-panel" class="db-filtri-panel hidden">
+          <div>
+            <div class="db-filtro-tit">Skill</div>
+            <div class="flex flex-wrap gap-1" id="skill-filters"></div>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Attestati</div>
+            <details class="text-xs">
+              <summary class="cursor-pointer text-slate-600 hover:text-slate-900 px-2 py-1 bg-white rounded border border-slate-200"><span id="att-filter-summary">Tutti</span> ▾</summary>
+              <div class="mt-1 p-2 bg-white border border-slate-200 rounded max-h-40 overflow-y-auto" id="att-filters"></div>
+            </details>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Provenienza</div>
+            <div class="flex gap-1">
+              <select id="op-filter-regione" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
+                <option value="">Tutte le regioni</option>
+              </select>
+              <select id="op-filter-provincia" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
+                <option value="">Tutte le province</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Seniority</div>
+            <div class="flex gap-1">
+              <select id="op-filter-seniorita" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
+                <option value="">Tutte</option>
+                <option value="senior">🎖 Senior</option>
+                <option value="junior">🌱 Junior</option>
+                <option value="nd">Non definita</option>
+              </select>
+              <select id="op-filter-wo" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1" title="Con un tipo di WO scelto, il filtro Seniority guarda il livello per quel tipo (se non impostato vale la seniority generale). Con «Tutte» restano gli operatori con un livello proprio per quel tipo.">
+                <option value="">Seniority generale</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Inserimento nel pool</div>
+            <select id="op-filter-aggiunta" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1" title="Con un periodo scelto, i più recenti compaiono in cima. La data è registrata solo per gli operatori creati con «+ Nuovo» da v18.84 in poi">
+              <option value="">Qualsiasi data</option>
+              <option value="7">Ultimi 7 giorni</option>
+              <option value="30">Ultimi 30 giorni</option>
+              <option value="90">Ultimi 90 giorni</option>
+              <option value="tutti">Con data, più recenti prima</option>
+              <option value="nd">Senza data</option>
+            </select>
+          </div>
+          <div class="flex items-end justify-end">
+            <button id="op-filtri-azzera" type="button" class="db-btn">Azzera filtri</button>
+          </div>
+        </div>
+        <div id="op-filtri-chips" class="db-chips hidden"></div>
+      </div>
+      <div id="op-coerenza-banner" class="hidden"></div>
+      <div class="db-split" id="op-split">
+        <div id="op-list" class="db-split-list"></div>
+        <aside id="op-drawer" class="db-drawer" aria-label="Scheda operatore"></aside>
+      </div>
+      <div class="p-3 hidden" id="op-email-container"></div>
+      <div class="hidden" id="op-fornitori-container">
+  <!-- 3a. Fornitori: dipendenti e strumenti esterni disponibili "di volta in volta"
+       per la Griglia settimanale, separati dal pool operatori interno. -->
+  <section id="section-fornitori" class="p-4">
+    <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+      <h2 class="font-semibold text-slate-900">🏢 Fornitori <span id="fornitori-count" class="text-slate-400 text-xs font-normal"></span></h2>
+      <div class="flex items-center gap-2">
+        <input id="fornitori-search" type="text" placeholder="Cerca fornitore o referente…" class="text-sm border border-slate-300 rounded px-2 py-1.5 w-56">
+        <button id="btn-expand-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Espandi tutti i fornitori">⇕ Espandi tutte</button>
+        <button id="btn-collapse-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Comprimi tutti i fornitori">⇕ Comprimi tutte</button>
+        <button id="btn-add-fornitore" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap">+ Nuovo fornitore</button>
+      </div>
+    </div>
+    <p class="text-xs text-slate-500 mb-3">Anagrafiche fornitori esterni con i loro dipendenti e strumenti: selezionabili in Pianificazione Settimanale → Griglia, ma esclusi dal pool operatori (KPI, gap risorse, attestati).</p>
+    <div class="space-y-2" id="fornitori-list"></div>
   </section>
+      </div>
+    </div>
+  </div>
 
-  <!-- 1. KPI -->
-  <section id="section-kpi">
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3" id="kpi-grid"></div>
-  </section>
-
-  <div id="alert-box"></div>
-
+  <!-- ===== PIANIFICAZIONE MESI ===== -->
+  <div class="db-pane space-y-5" data-db-tab="mesi">
   <!-- Vista mensile commesse -->
   <section id="section-gantt" class="bg-white rounded-lg border border-slate-200 p-5">
     <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -3316,129 +3619,25 @@
     <div id="gantt-container" class="overflow-x-auto"></div>
   </section>
 
-  <!-- 3. Vista commesse <-> operatori -->
-  <section class="no-present">
-    <div class="grid lg:grid-cols-2 gap-4">
-
-      <!-- POOL OPERATORI -->
-      <div class="bg-white rounded-lg border border-slate-200 lg:flex lg:flex-col lg:h-[800px]">
-        <div class="p-4 border-b border-slate-200">
-          <!-- Tab pool / vista operatore -->
-          <div class="flex border-b border-slate-200 mb-3 -mx-4 px-4">
-            <button id="op-tab-pool" class="tab-btn active text-sm">Pool operatori <span id="op-count" class="text-slate-400 text-xs font-normal"></span></button>
-            <button id="op-tab-email" class="tab-btn text-sm">✉ Email/operatore</button>
-            <button id="op-tab-vista" class="tab-btn text-sm hidden">📋 <span id="op-tab-vista-nome">—</span></button>
-          </div>
-          <!-- Filtri pool (nascosti nella vista operatore) -->
-          <div id="op-pool-filters" class="space-y-2">
-            <div class="flex items-center justify-between">
-              <input id="op-search" type="text" placeholder="Cerca operatore…" class="flex-1 mr-2 px-2 py-1.5 text-sm border border-slate-300 rounded">
-              <button id="btn-export-op" class="text-xs px-2 py-1 mr-1 bg-white text-slate-500 rounded border border-slate-200 hover:bg-slate-50 hover:text-slate-700 whitespace-nowrap" title="Scarica Excel del pool operatori">⬇ Excel</button>
-              <button onclick="document.getElementById('anag-import-file').click()" class="text-xs px-2 py-1 mr-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap" title="Importa comune e provincia di residenza dall'export &quot;Anagrafica dipendenti&quot;">⬆ Importa anagrafica</button>
-              <input type="file" id="anag-import-file" accept=".xlsx" class="hidden" onchange="anagImportPick(this)">
-              <button id="btn-add-op" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap">+ Nuovo</button>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Skill</div>
-              <div class="flex flex-wrap gap-1" id="skill-filters"></div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Attestati</div>
-              <details class="text-xs">
-                <summary class="cursor-pointer text-slate-600 hover:text-slate-900 px-2 py-1 bg-slate-50 rounded border border-slate-200"><span id="att-filter-summary">Tutti</span> ▾</summary>
-                <div class="mt-1 p-2 bg-slate-50 border border-slate-200 rounded max-h-40 overflow-y-auto" id="att-filters"></div>
-              </details>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Provenienza</div>
-              <div class="flex gap-1">
-                <select id="op-filter-regione" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
-                  <option value="">Tutte le regioni</option>
-                </select>
-                <select id="op-filter-provincia" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
-                  <option value="">Tutte le province</option>
-                </select>
-              </div>
-            </div>
-            <div class="flex gap-1">
-              <div class="flex-1">
-                <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Seniority</div>
-                <select id="op-filter-seniorita" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1">
-                  <option value="">Tutte</option>
-                  <option value="senior">🎖 Senior</option>
-                  <option value="junior">🌱 Junior</option>
-                  <option value="nd">Non definita</option>
-                </select>
-                <select id="op-filter-wo" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1 mt-1" title="Con un tipo di WO scelto, il filtro Seniority guarda il livello per quel tipo (se non impostato vale la seniority generale). Con «Tutte» restano gli operatori con un livello proprio per quel tipo.">
-                  <option value="">Seniority generale</option>
-                </select>
-              </div>
-              <div class="flex-1">
-                <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Inserimento nel pool</div>
-                <select id="op-filter-aggiunta" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1" title="Con un periodo scelto, i più recenti compaiono in cima. La data è registrata solo per gli operatori creati con «+ Nuovo» da v18.84 in poi">
-                  <option value="">Qualsiasi data</option>
-                  <option value="7">Ultimi 7 giorni</option>
-                  <option value="30">Ultimi 30 giorni</option>
-                  <option value="90">Ultimi 90 giorni</option>
-                  <option value="tutti">Con data, più recenti prima</option>
-                  <option value="nd">Senza data</option>
-                </select>
-              </div>
-            </div>
-            <label class="flex items-center gap-2 text-xs text-slate-600">
-              <input type="checkbox" id="filter-low-sat"> Solo carico &lt;50% nel prossimo mese
-            </label>
-            <label class="flex items-center gap-2 text-xs text-slate-600 border-t border-slate-100 pt-2">
-              <input type="checkbox" id="filter-show-ex"> 🚪 Mostra solo ex colleghi <span id="ex-count" class="text-slate-400"></span>
-            </label>
-          </div>
-        </div>
-        <div id="op-coerenza-banner" class="hidden"></div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col space-y-2" id="op-list"></div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col hidden" id="op-email-container"></div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col hidden" id="op-vista-container"></div>
-      </div>
-
-      <!-- COMMESSE -->
-      <div class="bg-white rounded-lg border border-slate-200 lg:flex lg:flex-col lg:h-[800px]">
-        <div class="border-b border-slate-200 px-4 pt-3">
-          <div class="flex items-center justify-between">
-            <div class="flex">
-              <button class="tab-btn active" data-tab="pipeline">In partenza <span id="count-pipeline" class="ml-1 text-xs"></span></button>
-              <button class="tab-btn" data-tab="attive">Attive <span id="count-attive" class="ml-1 text-xs"></span></button>
-            </div>
-            <button id="btn-add-commessa" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100">+ Nuova commessa</button>
-          </div>
-          <div class="pb-3 mt-2 flex items-center gap-2">
-            <input id="commesse-search" type="text" placeholder="Cerca commessa per cliente o progetto…" class="flex-1 px-2 py-1.5 text-sm border border-slate-300 rounded">
-            <button id="btn-expand-all-commesse" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Espandi tutte le commesse">⇕ Espandi tutte</button>
-            <button id="btn-collapse-all-commesse" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Comprimi tutte le commesse">⇕ Comprimi tutte</button>
-          </div>
-        </div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col space-y-3" id="commesse-list"></div>
-      </div>
-
-    </div>
+  <!-- 4. Suggerimenti & Gap -->
+  <section id="section-gap" class="bg-white rounded-lg border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-1">Gap risorse &amp; raccomandazioni assunzione</h2>
+    <p class="text-xs text-slate-500 mb-4">Analisi automatica: per ogni commessa in pipeline confronta fabbisogno vs operatori interni disponibili. Le raccomandazioni di assunzione sono aggregate per skill mancante.</p>
+    <div id="gap-detail" class="space-y-2 mb-6"></div>
+    <h3 class="font-semibold text-slate-900 mb-2 text-sm">Raccomandazioni di assunzione (aggregate per skill)</h3>
+    <div id="hire-recs" class="space-y-2"></div>
   </section>
+  </div>
 
-  <!-- 3a. Fornitori: dipendenti e strumenti esterni disponibili "di volta in volta"
-       per la Griglia settimanale, separati dal pool operatori interno. -->
-  <section id="section-fornitori" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
-    <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-      <h2 class="font-semibold text-slate-900">🏢 Fornitori <span id="fornitori-count" class="text-slate-400 text-xs font-normal"></span></h2>
-      <div class="flex items-center gap-2">
-        <input id="fornitori-search" type="text" placeholder="Cerca fornitore o referente…" class="text-sm border border-slate-300 rounded px-2 py-1.5 w-56">
-        <button id="btn-expand-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Espandi tutti i fornitori">⇕ Espandi tutte</button>
-        <button id="btn-collapse-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Comprimi tutti i fornitori">⇕ Comprimi tutte</button>
-        <button id="btn-add-fornitore" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap">+ Nuovo fornitore</button>
-      </div>
+  <!-- ===== CONFORMITÀ ===== -->
+  <div class="db-pane no-present space-y-4" data-db-tab="conformita">
+    <div class="db-seg" id="db-conf-seg" role="tablist" aria-label="Registro">
+      <button type="button" class="db-seg-btn" data-conf="attestati">🎓 Attestati</button>
+      <button type="button" class="db-seg-btn" data-conf="limitazioni">⚠️ Limitazioni</button>
+      <button type="button" class="db-seg-btn" data-conf="dpi">🦺 DPI</button>
     </div>
-    <p class="text-xs text-slate-500 mb-3">Anagrafiche fornitori esterni con i loro dipendenti e strumenti: selezionabili in Pianificazione Settimanale → Griglia, ma esclusi dal pool operatori (KPI, gap risorse, attestati).</p>
-    <div class="space-y-2" id="fornitori-list"></div>
-  </section>
-
   <!-- 3b. Attestati & scadenze (collassata: la matrice si costruisce solo all'apertura) -->
-  <section id="section-attestati" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
+  <section id="section-attestati" data-conf-sez="attestati" class="db-conf-sez bg-white rounded-lg border border-slate-200 p-4 no-present">
     <details id="att-details" ontoggle="attToggleSezione()">
       <summary class="font-semibold text-slate-900 cursor-pointer select-none">
         🎓 Attestati &amp; scadenze <span id="att-summary-badges" class="font-normal"></span>
@@ -3482,7 +3681,7 @@
   </section>
 
   <!-- 3b-bis. Operatori con limitazioni (collassata: la lista si costruisce solo all'apertura) -->
-  <section id="section-limitazioni" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
+  <section id="section-limitazioni" data-conf-sez="limitazioni" class="db-conf-sez bg-white rounded-lg border border-slate-200 p-4 no-present">
     <details id="lim-details" ontoggle="limToggleSezione()">
       <summary class="font-semibold text-slate-900 cursor-pointer select-none">
         ⚠️ Operatori con limitazioni <span id="lim-summary-badges" class="font-normal"></span>
@@ -3527,7 +3726,7 @@
   </section>
 
   <!-- 3c. DPI & scadenze (collassata: la matrice si costruisce solo all'apertura) -->
-  <section id="section-dpi" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
+  <section id="section-dpi" data-conf-sez="dpi" class="db-conf-sez bg-white rounded-lg border border-slate-200 p-4 no-present">
     <details id="dpi-details" ontoggle="dpiToggleSezione()">
       <summary class="font-semibold text-slate-900 cursor-pointer select-none">
         🦺 DPI &amp; scadenze <span id="dpi-summary-badges" class="font-normal"></span>
@@ -3579,15 +3778,6 @@
     </details>
   </section>
 
-  <!-- 4. Suggerimenti & Gap -->
-  <section id="section-gap" class="bg-white rounded-lg border border-slate-200 p-5">
-    <h2 class="font-semibold text-slate-900 mb-1">Gap risorse &amp; raccomandazioni assunzione</h2>
-    <p class="text-xs text-slate-500 mb-4">Analisi automatica: per ogni commessa in pipeline confronta fabbisogno vs operatori interni disponibili. Le raccomandazioni di assunzione sono aggregate per skill mancante.</p>
-    <div id="gap-detail" class="space-y-2 mb-6"></div>
-    <h3 class="font-semibold text-slate-900 mb-2 text-sm">Raccomandazioni di assunzione (aggregate per skill)</h3>
-    <div id="hire-recs" class="space-y-2"></div>
-  </section>
-
   <!-- 5. Riconciliazione nomi (collassato, solo admin) -->
   <section id="section-riconciliazione" class="bg-white rounded-lg border border-slate-200 p-4 no-present" style="display:none;">
     <details>
@@ -3602,6 +3792,7 @@
       </div>
     </details>
   </section>
+  </div>
 
 </main>
 

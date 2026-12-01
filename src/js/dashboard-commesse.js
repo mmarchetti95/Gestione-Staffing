@@ -19,13 +19,118 @@ function getNomiCommesseAttive() {
   return [...set].filter(n => !nomiChiuse.has(n.trim())).sort((a,b) => a.localeCompare(b));
 }
 
+/* Tab Commesse (v18.336.0): Attive = elenco compatto + pannello laterale con il dettaglio
+   della commessa scelta (staffing modificabile, fabbisogno, confronto con la Griglia);
+   In partenza = card della pipeline + elenco operatori da trascinare; Chiuse = archivio.
+   Stato di vista solo in memoria (filtro, commessa aperta) o in questo browser (tab,
+   ordinamento). */
+let _cmSel = null;
+let _cmFiltro = 'tutte';
+let _cmOrd = (function () { try { return localStorage.getItem('db_commesse_ord') || 'scoperte'; } catch (_) { return 'scoperte'; } })();
+
+const CM_FILTRI = [
+  { id: 'tutte', label: 'Tutte', test: () => true },
+  { id: 'carenza', label: 'In carenza', test: i => i.carenza },
+  { id: 'avvisi', label: 'Con avvisi', test: i => i.avvisi.length > 0 },
+  { id: 'senza', label: 'Senza risorse', test: i => !i.isONL && i.ass.length === 0 },
+];
+
+function cmImpostaTab(tab) {
+  if (!['attive', 'pipeline', 'chiuse'].includes(tab)) tab = 'attive';
+  state.activeTab = tab;
+  try { localStorage.setItem('db_commesse_tab', tab); } catch (_) {}
+  renderCommesse();
+}
+
+function _cmFmt1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace('.', ','); }
+
+/* Righe staffing per commessa (con _idx = indice in state.staffing) per tutte le
+   commesse attive visibili: staffing + promosse senza righe + solo meta, meno le chiuse. */
+function _cmRaggruppa() {
+  const grouped = {};
+  state.staffing.forEach((r, idx) => {
+    if (!r.commessa) return;
+    if (!grouped[r.commessa]) grouped[r.commessa] = [];
+    grouped[r.commessa].push({ ...r, _idx: idx });
+  });
+  state.commesse_attive.forEach(ca => {
+    const nome = ca.progetto || ca.nome;
+    if (nome && !grouped[nome]) grouped[nome] = [];
+  });
+  Object.keys(state.commesse_attive_meta || {}).forEach(nome => {
+    if (nome && !grouped[nome]) grouped[nome] = [];
+  });
+  const nomiChiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()).filter(Boolean));
+  Object.keys(grouped).forEach(k => { if (nomiChiuse.has(k.trim())) delete grouped[k]; });
+  return grouped;
+}
+
+/* Dati di una riga dell'elenco: risorse, gg del mese e dell'anno, fabbisogno, avvisi. */
+function _cmInfo(k, ass) {
+  const mc = meseCorrente();
+  const meta = state.commesse_attive_meta[k] || {};
+  const isONL = k === 'ORE NON LAVORATE';
+  const risorse = new Set(ass.map(a => a.risorsa)).size;
+  const ggMese = ass.reduce((s, a) => s + (Number(a.mesi[mc]) || 0), 0);
+  const ggAnno = ass.reduce((s, a) => s + a.mesi.reduce((x, v) => x + (Number(v) || 0), 0), 0);
+  const f = isONL ? null : calcolaFabbisognoCommessa(k);
+  let fabb = { cls: 't-neutro', txt: '—', ord: 5, val: 0 };
+  if (!isONL) {
+    if (ass.length === 0) fabb = { cls: 't-neutro', txt: 'Senza risorse', ord: 2, val: 0 };
+    else if (f && f.completata) fabb = { cls: 't-neutro', txt: 'Nessun carico futuro', ord: 4, val: 0 };
+    else if (f && f.mesiAttivi > 0) {
+      const sr = Math.round(f.surplus * 100) / 100;
+      if (sr < -0.05) fabb = { cls: 't-carenza', txt: 'mancano ' + _cmFmt1(-sr) + ' FTE', ord: 0, val: sr };
+      else if (sr > 0.05) fabb = { cls: 't-surplus', txt: '+' + _cmFmt1(sr) + ' FTE in più', ord: 1, val: sr };
+      else fabb = { cls: 't-ok', txt: 'Ottimale', ord: 3, val: 0 };
+    }
+  }
+  const avvisi = [];
+  if (!isONL && !meta.email_referente) avvisi.push({ t: 'a', txt: 'Referente non impostato' });
+  if (!isONL && ass.length) {
+    const conf = calcolaConfrontoCommessa(k, mc);
+    if (!conf.datiGrigliaAssenti) {
+      const n = conf.righe.filter(r => r.stato !== 'ok').length;
+      if (n) avvisi.push({ t: 'a', txt: n + (n === 1 ? ' scostamento' : ' scostamenti') + ' Griglia ' + MESI[mc] });
+    }
+  }
+  if (f && f.completata) avvisi.push({ t: 'g', txt: 'Valuta la chiusura' });
+  return { k: k, meta: meta, ass: ass, isONL: isONL, risorse: risorse, ggMese: ggMese, ggAnno: ggAnno, fabb: fabb, avvisi: avvisi, carenza: fabb.ord === 0 };
+}
+
+function _cmPeriodo(meta) {
+  if (!meta || (!meta.inizio && !meta.fine)) return '';
+  return (meta.inizio ? fmtDate(meta.inizio) : '…') + ' → ' + (meta.fine ? fmtDate(meta.fine) : '…');
+}
+
+function _cmAvvisiHtml(avvisi) {
+  if (!avvisi.length) return '<span class="text-xs text-slate-400">—</span>';
+  return avvisi.map(a => '<span class="db-avv ' + a.t + '">' + esc(a.txt) + '</span>').join('');
+}
+
+const _CM_CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
+
 function renderCommesse() {
+  const panel = document.getElementById('commesse-panel');
   const list = document.getElementById('commesse-list');
+  if (!panel || !list) return;
+  const split = document.getElementById('cm-split');
+  const drawer = document.getElementById('cm-drawer');
+  const chips = document.getElementById('cm-chips');
+  const tab = ['attive', 'pipeline', 'chiuse'].includes(state.activeTab) ? state.activeTab : 'attive';
 
-  document.getElementById('count-pipeline').textContent = `(${state.pipeline.length})`;
-  document.getElementById('count-attive').textContent = `(${getNomiCommesseAttive().length})`;
+  document.getElementById('count-pipeline').textContent = state.pipeline.length;
+  document.getElementById('count-attive').textContent = getNomiCommesseAttive().length;
+  const cntChiuse = document.getElementById('count-chiuse');
+  if (cntChiuse) cntChiuse.textContent = (state.commesse_chiuse || []).length;
+  panel.querySelectorAll('.cm-tab').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
 
-  if (state.activeTab === 'pipeline') {
+  const q = (state.searchCommesse || '').toLowerCase();
+  if (tab === 'pipeline') {
     // NOTA: a differenza della vista Attive, qui NON si filtra per state.commesse_escluse.
     // Quella lista esclude per NOME ed è pensata per le commesse attive (derivate da righe
     // staffing senza id proprio); le commesse pipeline hanno invece un id univoco e un ciclo
@@ -33,18 +138,270 @@ function renderCommesse() {
     // per sempre un'opportunità pipeline del tutto legittima che riusa il nome di una vecchia
     // commessa attiva chiusa — causando un conteggio "in partenza" disallineato dalla lista
     // visibile (v18.78.0).
-    const q = state.searchCommesse.toLowerCase();
     const filtered = q
-      ? state.pipeline.filter(c => ((c.cliente||'') + ' ' + (c.progetto||'') + ' ' + (c.industry||'')).toLowerCase().includes(q))
+      ? state.pipeline.filter(c => ((c.cliente || '') + ' ' + (c.progetto || '') + ' ' + (c.industry || '')).toLowerCase().includes(q))
       : state.pipeline;
-    list.innerHTML = filtered.map(c => renderCommessaPipelineCard(c)).join('') ||
-      `<div class="text-center text-sm text-slate-400 py-6">${q ? 'Nessuna commessa corrisponde alla ricerca.' : 'Nessuna commessa in pipeline.'}</div>`;
+    chips.innerHTML = '<span class="text-xs text-slate-500">Trascina un operatore dall\'elenco a destra su una commessa per assegnarlo a tempo pieno sulla sua finestra, oppure usa «+ Aggiungi con tempo specifico».</span>';
+    chips.classList.remove('hidden');
+    list.innerHTML = filtered.length
+      ? '<div class="grid gap-3 p-3" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr));">' + filtered.map(c => renderCommessaPipelineCard(c)).join('') + '</div>'
+      : '<div class="db-vuoto">' + (q ? 'Nessuna commessa corrisponde alla ricerca.' : 'Nessuna commessa in partenza.') + '</div>';
+    split.classList.remove('no-drawer');
+    drawer.dataset.commessa = '';
+    drawer.innerHTML = _cmPoolMiniHtml();
+  } else if (tab === 'chiuse') {
+    chips.innerHTML = '';
+    chips.classList.add('hidden');
+    const arch = renderArchivioCommesseChiuse();
+    list.innerHTML = arch ? '<div class="p-3">' + arch + '</div>' : '<div class="db-vuoto">' + (q ? 'Nessuna commessa chiusa corrisponde alla ricerca.' : 'Nessuna commessa chiusa.') + '</div>';
+    split.classList.add('no-drawer');
   } else {
-    list.innerHTML = renderCommesseAttive();
+    chips.classList.remove('hidden');
+    _cmRenderLista();
+    split.classList.remove('no-drawer');
+    _cmRenderDrawer();
   }
+  _cmBind(panel);
+}
 
+/* Solo l'elenco delle Attive (filtri, ordinamento, righe): rigenerato anche dopo una
+   modifica nel pannello senza toccare il pannello stesso (che ha il fuoco). */
+function _cmRenderLista() {
+  const list = document.getElementById('commesse-list');
+  const chips = document.getElementById('cm-chips');
+  if (!list || !chips) return;
+  const mc = meseCorrente();
+  const grouped = _cmRaggruppa();
+  const q = (state.searchCommesse || '').toLowerCase();
+  let infos = Object.keys(grouped)
+    .filter(k => !q || k.toLowerCase().includes(q) || ((state.commesse_attive_meta[k] || {}).cliente || '').toLowerCase().includes(q))
+    .map(k => _cmInfo(k, grouped[k]));
+  const f = CM_FILTRI.find(x => x.id === _cmFiltro) || CM_FILTRI[0];
+
+  chips.innerHTML = CM_FILTRI.map(x => {
+    const n = infos.filter(i => !i.isONL && x.test(i)).length;
+    return '<button type="button" class="db-chip' + (x.id === f.id ? ' on' : '') + '" data-cm-filtro="' + x.id + '">' + x.label + ' <span class="db-chip-n">' + n + '</span></button>';
+  }).join('') +
+    '<label class="db-ordina" style="margin-left:auto;">Ordina' +
+      '<select id="cm-ordine" class="text-xs border border-slate-300 rounded px-1.5 py-1">' +
+        [['scoperte', 'più scoperte prima'], ['carico', 'più cariche a ' + MESI[mc].toLowerCase()], ['nome', 'per nome']]
+          .map(o => '<option value="' + o[0] + '"' + (_cmOrd === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+      '</select></label>';
+
+  infos = infos.filter(i => f.id === 'tutte' || (!i.isONL && f.test(i)));
+  infos.sort((a, b) => {
+    if (a.isONL !== b.isONL) return a.isONL ? 1 : -1;
+    if (_cmOrd === 'nome') return a.k.localeCompare(b.k);
+    if (_cmOrd === 'carico') return (b.ggMese - a.ggMese) || a.k.localeCompare(b.k);
+    return (a.fabb.ord - b.fabb.ord) || (a.fabb.val - b.fabb.val) || (b.avvisi.length - a.avvisi.length) || a.k.localeCompare(b.k);
+  });
+
+  const head = '<div class="db-row-head cm-cols"><div>Commessa</div><div class="db-num">Risorse</div><div class="db-num">gg ' + MESI[mc] + '</div><div class="db-num">gg ' + ANNO + '</div><div>Fabbisogno</div><div>Avvisi</div><div></div></div>';
+  const righe = infos.map(i => {
+    const sub = [i.meta.cliente, _cmPeriodo(i.meta)].filter(Boolean).join(' · ');
+    return '<button type="button" class="db-row cm-cols cm-row' + (i.k === _cmSel ? ' sel' : '') + (i.isONL ? ' muted' : '') + '" data-cm="' + encodeURIComponent(i.k) + '">' +
+      '<div style="min-width:0;"><div class="db-nome">' + esc(i.k) + '</div><div class="db-sub">' + esc(sub || (i.isONL ? 'assenze e ore non produttive' : '—')) + '</div></div>' +
+      '<div class="db-num">' + i.risorse + '</div>' +
+      '<div class="db-num" style="font-weight:600;">' + (i.ggMese || '—') + '</div>' +
+      '<div class="db-num">' + (i.ggAnno || '—') + '</div>' +
+      '<div>' + (i.isONL ? '' : '<span class="db-pill ' + i.fabb.cls + '">' + esc(i.fabb.txt) + '</span>') + '</div>' +
+      '<div class="db-avvs">' + (i.isONL ? '' : _cmAvvisiHtml(i.avvisi)) + '</div>' +
+      _CM_CHEVRON +
+    '</button>';
+  }).join('');
+  list.innerHTML = righe
+    ? head + righe
+    : '<div class="db-vuoto">' + (q || f.id !== 'tutte' ? 'Nessuna commessa corrisponde ai filtri.' : 'Nessuna commessa attiva.') + '</div>';
+  _cmBindLista();
+}
+
+function _cmBindLista() {
+  const list = document.getElementById('commesse-list');
+  const chips = document.getElementById('cm-chips');
+  if (list) list.querySelectorAll('.cm-row').forEach(b => { b.onclick = () => cmSeleziona(decodeURIComponent(b.dataset.cm)); });
+  if (chips) {
+    chips.querySelectorAll('[data-cm-filtro]').forEach(b => { b.onclick = () => { _cmFiltro = b.dataset.cmFiltro; _cmRenderLista(); }; });
+    const sel = document.getElementById('cm-ordine');
+    if (sel) sel.onchange = () => { _cmOrd = sel.value; try { localStorage.setItem('db_commesse_ord', _cmOrd); } catch (_) {} _cmRenderLista(); };
+  }
+}
+
+function cmSeleziona(nome, scorri) {
+  _cmSel = nome;
+  const list = document.getElementById('commesse-list');
+  if (list) list.querySelectorAll('.cm-row').forEach(b => b.classList.toggle('sel', decodeURIComponent(b.dataset.cm) === nome));
+  _cmRenderDrawer();
+  const drawer = document.getElementById('cm-drawer');
+  if (drawer) { _cmBind(drawer); drawer.scrollTop = 0; }
+  if (scorri && list) {
+    const riga = [...list.querySelectorAll('.cm-row')].find(b => decodeURIComponent(b.dataset.cm) === nome);
+    if (riga) riga.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+/* Box fabbisogno della commessa (stesso testo delle vecchie card), '' se non serve. */
+function _cmFabbisognoHtml(k) {
+  if (k === 'ORE NON LAVORATE') return '';
+  const f = calcolaFabbisognoCommessa(k);
+  if (!f) return '';
+  if (f.completata) {
+    return '<div class="fabbisogno-box my-2 p-2 rounded border bg-slate-100 border-slate-300 text-[11px] text-slate-600">' +
+      '<b>⓵ Nessun carico futuro</b> · Tutti i ' + f.mesiAttiviStorici + ' mesi allocati sono nel passato. ' +
+      'Valuta di <b>chiudere</b> questa commessa per liberare formalmente le risorse.</div>';
+  }
+  if (!(f.mesiAttivi > 0)) return '';
+  const sr = Math.round(f.surplus * 100) / 100;
+  let sLabel, sCls, sIcon;
+  if (sr > 0.05) { sLabel = '+' + sr.toFixed(2) + ' FTE surplus'; sCls = 'bg-amber-100 text-amber-800 border-amber-300'; sIcon = '⚠'; }
+  else if (sr < -0.05) { sLabel = Math.abs(sr).toFixed(2) + ' FTE carenza'; sCls = 'bg-red-100 text-red-800 border-red-300'; sIcon = '🔴'; }
+  else { sLabel = 'ottimale'; sCls = 'bg-emerald-100 text-emerald-800 border-emerald-300'; sIcon = '✓'; }
+  const storico = f.mesiAttiviStorici > 0 ? ' <span class="text-[9px] text-slate-500">(+' + f.mesiAttiviStorici + ' storici)</span>' : '';
+  const fabbSrc = f.risDichiarate !== null ? '<span class="text-[9px] font-medium bg-blue-100 text-blue-700 px-1 rounded ml-1">📋 dichiarato</span>' : '<span class="text-[9px] text-slate-500 ml-1">(stimato)</span>';
+  const meseRif = f.risDichiarate !== null && f.mesePeggioreFuturo >= 0 ? MESI_LONG[f.mesePeggioreFuturo] : null;
+  const fteLabel = f.risDichiarate !== null
+    ? '<b>' + (f.fteMesePeggiore || 0).toFixed(2) + ' FTE</b> nel mese più scoperto' + (meseRif ? ' <b>(' + meseRif + ')</b>' : '') + ' su <b>' + f.nNecessari + '</b> richiesti ' + fabbSrc
+    : f.fteNec + ' FTE stimati (picco ' + f.ftePicco.toFixed(2) + ' a ' + (f.mesePicco >= 0 ? MESI_LONG[f.mesePicco] : '—') + ') ' + fabbSrc;
+  return '<div class="fabbisogno-box my-2 p-2 rounded border ' + sCls + '"><div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[11px]"><span class="font-semibold">Fabbisogno:</span> ' + fteLabel + ' · ' + f.totGGFuturo + ' gg-uomo' + storico + '</div><span class="text-[10px] font-bold px-2 py-0.5 rounded ' + sCls.replace('-100', '-200') + '">' + sIcon + ' ' + sLabel + '</span></div>' +
+    (sr > 0.05 ? '<div class="text-[10px] mt-1 text-amber-700">Surplus FTE in <b>' + (meseRif || 'alcuni mesi') + '</b>. Clicca il mese ▲ per dettagli.</div>' : '') +
+    (sr < -0.05 ? '<div class="text-[10px] mt-1 text-red-700">Mancano FTE in <b>' + (meseRif || 'alcuni mesi') + '</b>. Clicca il mese ▼ per suggerimenti.</div>' : '') + '</div>';
+}
+
+function _cmDrawerKpiHtml(info) {
+  const mc = meseCorrente();
+  const cella = (lbl, val) => '<div style="background:#f1f5f9;border-radius:8px;padding:8px 10px;"><div style="font-size:11px;color:#475569;">' + lbl + '</div><div style="font-size:18px;font-weight:700;margin-top:1px;">' + val + '</div></div>';
+  return cella('Risorse', info.risorse) + cella('gg ' + MESI[mc], info.ggMese || '—') + cella('gg ' + ANNO, info.ggAnno || '—');
+}
+
+function _cmRenderDrawer() {
+  const drawer = document.getElementById('cm-drawer');
+  if (!drawer) return;
+  const k = _cmSel;
+  const grouped = _cmRaggruppa();
+  if (!k || !grouped[k]) {
+    drawer.dataset.commessa = '';
+    drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessuna commessa aperta</div>Clicca una commessa nell\'elenco per vederne lo staffing mese per mese, il fabbisogno e il confronto con la Griglia.</div>';
+    return;
+  }
+  const ass = grouped[k];
+  const info = _cmInfo(k, ass);
+  const meta = info.meta;
+  const mc = meseCorrente();
+  const isONL = info.isONL;
+  const enc = encodeURIComponent(k);
+  drawer.dataset.commessa = enc;
+
+  const sub = [meta.cliente, _cmPeriodo(meta)].filter(Boolean).map(esc).join(' · ');
+  const referente = isONL ? '' : (meta.email_referente
+    ? '<div class="db-sub">Referente tecnico: ' + esc(meta.email_referente) + '</div>'
+    : '<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ referente tecnico non impostato</div>');
+  const azioni = isONL ? '' :
+    '<div class="flex flex-wrap gap-2 mt-3">' +
+      '<button type="button" class="add-risorsa-attiva db-btn-primary" data-commessa="' + enc + '">+ Aggiungi risorsa</button>' +
+      '<button type="button" class="edit-attiva db-btn" data-commessa="' + enc + '" title="Modifica dettagli, date, proroga, note">✎ Modifica dettagli</button>' +
+      '<button type="button" class="close-commessa db-btn" style="margin-left:auto;color:#065f46;border-color:#a7f3d0;" data-commessa="' + enc + '" title="Chiudi commessa e libera personale">✓ Chiudi commessa</button>' +
+    '</div>';
+
+  const requisiti = [];
+  (meta.attestati_richiesti || []).forEach(a => requisiti.push('<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto">🎓 ' + esc(a) + '</span>'));
+  (meta.dpi_richiesti || []).forEach(d => requisiti.push('<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded" title="DPI richiesto">🦺 ' + esc(d) + '</span>'));
+
+  let staffing;
+  if (!ass.length) {
+    staffing = '<div class="db-vuoto" style="padding:20px 8px;">Nessuna risorsa allocata.<br>Usa «+ Aggiungi risorsa» per iniziare.</div>';
+  } else {
+    const rows = ass.map(a => {
+      const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
+      const mesiHtml = a.mesi.map((v, i) => {
+        const val = Number(v) || 0;
+        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const isPast = i < mc;
+        const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
+        const inputCls = val > gl
+          ? 'border-red-400 text-red-700 font-bold'
+          : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
+        const title = isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili';
+        return '<td class="p-0.5 ' + bgCls + '" title="' + title + '">' +
+          '<input type="number" min="0" max="99" step="0.5" class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ' + inputCls + (isPast ? ' opacity-50' : '') + '"' +
+          ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + (val || '') + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
+        '</td>';
+      }).join('');
+      return '<tr class="border-b border-slate-100 staffing-row" data-idx="' + a._idx + '">' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + esc(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
+        mesiHtml +
+        '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggTot || '—') + '</td>' +
+        '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
+      '</tr>';
+    }).join('');
+    staffing = '<div class="cm-staff-wrap overflow-x-auto border border-slate-200 rounded"><table class="cm-staff-table w-full text-[10px]">' +
+      '<thead class="bg-slate-50"><tr>' +
+        '<th class="text-left text-xs font-semibold text-slate-600 p-1 sticky left-0 bg-slate-50" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">Risorsa</th>' +
+        MESI.map((m, i) => '<th data-mese="' + i + '" class="text-center text-[9px] font-medium ' + (i < mc ? 'text-slate-400' : 'text-slate-600') + ' px-0.5">' + m + '</th>').join('') +
+        '<th class="text-center text-[9px] font-medium text-slate-600 px-1">TOT</th><th></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="text-[11px] text-slate-500 mt-1">Clic su un numero per cambiarlo (Invio per salvare, Esc per annullare). In rosso i mesi oltre i giorni lavorativi.</div>';
+  }
+  const meseSel = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
+
+  drawer.innerHTML =
+    '<div class="db-drawer-head">' +
+      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isONL ? 'Ore non lavorate' : 'Commessa attiva') + '</div>' +
+      '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(k) + '</h2>' +
+      (sub ? '<div class="db-sub" style="white-space:normal;">' + sub + '</div>' : '') +
+      referente +
+      '<div class="cm-drawer-kpi" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;">' + _cmDrawerKpiHtml(info) + '</div>' +
+      azioni +
+    '</div>' +
+    '<div class="db-drawer-body">' +
+      '<div class="cm-fabb-slot">' + _cmFabbisognoHtml(k) + '</div>' +
+      (requisiti.length ? '<div class="db-dett-tit">Requisiti</div><div class="flex flex-wrap gap-1">' + requisiti.join('') + '</div>' : '') +
+      '<div class="db-dett-tit">Staffing ' + ANNO + ' (gg-uomo)</div>' + staffing +
+      (isONL ? '' : renderConfrontoBox(k, meseSel)) +
+    '</div>';
+  _cmScorriStaffing();
+}
+
+/* Porta la tabella dello staffing (12 mesi, più larga del pannello) al mese scorso, così
+   mese corrente e successivi sono in vista. Serve il pannello visibile (offsetLeft). */
+function _cmScorriStaffing() {
+  const wrap = document.querySelector('#cm-drawer .cm-staff-wrap');
+  if (!wrap || !wrap.offsetParent) return;
+  const th = wrap.querySelector('th[data-mese="' + Math.max(0, meseCorrente() - 1) + '"]');
+  const primo = wrap.querySelector('th');
+  if (th && primo) wrap.scrollLeft = Math.max(0, th.offsetLeft - primo.offsetWidth);
+}
+
+/* «In partenza»: operatori attivi da trascinare sulle card, i più liberi in cima. */
+function _cmPoolMiniHtml() {
+  const mc = meseCorrente();
+  const mesi3 = [mc, Math.min(11, mc + 1), Math.min(11, mc + 2)];
+  const ops = getOperatoriAttivi()
+    .map(op => ({ op: op, s: operatoreSatPeriodo(op, mesi3) }))
+    .sort((a, b) => (a.s - b.s) || (a.op.nome_esteso || '').localeCompare(b.op.nome_esteso || ''));
+  const righe = ops.map(x => {
+    const op = x.op;
+    const prov = provinciaInfo(op.provincia);
+    const dove = op.comune_residenza || (prov ? prov.nome : operatoreRegione(op));
+    const pct = Math.round(x.s * 100);
+    return '<div class="op-card cm-pool-op" draggable="true" data-op-id="' + esc(op.id) + '" data-nome="' + esc((op.nome_esteso || '').toLowerCase() + ' ' + (op.skills || []).join(' ').toLowerCase()) + '"' +
+      ' style="display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #eef2f6;background:#fff;" title="Trascina su una commessa in partenza">' +
+      '<div style="min-width:0;"><div class="db-nome" style="font-size:13px;">' + esc(op.nome_esteso) + '</div><div class="db-sub">' + esc([dove, (op.skills || []).slice(0, 3).join(', ')].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:6px;"><span class="db-bar"><div class="' + satColorClass(x.s) + '" style="width:' + Math.min(100, pct) + '%;"></div></span><span style="font-size:11.5px;font-weight:600;width:34px;text-align:right;">' + pct + '%</span></div>' +
+    '</div>';
+  }).join('');
+  return '<div class="db-drawer-head" style="padding-bottom:10px;">' +
+      '<h2 style="margin:0;font-size:15px;font-weight:700;color:#0f172a;">Operatori disponibili</h2>' +
+      '<div class="db-sub" style="white-space:normal;margin:2px 0 8px;">I più liberi nei prossimi 3 mesi in cima. Trascinali su una commessa.</div>' +
+      '<input id="cm-pool-cerca" type="text" class="db-search" style="width:100%;" placeholder="Cerca nome o skill…" aria-label="Cerca operatore da assegnare">' +
+    '</div>' +
+    '<div>' + (righe || '<div class="db-vuoto">Nessun operatore attivo.</div>') + '</div>';
+}
+
+/* Handler di elenco e pannello: legati sugli elementi appena creati sotto root. */
+function _cmBind(root) {
+  if (!root) return;
+  if (root.id === 'commesse-panel') _cmBindLista();
   // drop handlers per pipeline
-  list.querySelectorAll('.drop-zone').forEach(dz => {
+  root.querySelectorAll('.drop-zone').forEach(dz => {
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
     dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
     dz.addEventListener('drop', e => {
@@ -54,29 +411,41 @@ function renderCommesse() {
         const data = JSON.parse(e.dataTransfer.getData('text/plain'));
         if (data.type === 'operatore') assegnaOperatore(dz.dataset.commessaId, data.id);
         else if (data.type === 'assegnazione') spostaAssegnazione(data.commessa_id, data.operatore_id, dz.dataset.commessaId);
-      } catch(err) { console.error(err); }
+      } catch (err) { console.error(err); }
     });
   });
+  // operatori trascinabili («In partenza»)
+  root.querySelectorAll('.cm-pool-op').forEach(card => {
+    card.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'operatore', id: card.dataset.opId }));
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  });
+  const cerca = root.querySelector('#cm-pool-cerca');
+  if (cerca) cerca.oninput = () => {
+    const t = cerca.value.trim().toLowerCase();
+    root.querySelectorAll('.cm-pool-op').forEach(c => { c.style.display = !t || c.dataset.nome.includes(t) ? '' : 'none'; });
+  };
   // chip rimozione
-  list.querySelectorAll('.chip-remove').forEach(b => b.onclick = () => rimuoviAssegnazione(b.dataset.cid, b.dataset.oid));
+  root.querySelectorAll('.chip-remove').forEach(b => b.onclick = () => rimuoviAssegnazione(b.dataset.cid, b.dataset.oid));
   // chip drag (sposta tra commesse)
-  list.querySelectorAll('.chip-drag').forEach(chip => {
+  root.querySelectorAll('.chip-drag').forEach(chip => {
     chip.addEventListener('dragstart', e => {
-      e.dataTransfer.setData('text/plain', JSON.stringify({ type:'assegnazione', commessa_id: chip.dataset.cid, operatore_id: chip.dataset.oid }));
+      e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'assegnazione', commessa_id: chip.dataset.cid, operatore_id: chip.dataset.oid }));
     });
   });
-  list.querySelectorAll('.edit-c').forEach(b => b.onclick = () => openCommessaModal(b.dataset.id));
-  list.querySelectorAll('.del-c').forEach(b => b.onclick = () => deleteCommessa(b.dataset.id));
-  list.querySelectorAll('.promote-c').forEach(b => b.onclick = () => promuoviCommessa(b.dataset.id));
+  root.querySelectorAll('.edit-c').forEach(b => b.onclick = () => openCommessaModal(b.dataset.id));
+  root.querySelectorAll('.del-c').forEach(b => b.onclick = () => deleteCommessa(b.dataset.id));
+  root.querySelectorAll('.promote-c').forEach(b => b.onclick = () => promuoviCommessa(b.dataset.id));
   // rimozione riga staffing
-  list.querySelectorAll('.del-staffing').forEach(b => b.onclick = () => rimuoviRigaStaffing(parseInt(b.dataset.idx)));
-  // modifica cella singola staffing (click sul numero) — legacy per card pipeline
-  list.querySelectorAll('.edit-cell-staffing').forEach(b => b.onclick = () => openEditCellModal(parseInt(b.dataset.idx), parseInt(b.dataset.mese)));
+  root.querySelectorAll('.del-staffing').forEach(b => b.onclick = () => rimuoviRigaStaffing(parseInt(b.dataset.idx)));
+  // modifica cella singola staffing (click sul numero) — card pipeline
+  root.querySelectorAll('.edit-cell-staffing').forEach(b => b.onclick = () => openEditCellModal(parseInt(b.dataset.idx), parseInt(b.dataset.mese)));
 
-  // INPUT INLINE — tab Attive: validazione e salvataggio on-blur/Enter
-  list.querySelectorAll('.inline-cell-input').forEach(inp => {
+  // INPUT INLINE — pannello della commessa attiva: validazione e salvataggio on-blur/Enter
+  root.querySelectorAll('.inline-cell-input').forEach(inp => {
     const origVal = inp.value;
-    // Validazione live mentre si digita
     inp.addEventListener('input', () => {
       const v = parseFloat(inp.value);
       const gl = parseInt(inp.dataset.gl) || 20;
@@ -87,49 +456,42 @@ function renderCommesse() {
         inp.title = `⚠ ${v} gg supera i ${gl} giorni lavorativi di ${MESI_LONG[parseInt(inp.dataset.mese)]}`;
       }
     });
-    // Salvataggio on-blur
     inp.addEventListener('blur', () => _commitInlineCell(inp));
-    // Salvataggio su Enter, focus cella successiva su Tab
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
       if (e.key === 'Escape') { inp.value = origVal; inp.blur(); }
     });
   });
   // aggiungi risorsa su commessa pipeline
-  list.querySelectorAll('.add-risorsa-pipeline').forEach(b => b.onclick = () => {
+  root.querySelectorAll('.add-risorsa-pipeline').forEach(b => b.onclick = () => {
     const c = state.pipeline.find(p => p.id === b.dataset.cid);
     if (!c) return;
     const mesi = monthsBetween(c.inizio, c.fine);
     openAddAllocazioneModal(c.progetto, { mesiSuggeriti: mesi, commessaPipeline: c, skillRichieste: c.skills, attestatiRichiesti: c.attestati_richiesti || [], provincia: c.provincia || '', regione: c.regione || '' });
   });
   // aggiungi risorsa su commessa attiva
-  list.querySelectorAll('.add-risorsa-attiva').forEach(b => b.onclick = (e) => {
+  root.querySelectorAll('.add-risorsa-attiva').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     const commessa = decodeURIComponent(b.dataset.commessa);
-    // determina i mesi in cui ci sono già allocazioni come "suggeriti"
     const mesiAttivi = new Set();
     state.staffing.filter(r => r.commessa === commessa).forEach(r => {
       r.mesi.forEach((v, i) => { if (Number(v) > 0) mesiAttivi.add(i); });
     });
     const metaAttiva = state.commesse_attive_meta[commessa] || {};
-    openAddAllocazioneModal(commessa, { mesiSuggeriti: [...mesiAttivi].sort((a,b)=>a-b), provincia: metaAttiva.provincia || '', regione: metaAttiva.regione || '' });
+    openAddAllocazioneModal(commessa, { mesiSuggeriti: [...mesiAttivi].sort((a, b) => a - b), provincia: metaAttiva.provincia || '', regione: metaAttiva.regione || '' });
   });
-  // modifica dettagli commessa attiva
-  list.querySelectorAll('.edit-attiva').forEach(b => b.onclick = (e) => {
+  root.querySelectorAll('.edit-attiva').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     openCommessaAttivaModal(decodeURIComponent(b.dataset.commessa));
   });
-  // chiudi commessa attiva
-  list.querySelectorAll('.close-commessa').forEach(b => b.onclick = (e) => {
+  root.querySelectorAll('.close-commessa').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     chiudiCommessa(decodeURIComponent(b.dataset.commessa));
   });
-  // ripristina commessa chiusa
-  list.querySelectorAll('.restore-commessa').forEach(b => b.onclick = () => ripristinaCommessa(parseInt(b.dataset.idx)));
-  list.querySelectorAll('.delete-commessa-chiusa').forEach(b => b.onclick = () => eliminaCommessaChiusa(parseInt(b.dataset.idx)));
-  // cambio mese nel box "Confronto Preventivo/Effettivo" — refresh mirato, non renderCommesse()
-  // completo, per non richiudere i <details> aperti (stesso motivo di _refreshFabbisognoBox)
-  list.querySelectorAll('.confronto-mese-sel').forEach(sel => sel.onchange = () => {
+  root.querySelectorAll('.restore-commessa').forEach(b => b.onclick = () => ripristinaCommessa(parseInt(b.dataset.idx)));
+  root.querySelectorAll('.delete-commessa-chiusa').forEach(b => b.onclick = () => eliminaCommessaChiusa(parseInt(b.dataset.idx)));
+  // cambio mese nel box "Confronto Preventivo/Effettivo" — refresh mirato
+  root.querySelectorAll('.confronto-mese-sel').forEach(sel => sel.onchange = () => {
     const nome = decodeURIComponent(sel.dataset.commessa);
     _confrontoMeseSel[nome] = parseInt(sel.value, 10);
     _refreshConfrontoBox(nome);
@@ -242,179 +604,3 @@ function renderCommessaPipelineCard(c) {
     </div>
   `;
 }
-
-function renderCommesseAttive() {
-  // raggruppa state.staffing per commessa (live, modificabile)
-  const grouped = {};
-  state.staffing.forEach((r, idx) => {
-    if (!r.commessa) return;
-    if (!grouped[r.commessa]) grouped[r.commessa] = [];
-    grouped[r.commessa].push({ ...r, _idx: idx });
-  });
-
-  // Aggiungi anche le commesse attive promosse/create che NON hanno righe staffing
-  state.commesse_attive.forEach(ca => {
-    const nome = ca.progetto || ca.nome;
-    if (!nome) return;
-    if (!grouped[nome]) grouped[nome] = []; // card vuota ma visibile
-  });
-  // Aggiungi quelle presenti solo nei meta
-  Object.keys(state.commesse_attive_meta || {}).forEach(nome => {
-    if (!nome) return;
-    if (!grouped[nome]) grouped[nome] = [];
-  });
-
-  // nomi commesse escluse permanentemente — escluse sempre dalla vista e dalla ricerca
-  const nomiChiuse = new Set((state.commesse_escluse || []).map(n => (n||'').trim()).filter(Boolean));
-
-  let keys = Object.keys(grouped).filter(k => !nomiChiuse.has(k.trim())).sort((a,b) => {
-    if (a === 'ORE NON LAVORATE') return 1;
-    if (b === 'ORE NON LAVORATE') return -1;
-    return a.localeCompare(b);
-  });
-  // applica filtro ricerca
-  const q = (state.searchCommesse || '').toLowerCase();
-  if (q) keys = keys.filter(k => k.toLowerCase().includes(q));
-  if (keys.length === 0) return `<div class="text-center text-sm text-slate-400 py-6">${q ? 'Nessuna commessa corrisponde alla ricerca.' : 'Nessuna commessa attiva.'}</div>`;
-
-  const cardsHtml = keys.map(k => {
-    const ass = grouped[k];
-    const risorse = [...new Set(ass.map(a => a.risorsa))];
-    const isOreNonLav = k === 'ORE NON LAVORATE';
-    const totGG = ass.reduce((sum, a) => sum + a.mesi.reduce((s,v)=>s+(Number(v)||0), 0), 0);
-    const mc = meseCorrente();
-
-    // Commessa senza staffing: mostra card semplice con invito ad aggiungere risorse
-    if (ass.length === 0) {
-      const meta = state.commesse_attive_meta[k] || {};
-      const meseSelVuota = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
-      return `
-        <div class="bg-white border border-teal-200 rounded-md p-3">
-          <div class="flex items-start justify-between mb-1 gap-2">
-            <div>
-              <div class="font-medium text-sm text-slate-900">${k}</div>
-              <div class="text-[11px] text-slate-400">${esc(meta.cliente || '')} · Nessuna risorsa allocata ancora</div>
-              ${!meta.email_referente ? '<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ referente tecnico non impostato</div>' : ''}
-            </div>
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button class="edit-attiva text-xs px-2 py-1 bg-white text-slate-700 rounded border border-slate-300 hover:bg-slate-50" data-commessa="${encodeURIComponent(k)}" title="Modifica dettagli">✎</button>
-              <button class="add-risorsa-attiva text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100" data-commessa="${encodeURIComponent(k)}">+ Aggiungi risorsa</button>
-              <button class="close-commessa text-xs px-2 py-1 bg-emerald-50 text-emerald-700 rounded border border-emerald-200 hover:bg-emerald-100" data-commessa="${encodeURIComponent(k)}" title="Chiudi commessa">✓ Chiudi</button>
-            </div>
-          </div>
-          <div class="text-[10px] text-teal-600 italic">Commessa attiva — aggiungi le risorse con "+ Aggiungi risorsa"</div>
-          ${renderConfrontoBox(k, meseSelVuota)}
-        </div>`;
-    }
-
-    const rows = ass.map(a => {
-      const ggTot = a.mesi.reduce((s,v)=>s+(Number(v)||0), 0);
-      const mesiHtml = a.mesi.map((v, i) => {
-        const val = Number(v) || 0;
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
-        const isPast = i < mc;
-        const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
-        const inputCls = val > gl
-          ? 'border-red-400 text-red-700 font-bold'
-          : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
-        const title = isPast
-          ? `${MESI_LONG[i]} (mese storico) · ${gl} gg lavorativi`
-          : `${MESI_LONG[i]} · ${gl} gg lavorativi disponibili`;
-        return `<td class="p-0.5 ${bgCls}" title="${title}">
-          <input type="number" min="0" max="99" step="0.5"
-            class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ${inputCls} ${isPast?'opacity-50':''}"
-            data-idx="${a._idx}" data-mese="${i}" data-gl="${gl}"
-            value="${val || ''}" placeholder="·"
-            ${isPast ? 'title="Mese storico — modifica comunque se necessario"' : ''}>
-        </td>`;
-      }).join('');
-      return `
-        <tr class="border-b border-slate-100 staffing-row" data-idx="${a._idx}">
-          <td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white">${esc(a.risorsa)}${isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-400 rounded px-1 ml-1">ex</span>' : ''}</td>
-          ${mesiHtml}
-          <td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="${a._idx}">${ggTot || '—'}</td>
-          <td class="p-1 text-right">
-            <button class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="${a._idx}" title="Rimuovi tutta questa riga">🗑</button>
-          </td>
-        </tr>`;
-    }).join('');
-
-    // Stima fabbisogno
-    let fabbisognoBox = '';
-    if (!isOreNonLav) {
-      const f = calcolaFabbisognoCommessa(k);
-      if (f) {
-        if (f.completata) {
-          fabbisognoBox = `<div class="fabbisogno-box my-2 p-2 rounded border bg-slate-100 border-slate-300 text-[11px] text-slate-600">
-            <b>⓵ Nessun carico futuro</b> · Tutte le ${f.mesiAttiviStorici} mesi allocati sono nel passato.
-            Valuta di <b>chiudere</b> questa commessa per liberare formalmente le risorse.
-          </div>`;
-        } else if (f.mesiAttivi > 0) {
-          const sr = Math.round(f.surplus * 100) / 100;
-          let sLabel, sCls, sIcon;
-          if (sr > 0.05)  { sLabel='+'+sr.toFixed(2)+' FTE surplus'; sCls='bg-amber-100 text-amber-800 border-amber-300'; sIcon='⚠'; }
-          else if (sr < -0.05) { sLabel=Math.abs(sr).toFixed(2)+' FTE carenza'; sCls='bg-red-100 text-red-800 border-red-300'; sIcon='🔴'; }
-          else { sLabel='ottimale'; sCls='bg-emerald-100 text-emerald-800 border-emerald-300'; sIcon='✓'; }
-          const storico = f.mesiAttiviStorici > 0 ? ' <span class="text-[9px] text-slate-400">(+'+f.mesiAttiviStorici+' storici)</span>' : '';
-          const fabbSrc = f.risDichiarate !== null ? '<span class="text-[9px] font-medium bg-blue-100 text-blue-700 px-1 rounded ml-1">📋 dichiarato</span>' : '<span class="text-[9px] text-slate-400 ml-1">(stimato)</span>';
-          const meseRif = f.risDichiarate !== null && f.mesePeggioreFuturo >= 0 ? MESI_LONG[f.mesePeggioreFuturo] : null;
-          const fteLabel = f.risDichiarate !== null
-            ? '<b>'+(f.fteMesePeggiore||0).toFixed(2)+' FTE</b> nel mese più scoperto'+(meseRif?' <b>('+meseRif+')</b>':'')+' su <b>'+f.nNecessari+'</b> richiesti '+fabbSrc
-            : f.fteNec+' FTE stimati (picco '+f.ftePicco.toFixed(2)+' a '+(f.mesePicco>=0?MESI_LONG[f.mesePicco]:'—')+') '+fabbSrc;
-          fabbisognoBox = '<div class="fabbisogno-box my-2 p-2 rounded border '+sCls+'"><div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[11px]"><span class="font-semibold">Fabbisogno:</span> '+fteLabel+' · '+f.totGGFuturo+' gg-uomo'+storico+'</div><span class="text-[10px] font-bold px-2 py-0.5 rounded '+sCls.replace('-100','-200')+'">'+sIcon+' '+sLabel+'</span></div>'+(sr>0.05?'<div class="text-[10px] mt-1 text-amber-700">Surplus FTE in <b>'+(meseRif||'alcuni mesi')+'</b>. Clicca il mese ▲ per dettagli.</div>':'')+(sr<-0.05?'<div class="text-[10px] mt-1 text-red-700">Mancano FTE in <b>'+(meseRif||'alcuni mesi')+'</b>. Clicca il mese ▼ per suggerimenti.</div>':'')+'</div>';
-        }
-      }
-    }
-    const meta = state.commesse_attive_meta[k] || {};
-    const meseSelConfronto = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
-    const confrontoInfo = isOreNonLav ? null : calcolaConfrontoCommessa(k, meseSelConfronto);
-    const nScostamentiConfronto = (confrontoInfo && !confrontoInfo.datiGrigliaAssenti)
-      ? confrontoInfo.righe.filter(r => r.stato !== 'ok').length : 0;
-    return `
-      <details class="commessa-card bg-white border ${isOreNonLav?'border-slate-300 bg-slate-50':'border-slate-200'} rounded-md p-3">
-        <summary class="flex items-start justify-between mb-0 gap-2 cursor-pointer list-none">
-          <div class="flex items-start gap-2">
-            <span class="chevron text-slate-400 text-xs mt-0.5 transition-transform">▸</span>
-            <div>
-              <div class="font-medium text-sm text-slate-900">${k}</div>
-              <div class="text-[11px] text-slate-500">${risorse.length} risorse · ${ass.length} righe · ${totGG} gg-uomo totali</div>
-              ${(!isOreNonLav && !meta.email_referente) ? '<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ referente tecnico non impostato</div>' : ''}
-              ${nScostamentiConfronto > 0 ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ ${nScostamentiConfronto} scostamenti Griglia (${MESI[meseSelConfronto]})</div>` : ''}
-            </div>
-          </div>
-          ${isOreNonLav ? '' : `
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button class="edit-attiva text-xs px-2 py-1 bg-white text-slate-700 rounded border border-slate-300 hover:bg-slate-50" data-commessa="${encodeURIComponent(k)}" title="Modifica dettagli, date, proroga, note">✎</button>
-              <button class="add-risorsa-attiva text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100" data-commessa="${encodeURIComponent(k)}">+ Aggiungi</button>
-              <button class="close-commessa text-xs px-2 py-1 bg-emerald-50 text-emerald-700 rounded border border-emerald-200 hover:bg-emerald-100" data-commessa="${encodeURIComponent(k)}" title="Chiudi commessa e libera personale">✓ Chiudi</button>
-            </div>
-          `}
-        </summary>
-        <div class="mt-2">
-          ${fabbisognoBox}
-          ${meta.attestati_richiesti && meta.attestati_richiesti.length > 0 ? `<div class="mb-2 flex flex-wrap gap-1">${meta.attestati_richiesti.map(a => `<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto: ${a}">${a.length>14 ? a.substring(0,13)+'…' : a}</span>`).join('')}</div>` : ''}
-          ${meta.dpi_richiesti && meta.dpi_richiesti.length > 0 ? `<div class="mb-2 flex flex-wrap gap-1">${meta.dpi_richiesti.map(d => `<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-700 px-2 py-1 rounded" title="DPI richiesto: ${esc(d)}">${esc(d)}</span>`).join('')}</div>` : ''}
-          <div class="overflow-x-auto">
-            <table class="w-full text-[10px]">
-              <thead class="bg-slate-50">
-                <tr>
-                  <th class="text-left text-xs font-semibold text-slate-600 p-1 sticky left-0 bg-slate-50">Risorsa</th>
-                  ${MESI.map((m,i)=>`<th class="text-center text-[8px] font-medium ${i<mc?'text-slate-300':'text-slate-500'} px-0.5">${m}</th>`).join('')}
-                  <th class="text-center text-[8px] font-medium text-slate-500 px-1">TOT</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-          ${isOreNonLav ? '' : renderConfrontoBox(k, meseSelConfronto)}
-        </div>
-      </details>`;
-  }).join('');
-
-  // Archivio commesse chiuse in fondo
-  const archivioHtml = renderArchivioCommesseChiuse();
-
-  return `<div class="space-y-3">${cardsHtml}</div>${archivioHtml}`;
-}
-

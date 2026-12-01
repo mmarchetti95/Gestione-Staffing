@@ -47,58 +47,50 @@ function calcKPI() {
 
 function renderKPI() {
   const k = calcKPI();
-  const tot = k.nAttive + k.nPipeline;
-  const clickable = 'cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all select-none';
-  // La tinta piena (sfondo + bordo + badge icona colorati) è lo stesso
-  // linguaggio già usato dalle card statistiche di Pianificazione
-  // Settimanale (.pw-stat-card.blu/verde/rosso/giallo) — prima le KPI
-  // della Dashboard erano bianche con un filo di colore, molto più
-  // timide del loro equivalente nell'altra schermata. Ora sono allo
-  // stesso livello. Colori ripresi da showKpiModal (stesso headerBg).
-  const NEUTRAL = { bg: '#fff', border: '#e2e8f0', iconBg: '#f1f5f9' };
-  const kpiCard = (icon, label, val, numColor, type, palette, extraClass) => {
-    const p = palette || NEUTRAL;
-    return `
-    <div class="rounded-lg p-4 ${extraClass || ''} ${type ? clickable : ''}"
-         style="background:${p.bg};border:1px solid ${p.border};box-shadow:var(--shadow-sm);"
-         ${type ? `onclick="showKpiModal('${jsAttr(type)}')"` : ''}>
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-base flex-shrink-0" style="background:${p.iconBg};">${icon}</div>
-        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color:#475569;">${label}</div>
-      </div>
-      <div class="kpi-num text-3xl font-bold mt-2" style="color:${numColor};">${val}</div>
-    </div>`;
-  };
-  const PAL = {
-    attive:      { bg: '#eff6ff', border: '#bfdbfe', iconBg: '#dbeafe' },
-    pipeline:    { bg: '#f0fdfa', border: '#99f6e4', iconBg: '#ccfbf1' },
-    operatori:   { bg: '#eef2ff', border: '#c7d2fe', iconBg: '#e0e7ff' },
-    saturazione: { bg: '#fffbeb', border: '#fde68a', iconBg: '#fef3c7' },
-    gap:         { bg: '#fef2f2', border: '#fecaca', iconBg: '#fee2e2' },
-    alert:       { bg: '#fef2f2', border: '#fecaca', iconBg: '#fee2e2' },
-    attScaduti:  { bg: '#fef2f2', border: '#fecaca', iconBg: '#fee2e2' },
-    attScadenza: { bg: '#fffbeb', border: '#fde68a', iconBg: '#fef3c7' },
-  };
-  const satColor = k.satMedia>1.0?'#dc2626':(k.satMedia>0.9?'#c2410c':'#047857');
-  const gapColor = k.gapTot>0?'#dc2626':'#047857';
+  // Dalla v18.336.0 (Panoramica) i KPI sono in tre gruppi — Commesse, Persone,
+  // Conformità — ciascuno con il suo «Apri →» verso il tab. Un clic sul numero apre lo
+  // stesso dettaglio di prima (showKpiModal). Tolto «Totale commesse» (= attive + in
+  // partenza); «Alert critici» compare solo quando ce n'è almeno uno.
+  const ROSSO = '#dc2626', AMBRA = '#c2410c', VERDE = '#047857';
+  const tono = c => c === ROSSO ? 'background:#fef2f2;' : (c === AMBRA ? 'background:#fffbeb;' : '');
+  const cella = (icona, label, val, colore, onclick, title) =>
+    '<button type="button" class="db-kpi" style="' + tono(colore) + '" onclick="' + onclick + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' +
+      '<div class="db-kpi-num" style="color:' + (colore || '#0f172a') + ';">' + val + '</div>' +
+      '<div class="db-kpi-lbl">' + icona + ' ' + label + '</div>' +
+    '</button>';
+  const gruppo = (titolo, tab, sub, celle) =>
+    '<section class="db-kpi-gruppo">' +
+      '<div class="db-kpi-gruppo-head"><span class="db-kpi-gruppo-tit">' + titolo + '</span>' +
+      '<button type="button" class="db-kpi-vai no-present" onclick="dbVai(&quot;' + tab + '&quot;' + (sub ? ', &quot;' + sub + '&quot;' : '') + ')">Apri →</button></div>' +
+      '<div class="db-kpi-celle">' + celle + '</div>' +
+    '</section>';
+
+  const satColor = k.satMedia > 1.0 ? ROSSO : (k.satMedia > 0.9 ? AMBRA : VERDE);
   const nAttTot = k.nAttScaduti + k.nAttInScadenza;
-  const attColor = k.nAttScaduti>0 ? '#dc2626' : (k.nAttInScadenza>0 ? '#c2410c' : '#047857');
-  const attPal = k.nAttScaduti>0 ? PAL.attScaduti : (k.nAttInScadenza>0 ? PAL.attScadenza : null);
+  const attColor = k.nAttScaduti > 0 ? ROSSO : (k.nAttInScadenza > 0 ? AMBRA : VERDE);
   const nContrTot = k.nContrScaduti + k.nContrInScadenza;
-  const contrColor = k.nContrScaduti>0 ? '#dc2626' : (k.nContrInScadenza>0 ? '#c2410c' : '#047857');
-  const contrPal = k.nContrScaduti>0 ? PAL.attScaduti : (k.nContrInScadenza>0 ? PAL.attScadenza : null);
+  const contrColor = k.nContrScaduti > 0 ? ROSSO : (k.nContrInScadenza > 0 ? AMBRA : VERDE);
+  // Visite mediche (limitazioni) scadute o in scadenza, solo operatori del pool
+  const lim = (typeof limRigheRegistro === 'function' ? limRigheRegistro() : []).filter(r => r.inPool);
+  const nLimScad = lim.filter(r => limStatoVisita(r.reg) === 'scaduto').length;
+  const nLimProx = lim.filter(r => limStatoVisita(r.reg) === 'scadenza').length;
+  const limColor = nLimScad > 0 ? ROSSO : (nLimProx > 0 ? AMBRA : VERDE);
+
   const html =
-    kpiCard('📋', 'Commesse attive', k.nAttive, '#1e40af', 'attive', PAL.attive) +
-    kpiCard('🚀', 'Commesse in partenza', k.nPipeline, 'var(--accent-dark)', 'pipeline', PAL.pipeline) +
-    kpiCard('🗂', 'Totale commesse', tot, '#0f172a', null, null) +
-    kpiCard('👷', 'Operatori', k.nOperatori, '#4338ca', 'operatori', PAL.operatori) +
-    kpiCard('📊', 'Saturazione 3 mesi', (k.satMedia*100).toFixed(0)+'%', satColor, 'saturazione', PAL.saturazione) +
-    kpiCard('📉', 'Gap risorse', k.gapTot, gapColor, 'gap', PAL.gap) +
-    kpiCard('🎓', 'Attestati scaduti/in scadenza', nAttTot, attColor, 'attestatiKpi', attPal) +
-    kpiCard('📅', 'Contratti scaduti/in scadenza', nContrTot, contrColor, 'contrattiKpi', contrPal);
-  document.getElementById('kpi-grid').innerHTML = html +
-    kpiCard('🚨', 'Alert critici', k.alertCritici, k.alertCritici>0?'#dc2626':'#0f172a', 'alert',
-            k.alertCritici>0?PAL.alert:null, 'col-span-2 md:col-span-1');
+    gruppo('Commesse', 'commesse', 'attive',
+      cella('📋', 'attive', k.nAttive, '#1e40af', "showKpiModal('attive')") +
+      cella('🚀', 'in partenza', k.nPipeline, 'var(--accent-dark)', "showKpiModal('pipeline')") +
+      (k.alertCritici > 0 ? cella('🚨', 'alert critici', k.alertCritici, ROSSO, "showKpiModal('alert')", 'Commesse in partenza scoperte che iniziano entro 60 giorni o senza operatori interni con le skill richieste') : '')) +
+    gruppo('Persone', 'operatori', null,
+      cella('👷', 'operatori', k.nOperatori, '#4338ca', "showKpiModal('operatori')") +
+      cella('📊', 'saturazione 3 mesi', (k.satMedia * 100).toFixed(0) + '%', satColor, "showKpiModal('saturazione')") +
+      cella('📉', 'gap risorse', k.gapTot, k.gapTot > 0 ? ROSSO : VERDE, "showKpiModal('gap')")) +
+    gruppo('Conformità', 'conformita', null,
+      cella('🎓', 'attestati scaduti o in scadenza', nAttTot, attColor, "showKpiModal('attestatiKpi')") +
+      cella('⚠️', 'visite mediche scadute o in scadenza', nLimScad + nLimProx, limColor, "dbVai('conformita', 'limitazioni')") +
+      cella('📅', 'contratti scaduti o in scadenza', nContrTot, contrColor, "showKpiModal('contrattiKpi')"));
+  document.getElementById('kpi-grid').innerHTML = html;
+  if (typeof dbAggiornaContatori === 'function') dbAggiornaContatori();
 }
 
 
@@ -388,7 +380,7 @@ function showKpiModal(type) {
       ${sezione(scaduti, { label: '❌ Scaduti', color: '#dc2626', bg: '#fff5f5', border: '#fecaca' })}
       ${sezione(inScadenza, { label: '⚠️ In scadenza', color: '#c2410c', bg: '#fffbeb', border: '#fde68a' })}
       <div style="margin-top:6px;text-align:right;">
-        <button onclick="closeModal(); const d=document.getElementById('att-details'); if(d){ d.open=true; attToggleSezione(); d.scrollIntoView({behavior:'smooth'}); }"
+        <button onclick="closeModal(); dbVai('conformita', 'attestati');"
           style="font-size:12px;padding:6px 12px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;">Apri sezione Attestati &amp; scadenze →</button>
       </div>`;
     }

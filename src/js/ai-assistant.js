@@ -151,7 +151,19 @@ function aiContesto() {
       }
     }
   } else {
-    c.dettagli.push('schermata Dashboard (pipeline commerciale, commesse, pool operatori, staffing mensile)');
+    // Dashboard a sotto-tab (v18.336.0): sezione aperta + commessa/operatore nel pannello laterale
+    const sez = typeof _dbTab !== 'undefined' ? _dbTab : 'panoramica';
+    c.tab = sez;
+    c.titolo = 'Dashboard · ' + ((typeof DB_TAB_NOMI !== 'undefined' && DB_TAB_NOMI[sez]) || sez);
+    c.dettagli.push('schermata Dashboard, sezione «' + ((typeof DB_TAB_NOMI !== 'undefined' && DB_TAB_NOMI[sez]) || sez) + '» (pipeline commerciale, commesse, pool operatori, staffing mensile)');
+    if (sez === 'commesse' && typeof _cmSel !== 'undefined' && _cmSel && state.activeTab === 'attive') {
+      c.focus.commessa = _cmSel;
+      c.dettagli.push('commessa aperta nel pannello: ' + _cmSel);
+    }
+    if (sez === 'operatori' && typeof _vistaOpId !== 'undefined' && _vistaOpId) {
+      const op = (state.operatori || []).find(o => o.id === _vistaOpId);
+      if (op) { c.focus.operatore = op.nome_esteso; c.dettagli.push('operatore aperto nella scheda: ' + op.nome_esteso); }
+    }
   }
   AI_FINESTRE.forEach(([id, nome]) => {
     if (_aiVisibile(id)) { c.dettagli.push('finestra aperta: ' + nome); c.titolo = nome; }
@@ -205,6 +217,13 @@ function aiSuggerimenti(c) {
       out.push('Chi è pianificato su ' + f.commessa + ' questa settimana e la prossima?');
       out.push('Dati della commessa ' + f.commessa + ': cliente, date, progetto Jira');
     }
+  } else if (c.tab === 'conformita') {
+    out.push('Quali attestati scadono nei prossimi 60 giorni?');
+    out.push('Quali operatori hanno attestati già scaduti?');
+    out.push('Quali contratti scadono entro fine mese?');
+  } else if (c.tab === 'operatori') {
+    out.push('Chi è libero il prossimo mese?');
+    out.push('Quali contratti scadono entro fine mese?');
   } else {
     out.push('Quali commesse sono in partenza nella pipeline?');
     out.push('Quali attestati scadono nei prossimi 60 giorni?');

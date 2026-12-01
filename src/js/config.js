@@ -262,8 +262,10 @@ let state = {
   // vocabolario degli attestati e' fisso mentre i DPI li crea l'utente a runtime).
   // Voce assente o durata nulla = il DPI non scade da solo, la data va messa a mano.
   dpi_catalogo: {},
-  activeTab: 'pipeline',
-  filters: { search:'', skills:new Set(), attestati:new Set(), lowSat:false, regione:'', provincia:'', showEx:false, seniorita:'', wo_tipo:'', aggiunta:'' },
+  // Tab delle Commesse in Dashboard: «Attive» di partenza (v18.336.0), poi l'ultimo
+  // scelto in questo browser (localStorage.db_commesse_tab).
+  activeTab: (function () { try { const t = localStorage.getItem('db_commesse_tab'); return ['attive', 'pipeline', 'chiuse'].includes(t) ? t : 'attive'; } catch (_) { return 'attive'; } })(),
+  filters: { search:'', skills:new Set(), attestati:new Set(), lowSat:false, regione:'', provincia:'', showEx:false, scadenze:false, seniorita:'', wo_tipo:'', aggiunta:'' },
   searchCommesse: '',
   searchFornitori: '', // filtro testo lista Fornitori, solo stato di vista (non persistito)
   // Registro attestati importato da Excel: archivio grezzo dell'ultimo import, che copre

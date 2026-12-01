@@ -103,50 +103,18 @@ function _showInlineAlert(anchorEl, msg) {
 }
 
 function _refreshFabbisognoBox(commessaNome) {
-  // Rigenera solo il box fabbisogno all'interno della card già renderizzata
-  // Troviamo la card dalla lista commesse attive cercando per data attribute
-  const allCards = document.querySelectorAll('#commesse-list > div');
-  for (const card of allCards) {
-    const title = card.querySelector('.font-medium.text-sm.text-slate-900');
-    if (title && title.textContent.trim() === commessaNome) {
-      // Ricalcola il fabbisogno
-      const f = calcolaFabbisognoCommessa(commessaNome);
-      const oldBox = card.querySelector('.fabbisogno-box');
-      if (!f || (!f.completata && f.mesiAttivi === 0)) {
-        if (oldBox) oldBox.remove();
-      } else {
-        let newHtml = '';
-        if (f.completata) {
-          newHtml = `<div class="fabbisogno-box my-2 p-2 rounded border bg-slate-100 border-slate-300 text-[11px] text-slate-600">
-            <b>⓵ Nessun carico futuro</b> — valuta di chiudere questa commessa.
-          </div>`;
-        } else if (f.mesiAttivi > 0) {
-          let sCls = f.surplus > 0 ? 'bg-amber-100 border-amber-300 text-amber-800'
-            : f.surplus < 0 ? 'bg-red-100 border-red-300 text-red-800'
-            : 'bg-emerald-100 border-emerald-300 text-emerald-800';
-          let sIcon = f.surplus > 0 ? '⚠' : f.surplus < 0 ? '🔴' : '✓';
-          let sLabel = f.surplus > 0 ? `+${f.surplus} surplus` : f.surplus < 0 ? `${Math.abs(f.surplus)} carenza` : 'ottimale';
-          const fabbSrc = f.risDichiarate !== null
-            ? `<span class="bg-blue-100 text-blue-700 px-1 rounded ml-1">📋 dichiarato</span>`
-            : `<span class="text-slate-400 ml-1">(stimato)</span>`;
-          newHtml = `<div class="fabbisogno-box my-2 p-2 rounded border ${sCls}">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-[11px]"><span class="font-semibold">Fabbisogno residuo:</span>
-                ${f.risDichiarate !== null ? f.nNecessari + ' risorse ' + fabbSrc : f.fteNec + ' FTE stimati ' + fabbSrc}
-                · ${f.nAssegnati} con carico · ${f.totGGFuturo} gg-uomo
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${sCls.replace('-100','-200')}">${sIcon} ${sLabel}</span>
-            </div>
-            ${f.surplus > 0 ? '<div class="text-[10px] mt-1 text-amber-700">Suggerimento: ' + f.surplus + ' risorsa/e liberabile/i.</div>' : ''}
-            ${f.surplus < 0 ? '<div class="text-[10px] mt-1 text-red-700">⚠ Servono ' + Math.abs(f.surplus) + ' risorse aggiuntive.</div>' : ''}
-          </div>`;
-        }
-        if (oldBox) { oldBox.outerHTML = newHtml; }
-        else {
-          const subtitle = card.querySelector('.text-\\[11px\\].text-slate-500');
-          if (subtitle) subtitle.insertAdjacentHTML('afterend', newHtml);
-        }
-      }
+  // Dalla v18.336.0 lo staffing modificabile sta nel pannello laterale del tab Commesse
+  // (#cm-drawer, data-commessa = nome codificato): si rigenerano il box fabbisogno, i
+  // numeri in testa al pannello e l'elenco a sinistra, senza toccare le caselle (fuoco).
+  // Prima cercava la card per titolo fra i figli di #commesse-list e trovava sempre la prima.
+  const card = document.getElementById('cm-drawer');
+  if (card && card.dataset.commessa === encodeURIComponent(commessaNome)) {
+      const slot = card.querySelector('.cm-fabb-slot');
+      if (slot) slot.innerHTML = _cmFabbisognoHtml(commessaNome);
+      const kpi = card.querySelector('.cm-drawer-kpi');
+      const ass0 = state.staffing.filter(r => r.commessa === commessaNome);
+      if (kpi) kpi.innerHTML = _cmDrawerKpiHtml(_cmInfo(commessaNome, ass0));
+      if (state.activeTab === 'attive') _cmRenderLista();
 
       // Aggiorna colori intestazioni mese in tempo reale (logica FTE + range date)
       const meta2 = state.commesse_attive_meta[commessaNome] || {};
@@ -159,7 +127,7 @@ function _refreshFabbisognoBox(commessaNome) {
       if (meta2.inizio) { const d2 = new Date(meta2.inizio); if (d2.getFullYear() === ANNO) mInizio2 = d2.getMonth(); }
       if (meta2.fine)   { const d2 = new Date(meta2.fine);   if (d2.getFullYear() === ANNO) mFine2   = d2.getMonth(); }
 
-      const thead = card.querySelector('thead tr');
+      const thead = card.querySelector('.cm-staff-table thead tr');
       if (thead) {
         const ths = thead.querySelectorAll('th');
         MESI.forEach((m, i) => {
@@ -220,8 +188,6 @@ function _refreshFabbisognoBox(commessaNome) {
           th.onclick = ev => apriDettaglioMeseCommessa(ev, encodeURIComponent(commessaNome), i);
         });
       }
-      return;
-    }
   }
 }
 

@@ -300,6 +300,165 @@
   .tab-btn:hover { color: #334155; background: rgba(15,23,42,.03); cursor: pointer !important; }
   .tab-btn.active { color: var(--accent); border-color: var(--accent); font-weight: 700; }
   .tab-btn.active:hover { color: var(--accent); background: none; cursor: pointer !important; }
+
+  /* ---- Dashboard a sotto-tab (v18.335.x, dashboard-schede.js) ---- */
+  .db-subtabs {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px;
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 0 16px; box-shadow: var(--shadow-sm);
+  }
+  .db-subtab {
+    background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 2px 10px;
+    font-size: 13.5px; font-weight: 500; color: #475569; cursor: pointer; white-space: nowrap;
+  }
+  .db-subtab:hover { color: #0f172a; }
+  .db-subtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 700; }
+  .db-subtab-n { font-size: 11px; font-weight: 600; color: #64748b; margin-left: 2px; }
+  .db-subtab-n.warn { color: #fff; background: #dc2626; border-radius: 999px; padding: 0 6px; }
+  .db-subtabs-anno { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  body:not(.present-mode) .db-pane:not(.on) { display: none; }
+  body.present-mode #db-subtabs { display: none; }
+
+  .db-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+  .db-panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .db-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 16px; }
+  .db-search { flex: 1 1 220px; min-width: 0; padding: 7px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; }
+  .db-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .db-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; font-size: 12.5px; font-weight: 600;
+    color: #334155; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .db-btn:hover { background: #f8fafc; }
+  .db-btn.on { background: #f0fdfa; border-color: #5eead4; color: #115e59; }
+  .db-btn-primary {
+    padding: 7px 13px; font-size: 12.5px; font-weight: 600; color: #fff; background: var(--accent);
+    border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .db-btn-primary:hover { background: var(--accent-dark); }
+  .db-ordina { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+  .db-menu { position: relative; }
+  .db-menu > summary { list-style: none; }
+  .db-menu > summary::-webkit-details-marker { display: none; }
+  .db-menu-pop {
+    position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 210px; padding: 4px;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-md);
+  }
+  .db-menu-pop button { display: block; width: 100%; text-align: left; padding: 7px 10px; font-size: 12.5px; color: #334155; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  .db-menu-pop button:hover { background: #f1f5f9; }
+
+  .db-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: #f1f5f9; border-radius: 8px; padding: 3px; }
+  .db-seg-btn { background: none; border: 0; padding: 6px 13px; font-size: 13px; font-weight: 500; color: #475569; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .db-seg-btn:hover { color: #0f172a; }
+  .db-seg-btn.on { background: #fff; color: #0f172a; font-weight: 600; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+  .db-seg-n { font-size: 11.5px; color: #64748b; font-weight: 500; }
+
+  .db-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 12px; }
+  .db-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; font-size: 12.5px; color: #334155;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .db-chip:hover { border-color: #cbd5e1; }
+  .db-chip.on { background: #ccfbf1; border-color: #5eead4; color: #115e59; font-weight: 600; }
+  .db-chip-n { color: #64748b; font-weight: 500; }
+  .db-chip.on .db-chip-n { color: var(--accent-dark); }
+  .db-fchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 9px; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; color: #0f172a; }
+  .db-fchip button { background: none; border: 0; padding: 0 4px; font-size: 13px; line-height: 1; color: #475569; cursor: pointer; border-radius: 4px; }
+  .db-fchip button:hover { background: #e2e8f0; color: #0f172a; }
+  .db-filtri-panel {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px;
+    margin: 0 16px 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .db-filtro-tit { font-size: 10.5px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+
+  /* Lista + pannello laterale: le due colonne scorrono ciascuna per conto suo */
+  .db-split { display: grid; grid-template-columns: minmax(0, 1fr) 560px; border-top: 1px solid var(--border); height: calc(100vh - 250px); min-height: 520px; }
+  .db-split-list { overflow: auto; min-width: 0; }
+  .db-drawer { overflow-y: auto; border-left: 1px solid var(--border); background: #fcfdfd; min-width: 0; }
+  .db-split.no-drawer { grid-template-columns: minmax(0, 1fr); }
+  .db-split.no-drawer .db-drawer { display: none; }
+  @media (max-width: 1180px) {
+    .db-split { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+    .db-split-list { max-height: 70vh; }
+    .db-drawer { border-left: 0; border-top: 1px solid var(--border); }
+  }
+  .db-drawer-vuoto { padding: 48px 24px; text-align: center; color: #64748b; font-size: 13px; }
+  .db-drawer-head { padding: 16px 18px 0; }
+  .db-drawer-body { padding: 14px 18px 20px; }
+  .db-dtabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border); margin-top: 14px; overflow-x: auto; }
+  .db-dtab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 1px; font-size: 13px; font-weight: 500; color: #475569; cursor: pointer; white-space: nowrap; }
+  .db-dtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 700; }
+  .db-dett-tit { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
+  .db-dett-tit:first-child { margin-top: 0; }
+
+  /* Righe delle liste (Commesse / Operatori): un <button> per riga, colonne a griglia */
+  .db-row-head, .db-row {
+    display: grid; align-items: center; gap: 10px; padding: 9px 16px;
+  }
+  .db-row-head {
+    position: sticky; top: 0; z-index: 2; background: #f8fafc; border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .db-row {
+    width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #eef2f6;
+    font-size: 13px; color: #0f172a; cursor: pointer; font-family: inherit;
+  }
+  .db-row:hover { background: #f8fafc; }
+  .db-row.sel { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .db-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .db-row.muted { color: #64748b; background: #fbfcfd; }
+  .db-row-head .db-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+  .db-row-head .db-sort.on { color: var(--accent-dark); }
+  .db-row-head .db-sort { justify-self: start; text-align: left; }
+  .cm-cols { grid-template-columns: minmax(200px, 2.4fr) 70px 80px 80px minmax(140px, 1.3fr) minmax(150px, 1.6fr) 16px; min-width: 860px; }
+  .op-cols { grid-template-columns: minmax(200px, 2.2fr) 92px minmax(140px, 1.2fr) 84px minmax(130px, 1.4fr) minmax(150px, 1.6fr) 16px; min-width: 900px; }
+  .db-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .db-sub { font-size: 12px; color: #64748b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .db-nome { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .db-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .db-pill.t-carenza { background: #fee2e2; color: #991b1b; }
+  .db-pill.t-surplus { background: #fef3c7; color: #92400e; }
+  .db-pill.t-ok { background: #d1fae5; color: #065f46; }
+  .db-pill.t-neutro { background: #e2e8f0; color: #334155; }
+  .db-avv { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .db-avv.r { background: #fee2e2; color: #991b1b; }
+  .db-avv.a { background: #fef3c7; color: #92400e; }
+  .db-avv.g { background: #f1f5f9; color: #334155; }
+  .db-avvs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .db-bar { flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+  .db-bar > div { height: 100%; border-radius: 4px; }
+  .db-m3 { display: flex; align-items: flex-end; gap: 3px; height: 24px; }
+  .db-m3 > span { width: 18px; border-radius: 3px 3px 0 0; min-height: 3px; }
+  .db-m3-lbl { display: flex; gap: 3px; font-size: 9.5px; color: #64748b; }
+  .db-m3-lbl > span { width: 18px; text-align: center; }
+  .db-vuoto { padding: 32px 16px; text-align: center; color: #64748b; font-size: 13px; }
+
+  /* Panoramica */
+  .db-kpi-gruppi { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .db-kpi-gruppo { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-sm); }
+  .db-kpi-gruppo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .db-kpi-gruppo-tit { font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .05em; }
+  .db-kpi-vai { background: none; border: 0; padding: 0; font-size: 12px; font-weight: 600; color: var(--accent-dark); cursor: pointer; }
+  .db-kpi-vai:hover { text-decoration: underline; }
+  .db-kpi-celle { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .db-kpi { text-align: left; border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; background: #f8fafc; cursor: pointer; font-family: inherit; }
+  .db-kpi:hover { border-color: #5eead4; box-shadow: var(--shadow-md); }
+  .db-kpi-num { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .db-kpi-lbl { font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.3; }
+  .db-pano-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1024px) { .db-pano-grid { grid-template-columns: minmax(0, 1fr); } }
+  .db-todo summary { list-style: none; }
+  .db-todo summary::-webkit-details-marker { display: none; }
+  .db-todo-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #eef2f6; cursor: pointer; }
+  .db-todo-row:hover { background: #f8fafc; }
+  .db-todo[open] .db-todo-row { background: #f8fafc; }
+  .db-todo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .db-todo-body { padding: 8px 16px 12px 38px; border-bottom: 1px solid #eef2f6; background: #fcfdfd; font-size: 12.5px; color: #334155; max-height: 260px; overflow-y: auto; }
+  .db-todo-body div { padding: 2px 0; }
+
+  /* Conformità: una sezione alla volta, già aperta (il titolo resta come intestazione) */
+  body:not(.present-mode) .db-conf-sez:not(.on) { display: none; }
+  .db-conf-sez > details > summary { list-style: none; pointer-events: none; cursor: default; }
+  .db-conf-sez > details > summary::-webkit-details-marker { display: none; }
   /* Tab Pianificazione settimanale: ogni strumento ha una tinta neutra propria (--pwt-bg sfondo,
      --pwt-ink testo/bordo attivo) per riconoscerlo a colpo d'occhio. */
   .pw-tabbar { gap: 4px; padding-top: 6px; padding-bottom: 0; }
@@ -2640,7 +2799,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.335.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.336.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3279,23 +3438,167 @@
   </div>
 </div>
 
-<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+<main class="max-w-screen-2xl mx-auto px-4 py-5 space-y-5">
 
-  <!-- Selettore anno Dashboard -->
-  <section class="flex items-center justify-end -mb-2">
-    <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-sm">
+  <!-- Sotto-tab della Dashboard (v18.335.x): una sezione alla volta, l'ultima aperta
+       resta in localStorage.db_tab. In modalità presentazione si vedono tutte le parti
+       non .no-present (KPI, avvisi, Vista mensile, Gap). Vedi dashboard-schede.js. -->
+  <nav id="db-subtabs" class="db-subtabs" aria-label="Sezioni della Dashboard">
+    <button type="button" class="db-subtab" data-db-tab="panoramica">Panoramica</button>
+    <button type="button" class="db-subtab" data-db-tab="commesse">Commesse <span id="db-subtab-n-commesse" class="db-subtab-n"></span></button>
+    <button type="button" class="db-subtab" data-db-tab="operatori">Operatori <span id="db-subtab-n-operatori" class="db-subtab-n"></span></button>
+    <button type="button" class="db-subtab" data-db-tab="mesi">Pianificazione mesi</button>
+    <button type="button" class="db-subtab" data-db-tab="conformita">Conformità <span id="db-subtab-n-conformita" class="db-subtab-n"></span></button>
+    <div class="db-subtabs-anno">
       <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Anno pipeline</span>
       <select id="anno-selector" class="text-sm border border-slate-300 rounded px-2 py-0.5 font-semibold text-slate-700 focus:outline-none focus:border-teal-400 cursor-pointer bg-slate-50"></select>
     </div>
+  </nav>
+
+  <!-- ===== PANORAMICA ===== -->
+  <div class="db-pane space-y-5" data-db-tab="panoramica">
+    <section id="section-kpi">
+      <div id="kpi-grid" class="db-kpi-gruppi"></div>
+    </section>
+    <div class="db-pano-grid">
+      <div id="alert-box"></div>
+      <section id="db-carico" class="db-card no-present"></section>
+    </div>
+  </div>
+
+  <!-- ===== COMMESSE ===== -->
+  <div class="db-pane no-present" data-db-tab="commesse">
+    <div id="commesse-panel" class="db-panel">
+      <div class="db-panel-head">
+        <div class="db-seg" role="tablist" aria-label="Stato commesse">
+          <button type="button" class="db-seg-btn cm-tab" data-tab="attive">Attive <span id="count-attive" class="db-seg-n"></span></button>
+          <button type="button" class="db-seg-btn cm-tab" data-tab="pipeline">In partenza <span id="count-pipeline" class="db-seg-n"></span></button>
+          <button type="button" class="db-seg-btn cm-tab" data-tab="chiuse">Chiuse <span id="count-chiuse" class="db-seg-n"></span></button>
+        </div>
+        <input id="commesse-search" type="text" placeholder="Cerca commessa per cliente o progetto…" class="db-search" aria-label="Cerca commessa">
+        <button id="btn-add-commessa" type="button" class="db-btn-primary">+ Nuova commessa</button>
+      </div>
+      <div id="cm-chips" class="db-chips"></div>
+      <div class="db-split" id="cm-split">
+        <div id="commesse-list" class="db-split-list"></div>
+        <aside id="cm-drawer" class="db-drawer" aria-label="Dettaglio commessa"></aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== OPERATORI ===== -->
+  <div class="db-pane no-present" data-db-tab="operatori">
+    <div id="op-panel" class="db-panel">
+      <div class="flex border-b border-slate-200 px-4">
+        <button id="op-tab-pool" class="tab-btn active text-sm">Pool operatori <span id="op-count" class="text-slate-400 text-xs font-normal"></span></button>
+        <button id="op-tab-fornitori" class="tab-btn text-sm">🏢 Fornitori <span id="op-tab-fornitori-n" class="text-slate-400 text-xs font-normal"></span></button>
+        <button id="op-tab-email" class="tab-btn text-sm">✉ Email/operatore</button>
+      </div>
+      <!-- Ricerca e filtri del pool (nascosti negli altri tab del pannello) -->
+      <div id="op-pool-filters">
+        <div class="db-panel-head">
+          <input id="op-search" type="text" placeholder="Cerca operatore…" class="db-search" aria-label="Cerca operatore">
+          <button id="op-filtri-btn" type="button" class="db-btn" aria-expanded="false" aria-controls="op-filtri-panel">▽ Filtri <span id="op-filtri-n"></span></button>
+          <label class="db-ordina">Ordina
+            <select id="op-ordine" class="text-xs border border-slate-300 rounded px-1.5 py-1">
+              <option value="nome">per nome</option>
+              <option value="carico">più liberi prima</option>
+              <option value="avvisi">con avvisi prima</option>
+            </select>
+          </label>
+          <details class="db-menu">
+            <summary class="db-btn" aria-label="Altre azioni">⋯</summary>
+            <div class="db-menu-pop">
+              <button id="btn-export-op" type="button" title="Scarica Excel del pool operatori">⬇ Scarica Excel</button>
+              <button type="button" onclick="this.closest('details').open=false; document.getElementById('anag-import-file').click()" title="Importa comune e provincia di residenza dall'export &quot;Anagrafica dipendenti&quot;">⬆ Importa anagrafica</button>
+            </div>
+          </details>
+          <input type="file" id="anag-import-file" accept=".xlsx" class="hidden" onchange="anagImportPick(this)">
+          <button id="btn-add-op" type="button" class="db-btn-primary">+ Nuovo operatore</button>
+        </div>
+        <div id="op-viste" class="db-chips"></div>
+        <div id="op-filtri-panel" class="db-filtri-panel hidden">
+          <div>
+            <div class="db-filtro-tit">Skill</div>
+            <div class="flex flex-wrap gap-1" id="skill-filters"></div>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Attestati</div>
+            <details class="text-xs">
+              <summary class="cursor-pointer text-slate-600 hover:text-slate-900 px-2 py-1 bg-white rounded border border-slate-200"><span id="att-filter-summary">Tutti</span> ▾</summary>
+              <div class="mt-1 p-2 bg-white border border-slate-200 rounded max-h-40 overflow-y-auto" id="att-filters"></div>
+            </details>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Provenienza</div>
+            <div class="flex gap-1">
+              <select id="op-filter-regione" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
+                <option value="">Tutte le regioni</option>
+              </select>
+              <select id="op-filter-provincia" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
+                <option value="">Tutte le province</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Seniority</div>
+            <div class="flex gap-1">
+              <select id="op-filter-seniorita" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
+                <option value="">Tutte</option>
+                <option value="senior">🎖 Senior</option>
+                <option value="junior">🌱 Junior</option>
+                <option value="nd">Non definita</option>
+              </select>
+              <select id="op-filter-wo" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1" title="Con un tipo di WO scelto, il filtro Seniority guarda il livello per quel tipo (se non impostato vale la seniority generale). Con «Tutte» restano gli operatori con un livello proprio per quel tipo.">
+                <option value="">Seniority generale</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="db-filtro-tit">Inserimento nel pool</div>
+            <select id="op-filter-aggiunta" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1" title="Con un periodo scelto, i più recenti compaiono in cima. La data è registrata solo per gli operatori creati con «+ Nuovo» da v18.84 in poi">
+              <option value="">Qualsiasi data</option>
+              <option value="7">Ultimi 7 giorni</option>
+              <option value="30">Ultimi 30 giorni</option>
+              <option value="90">Ultimi 90 giorni</option>
+              <option value="tutti">Con data, più recenti prima</option>
+              <option value="nd">Senza data</option>
+            </select>
+          </div>
+          <div class="flex items-end justify-end">
+            <button id="op-filtri-azzera" type="button" class="db-btn">Azzera filtri</button>
+          </div>
+        </div>
+        <div id="op-filtri-chips" class="db-chips hidden"></div>
+      </div>
+      <div id="op-coerenza-banner" class="hidden"></div>
+      <div class="db-split" id="op-split">
+        <div id="op-list" class="db-split-list"></div>
+        <aside id="op-drawer" class="db-drawer" aria-label="Scheda operatore"></aside>
+      </div>
+      <div class="p-3 hidden" id="op-email-container"></div>
+      <div class="hidden" id="op-fornitori-container">
+  <!-- 3a. Fornitori: dipendenti e strumenti esterni disponibili "di volta in volta"
+       per la Griglia settimanale, separati dal pool operatori interno. -->
+  <section id="section-fornitori" class="p-4">
+    <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+      <h2 class="font-semibold text-slate-900">🏢 Fornitori <span id="fornitori-count" class="text-slate-400 text-xs font-normal"></span></h2>
+      <div class="flex items-center gap-2">
+        <input id="fornitori-search" type="text" placeholder="Cerca fornitore o referente…" class="text-sm border border-slate-300 rounded px-2 py-1.5 w-56">
+        <button id="btn-expand-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Espandi tutti i fornitori">⇕ Espandi tutte</button>
+        <button id="btn-collapse-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Comprimi tutti i fornitori">⇕ Comprimi tutte</button>
+        <button id="btn-add-fornitore" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap">+ Nuovo fornitore</button>
+      </div>
+    </div>
+    <p class="text-xs text-slate-500 mb-3">Anagrafiche fornitori esterni con i loro dipendenti e strumenti: selezionabili in Pianificazione Settimanale → Griglia, ma esclusi dal pool operatori (KPI, gap risorse, attestati).</p>
+    <div class="space-y-2" id="fornitori-list"></div>
   </section>
+      </div>
+    </div>
+  </div>
 
-  <!-- 1. KPI -->
-  <section id="section-kpi">
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3" id="kpi-grid"></div>
-  </section>
-
-  <div id="alert-box"></div>
-
+  <!-- ===== PIANIFICAZIONE MESI ===== -->
+  <div class="db-pane space-y-5" data-db-tab="mesi">
   <!-- Vista mensile commesse -->
   <section id="section-gantt" class="bg-white rounded-lg border border-slate-200 p-5">
     <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -3316,129 +3619,25 @@
     <div id="gantt-container" class="overflow-x-auto"></div>
   </section>
 
-  <!-- 3. Vista commesse <-> operatori -->
-  <section class="no-present">
-    <div class="grid lg:grid-cols-2 gap-4">
-
-      <!-- POOL OPERATORI -->
-      <div class="bg-white rounded-lg border border-slate-200 lg:flex lg:flex-col lg:h-[800px]">
-        <div class="p-4 border-b border-slate-200">
-          <!-- Tab pool / vista operatore -->
-          <div class="flex border-b border-slate-200 mb-3 -mx-4 px-4">
-            <button id="op-tab-pool" class="tab-btn active text-sm">Pool operatori <span id="op-count" class="text-slate-400 text-xs font-normal"></span></button>
-            <button id="op-tab-email" class="tab-btn text-sm">✉ Email/operatore</button>
-            <button id="op-tab-vista" class="tab-btn text-sm hidden">📋 <span id="op-tab-vista-nome">—</span></button>
-          </div>
-          <!-- Filtri pool (nascosti nella vista operatore) -->
-          <div id="op-pool-filters" class="space-y-2">
-            <div class="flex items-center justify-between">
-              <input id="op-search" type="text" placeholder="Cerca operatore…" class="flex-1 mr-2 px-2 py-1.5 text-sm border border-slate-300 rounded">
-              <button id="btn-export-op" class="text-xs px-2 py-1 mr-1 bg-white text-slate-500 rounded border border-slate-200 hover:bg-slate-50 hover:text-slate-700 whitespace-nowrap" title="Scarica Excel del pool operatori">⬇ Excel</button>
-              <button onclick="document.getElementById('anag-import-file').click()" class="text-xs px-2 py-1 mr-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap" title="Importa comune e provincia di residenza dall'export &quot;Anagrafica dipendenti&quot;">⬆ Importa anagrafica</button>
-              <input type="file" id="anag-import-file" accept=".xlsx" class="hidden" onchange="anagImportPick(this)">
-              <button id="btn-add-op" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap">+ Nuovo</button>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Skill</div>
-              <div class="flex flex-wrap gap-1" id="skill-filters"></div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Attestati</div>
-              <details class="text-xs">
-                <summary class="cursor-pointer text-slate-600 hover:text-slate-900 px-2 py-1 bg-slate-50 rounded border border-slate-200"><span id="att-filter-summary">Tutti</span> ▾</summary>
-                <div class="mt-1 p-2 bg-slate-50 border border-slate-200 rounded max-h-40 overflow-y-auto" id="att-filters"></div>
-              </details>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Provenienza</div>
-              <div class="flex gap-1">
-                <select id="op-filter-regione" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
-                  <option value="">Tutte le regioni</option>
-                </select>
-                <select id="op-filter-provincia" class="flex-1 text-xs border border-slate-300 rounded px-1.5 py-1">
-                  <option value="">Tutte le province</option>
-                </select>
-              </div>
-            </div>
-            <div class="flex gap-1">
-              <div class="flex-1">
-                <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Seniority</div>
-                <select id="op-filter-seniorita" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1">
-                  <option value="">Tutte</option>
-                  <option value="senior">🎖 Senior</option>
-                  <option value="junior">🌱 Junior</option>
-                  <option value="nd">Non definita</option>
-                </select>
-                <select id="op-filter-wo" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1 mt-1" title="Con un tipo di WO scelto, il filtro Seniority guarda il livello per quel tipo (se non impostato vale la seniority generale). Con «Tutte» restano gli operatori con un livello proprio per quel tipo.">
-                  <option value="">Seniority generale</option>
-                </select>
-              </div>
-              <div class="flex-1">
-                <div class="text-[10px] text-slate-500 uppercase tracking-wider font-medium mb-1">Inserimento nel pool</div>
-                <select id="op-filter-aggiunta" class="w-full text-xs border border-slate-300 rounded px-1.5 py-1" title="Con un periodo scelto, i più recenti compaiono in cima. La data è registrata solo per gli operatori creati con «+ Nuovo» da v18.84 in poi">
-                  <option value="">Qualsiasi data</option>
-                  <option value="7">Ultimi 7 giorni</option>
-                  <option value="30">Ultimi 30 giorni</option>
-                  <option value="90">Ultimi 90 giorni</option>
-                  <option value="tutti">Con data, più recenti prima</option>
-                  <option value="nd">Senza data</option>
-                </select>
-              </div>
-            </div>
-            <label class="flex items-center gap-2 text-xs text-slate-600">
-              <input type="checkbox" id="filter-low-sat"> Solo carico &lt;50% nel prossimo mese
-            </label>
-            <label class="flex items-center gap-2 text-xs text-slate-600 border-t border-slate-100 pt-2">
-              <input type="checkbox" id="filter-show-ex"> 🚪 Mostra solo ex colleghi <span id="ex-count" class="text-slate-400"></span>
-            </label>
-          </div>
-        </div>
-        <div id="op-coerenza-banner" class="hidden"></div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col space-y-2" id="op-list"></div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col hidden" id="op-email-container"></div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col hidden" id="op-vista-container"></div>
-      </div>
-
-      <!-- COMMESSE -->
-      <div class="bg-white rounded-lg border border-slate-200 lg:flex lg:flex-col lg:h-[800px]">
-        <div class="border-b border-slate-200 px-4 pt-3">
-          <div class="flex items-center justify-between">
-            <div class="flex">
-              <button class="tab-btn active" data-tab="pipeline">In partenza <span id="count-pipeline" class="ml-1 text-xs"></span></button>
-              <button class="tab-btn" data-tab="attive">Attive <span id="count-attive" class="ml-1 text-xs"></span></button>
-            </div>
-            <button id="btn-add-commessa" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100">+ Nuova commessa</button>
-          </div>
-          <div class="pb-3 mt-2 flex items-center gap-2">
-            <input id="commesse-search" type="text" placeholder="Cerca commessa per cliente o progetto…" class="flex-1 px-2 py-1.5 text-sm border border-slate-300 rounded">
-            <button id="btn-expand-all-commesse" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Espandi tutte le commesse">⇕ Espandi tutte</button>
-            <button id="btn-collapse-all-commesse" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Comprimi tutte le commesse">⇕ Comprimi tutte</button>
-          </div>
-        </div>
-        <div class="p-3 scrollbox scrollbox-in-flex-col space-y-3" id="commesse-list"></div>
-      </div>
-
-    </div>
+  <!-- 4. Suggerimenti & Gap -->
+  <section id="section-gap" class="bg-white rounded-lg border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-1">Gap risorse &amp; raccomandazioni assunzione</h2>
+    <p class="text-xs text-slate-500 mb-4">Analisi automatica: per ogni commessa in pipeline confronta fabbisogno vs operatori interni disponibili. Le raccomandazioni di assunzione sono aggregate per skill mancante.</p>
+    <div id="gap-detail" class="space-y-2 mb-6"></div>
+    <h3 class="font-semibold text-slate-900 mb-2 text-sm">Raccomandazioni di assunzione (aggregate per skill)</h3>
+    <div id="hire-recs" class="space-y-2"></div>
   </section>
+  </div>
 
-  <!-- 3a. Fornitori: dipendenti e strumenti esterni disponibili "di volta in volta"
-       per la Griglia settimanale, separati dal pool operatori interno. -->
-  <section id="section-fornitori" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
-    <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-      <h2 class="font-semibold text-slate-900">🏢 Fornitori <span id="fornitori-count" class="text-slate-400 text-xs font-normal"></span></h2>
-      <div class="flex items-center gap-2">
-        <input id="fornitori-search" type="text" placeholder="Cerca fornitore o referente…" class="text-sm border border-slate-300 rounded px-2 py-1.5 w-56">
-        <button id="btn-expand-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Espandi tutti i fornitori">⇕ Espandi tutte</button>
-        <button id="btn-collapse-all-fornitori" class="text-[11px] px-2 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 whitespace-nowrap" title="Comprimi tutti i fornitori">⇕ Comprimi tutte</button>
-        <button id="btn-add-fornitore" class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100 whitespace-nowrap">+ Nuovo fornitore</button>
-      </div>
+  <!-- ===== CONFORMITÀ ===== -->
+  <div class="db-pane no-present space-y-4" data-db-tab="conformita">
+    <div class="db-seg" id="db-conf-seg" role="tablist" aria-label="Registro">
+      <button type="button" class="db-seg-btn" data-conf="attestati">🎓 Attestati</button>
+      <button type="button" class="db-seg-btn" data-conf="limitazioni">⚠️ Limitazioni</button>
+      <button type="button" class="db-seg-btn" data-conf="dpi">🦺 DPI</button>
     </div>
-    <p class="text-xs text-slate-500 mb-3">Anagrafiche fornitori esterni con i loro dipendenti e strumenti: selezionabili in Pianificazione Settimanale → Griglia, ma esclusi dal pool operatori (KPI, gap risorse, attestati).</p>
-    <div class="space-y-2" id="fornitori-list"></div>
-  </section>
-
   <!-- 3b. Attestati & scadenze (collassata: la matrice si costruisce solo all'apertura) -->
-  <section id="section-attestati" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
+  <section id="section-attestati" data-conf-sez="attestati" class="db-conf-sez bg-white rounded-lg border border-slate-200 p-4 no-present">
     <details id="att-details" ontoggle="attToggleSezione()">
       <summary class="font-semibold text-slate-900 cursor-pointer select-none">
         🎓 Attestati &amp; scadenze <span id="att-summary-badges" class="font-normal"></span>
@@ -3482,7 +3681,7 @@
   </section>
 
   <!-- 3b-bis. Operatori con limitazioni (collassata: la lista si costruisce solo all'apertura) -->
-  <section id="section-limitazioni" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
+  <section id="section-limitazioni" data-conf-sez="limitazioni" class="db-conf-sez bg-white rounded-lg border border-slate-200 p-4 no-present">
     <details id="lim-details" ontoggle="limToggleSezione()">
       <summary class="font-semibold text-slate-900 cursor-pointer select-none">
         ⚠️ Operatori con limitazioni <span id="lim-summary-badges" class="font-normal"></span>
@@ -3527,7 +3726,7 @@
   </section>
 
   <!-- 3c. DPI & scadenze (collassata: la matrice si costruisce solo all'apertura) -->
-  <section id="section-dpi" class="bg-white rounded-lg border border-slate-200 p-4 no-present">
+  <section id="section-dpi" data-conf-sez="dpi" class="db-conf-sez bg-white rounded-lg border border-slate-200 p-4 no-present">
     <details id="dpi-details" ontoggle="dpiToggleSezione()">
       <summary class="font-semibold text-slate-900 cursor-pointer select-none">
         🦺 DPI &amp; scadenze <span id="dpi-summary-badges" class="font-normal"></span>
@@ -3579,15 +3778,6 @@
     </details>
   </section>
 
-  <!-- 4. Suggerimenti & Gap -->
-  <section id="section-gap" class="bg-white rounded-lg border border-slate-200 p-5">
-    <h2 class="font-semibold text-slate-900 mb-1">Gap risorse &amp; raccomandazioni assunzione</h2>
-    <p class="text-xs text-slate-500 mb-4">Analisi automatica: per ogni commessa in pipeline confronta fabbisogno vs operatori interni disponibili. Le raccomandazioni di assunzione sono aggregate per skill mancante.</p>
-    <div id="gap-detail" class="space-y-2 mb-6"></div>
-    <h3 class="font-semibold text-slate-900 mb-2 text-sm">Raccomandazioni di assunzione (aggregate per skill)</h3>
-    <div id="hire-recs" class="space-y-2"></div>
-  </section>
-
   <!-- 5. Riconciliazione nomi (collassato, solo admin) -->
   <section id="section-riconciliazione" class="bg-white rounded-lg border border-slate-200 p-4 no-present" style="display:none;">
     <details>
@@ -3602,6 +3792,7 @@
       </div>
     </details>
   </section>
+  </div>
 
 </main>
 
@@ -4486,8 +4677,10 @@ let state = {
   // vocabolario degli attestati e' fisso mentre i DPI li crea l'utente a runtime).
   // Voce assente o durata nulla = il DPI non scade da solo, la data va messa a mano.
   dpi_catalogo: {},
-  activeTab: 'pipeline',
-  filters: { search:'', skills:new Set(), attestati:new Set(), lowSat:false, regione:'', provincia:'', showEx:false, seniorita:'', wo_tipo:'', aggiunta:'' },
+  // Tab delle Commesse in Dashboard: «Attive» di partenza (v18.336.0), poi l'ultimo
+  // scelto in questo browser (localStorage.db_commesse_tab).
+  activeTab: (function () { try { const t = localStorage.getItem('db_commesse_tab'); return ['attive', 'pipeline', 'chiuse'].includes(t) ? t : 'attive'; } catch (_) { return 'attive'; } })(),
+  filters: { search:'', skills:new Set(), attestati:new Set(), lowSat:false, regione:'', provincia:'', showEx:false, scadenze:false, seniorita:'', wo_tipo:'', aggiunta:'' },
   searchCommesse: '',
   searchFornitori: '', // filtro testo lista Fornitori, solo stato di vista (non persistito)
   // Registro attestati importato da Excel: archivio grezzo dell'ultimo import, che copre
@@ -5714,10 +5907,10 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Auto-pianifica', chiave: 'autoplan:imprevisti', label: '⚡ Imprevisti', sel: '.ap-imprevisti-box' },
   { gruppo: 'Dashboard', chiave: 'dashboard:kpi', label: 'KPI', sel: '#section-kpi' },
   { gruppo: 'Dashboard', chiave: 'dashboard:gantt', label: 'Vista mensile commesse', sel: '#section-gantt' },
-  { gruppo: 'Dashboard', chiave: 'dashboard:fornitori', label: '🏢 Fornitori', sel: '#section-fornitori' },
-  { gruppo: 'Dashboard', chiave: 'dashboard:attestati', label: 'Attestati', sel: '#section-attestati' },
-  { gruppo: 'Dashboard', chiave: 'dashboard:limitazioni', label: 'Limitazioni', sel: '#section-limitazioni' },
-  { gruppo: 'Dashboard', chiave: 'dashboard:dpi', label: 'DPI', sel: '#section-dpi' },
+  { gruppo: 'Dashboard', chiave: 'dashboard:fornitori', label: '🏢 Fornitori', sel: '#section-fornitori, #op-tab-fornitori' },
+  { gruppo: 'Dashboard', chiave: 'dashboard:attestati', label: 'Attestati', sel: '#section-attestati, #db-conf-seg [data-conf="attestati"]' },
+  { gruppo: 'Dashboard', chiave: 'dashboard:limitazioni', label: 'Limitazioni', sel: '#section-limitazioni, #db-conf-seg [data-conf="limitazioni"]' },
+  { gruppo: 'Dashboard', chiave: 'dashboard:dpi', label: 'DPI', sel: '#section-dpi, #db-conf-seg [data-conf="dpi"]' },
   { gruppo: 'Dashboard', chiave: 'dashboard:gap', label: 'Gap risorse & raccomandazioni', sel: '#section-gap' },
   { gruppo: 'Generale', chiave: 'generale:assistente-ai', label: '🤖 Assistente AI (pulsante flottante)', sel: '#ai-assistant-btn, #ai-assistant-panel' },
 ];
@@ -6416,58 +6609,50 @@ function calcKPI() {
 
 function renderKPI() {
   const k = calcKPI();
-  const tot = k.nAttive + k.nPipeline;
-  const clickable = 'cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all select-none';
-  // La tinta piena (sfondo + bordo + badge icona colorati) è lo stesso
-  // linguaggio già usato dalle card statistiche di Pianificazione
-  // Settimanale (.pw-stat-card.blu/verde/rosso/giallo) — prima le KPI
-  // della Dashboard erano bianche con un filo di colore, molto più
-  // timide del loro equivalente nell'altra schermata. Ora sono allo
-  // stesso livello. Colori ripresi da showKpiModal (stesso headerBg).
-  const NEUTRAL = { bg: '#fff', border: '#e2e8f0', iconBg: '#f1f5f9' };
-  const kpiCard = (icon, label, val, numColor, type, palette, extraClass) => {
-    const p = palette || NEUTRAL;
-    return `
-    <div class="rounded-lg p-4 ${extraClass || ''} ${type ? clickable : ''}"
-         style="background:${p.bg};border:1px solid ${p.border};box-shadow:var(--shadow-sm);"
-         ${type ? `onclick="showKpiModal('${jsAttr(type)}')"` : ''}>
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-base flex-shrink-0" style="background:${p.iconBg};">${icon}</div>
-        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color:#475569;">${label}</div>
-      </div>
-      <div class="kpi-num text-3xl font-bold mt-2" style="color:${numColor};">${val}</div>
-    </div>`;
-  };
-  const PAL = {
-    attive:      { bg: '#eff6ff', border: '#bfdbfe', iconBg: '#dbeafe' },
-    pipeline:    { bg: '#f0fdfa', border: '#99f6e4', iconBg: '#ccfbf1' },
-    operatori:   { bg: '#eef2ff', border: '#c7d2fe', iconBg: '#e0e7ff' },
-    saturazione: { bg: '#fffbeb', border: '#fde68a', iconBg: '#fef3c7' },
-    gap:         { bg: '#fef2f2', border: '#fecaca', iconBg: '#fee2e2' },
-    alert:       { bg: '#fef2f2', border: '#fecaca', iconBg: '#fee2e2' },
-    attScaduti:  { bg: '#fef2f2', border: '#fecaca', iconBg: '#fee2e2' },
-    attScadenza: { bg: '#fffbeb', border: '#fde68a', iconBg: '#fef3c7' },
-  };
-  const satColor = k.satMedia>1.0?'#dc2626':(k.satMedia>0.9?'#c2410c':'#047857');
-  const gapColor = k.gapTot>0?'#dc2626':'#047857';
+  // Dalla v18.336.0 (Panoramica) i KPI sono in tre gruppi — Commesse, Persone,
+  // Conformità — ciascuno con il suo «Apri →» verso il tab. Un clic sul numero apre lo
+  // stesso dettaglio di prima (showKpiModal). Tolto «Totale commesse» (= attive + in
+  // partenza); «Alert critici» compare solo quando ce n'è almeno uno.
+  const ROSSO = '#dc2626', AMBRA = '#c2410c', VERDE = '#047857';
+  const tono = c => c === ROSSO ? 'background:#fef2f2;' : (c === AMBRA ? 'background:#fffbeb;' : '');
+  const cella = (icona, label, val, colore, onclick, title) =>
+    '<button type="button" class="db-kpi" style="' + tono(colore) + '" onclick="' + onclick + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' +
+      '<div class="db-kpi-num" style="color:' + (colore || '#0f172a') + ';">' + val + '</div>' +
+      '<div class="db-kpi-lbl">' + icona + ' ' + label + '</div>' +
+    '</button>';
+  const gruppo = (titolo, tab, sub, celle) =>
+    '<section class="db-kpi-gruppo">' +
+      '<div class="db-kpi-gruppo-head"><span class="db-kpi-gruppo-tit">' + titolo + '</span>' +
+      '<button type="button" class="db-kpi-vai no-present" onclick="dbVai(&quot;' + tab + '&quot;' + (sub ? ', &quot;' + sub + '&quot;' : '') + ')">Apri →</button></div>' +
+      '<div class="db-kpi-celle">' + celle + '</div>' +
+    '</section>';
+
+  const satColor = k.satMedia > 1.0 ? ROSSO : (k.satMedia > 0.9 ? AMBRA : VERDE);
   const nAttTot = k.nAttScaduti + k.nAttInScadenza;
-  const attColor = k.nAttScaduti>0 ? '#dc2626' : (k.nAttInScadenza>0 ? '#c2410c' : '#047857');
-  const attPal = k.nAttScaduti>0 ? PAL.attScaduti : (k.nAttInScadenza>0 ? PAL.attScadenza : null);
+  const attColor = k.nAttScaduti > 0 ? ROSSO : (k.nAttInScadenza > 0 ? AMBRA : VERDE);
   const nContrTot = k.nContrScaduti + k.nContrInScadenza;
-  const contrColor = k.nContrScaduti>0 ? '#dc2626' : (k.nContrInScadenza>0 ? '#c2410c' : '#047857');
-  const contrPal = k.nContrScaduti>0 ? PAL.attScaduti : (k.nContrInScadenza>0 ? PAL.attScadenza : null);
+  const contrColor = k.nContrScaduti > 0 ? ROSSO : (k.nContrInScadenza > 0 ? AMBRA : VERDE);
+  // Visite mediche (limitazioni) scadute o in scadenza, solo operatori del pool
+  const lim = (typeof limRigheRegistro === 'function' ? limRigheRegistro() : []).filter(r => r.inPool);
+  const nLimScad = lim.filter(r => limStatoVisita(r.reg) === 'scaduto').length;
+  const nLimProx = lim.filter(r => limStatoVisita(r.reg) === 'scadenza').length;
+  const limColor = nLimScad > 0 ? ROSSO : (nLimProx > 0 ? AMBRA : VERDE);
+
   const html =
-    kpiCard('📋', 'Commesse attive', k.nAttive, '#1e40af', 'attive', PAL.attive) +
-    kpiCard('🚀', 'Commesse in partenza', k.nPipeline, 'var(--accent-dark)', 'pipeline', PAL.pipeline) +
-    kpiCard('🗂', 'Totale commesse', tot, '#0f172a', null, null) +
-    kpiCard('👷', 'Operatori', k.nOperatori, '#4338ca', 'operatori', PAL.operatori) +
-    kpiCard('📊', 'Saturazione 3 mesi', (k.satMedia*100).toFixed(0)+'%', satColor, 'saturazione', PAL.saturazione) +
-    kpiCard('📉', 'Gap risorse', k.gapTot, gapColor, 'gap', PAL.gap) +
-    kpiCard('🎓', 'Attestati scaduti/in scadenza', nAttTot, attColor, 'attestatiKpi', attPal) +
-    kpiCard('📅', 'Contratti scaduti/in scadenza', nContrTot, contrColor, 'contrattiKpi', contrPal);
-  document.getElementById('kpi-grid').innerHTML = html +
-    kpiCard('🚨', 'Alert critici', k.alertCritici, k.alertCritici>0?'#dc2626':'#0f172a', 'alert',
-            k.alertCritici>0?PAL.alert:null, 'col-span-2 md:col-span-1');
+    gruppo('Commesse', 'commesse', 'attive',
+      cella('📋', 'attive', k.nAttive, '#1e40af', "showKpiModal('attive')") +
+      cella('🚀', 'in partenza', k.nPipeline, 'var(--accent-dark)', "showKpiModal('pipeline')") +
+      (k.alertCritici > 0 ? cella('🚨', 'alert critici', k.alertCritici, ROSSO, "showKpiModal('alert')", 'Commesse in partenza scoperte che iniziano entro 60 giorni o senza operatori interni con le skill richieste') : '')) +
+    gruppo('Persone', 'operatori', null,
+      cella('👷', 'operatori', k.nOperatori, '#4338ca', "showKpiModal('operatori')") +
+      cella('📊', 'saturazione 3 mesi', (k.satMedia * 100).toFixed(0) + '%', satColor, "showKpiModal('saturazione')") +
+      cella('📉', 'gap risorse', k.gapTot, k.gapTot > 0 ? ROSSO : VERDE, "showKpiModal('gap')")) +
+    gruppo('Conformità', 'conformita', null,
+      cella('🎓', 'attestati scaduti o in scadenza', nAttTot, attColor, "showKpiModal('attestatiKpi')") +
+      cella('⚠️', 'visite mediche scadute o in scadenza', nLimScad + nLimProx, limColor, "dbVai('conformita', 'limitazioni')") +
+      cella('📅', 'contratti scaduti o in scadenza', nContrTot, contrColor, "showKpiModal('contrattiKpi')"));
+  document.getElementById('kpi-grid').innerHTML = html;
+  if (typeof dbAggiornaContatori === 'function') dbAggiornaContatori();
 }
 
 
@@ -6757,7 +6942,7 @@ function showKpiModal(type) {
       ${sezione(scaduti, { label: '❌ Scaduti', color: '#dc2626', bg: '#fff5f5', border: '#fecaca' })}
       ${sezione(inScadenza, { label: '⚠️ In scadenza', color: '#c2410c', bg: '#fffbeb', border: '#fde68a' })}
       <div style="margin-top:6px;text-align:right;">
-        <button onclick="closeModal(); const d=document.getElementById('att-details'); if(d){ d.open=true; attToggleSezione(); d.scrollIntoView({behavior:'smooth'}); }"
+        <button onclick="closeModal(); dbVai('conformita', 'attestati');"
           style="font-size:12px;padding:6px 12px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;">Apri sezione Attestati &amp; scadenze →</button>
       </div>`;
     }
@@ -6931,126 +7116,346 @@ function checkCoerenzaOperatori() {
   banner.innerHTML = '<span class="font-semibold">&#9888; ' + fantasmi.size + ' operatore/i con impegni futuri non nel pool:</span> ' + nomi + '. <span class="text-amber-600">Aggiungili al pool o verifica i dati.</span>';
 }
 
+/* Tab Operatori (v18.336.0): elenco ordinabile (una riga per operatore) + scheda laterale
+   dell'operatore scelto (_vistaOpId). Viste rapide al posto delle due caselle «carico
+   <50%» e «ex colleghi»; gli altri filtri stanno nel pannello «▽ Filtri» e, quando
+   attivi, compaiono come etichette togliibili. Stato di vista: filtri in memoria,
+   ordinamento e scheda aperta (tab) in questo browser. */
+let _opOrdine = (function () { try { return localStorage.getItem('db_op_ordine') || 'nome'; } catch (_) { return 'nome'; } })();
+let _opDTab = (function () { try { return localStorage.getItem('db_op_dtab') || 'impegni'; } catch (_) { return 'impegni'; } })();
+
+const OP_VISTE = [
+  { id: '', label: 'Tutti' },
+  { id: 'liberi', label: 'Liberi il prossimo mese', title: 'Carico sotto il 50% nel mese prossimo' },
+  { id: 'scadenze', label: 'Con scadenze', title: 'Attestati scaduti o in scadenza, visita medica scaduta o in scadenza, contratto a termine in scadenza' },
+  { id: 'ex', label: 'Ex colleghi' },
+];
+
+function opVistaCorrente() {
+  if (state.filters.showEx) return 'ex';
+  if (state.filters.lowSat) return 'liberi';
+  if (state.filters.scadenze) return 'scadenze';
+  return '';
+}
+
+function opImpostaVista(v) {
+  state.filters.lowSat = v === 'liberi';
+  state.filters.showEx = v === 'ex';
+  state.filters.scadenze = v === 'scadenze';
+  renderOperatori();
+}
+
+/* Avvisi di un operatore, dal più grave: { t: 'r'|'a'|'g', txt, scad (conta per «Con scadenze"), tip } */
+function opAvvisi(op) {
+  const out = [];
+  let nKo = 0, nWarn = 0;
+  (op.attestati || []).forEach(a => {
+    const st = attStatoOperatore(op, a);
+    if (st === 'scaduto') nKo++; else if (st === 'scadenza') nWarn++;
+  });
+  if (nKo) out.push({ t: 'r', txt: nKo === 1 ? '1 attestato scaduto' : nKo + ' attestati scaduti', scad: true });
+  if (nWarn) out.push({ t: 'a', txt: nWarn === 1 ? '1 attestato in scadenza' : nWarn + ' attestati in scadenza', scad: true });
+  const reg = limRegistroOperatore(op);
+  if (reg) {
+    const st = limStatoVisita(reg);
+    out.push({
+      t: st === 'scaduto' ? 'r' : 'a',
+      txt: st === 'scaduto' ? 'Visita medica scaduta' : (st === 'scadenza' ? 'Visita in scadenza' : 'Con limitazioni'),
+      scad: st === 'scaduto' || st === 'scadenza',
+      tip: limDescrizioneRegistro(reg),
+    });
+  }
+  if (op.contratto_tipo === 'determinato' && op.data_fine_rapporto) {
+    const gg = attGiorniAllaScadenza(op.data_fine_rapporto);
+    if (gg !== null && gg <= CONTRATTI_PREAVVISO_GG) {
+      out.push({ t: gg < 0 ? 'r' : 'g', txt: (gg < 0 ? 'Contratto scaduto il ' : 'Contratto fino al ') + fmtDate(op.data_fine_rapporto), scad: true });
+    }
+  }
+  if (op.orphan) out.push({ t: 'g', txt: 'no skill matrix', tip: 'Non presente nel foglio OPERATORI' });
+  return out;
+}
+
+/* Carico mese per mese (staffing + assegnazioni pipeline a tempo pieno), come la vecchia barra. */
+function _opCaricoMesi(op) {
+  const extra = new Array(12).fill(0);
+  state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
+    const c = state.pipeline.find(p => p.id === a.commessa_id);
+    if (!c) return;
+    monthsBetween(c.inizio, c.fine).forEach(i => { extra[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+  });
+  return MESI.map((m, i) => ((op.alloc_mensile[i] || 0) + extra[i]) / (INITIAL_DATA.giorni_lavorativi[i] || 20));
+}
+
+function _opPassaFiltri(op) {
+  const f = state.filters;
+  if (f.search && !op.nome_esteso.toLowerCase().includes(f.search.toLowerCase())) return false;
+  if (f.skills.size > 0 && ![...f.skills].every(s => op.skills.includes(s))) return false;
+  if (f.attestati.size > 0 && ![...f.attestati].every(a => (op.attestati || []).includes(a))) return false;
+  if (f.provincia && op.provincia !== f.provincia) return false;
+  if (f.regione && !f.provincia && operatoreRegione(op) !== f.regione) return false;
+  if (!woPassaFiltroPool(op, f.seniorita, f.wo_tipo)) return false;
+  if (!opPassaFiltroAggiunta(op, f.aggiunta)) return false;
+  return true;
+}
+
+/* Filtri del pannello attivi, ciascuno con la sua etichetta e il modo di toglierlo. */
+function _opFiltriAttivi() {
+  const f = state.filters;
+  const out = [];
+  [...f.skills].forEach(s => out.push({ txt: 'Skill: ' + s, via: () => { f.skills.delete(s); renderSkillFilters(); } }));
+  [...f.attestati].forEach(a => out.push({ txt: 'Attestato: ' + a, via: () => { f.attestati.delete(a); renderAttestatiFilters(); } }));
+  if (f.regione) out.push({ txt: 'Regione: ' + f.regione, via: () => { f.regione = ''; f.provincia = ''; } });
+  if (f.provincia) { const p = provinciaInfo(f.provincia); out.push({ txt: 'Provincia: ' + (p ? p.nome : f.provincia), via: () => { f.provincia = ''; } }); }
+  if (f.seniorita) out.push({ txt: 'Seniority: ' + ({ senior: 'Senior', junior: 'Junior', nd: 'non definita' }[f.seniorita] || f.seniorita) + (f.wo_tipo ? ' su ' + f.wo_tipo : ''), via: () => { f.seniorita = ''; } });
+  else if (f.wo_tipo) out.push({ txt: 'Livello proprio su ' + f.wo_tipo, via: () => { f.wo_tipo = ''; } });
+  if (f.aggiunta) {
+    const sel = document.getElementById('op-filter-aggiunta');
+    const opt = sel ? [...sel.options].find(o => o.value === f.aggiunta) : null;
+    out.push({ txt: 'Inserimento: ' + (opt ? opt.textContent : f.aggiunta), via: () => { f.aggiunta = ''; } });
+  }
+  return out;
+}
+
+function _opSincronizzaControlli() {
+  renderProvinciaFilterOptions();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('op-filter-seniorita', state.filters.seniorita);
+  set('op-filter-wo', state.filters.wo_tipo);
+  set('op-filter-aggiunta', state.filters.aggiunta);
+}
+
+function opAzzeraFiltri() {
+  const f = state.filters;
+  f.skills.clear(); f.attestati.clear();
+  f.regione = ''; f.provincia = ''; f.seniorita = ''; f.wo_tipo = ''; f.aggiunta = '';
+  renderSkillFilters(); renderAttestatiFilters(); _opSincronizzaControlli();
+  renderOperatori();
+}
+
+function opBindToolbar() {
+  const btn = document.getElementById('op-filtri-btn');
+  const pan = document.getElementById('op-filtri-panel');
+  if (btn && pan) btn.onclick = () => {
+    const apri = pan.classList.contains('hidden');
+    pan.classList.toggle('hidden', !apri);
+    btn.classList.toggle('on', apri);
+    btn.setAttribute('aria-expanded', apri ? 'true' : 'false');
+  };
+  const az = document.getElementById('op-filtri-azzera');
+  if (az) az.onclick = () => opAzzeraFiltri();
+  const ord = document.getElementById('op-ordine');
+  if (ord) {
+    ord.value = _opOrdine;
+    ord.onchange = () => { _opOrdine = ord.value; try { localStorage.setItem('db_op_ordine', _opOrdine); } catch (_) {} renderOperatori(); };
+  }
+}
+
 function renderOperatori() {
   const list = document.getElementById('op-list');
+  if (!list) return;
   woFiltroPoolSync();
-  const mese0 = meseCorrente();
-  const meseProx = Math.min(11, mese0+1);
+  const mc = meseCorrente();
+  const meseProx = Math.min(11, mc + 1);
+  const mesi3 = [mc, meseProx, Math.min(11, mc + 2)];
+  const vista = opVistaCorrente();
+  const modoEx = vista === 'ex';
 
-  const modoEx = state.filters.showEx;
-  let ops = state.operatori.filter(op => modoEx ? (op.licenziato || isOperatoreScaduto(op)) : (!op.licenziato && !isOperatoreScaduto(op))).filter(op => {
-    if (state.filters.search && !op.nome_esteso.toLowerCase().includes(state.filters.search.toLowerCase())) return false;
-    if (state.filters.skills.size > 0 && ![...state.filters.skills].every(s => op.skills.includes(s))) return false;
-    if (state.filters.attestati.size > 0 && ![...state.filters.attestati].every(a => (op.attestati||[]).includes(a))) return false;
-    if (state.filters.provincia && op.provincia !== state.filters.provincia) return false;
-    if (state.filters.regione && !state.filters.provincia && operatoreRegione(op) !== state.filters.regione) return false;
-    if (!woPassaFiltroPool(op, state.filters.seniorita, state.filters.wo_tipo)) return false;
-    if (!opPassaFiltroAggiunta(op, state.filters.aggiunta)) return false;
-    if (state.filters.lowSat) {
-      const s = operatoreSatPeriodo(op, [meseProx]);
-      if (s >= 0.5) return false;
-    }
-    return true;
+  const attivi = getOperatoriAttivi();
+  const exTutti = state.operatori.filter(op => op.licenziato || isOperatoreScaduto(op));
+  const base = (modoEx ? exTutti : attivi).filter(_opPassaFiltri);
+  const caricoDi = new Map();
+  const carico = op => { if (!caricoDi.has(op.id)) caricoDi.set(op.id, _opCaricoMesi(op)); return caricoDi.get(op.id); };
+  const avvisiDi = new Map();
+  const avvisi = op => { if (!avvisiDi.has(op.id)) avvisiDi.set(op.id, opAvvisi(op)); return avvisiDi.get(op.id); };
+  const testVista = {
+    '': () => true,
+    liberi: op => operatoreSatPeriodo(op, [meseProx]) < 0.5,
+    scadenze: op => avvisi(op).some(a => a.scad),
+    ex: () => true,
+  };
+  let ops = base.filter(testVista[vista] || testVista['']);
+
+  // Viste rapide con i conteggi (sui filtri del pannello già applicati)
+  const basiAttivi = attivi.filter(_opPassaFiltri);
+  const conteggi = { '': basiAttivi.length, liberi: basiAttivi.filter(testVista.liberi).length, scadenze: basiAttivi.filter(testVista.scadenze).length, ex: exTutti.filter(_opPassaFiltri).length };
+  const viste = document.getElementById('op-viste');
+  if (viste) {
+    viste.innerHTML = OP_VISTE.map(v => '<button type="button" class="db-chip' + (v.id === vista ? ' on' : '') + '" data-op-vista="' + v.id + '"' + (v.title ? ' title="' + esc(v.title) + '"' : '') + '>' + v.label + ' <span class="db-chip-n">' + conteggi[v.id] + '</span></button>').join('');
+    viste.querySelectorAll('[data-op-vista]').forEach(b => { b.onclick = () => opImpostaVista(b.dataset.opVista); });
+  }
+  // Filtri attivi come etichette togliibili + contatore sul pulsante
+  const attiviF = _opFiltriAttivi();
+  const nF = document.getElementById('op-filtri-n');
+  if (nF) nF.textContent = attiviF.length ? '(' + attiviF.length + ')' : '';
+  const chipsF = document.getElementById('op-filtri-chips');
+  if (chipsF) {
+    chipsF.classList.toggle('hidden', attiviF.length === 0);
+    chipsF.innerHTML = attiviF.map((x, i) => '<span class="db-fchip">' + esc(x.txt) + '<button type="button" data-op-fvia="' + i + '" aria-label="Togli il filtro ' + esc(x.txt) + '">×</button></span>').join('') +
+      (attiviF.length > 1 ? '<button type="button" class="db-kpi-vai" data-op-fvia="tutti">Togli tutti</button>' : '');
+    chipsF.querySelectorAll('[data-op-fvia]').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.opFvia === 'tutti') { opAzzeraFiltri(); return; }
+        const x = attiviF[Number(b.dataset.opFvia)];
+        if (x) x.via();
+        _opSincronizzaControlli();
+        renderOperatori();
+      };
+    });
+  }
+
+  const perAggiunta = state.filters.aggiunta && state.filters.aggiunta !== 'nd';
+  const peso = op => avvisi(op).reduce((s, a) => s + (a.t === 'r' ? 3 : a.t === 'a' ? 2 : 1), 0);
+  ops.sort((a, b) => {
+    if (perAggiunta) { const d = (b.data_aggiunta || '').localeCompare(a.data_aggiunta || ''); if (d) return d; }
+    if (_opOrdine === 'carico') { const d = operatoreSatPeriodo(a, mesi3) - operatoreSatPeriodo(b, mesi3); if (Math.abs(d) > 1e-9) return d; }
+    if (_opOrdine === 'avvisi') { const d = peso(b) - peso(a); if (d) return d; }
+    return (a.nome_esteso || '').localeCompare(b.nome_esteso || '');
   });
 
-  // ordina alfabeticamente per nome, per una visione più chiara e ordinata; con un
-  // filtro sulla data di inserimento i più recenti vanno in cima (a parità di data, per nome)
-  const perAggiunta = state.filters.aggiunta && state.filters.aggiunta !== 'nd';
-  ops.sort((a,b) => (perAggiunta ? (b.data_aggiunta||'').localeCompare(a.data_aggiunta||'') : 0)
-    || (a.nome_esteso||'').localeCompare(b.nome_esteso||''));
-
-  const totEx = state.operatori.filter(op => op.licenziato || isOperatoreScaduto(op)).length;
-  document.getElementById('op-count').textContent = modoEx ? `(${ops.length} ex colleghi)` : `(${ops.length}/${getOperatoriAttivi().length})`;
-  const exCountEl = document.getElementById('ex-count');
-  if (exCountEl) exCountEl.textContent = totEx > 0 ? `(${totEx})` : '';
+  document.getElementById('op-count').textContent = '(' + attivi.length + ')';
+  const nForn = document.getElementById('op-tab-fornitori-n');
+  if (nForn) nForn.textContent = (state.fornitori || []).length ? '(' + state.fornitori.length + ')' : '';
   checkCoerenzaOperatori();
   renderProvinciaFilterOptions();
 
-  list.innerHTML = ops.map(op => {
-    const sat3 = operatoreSatPeriodo(op, [mese0, meseProx, Math.min(11,mese0+2)]);
-    const isSaturo = sat3 >= 1.0;
-    const provInfo = provinciaInfo(op.provincia);
-    const regioneOp = operatoreRegione(op);
-    // Se noto, il comune di residenza (da anagrafica importata o inserito a mano) e' piu'
-    // specifico della sola provincia e viene mostrato al suo posto nel badge.
-    const localita = op.comune_residenza || (provInfo ? provInfo.nome : '');
-    const localitaTitle = [op.comune_residenza, provInfo ? `${provInfo.nome} (${provInfo.sigla})` : '', provInfo ? provInfo.regione : regioneOp].filter(Boolean).join(' · ');
-    const provBadge = localita
-      ? `<span class="text-[9px] bg-sky-50 text-sky-700 border border-sky-200 px-1 rounded" title="${esc(localitaTitle)}">📍 ${esc(localita)}</span>`
-      : (regioneOp ? `<span class="text-[9px] bg-sky-50 text-sky-700 border border-sky-200 px-1 rounded" title="Provincia non specificata">📍 ${esc(regioneOp)}</span>` : '');
-    const contrattoBadge = op.contratto_tipo === 'determinato' && op.data_fine_rapporto
-      ? `<span class="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1 rounded">📅 fino al ${fmtDate(op.data_fine_rapporto)}</span>` : '';
-    const exReason = isOperatoreScaduto(op)
-      ? `Contratto a termine scaduto il ${fmtDate(op.data_fine_rapporto)}`
-      : (op.licenziato ? 'Segnato manualmente come ex collega' + (op.licenziato_il ? ' il ' + fmtDate(op.licenziato_il) : '') : '');
-    const exBadge = modoEx ? `<span class="op-ex-tag" title="${esc(exReason)}">ex</span>` : '';
-    const skillBadges = op.skills.map(s => `<span class="skill-badge">${s}</span>`).join('') + woBadgesHtml(op);
-    // Il badge attestato porta il colore dello stato di scadenza (verde/ambra/rosso) e nel
-    // tooltip data corso + data scadenza; resta viola neutro se la scadenza non e' nota.
-    const attBadges = attBadgesHtml(op);
-    const limBadge = limBadgeOpCard(op);
-    // mini sat bar 12 mesi
-    let extraPerMese = new Array(12).fill(0);
-    state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
-      const c = state.pipeline.find(p => p.id === a.commessa_id);
-      if (!c) return;
-      monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
-    });
-    const _mc = meseCorrente();
-    const satBarHtml = MESI.map((m, i) => {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
-      const s = (op.alloc_mensile[i] + extraPerMese[i]) / gl;
-      const cls = satColorClass(s);
-      const op_style = i < _mc ? 'opacity:0.3;' : '';
-      const tip = i < _mc ? `${m} (storico): ${(s*100).toFixed(0)}%` : `${m}: ${(s*100).toFixed(0)}%`;
-      return `<div class="${cls}" style="${op_style}" title="${tip}"></div>`;
-    }).join('');
+  const barra = s => '<span class="db-bar"><div class="' + satColorClass(s) + '" style="width:' + Math.min(100, Math.round(s * 100)) + '%;"></div></span>';
+  const head = '<div class="db-row-head op-cols">' +
+    '<button type="button" class="db-sort' + (_opOrdine === 'nome' ? ' on' : '') + '" data-op-ord="nome">Operatore' + (_opOrdine === 'nome' ? ' ↓' : '') + '</button>' +
+    '<div>Seniority</div>' +
+    '<button type="button" class="db-sort' + (_opOrdine === 'carico' ? ' on' : '') + '" data-op-ord="carico" title="Ordina dal più libero nei prossimi 3 mesi">Carico ' + MESI[mc] + (_opOrdine === 'carico' ? ' ↑' : '') + '</button>' +
+    '<div>' + mesi3.filter((x, i, a) => a.indexOf(x) === i).map(i => MESI[i]).join(' · ') + '</div>' +
+    '<div>Skill</div>' +
+    '<button type="button" class="db-sort' + (_opOrdine === 'avvisi' ? ' on' : '') + '" data-op-ord="avvisi">Avvisi' + (_opOrdine === 'avvisi' ? ' ↓' : '') + '</button>' +
+    '<div></div></div>';
+  const righe = ops.map(op => {
+    const c = carico(op);
+    const s0 = c[mc];
+    const prov = provinciaInfo(op.provincia);
+    const dove = op.comune_residenza || (prov ? prov.nome : operatoreRegione(op));
+    const exTag = modoEx ? '<span class="op-ex-tag">ex</span>' : '';
+    const m3 = mesi3.filter((x, i, a) => a.indexOf(x) === i).map(i => '<span class="' + satColorClass(c[i]) + '" style="height:' + Math.max(3, Math.round(Math.min(c[i], 1.2) / 1.2 * 24)) + 'px;" title="' + MESI_LONG[i] + ': ' + Math.round(c[i] * 100) + '%"></span>').join('');
+    const skill = (op.skills || []).slice(0, 2).map(s => '<span class="skill-badge">' + esc(s) + '</span>').join('') + ((op.skills || []).length > 2 ? '<span class="text-xs text-slate-500">+' + (op.skills.length - 2) + '</span>' : '');
+    const av = avvisi(op);
+    const avHtml = av.length ? av.slice(0, 2).map(a => '<span class="db-avv ' + a.t + '"' + (a.tip ? ' title="' + esc(a.tip) + '"' : '') + '>' + esc(a.txt) + '</span>').join('') + (av.length > 2 ? '<span class="text-xs text-slate-500">+' + (av.length - 2) + '</span>' : '') : '<span class="text-xs text-slate-400">—</span>';
+    return '<button type="button" class="db-row op-cols op-row' + (op.id === _vistaOpId ? ' sel' : '') + (modoEx ? ' muted' : '') + '" data-op-id="' + esc(op.id) + '">' +
+      '<div style="min-width:0;"><div class="db-nome">' + esc(op.nome_esteso) + exTag + ' ' + opNuovoBadgeHtml(op) + '</div><div class="db-sub">' + esc(dove || '—') + '</div></div>' +
+      '<div>' + (senioritaBadgeHtml(op.seniorita) || '<span class="text-xs text-slate-400">—</span>') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;">' + barra(s0) + '<span style="font-size:12px;font-weight:600;width:38px;text-align:right;">' + Math.round(s0 * 100) + '%</span></div>' +
+      '<div class="db-m3">' + m3 + '</div>' +
+      '<div class="db-avvs">' + (skill || '<span class="text-xs text-slate-400">nessuna</span>') + '</div>' +
+      '<div class="db-avvs">' + avHtml + '</div>' +
+      _CM_CHEVRON +
+    '</button>';
+  }).join('');
+  list.innerHTML = righe ? head + righe : '<div class="db-vuoto">' + (modoEx ? 'Nessun ex collega corrisponde ai filtri.' : 'Nessun operatore corrisponde ai filtri.') + '</div>';
+  list.querySelectorAll('.op-row').forEach(b => { b.onclick = () => opSeleziona(b.dataset.opId); });
+  list.querySelectorAll('[data-op-ord]').forEach(b => {
+    b.onclick = () => {
+      _opOrdine = b.dataset.opOrd;
+      try { localStorage.setItem('db_op_ordine', _opOrdine); } catch (_) {}
+      const ord = document.getElementById('op-ordine'); if (ord) ord.value = _opOrdine;
+      renderOperatori();
+    };
+  });
+  _opRenderDrawer();
+}
 
-    return `
-      <div class="op-card bg-white border border-slate-200 rounded-md p-2 ${isSaturo&&!modoEx?'saturo':''} ${modoEx?'opacity-70':''}" data-op-id="${op.id}" draggable="${modoEx?'false':'true'}">
-        <div class="flex items-center justify-between mb-1">
-          <div class="flex items-center gap-2">
-            <div class="font-medium text-sm text-slate-900">${esc(op.nome_esteso)}</div>
-            ${exBadge}
-            ${provBadge}
-            ${senioritaBadgeHtml(op.seniorita)}
-            ${opNuovoBadgeHtml(op)}
-            ${contrattoBadge}
-            ${!modoEx && isSaturo ? '<span class="text-[9px] bg-red-100 text-red-700 px-1 rounded">SATURO</span>' : ''}
-            ${op.orphan ? '<span class="text-[9px] bg-slate-100 text-slate-600 px-1 rounded" title="Non presente nel foglio OPERATORI">no skill matrix</span>' : ''}
-            ${limBadge}
-          </div>
-          <div class="flex items-center gap-1">
-            <button class="view-op text-xs text-slate-400 hover:text-teal-700" data-id="${op.id}" title="Vedi impegni / commesse">📋</button>
-            <button class="edit-op text-xs text-slate-400 hover:text-teal-700" data-id="${op.id}" title="Modifica">✎</button>
-            ${modoEx
-              ? `<button class="reattiva-op text-xs text-slate-400 hover:text-emerald-600" data-id="${op.id}" title="Riattiva (rimuovi stato ex collega)">↩</button>`
-              : `<button class="del-op text-xs text-slate-400 hover:text-red-600" data-id="${op.id}" title="Elimina">🗑</button>`}
-          </div>
-        </div>
-        ${modoEx && exReason ? `<div class="text-[10px] text-slate-500 mb-1">${esc(exReason)}</div>` : ''}
-        <div class="mb-1">${skillBadges || '<span class="text-[10px] text-slate-400">nessuna skill</span>'}</div>
-        ${attBadges ? `<div class="mb-1.5">${attBadges}</div>` : ''}
-        <div class="sat-bar" aria-label="Saturazione mensile ${op.nome_esteso}">${satBarHtml}</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Sat. 3 mesi: <span class="font-medium">${(sat3*100).toFixed(0)}%</span></div>
-      </div>
-    `;
-  }).join('') || `<div class="text-center text-sm text-slate-400 py-4">${modoEx ? 'Nessun ex collega.' : 'Nessun operatore corrisponde ai filtri.'}</div>`;
-
-  // drag handlers (disattivati in modalità ex colleghi: non assegnabili)
-  if (!modoEx) {
-    list.querySelectorAll('.op-card').forEach(card => {
-      card.addEventListener('dragstart', e => {
-        e.dataTransfer.setData('text/plain', JSON.stringify({ type:'operatore', id: card.dataset.opId }));
-        card.classList.add('dragging');
-      });
-      card.addEventListener('dragend', () => card.classList.remove('dragging'));
-    });
+function opSeleziona(opId, scorri) {
+  _vistaOpId = opId;
+  const list = document.getElementById('op-list');
+  if (list) list.querySelectorAll('.op-row').forEach(b => b.classList.toggle('sel', b.dataset.opId === opId));
+  _opRenderDrawer();
+  const drawer = document.getElementById('op-drawer');
+  if (drawer) drawer.scrollTop = 0;
+  if (scorri && list) {
+    const riga = [...list.querySelectorAll('.op-row')].find(b => b.dataset.opId === opId);
+    if (riga) riga.scrollIntoView({ block: 'nearest' });
   }
-  list.querySelectorAll('.view-op').forEach(b => b.onclick = () => apriVistaOperatore(b.dataset.id));
-  list.querySelectorAll('.edit-op').forEach(b => b.onclick = () => openOperatoreModal(b.dataset.id));
-  list.querySelectorAll('.del-op').forEach(b => b.onclick = () => openLicenziaModal(b.dataset.id));
-  list.querySelectorAll('.reattiva-op').forEach(b => b.onclick = () => riattivaOperatore(b.dataset.id));
+}
+
+function _opRenderDrawer() {
+  const drawer = document.getElementById('op-drawer');
+  if (!drawer) return;
+  const op = _vistaOpId ? state.operatori.find(o => o.id === _vistaOpId) : null;
+  if (!op) {
+    drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessun operatore aperto</div>Clicca un operatore nell\'elenco per vederne impegni, skill, attestati, limitazioni e DPI.</div>';
+    return;
+  }
+  const mc = meseCorrente();
+  const isEx = !!(op.licenziato || isOperatoreScaduto(op));
+  const prov = provinciaInfo(op.provincia);
+  const dove = [op.comune_residenza, prov ? prov.nome + ' (' + prov.sigla + ')' : '', operatoreRegione(op)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+  const contratto = op.contratto_tipo === 'determinato'
+    ? 'Contratto a termine' + (op.data_inizio_rapporto ? ' dal ' + fmtDate(op.data_inizio_rapporto) : '') + (op.data_fine_rapporto ? ' al ' + fmtDate(op.data_fine_rapporto) : '')
+    : 'Contratto a tempo indeterminato';
+  const sat3 = operatoreSatPeriodo(op, [mc, Math.min(11, mc + 1), Math.min(11, mc + 2)]);
+  const idA = jsAttr(op.id);
+  const azioni =
+    '<div class="flex flex-wrap gap-2 mt-3">' +
+      '<button type="button" class="db-btn-primary" onclick="openOperatoreModal(\'' + idA + '\')">✎ Modifica scheda</button>' +
+      (isEx
+        ? '<button type="button" class="db-btn" onclick="riattivaOperatore(\'' + idA + '\')" title="Riattiva (rimuovi stato ex collega)">↩ Riattiva</button>'
+        : '<button type="button" class="db-btn" onclick="openLicenziaModal(\'' + idA + '\')" title="Segna come ex collega, sposta in un fornitore o elimina">🚪 Gestisci</button>') +
+    '</div>';
+  const tabs = [['impegni', 'Impegni'], ['skill', 'Skill e attestati'], ['conformita', 'Limitazioni e DPI']];
+  if (!tabs.some(t => t[0] === _opDTab)) _opDTab = 'impegni';
+  drawer.innerHTML =
+    '<div class="db-drawer-head">' +
+      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isEx ? 'Ex collega' : 'Operatore') + '</div>' +
+      '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(op.nome_esteso) + '</h2>' +
+      (dove ? '<div class="db-sub" style="white-space:normal;">📍 ' + esc(dove) + '</div>' : '') +
+      '<div class="db-sub" style="white-space:normal;">' + esc(contratto) + ' · carico 3 mesi <b>' + Math.round(sat3 * 100) + '%</b></div>' +
+      '<div class="flex flex-wrap gap-1 mt-2">' + senioritaBadgeHtml(op.seniorita) + woBadgesHtml(op) + opNuovoBadgeHtml(op) + '</div>' +
+      azioni +
+      '<div class="db-dtabs" role="tablist">' + tabs.map(t => '<button type="button" class="db-dtab' + (t[0] === _opDTab ? ' on' : '') + '" data-op-dtab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '</div>' +
+    '<div class="db-drawer-body" id="op-drawer-body"></div>';
+  drawer.querySelectorAll('[data-op-dtab]').forEach(b => {
+    b.onclick = () => { _opDTab = b.dataset.opDtab; try { localStorage.setItem('db_op_dtab', _opDTab); } catch (_) {} _opRenderDrawer(); };
+  });
+  const body = document.getElementById('op-drawer-body');
+  if (_opDTab === 'impegni') renderVistaOperatore(op.id, body);
+  else if (_opDTab === 'skill') body.innerHTML = _opSkillHtml(op);
+  else body.innerHTML = _opConformitaHtml(op);
+}
+
+function _opRigaStato(dot, nome, destra) {
+  return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef2f6;font-size:13px;">' +
+    '<span class="att-dot ' + dot + '"></span><span style="flex:1;min-width:0;">' + esc(nome) + '</span>' +
+    '<span style="font-size:12px;color:#475569;white-space:nowrap;">' + esc(destra) + '</span></div>';
+}
+const _OP_DOT = { valido: 'ok', scadenza: 'warn', scaduto: 'ko', 'senza-data': 'nodate' };
+
+function _opSkillHtml(op) {
+  const skill = (op.skills || []).map(s => '<span class="skill-badge">' + esc(s) + '</span>').join('') || '<span class="text-sm text-slate-500">Nessuna skill.</span>';
+  const att = (op.attestati || []).slice().sort((a, b) => {
+    const pa = { scaduto: 0, scadenza: 1 }[attStatoOperatore(op, a)], pb = { scaduto: 0, scadenza: 1 }[attStatoOperatore(op, b)];
+    return ((pa === undefined ? 2 : pa) - (pb === undefined ? 2 : pb)) || a.localeCompare(b);
+  }).map(a => {
+    const voce = attVoceOperatore(op, a) || {};
+    const st = attStatoOperatore(op, a);
+    const quando = voce.scad ? (st === 'scaduto' ? 'scaduto il ' : 'scade il ') + fmtDate(voce.scad) : 'scadenza non nota';
+    return _opRigaStato(_OP_DOT[st] || 'nodate', a, quando);
+  }).join('') || '<div class="text-sm text-slate-500">Nessun attestato registrato.</div>';
+  return '<div class="db-dett-tit">Skill</div><div class="flex flex-wrap gap-1">' + skill + '</div>' +
+    '<div class="db-dett-tit">Attestati</div>' + att +
+    '<div class="text-[11px] text-slate-500 mt-2">Si modificano da «✎ Modifica scheda»; il registro completo è in Conformità.</div>';
+}
+
+function _opConformitaHtml(op) {
+  const reg = limRegistroOperatore(op);
+  const lim = reg
+    ? '<div style="white-space:pre-line;font-size:13px;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;">' + esc(limDescrizioneRegistro(reg)) + '</div>'
+    : '<div class="text-sm text-slate-500">Nessuna limitazione registrata.</div>';
+  const nomiDpi = [...new Set(Object.keys(op.dpi_dett || {}).concat(op.dpi || []))].sort((a, b) => a.localeCompare(b));
+  const dpi = nomiDpi.map(n => {
+    const voce = dpiVoceOperatore(op, n) || {};
+    const st = dpiStatoOperatore(op, n);
+    const quando = voce.scad ? (st === 'scaduto' ? 'da sostituire dal ' : 'scade il ') + fmtDate(voce.scad) : 'senza scadenza';
+    return _opRigaStato(_OP_DOT[st] || 'nodate', n + (voce.taglia ? ' · taglia ' + voce.taglia : ''), quando);
+  }).join('') || '<div class="text-sm text-slate-500">Nessun DPI in dotazione.</div>';
+  return '<div class="db-dett-tit">Idoneità e limitazioni</div>' + lim +
+    '<div class="db-dett-tit">DPI in dotazione</div>' + dpi;
 }
 
 /* Esporta l'intero pool operatori (attivi ed ex) in un unico foglio Excel,
@@ -7125,31 +7530,18 @@ async function riattivaOperatore(id) {
 let _vistaOpId = null;
 
 function switchOpTab(tab) {
-  const tabPool = document.getElementById('op-tab-pool');
-  const tabEmail = document.getElementById('op-tab-email');
-  const tabVista = document.getElementById('op-tab-vista');
-  const opList = document.getElementById('op-list');
-  const opEmail = document.getElementById('op-email-container');
-  const opVista = document.getElementById('op-vista-container');
-  const opFilters = document.getElementById('op-pool-filters');
-  // Reset comune
-  [tabPool, tabEmail, tabVista].forEach(t => t && t.classList.remove('active'));
-  [opList, opEmail, opVista].forEach(c => c && c.classList.add('hidden'));
-  if (tab === 'pool') {
-    tabPool.classList.add('active');
-    opList.classList.remove('hidden');
-    opFilters.classList.remove('hidden');
-  } else if (tab === 'email') {
-    tabEmail.classList.add('active');
-    opEmail.classList.remove('hidden');
-    opFilters.classList.add('hidden');
-    renderEmailOperatori();
-  } else {
-    tabVista.classList.add('active');
-    opVista.classList.remove('hidden');
-    opFilters.classList.add('hidden');
-    renderVistaOperatore(_vistaOpId);
-  }
+  const tabs = { pool: 'op-tab-pool', fornitori: 'op-tab-fornitori', email: 'op-tab-email' };
+  if (!tabs[tab]) tab = 'pool';
+  Object.keys(tabs).forEach(t => { const b = document.getElementById(tabs[t]); if (b) b.classList.toggle('active', t === tab); });
+  const mostra = (id, si) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !si); };
+  mostra('op-pool-filters', tab === 'pool');
+  mostra('op-split', tab === 'pool');
+  mostra('op-email-container', tab === 'email');
+  mostra('op-fornitori-container', tab === 'fornitori');
+  const banner = document.getElementById('op-coerenza-banner');
+  if (banner && tab !== 'pool') banner.classList.add('hidden');
+  if (tab === 'email') renderEmailOperatori();
+  if (tab === 'pool') checkCoerenzaOperatori();
 }
 
 /* ===================== EMAIL / OPERATORE ===================== */
@@ -7266,18 +7658,14 @@ async function saveUtenteQfieldOperatore(opId, value) {
 }
 
 function apriVistaOperatore(opId) {
-  _vistaOpId = opId;
-  const op = state.operatori.find(o => o.id === opId);
-  if (!op) return;
-  const tabVista = document.getElementById('op-tab-vista');
-  const nomeEl = document.getElementById('op-tab-vista-nome');
-  if (nomeEl) nomeEl.textContent = op.nome_esteso.split(' ')[0]; // cognome breve
-  if (tabVista) tabVista.classList.remove('hidden');
-  switchOpTab('vista');
+  if (typeof dbApriOperatore === 'function') dbApriOperatore(opId);
 }
 
-function renderVistaOperatore(opId) {
-  const container = document.getElementById('op-vista-container');
+/* «Impegni» della scheda operatore (pannello laterale del tab Operatori, dalla v18.336.0):
+   saturazione mensile, commesse attive con gg preventivati (modificabili) ed effettivi
+   da Griglia, commesse solo in Griglia, pipeline assegnata. */
+function renderVistaOperatore(opId, containerEl) {
+  const container = containerEl || document.getElementById('op-drawer-body');
   if (!container) return;
   const op = state.operatori.find(o => o.id === opId);
   if (!op) { container.innerHTML = '<div class="text-sm text-slate-400 text-center py-4">Operatore non trovato.</div>'; return; }
@@ -7428,21 +7816,6 @@ function renderVistaOperatore(opId) {
 
   container.innerHTML = `
     <div class="space-y-3">
-      <!-- Header operatore -->
-      <div class="flex items-start justify-between">
-        <div>
-          <div class="font-semibold text-slate-900 text-sm">${esc(op.nome_esteso)}${isOperatoreScaduto(op) ? '<span class="op-ex-tag">ex</span>' : ''}</div>
-          <div class="mt-0.5">${op.skills.map(s=>`<span class="skill-badge">${s}</span>`).join('') || '<span class="text-[10px] text-slate-400">nessuna skill</span>'}</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">Sat. 3 mesi: <b>${(sat3*100).toFixed(0)}%</b></div>
-          <div class="text-[10px] text-slate-500 mt-0.5">${op.contratto_tipo === 'determinato'
-            ? `Contratto a termine: ${fmtDate(op.data_inizio_rapporto)} &rarr; <b class="${isOperatoreScaduto(op)?'text-red-600':''}">${fmtDate(op.data_fine_rapporto)}</b>`
-            : 'Contratto a tempo indeterminato'}</div>
-        </div>
-        <div class="flex gap-1">
-          <button onclick="openOperatoreModal('${jsAttr(op.id)}')" class="text-xs px-2 py-1 bg-white text-slate-600 border border-slate-300 rounded hover:bg-slate-50">✎ Modifica</button>
-          <button onclick="switchOpTab('pool')" class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded hover:bg-slate-200">← Pool</button>
-        </div>
-      </div>
       <!-- Barra saturazione espansa -->
       <div>
         <div class="text-[9px] text-slate-500 uppercase font-medium mb-1">Saturazione mensile</div>
@@ -7462,10 +7835,6 @@ function renderVistaOperatore(opId) {
     </div>
   `;
 
-  // Bind input changes
-  container.querySelectorAll('input[type=number][data-commessa]').forEach(inp => {
-    inp.addEventListener('change', () => aggiornaGgOpVistaCommessa(inp));
-  });
 }
 
 async function aggiornaGgOpVistaCommessa(inp) {
@@ -7482,8 +7851,8 @@ async function aggiornaGgOpVistaCommessa(inp) {
   // aggiorna tot
   ricalcolaAllocOperatori();
   await saveState();
-  // re-render solo la vista operatore senza reload completo
-  renderVistaOperatore(_vistaOpId);
+  // ridisegna elenco e scheda (carico cambiato) senza reload completo
+  renderOperatori();
   renderKPI();
   renderAlerts();
 }
@@ -9028,13 +9397,118 @@ function getNomiCommesseAttive() {
   return [...set].filter(n => !nomiChiuse.has(n.trim())).sort((a,b) => a.localeCompare(b));
 }
 
+/* Tab Commesse (v18.336.0): Attive = elenco compatto + pannello laterale con il dettaglio
+   della commessa scelta (staffing modificabile, fabbisogno, confronto con la Griglia);
+   In partenza = card della pipeline + elenco operatori da trascinare; Chiuse = archivio.
+   Stato di vista solo in memoria (filtro, commessa aperta) o in questo browser (tab,
+   ordinamento). */
+let _cmSel = null;
+let _cmFiltro = 'tutte';
+let _cmOrd = (function () { try { return localStorage.getItem('db_commesse_ord') || 'scoperte'; } catch (_) { return 'scoperte'; } })();
+
+const CM_FILTRI = [
+  { id: 'tutte', label: 'Tutte', test: () => true },
+  { id: 'carenza', label: 'In carenza', test: i => i.carenza },
+  { id: 'avvisi', label: 'Con avvisi', test: i => i.avvisi.length > 0 },
+  { id: 'senza', label: 'Senza risorse', test: i => !i.isONL && i.ass.length === 0 },
+];
+
+function cmImpostaTab(tab) {
+  if (!['attive', 'pipeline', 'chiuse'].includes(tab)) tab = 'attive';
+  state.activeTab = tab;
+  try { localStorage.setItem('db_commesse_tab', tab); } catch (_) {}
+  renderCommesse();
+}
+
+function _cmFmt1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace('.', ','); }
+
+/* Righe staffing per commessa (con _idx = indice in state.staffing) per tutte le
+   commesse attive visibili: staffing + promosse senza righe + solo meta, meno le chiuse. */
+function _cmRaggruppa() {
+  const grouped = {};
+  state.staffing.forEach((r, idx) => {
+    if (!r.commessa) return;
+    if (!grouped[r.commessa]) grouped[r.commessa] = [];
+    grouped[r.commessa].push({ ...r, _idx: idx });
+  });
+  state.commesse_attive.forEach(ca => {
+    const nome = ca.progetto || ca.nome;
+    if (nome && !grouped[nome]) grouped[nome] = [];
+  });
+  Object.keys(state.commesse_attive_meta || {}).forEach(nome => {
+    if (nome && !grouped[nome]) grouped[nome] = [];
+  });
+  const nomiChiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()).filter(Boolean));
+  Object.keys(grouped).forEach(k => { if (nomiChiuse.has(k.trim())) delete grouped[k]; });
+  return grouped;
+}
+
+/* Dati di una riga dell'elenco: risorse, gg del mese e dell'anno, fabbisogno, avvisi. */
+function _cmInfo(k, ass) {
+  const mc = meseCorrente();
+  const meta = state.commesse_attive_meta[k] || {};
+  const isONL = k === 'ORE NON LAVORATE';
+  const risorse = new Set(ass.map(a => a.risorsa)).size;
+  const ggMese = ass.reduce((s, a) => s + (Number(a.mesi[mc]) || 0), 0);
+  const ggAnno = ass.reduce((s, a) => s + a.mesi.reduce((x, v) => x + (Number(v) || 0), 0), 0);
+  const f = isONL ? null : calcolaFabbisognoCommessa(k);
+  let fabb = { cls: 't-neutro', txt: '—', ord: 5, val: 0 };
+  if (!isONL) {
+    if (ass.length === 0) fabb = { cls: 't-neutro', txt: 'Senza risorse', ord: 2, val: 0 };
+    else if (f && f.completata) fabb = { cls: 't-neutro', txt: 'Nessun carico futuro', ord: 4, val: 0 };
+    else if (f && f.mesiAttivi > 0) {
+      const sr = Math.round(f.surplus * 100) / 100;
+      if (sr < -0.05) fabb = { cls: 't-carenza', txt: 'mancano ' + _cmFmt1(-sr) + ' FTE', ord: 0, val: sr };
+      else if (sr > 0.05) fabb = { cls: 't-surplus', txt: '+' + _cmFmt1(sr) + ' FTE in più', ord: 1, val: sr };
+      else fabb = { cls: 't-ok', txt: 'Ottimale', ord: 3, val: 0 };
+    }
+  }
+  const avvisi = [];
+  if (!isONL && !meta.email_referente) avvisi.push({ t: 'a', txt: 'Referente non impostato' });
+  if (!isONL && ass.length) {
+    const conf = calcolaConfrontoCommessa(k, mc);
+    if (!conf.datiGrigliaAssenti) {
+      const n = conf.righe.filter(r => r.stato !== 'ok').length;
+      if (n) avvisi.push({ t: 'a', txt: n + (n === 1 ? ' scostamento' : ' scostamenti') + ' Griglia ' + MESI[mc] });
+    }
+  }
+  if (f && f.completata) avvisi.push({ t: 'g', txt: 'Valuta la chiusura' });
+  return { k: k, meta: meta, ass: ass, isONL: isONL, risorse: risorse, ggMese: ggMese, ggAnno: ggAnno, fabb: fabb, avvisi: avvisi, carenza: fabb.ord === 0 };
+}
+
+function _cmPeriodo(meta) {
+  if (!meta || (!meta.inizio && !meta.fine)) return '';
+  return (meta.inizio ? fmtDate(meta.inizio) : '…') + ' → ' + (meta.fine ? fmtDate(meta.fine) : '…');
+}
+
+function _cmAvvisiHtml(avvisi) {
+  if (!avvisi.length) return '<span class="text-xs text-slate-400">—</span>';
+  return avvisi.map(a => '<span class="db-avv ' + a.t + '">' + esc(a.txt) + '</span>').join('');
+}
+
+const _CM_CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
+
 function renderCommesse() {
+  const panel = document.getElementById('commesse-panel');
   const list = document.getElementById('commesse-list');
+  if (!panel || !list) return;
+  const split = document.getElementById('cm-split');
+  const drawer = document.getElementById('cm-drawer');
+  const chips = document.getElementById('cm-chips');
+  const tab = ['attive', 'pipeline', 'chiuse'].includes(state.activeTab) ? state.activeTab : 'attive';
 
-  document.getElementById('count-pipeline').textContent = `(${state.pipeline.length})`;
-  document.getElementById('count-attive').textContent = `(${getNomiCommesseAttive().length})`;
+  document.getElementById('count-pipeline').textContent = state.pipeline.length;
+  document.getElementById('count-attive').textContent = getNomiCommesseAttive().length;
+  const cntChiuse = document.getElementById('count-chiuse');
+  if (cntChiuse) cntChiuse.textContent = (state.commesse_chiuse || []).length;
+  panel.querySelectorAll('.cm-tab').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
 
-  if (state.activeTab === 'pipeline') {
+  const q = (state.searchCommesse || '').toLowerCase();
+  if (tab === 'pipeline') {
     // NOTA: a differenza della vista Attive, qui NON si filtra per state.commesse_escluse.
     // Quella lista esclude per NOME ed è pensata per le commesse attive (derivate da righe
     // staffing senza id proprio); le commesse pipeline hanno invece un id univoco e un ciclo
@@ -9042,18 +9516,270 @@ function renderCommesse() {
     // per sempre un'opportunità pipeline del tutto legittima che riusa il nome di una vecchia
     // commessa attiva chiusa — causando un conteggio "in partenza" disallineato dalla lista
     // visibile (v18.78.0).
-    const q = state.searchCommesse.toLowerCase();
     const filtered = q
-      ? state.pipeline.filter(c => ((c.cliente||'') + ' ' + (c.progetto||'') + ' ' + (c.industry||'')).toLowerCase().includes(q))
+      ? state.pipeline.filter(c => ((c.cliente || '') + ' ' + (c.progetto || '') + ' ' + (c.industry || '')).toLowerCase().includes(q))
       : state.pipeline;
-    list.innerHTML = filtered.map(c => renderCommessaPipelineCard(c)).join('') ||
-      `<div class="text-center text-sm text-slate-400 py-6">${q ? 'Nessuna commessa corrisponde alla ricerca.' : 'Nessuna commessa in pipeline.'}</div>`;
+    chips.innerHTML = '<span class="text-xs text-slate-500">Trascina un operatore dall\'elenco a destra su una commessa per assegnarlo a tempo pieno sulla sua finestra, oppure usa «+ Aggiungi con tempo specifico».</span>';
+    chips.classList.remove('hidden');
+    list.innerHTML = filtered.length
+      ? '<div class="grid gap-3 p-3" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr));">' + filtered.map(c => renderCommessaPipelineCard(c)).join('') + '</div>'
+      : '<div class="db-vuoto">' + (q ? 'Nessuna commessa corrisponde alla ricerca.' : 'Nessuna commessa in partenza.') + '</div>';
+    split.classList.remove('no-drawer');
+    drawer.dataset.commessa = '';
+    drawer.innerHTML = _cmPoolMiniHtml();
+  } else if (tab === 'chiuse') {
+    chips.innerHTML = '';
+    chips.classList.add('hidden');
+    const arch = renderArchivioCommesseChiuse();
+    list.innerHTML = arch ? '<div class="p-3">' + arch + '</div>' : '<div class="db-vuoto">' + (q ? 'Nessuna commessa chiusa corrisponde alla ricerca.' : 'Nessuna commessa chiusa.') + '</div>';
+    split.classList.add('no-drawer');
   } else {
-    list.innerHTML = renderCommesseAttive();
+    chips.classList.remove('hidden');
+    _cmRenderLista();
+    split.classList.remove('no-drawer');
+    _cmRenderDrawer();
   }
+  _cmBind(panel);
+}
 
+/* Solo l'elenco delle Attive (filtri, ordinamento, righe): rigenerato anche dopo una
+   modifica nel pannello senza toccare il pannello stesso (che ha il fuoco). */
+function _cmRenderLista() {
+  const list = document.getElementById('commesse-list');
+  const chips = document.getElementById('cm-chips');
+  if (!list || !chips) return;
+  const mc = meseCorrente();
+  const grouped = _cmRaggruppa();
+  const q = (state.searchCommesse || '').toLowerCase();
+  let infos = Object.keys(grouped)
+    .filter(k => !q || k.toLowerCase().includes(q) || ((state.commesse_attive_meta[k] || {}).cliente || '').toLowerCase().includes(q))
+    .map(k => _cmInfo(k, grouped[k]));
+  const f = CM_FILTRI.find(x => x.id === _cmFiltro) || CM_FILTRI[0];
+
+  chips.innerHTML = CM_FILTRI.map(x => {
+    const n = infos.filter(i => !i.isONL && x.test(i)).length;
+    return '<button type="button" class="db-chip' + (x.id === f.id ? ' on' : '') + '" data-cm-filtro="' + x.id + '">' + x.label + ' <span class="db-chip-n">' + n + '</span></button>';
+  }).join('') +
+    '<label class="db-ordina" style="margin-left:auto;">Ordina' +
+      '<select id="cm-ordine" class="text-xs border border-slate-300 rounded px-1.5 py-1">' +
+        [['scoperte', 'più scoperte prima'], ['carico', 'più cariche a ' + MESI[mc].toLowerCase()], ['nome', 'per nome']]
+          .map(o => '<option value="' + o[0] + '"' + (_cmOrd === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+      '</select></label>';
+
+  infos = infos.filter(i => f.id === 'tutte' || (!i.isONL && f.test(i)));
+  infos.sort((a, b) => {
+    if (a.isONL !== b.isONL) return a.isONL ? 1 : -1;
+    if (_cmOrd === 'nome') return a.k.localeCompare(b.k);
+    if (_cmOrd === 'carico') return (b.ggMese - a.ggMese) || a.k.localeCompare(b.k);
+    return (a.fabb.ord - b.fabb.ord) || (a.fabb.val - b.fabb.val) || (b.avvisi.length - a.avvisi.length) || a.k.localeCompare(b.k);
+  });
+
+  const head = '<div class="db-row-head cm-cols"><div>Commessa</div><div class="db-num">Risorse</div><div class="db-num">gg ' + MESI[mc] + '</div><div class="db-num">gg ' + ANNO + '</div><div>Fabbisogno</div><div>Avvisi</div><div></div></div>';
+  const righe = infos.map(i => {
+    const sub = [i.meta.cliente, _cmPeriodo(i.meta)].filter(Boolean).join(' · ');
+    return '<button type="button" class="db-row cm-cols cm-row' + (i.k === _cmSel ? ' sel' : '') + (i.isONL ? ' muted' : '') + '" data-cm="' + encodeURIComponent(i.k) + '">' +
+      '<div style="min-width:0;"><div class="db-nome">' + esc(i.k) + '</div><div class="db-sub">' + esc(sub || (i.isONL ? 'assenze e ore non produttive' : '—')) + '</div></div>' +
+      '<div class="db-num">' + i.risorse + '</div>' +
+      '<div class="db-num" style="font-weight:600;">' + (i.ggMese || '—') + '</div>' +
+      '<div class="db-num">' + (i.ggAnno || '—') + '</div>' +
+      '<div>' + (i.isONL ? '' : '<span class="db-pill ' + i.fabb.cls + '">' + esc(i.fabb.txt) + '</span>') + '</div>' +
+      '<div class="db-avvs">' + (i.isONL ? '' : _cmAvvisiHtml(i.avvisi)) + '</div>' +
+      _CM_CHEVRON +
+    '</button>';
+  }).join('');
+  list.innerHTML = righe
+    ? head + righe
+    : '<div class="db-vuoto">' + (q || f.id !== 'tutte' ? 'Nessuna commessa corrisponde ai filtri.' : 'Nessuna commessa attiva.') + '</div>';
+  _cmBindLista();
+}
+
+function _cmBindLista() {
+  const list = document.getElementById('commesse-list');
+  const chips = document.getElementById('cm-chips');
+  if (list) list.querySelectorAll('.cm-row').forEach(b => { b.onclick = () => cmSeleziona(decodeURIComponent(b.dataset.cm)); });
+  if (chips) {
+    chips.querySelectorAll('[data-cm-filtro]').forEach(b => { b.onclick = () => { _cmFiltro = b.dataset.cmFiltro; _cmRenderLista(); }; });
+    const sel = document.getElementById('cm-ordine');
+    if (sel) sel.onchange = () => { _cmOrd = sel.value; try { localStorage.setItem('db_commesse_ord', _cmOrd); } catch (_) {} _cmRenderLista(); };
+  }
+}
+
+function cmSeleziona(nome, scorri) {
+  _cmSel = nome;
+  const list = document.getElementById('commesse-list');
+  if (list) list.querySelectorAll('.cm-row').forEach(b => b.classList.toggle('sel', decodeURIComponent(b.dataset.cm) === nome));
+  _cmRenderDrawer();
+  const drawer = document.getElementById('cm-drawer');
+  if (drawer) { _cmBind(drawer); drawer.scrollTop = 0; }
+  if (scorri && list) {
+    const riga = [...list.querySelectorAll('.cm-row')].find(b => decodeURIComponent(b.dataset.cm) === nome);
+    if (riga) riga.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+/* Box fabbisogno della commessa (stesso testo delle vecchie card), '' se non serve. */
+function _cmFabbisognoHtml(k) {
+  if (k === 'ORE NON LAVORATE') return '';
+  const f = calcolaFabbisognoCommessa(k);
+  if (!f) return '';
+  if (f.completata) {
+    return '<div class="fabbisogno-box my-2 p-2 rounded border bg-slate-100 border-slate-300 text-[11px] text-slate-600">' +
+      '<b>⓵ Nessun carico futuro</b> · Tutti i ' + f.mesiAttiviStorici + ' mesi allocati sono nel passato. ' +
+      'Valuta di <b>chiudere</b> questa commessa per liberare formalmente le risorse.</div>';
+  }
+  if (!(f.mesiAttivi > 0)) return '';
+  const sr = Math.round(f.surplus * 100) / 100;
+  let sLabel, sCls, sIcon;
+  if (sr > 0.05) { sLabel = '+' + sr.toFixed(2) + ' FTE surplus'; sCls = 'bg-amber-100 text-amber-800 border-amber-300'; sIcon = '⚠'; }
+  else if (sr < -0.05) { sLabel = Math.abs(sr).toFixed(2) + ' FTE carenza'; sCls = 'bg-red-100 text-red-800 border-red-300'; sIcon = '🔴'; }
+  else { sLabel = 'ottimale'; sCls = 'bg-emerald-100 text-emerald-800 border-emerald-300'; sIcon = '✓'; }
+  const storico = f.mesiAttiviStorici > 0 ? ' <span class="text-[9px] text-slate-500">(+' + f.mesiAttiviStorici + ' storici)</span>' : '';
+  const fabbSrc = f.risDichiarate !== null ? '<span class="text-[9px] font-medium bg-blue-100 text-blue-700 px-1 rounded ml-1">📋 dichiarato</span>' : '<span class="text-[9px] text-slate-500 ml-1">(stimato)</span>';
+  const meseRif = f.risDichiarate !== null && f.mesePeggioreFuturo >= 0 ? MESI_LONG[f.mesePeggioreFuturo] : null;
+  const fteLabel = f.risDichiarate !== null
+    ? '<b>' + (f.fteMesePeggiore || 0).toFixed(2) + ' FTE</b> nel mese più scoperto' + (meseRif ? ' <b>(' + meseRif + ')</b>' : '') + ' su <b>' + f.nNecessari + '</b> richiesti ' + fabbSrc
+    : f.fteNec + ' FTE stimati (picco ' + f.ftePicco.toFixed(2) + ' a ' + (f.mesePicco >= 0 ? MESI_LONG[f.mesePicco] : '—') + ') ' + fabbSrc;
+  return '<div class="fabbisogno-box my-2 p-2 rounded border ' + sCls + '"><div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[11px]"><span class="font-semibold">Fabbisogno:</span> ' + fteLabel + ' · ' + f.totGGFuturo + ' gg-uomo' + storico + '</div><span class="text-[10px] font-bold px-2 py-0.5 rounded ' + sCls.replace('-100', '-200') + '">' + sIcon + ' ' + sLabel + '</span></div>' +
+    (sr > 0.05 ? '<div class="text-[10px] mt-1 text-amber-700">Surplus FTE in <b>' + (meseRif || 'alcuni mesi') + '</b>. Clicca il mese ▲ per dettagli.</div>' : '') +
+    (sr < -0.05 ? '<div class="text-[10px] mt-1 text-red-700">Mancano FTE in <b>' + (meseRif || 'alcuni mesi') + '</b>. Clicca il mese ▼ per suggerimenti.</div>' : '') + '</div>';
+}
+
+function _cmDrawerKpiHtml(info) {
+  const mc = meseCorrente();
+  const cella = (lbl, val) => '<div style="background:#f1f5f9;border-radius:8px;padding:8px 10px;"><div style="font-size:11px;color:#475569;">' + lbl + '</div><div style="font-size:18px;font-weight:700;margin-top:1px;">' + val + '</div></div>';
+  return cella('Risorse', info.risorse) + cella('gg ' + MESI[mc], info.ggMese || '—') + cella('gg ' + ANNO, info.ggAnno || '—');
+}
+
+function _cmRenderDrawer() {
+  const drawer = document.getElementById('cm-drawer');
+  if (!drawer) return;
+  const k = _cmSel;
+  const grouped = _cmRaggruppa();
+  if (!k || !grouped[k]) {
+    drawer.dataset.commessa = '';
+    drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessuna commessa aperta</div>Clicca una commessa nell\'elenco per vederne lo staffing mese per mese, il fabbisogno e il confronto con la Griglia.</div>';
+    return;
+  }
+  const ass = grouped[k];
+  const info = _cmInfo(k, ass);
+  const meta = info.meta;
+  const mc = meseCorrente();
+  const isONL = info.isONL;
+  const enc = encodeURIComponent(k);
+  drawer.dataset.commessa = enc;
+
+  const sub = [meta.cliente, _cmPeriodo(meta)].filter(Boolean).map(esc).join(' · ');
+  const referente = isONL ? '' : (meta.email_referente
+    ? '<div class="db-sub">Referente tecnico: ' + esc(meta.email_referente) + '</div>'
+    : '<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ referente tecnico non impostato</div>');
+  const azioni = isONL ? '' :
+    '<div class="flex flex-wrap gap-2 mt-3">' +
+      '<button type="button" class="add-risorsa-attiva db-btn-primary" data-commessa="' + enc + '">+ Aggiungi risorsa</button>' +
+      '<button type="button" class="edit-attiva db-btn" data-commessa="' + enc + '" title="Modifica dettagli, date, proroga, note">✎ Modifica dettagli</button>' +
+      '<button type="button" class="close-commessa db-btn" style="margin-left:auto;color:#065f46;border-color:#a7f3d0;" data-commessa="' + enc + '" title="Chiudi commessa e libera personale">✓ Chiudi commessa</button>' +
+    '</div>';
+
+  const requisiti = [];
+  (meta.attestati_richiesti || []).forEach(a => requisiti.push('<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto">🎓 ' + esc(a) + '</span>'));
+  (meta.dpi_richiesti || []).forEach(d => requisiti.push('<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded" title="DPI richiesto">🦺 ' + esc(d) + '</span>'));
+
+  let staffing;
+  if (!ass.length) {
+    staffing = '<div class="db-vuoto" style="padding:20px 8px;">Nessuna risorsa allocata.<br>Usa «+ Aggiungi risorsa» per iniziare.</div>';
+  } else {
+    const rows = ass.map(a => {
+      const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
+      const mesiHtml = a.mesi.map((v, i) => {
+        const val = Number(v) || 0;
+        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const isPast = i < mc;
+        const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
+        const inputCls = val > gl
+          ? 'border-red-400 text-red-700 font-bold'
+          : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
+        const title = isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili';
+        return '<td class="p-0.5 ' + bgCls + '" title="' + title + '">' +
+          '<input type="number" min="0" max="99" step="0.5" class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ' + inputCls + (isPast ? ' opacity-50' : '') + '"' +
+          ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + (val || '') + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
+        '</td>';
+      }).join('');
+      return '<tr class="border-b border-slate-100 staffing-row" data-idx="' + a._idx + '">' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + esc(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
+        mesiHtml +
+        '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggTot || '—') + '</td>' +
+        '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
+      '</tr>';
+    }).join('');
+    staffing = '<div class="cm-staff-wrap overflow-x-auto border border-slate-200 rounded"><table class="cm-staff-table w-full text-[10px]">' +
+      '<thead class="bg-slate-50"><tr>' +
+        '<th class="text-left text-xs font-semibold text-slate-600 p-1 sticky left-0 bg-slate-50" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">Risorsa</th>' +
+        MESI.map((m, i) => '<th data-mese="' + i + '" class="text-center text-[9px] font-medium ' + (i < mc ? 'text-slate-400' : 'text-slate-600') + ' px-0.5">' + m + '</th>').join('') +
+        '<th class="text-center text-[9px] font-medium text-slate-600 px-1">TOT</th><th></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="text-[11px] text-slate-500 mt-1">Clic su un numero per cambiarlo (Invio per salvare, Esc per annullare). In rosso i mesi oltre i giorni lavorativi.</div>';
+  }
+  const meseSel = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
+
+  drawer.innerHTML =
+    '<div class="db-drawer-head">' +
+      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isONL ? 'Ore non lavorate' : 'Commessa attiva') + '</div>' +
+      '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(k) + '</h2>' +
+      (sub ? '<div class="db-sub" style="white-space:normal;">' + sub + '</div>' : '') +
+      referente +
+      '<div class="cm-drawer-kpi" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;">' + _cmDrawerKpiHtml(info) + '</div>' +
+      azioni +
+    '</div>' +
+    '<div class="db-drawer-body">' +
+      '<div class="cm-fabb-slot">' + _cmFabbisognoHtml(k) + '</div>' +
+      (requisiti.length ? '<div class="db-dett-tit">Requisiti</div><div class="flex flex-wrap gap-1">' + requisiti.join('') + '</div>' : '') +
+      '<div class="db-dett-tit">Staffing ' + ANNO + ' (gg-uomo)</div>' + staffing +
+      (isONL ? '' : renderConfrontoBox(k, meseSel)) +
+    '</div>';
+  _cmScorriStaffing();
+}
+
+/* Porta la tabella dello staffing (12 mesi, più larga del pannello) al mese scorso, così
+   mese corrente e successivi sono in vista. Serve il pannello visibile (offsetLeft). */
+function _cmScorriStaffing() {
+  const wrap = document.querySelector('#cm-drawer .cm-staff-wrap');
+  if (!wrap || !wrap.offsetParent) return;
+  const th = wrap.querySelector('th[data-mese="' + Math.max(0, meseCorrente() - 1) + '"]');
+  const primo = wrap.querySelector('th');
+  if (th && primo) wrap.scrollLeft = Math.max(0, th.offsetLeft - primo.offsetWidth);
+}
+
+/* «In partenza»: operatori attivi da trascinare sulle card, i più liberi in cima. */
+function _cmPoolMiniHtml() {
+  const mc = meseCorrente();
+  const mesi3 = [mc, Math.min(11, mc + 1), Math.min(11, mc + 2)];
+  const ops = getOperatoriAttivi()
+    .map(op => ({ op: op, s: operatoreSatPeriodo(op, mesi3) }))
+    .sort((a, b) => (a.s - b.s) || (a.op.nome_esteso || '').localeCompare(b.op.nome_esteso || ''));
+  const righe = ops.map(x => {
+    const op = x.op;
+    const prov = provinciaInfo(op.provincia);
+    const dove = op.comune_residenza || (prov ? prov.nome : operatoreRegione(op));
+    const pct = Math.round(x.s * 100);
+    return '<div class="op-card cm-pool-op" draggable="true" data-op-id="' + esc(op.id) + '" data-nome="' + esc((op.nome_esteso || '').toLowerCase() + ' ' + (op.skills || []).join(' ').toLowerCase()) + '"' +
+      ' style="display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #eef2f6;background:#fff;" title="Trascina su una commessa in partenza">' +
+      '<div style="min-width:0;"><div class="db-nome" style="font-size:13px;">' + esc(op.nome_esteso) + '</div><div class="db-sub">' + esc([dove, (op.skills || []).slice(0, 3).join(', ')].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:6px;"><span class="db-bar"><div class="' + satColorClass(x.s) + '" style="width:' + Math.min(100, pct) + '%;"></div></span><span style="font-size:11.5px;font-weight:600;width:34px;text-align:right;">' + pct + '%</span></div>' +
+    '</div>';
+  }).join('');
+  return '<div class="db-drawer-head" style="padding-bottom:10px;">' +
+      '<h2 style="margin:0;font-size:15px;font-weight:700;color:#0f172a;">Operatori disponibili</h2>' +
+      '<div class="db-sub" style="white-space:normal;margin:2px 0 8px;">I più liberi nei prossimi 3 mesi in cima. Trascinali su una commessa.</div>' +
+      '<input id="cm-pool-cerca" type="text" class="db-search" style="width:100%;" placeholder="Cerca nome o skill…" aria-label="Cerca operatore da assegnare">' +
+    '</div>' +
+    '<div>' + (righe || '<div class="db-vuoto">Nessun operatore attivo.</div>') + '</div>';
+}
+
+/* Handler di elenco e pannello: legati sugli elementi appena creati sotto root. */
+function _cmBind(root) {
+  if (!root) return;
+  if (root.id === 'commesse-panel') _cmBindLista();
   // drop handlers per pipeline
-  list.querySelectorAll('.drop-zone').forEach(dz => {
+  root.querySelectorAll('.drop-zone').forEach(dz => {
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
     dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
     dz.addEventListener('drop', e => {
@@ -9063,29 +9789,41 @@ function renderCommesse() {
         const data = JSON.parse(e.dataTransfer.getData('text/plain'));
         if (data.type === 'operatore') assegnaOperatore(dz.dataset.commessaId, data.id);
         else if (data.type === 'assegnazione') spostaAssegnazione(data.commessa_id, data.operatore_id, dz.dataset.commessaId);
-      } catch(err) { console.error(err); }
+      } catch (err) { console.error(err); }
     });
   });
+  // operatori trascinabili («In partenza»)
+  root.querySelectorAll('.cm-pool-op').forEach(card => {
+    card.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'operatore', id: card.dataset.opId }));
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  });
+  const cerca = root.querySelector('#cm-pool-cerca');
+  if (cerca) cerca.oninput = () => {
+    const t = cerca.value.trim().toLowerCase();
+    root.querySelectorAll('.cm-pool-op').forEach(c => { c.style.display = !t || c.dataset.nome.includes(t) ? '' : 'none'; });
+  };
   // chip rimozione
-  list.querySelectorAll('.chip-remove').forEach(b => b.onclick = () => rimuoviAssegnazione(b.dataset.cid, b.dataset.oid));
+  root.querySelectorAll('.chip-remove').forEach(b => b.onclick = () => rimuoviAssegnazione(b.dataset.cid, b.dataset.oid));
   // chip drag (sposta tra commesse)
-  list.querySelectorAll('.chip-drag').forEach(chip => {
+  root.querySelectorAll('.chip-drag').forEach(chip => {
     chip.addEventListener('dragstart', e => {
-      e.dataTransfer.setData('text/plain', JSON.stringify({ type:'assegnazione', commessa_id: chip.dataset.cid, operatore_id: chip.dataset.oid }));
+      e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'assegnazione', commessa_id: chip.dataset.cid, operatore_id: chip.dataset.oid }));
     });
   });
-  list.querySelectorAll('.edit-c').forEach(b => b.onclick = () => openCommessaModal(b.dataset.id));
-  list.querySelectorAll('.del-c').forEach(b => b.onclick = () => deleteCommessa(b.dataset.id));
-  list.querySelectorAll('.promote-c').forEach(b => b.onclick = () => promuoviCommessa(b.dataset.id));
+  root.querySelectorAll('.edit-c').forEach(b => b.onclick = () => openCommessaModal(b.dataset.id));
+  root.querySelectorAll('.del-c').forEach(b => b.onclick = () => deleteCommessa(b.dataset.id));
+  root.querySelectorAll('.promote-c').forEach(b => b.onclick = () => promuoviCommessa(b.dataset.id));
   // rimozione riga staffing
-  list.querySelectorAll('.del-staffing').forEach(b => b.onclick = () => rimuoviRigaStaffing(parseInt(b.dataset.idx)));
-  // modifica cella singola staffing (click sul numero) — legacy per card pipeline
-  list.querySelectorAll('.edit-cell-staffing').forEach(b => b.onclick = () => openEditCellModal(parseInt(b.dataset.idx), parseInt(b.dataset.mese)));
+  root.querySelectorAll('.del-staffing').forEach(b => b.onclick = () => rimuoviRigaStaffing(parseInt(b.dataset.idx)));
+  // modifica cella singola staffing (click sul numero) — card pipeline
+  root.querySelectorAll('.edit-cell-staffing').forEach(b => b.onclick = () => openEditCellModal(parseInt(b.dataset.idx), parseInt(b.dataset.mese)));
 
-  // INPUT INLINE — tab Attive: validazione e salvataggio on-blur/Enter
-  list.querySelectorAll('.inline-cell-input').forEach(inp => {
+  // INPUT INLINE — pannello della commessa attiva: validazione e salvataggio on-blur/Enter
+  root.querySelectorAll('.inline-cell-input').forEach(inp => {
     const origVal = inp.value;
-    // Validazione live mentre si digita
     inp.addEventListener('input', () => {
       const v = parseFloat(inp.value);
       const gl = parseInt(inp.dataset.gl) || 20;
@@ -9096,49 +9834,42 @@ function renderCommesse() {
         inp.title = `⚠ ${v} gg supera i ${gl} giorni lavorativi di ${MESI_LONG[parseInt(inp.dataset.mese)]}`;
       }
     });
-    // Salvataggio on-blur
     inp.addEventListener('blur', () => _commitInlineCell(inp));
-    // Salvataggio su Enter, focus cella successiva su Tab
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
       if (e.key === 'Escape') { inp.value = origVal; inp.blur(); }
     });
   });
   // aggiungi risorsa su commessa pipeline
-  list.querySelectorAll('.add-risorsa-pipeline').forEach(b => b.onclick = () => {
+  root.querySelectorAll('.add-risorsa-pipeline').forEach(b => b.onclick = () => {
     const c = state.pipeline.find(p => p.id === b.dataset.cid);
     if (!c) return;
     const mesi = monthsBetween(c.inizio, c.fine);
     openAddAllocazioneModal(c.progetto, { mesiSuggeriti: mesi, commessaPipeline: c, skillRichieste: c.skills, attestatiRichiesti: c.attestati_richiesti || [], provincia: c.provincia || '', regione: c.regione || '' });
   });
   // aggiungi risorsa su commessa attiva
-  list.querySelectorAll('.add-risorsa-attiva').forEach(b => b.onclick = (e) => {
+  root.querySelectorAll('.add-risorsa-attiva').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     const commessa = decodeURIComponent(b.dataset.commessa);
-    // determina i mesi in cui ci sono già allocazioni come "suggeriti"
     const mesiAttivi = new Set();
     state.staffing.filter(r => r.commessa === commessa).forEach(r => {
       r.mesi.forEach((v, i) => { if (Number(v) > 0) mesiAttivi.add(i); });
     });
     const metaAttiva = state.commesse_attive_meta[commessa] || {};
-    openAddAllocazioneModal(commessa, { mesiSuggeriti: [...mesiAttivi].sort((a,b)=>a-b), provincia: metaAttiva.provincia || '', regione: metaAttiva.regione || '' });
+    openAddAllocazioneModal(commessa, { mesiSuggeriti: [...mesiAttivi].sort((a, b) => a - b), provincia: metaAttiva.provincia || '', regione: metaAttiva.regione || '' });
   });
-  // modifica dettagli commessa attiva
-  list.querySelectorAll('.edit-attiva').forEach(b => b.onclick = (e) => {
+  root.querySelectorAll('.edit-attiva').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     openCommessaAttivaModal(decodeURIComponent(b.dataset.commessa));
   });
-  // chiudi commessa attiva
-  list.querySelectorAll('.close-commessa').forEach(b => b.onclick = (e) => {
+  root.querySelectorAll('.close-commessa').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     chiudiCommessa(decodeURIComponent(b.dataset.commessa));
   });
-  // ripristina commessa chiusa
-  list.querySelectorAll('.restore-commessa').forEach(b => b.onclick = () => ripristinaCommessa(parseInt(b.dataset.idx)));
-  list.querySelectorAll('.delete-commessa-chiusa').forEach(b => b.onclick = () => eliminaCommessaChiusa(parseInt(b.dataset.idx)));
-  // cambio mese nel box "Confronto Preventivo/Effettivo" — refresh mirato, non renderCommesse()
-  // completo, per non richiudere i <details> aperti (stesso motivo di _refreshFabbisognoBox)
-  list.querySelectorAll('.confronto-mese-sel').forEach(sel => sel.onchange = () => {
+  root.querySelectorAll('.restore-commessa').forEach(b => b.onclick = () => ripristinaCommessa(parseInt(b.dataset.idx)));
+  root.querySelectorAll('.delete-commessa-chiusa').forEach(b => b.onclick = () => eliminaCommessaChiusa(parseInt(b.dataset.idx)));
+  // cambio mese nel box "Confronto Preventivo/Effettivo" — refresh mirato
+  root.querySelectorAll('.confronto-mese-sel').forEach(sel => sel.onchange = () => {
     const nome = decodeURIComponent(sel.dataset.commessa);
     _confrontoMeseSel[nome] = parseInt(sel.value, 10);
     _refreshConfrontoBox(nome);
@@ -9251,182 +9982,6 @@ function renderCommessaPipelineCard(c) {
     </div>
   `;
 }
-
-function renderCommesseAttive() {
-  // raggruppa state.staffing per commessa (live, modificabile)
-  const grouped = {};
-  state.staffing.forEach((r, idx) => {
-    if (!r.commessa) return;
-    if (!grouped[r.commessa]) grouped[r.commessa] = [];
-    grouped[r.commessa].push({ ...r, _idx: idx });
-  });
-
-  // Aggiungi anche le commesse attive promosse/create che NON hanno righe staffing
-  state.commesse_attive.forEach(ca => {
-    const nome = ca.progetto || ca.nome;
-    if (!nome) return;
-    if (!grouped[nome]) grouped[nome] = []; // card vuota ma visibile
-  });
-  // Aggiungi quelle presenti solo nei meta
-  Object.keys(state.commesse_attive_meta || {}).forEach(nome => {
-    if (!nome) return;
-    if (!grouped[nome]) grouped[nome] = [];
-  });
-
-  // nomi commesse escluse permanentemente — escluse sempre dalla vista e dalla ricerca
-  const nomiChiuse = new Set((state.commesse_escluse || []).map(n => (n||'').trim()).filter(Boolean));
-
-  let keys = Object.keys(grouped).filter(k => !nomiChiuse.has(k.trim())).sort((a,b) => {
-    if (a === 'ORE NON LAVORATE') return 1;
-    if (b === 'ORE NON LAVORATE') return -1;
-    return a.localeCompare(b);
-  });
-  // applica filtro ricerca
-  const q = (state.searchCommesse || '').toLowerCase();
-  if (q) keys = keys.filter(k => k.toLowerCase().includes(q));
-  if (keys.length === 0) return `<div class="text-center text-sm text-slate-400 py-6">${q ? 'Nessuna commessa corrisponde alla ricerca.' : 'Nessuna commessa attiva.'}</div>`;
-
-  const cardsHtml = keys.map(k => {
-    const ass = grouped[k];
-    const risorse = [...new Set(ass.map(a => a.risorsa))];
-    const isOreNonLav = k === 'ORE NON LAVORATE';
-    const totGG = ass.reduce((sum, a) => sum + a.mesi.reduce((s,v)=>s+(Number(v)||0), 0), 0);
-    const mc = meseCorrente();
-
-    // Commessa senza staffing: mostra card semplice con invito ad aggiungere risorse
-    if (ass.length === 0) {
-      const meta = state.commesse_attive_meta[k] || {};
-      const meseSelVuota = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
-      return `
-        <div class="bg-white border border-teal-200 rounded-md p-3">
-          <div class="flex items-start justify-between mb-1 gap-2">
-            <div>
-              <div class="font-medium text-sm text-slate-900">${k}</div>
-              <div class="text-[11px] text-slate-400">${esc(meta.cliente || '')} · Nessuna risorsa allocata ancora</div>
-              ${!meta.email_referente ? '<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ referente tecnico non impostato</div>' : ''}
-            </div>
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button class="edit-attiva text-xs px-2 py-1 bg-white text-slate-700 rounded border border-slate-300 hover:bg-slate-50" data-commessa="${encodeURIComponent(k)}" title="Modifica dettagli">✎</button>
-              <button class="add-risorsa-attiva text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100" data-commessa="${encodeURIComponent(k)}">+ Aggiungi risorsa</button>
-              <button class="close-commessa text-xs px-2 py-1 bg-emerald-50 text-emerald-700 rounded border border-emerald-200 hover:bg-emerald-100" data-commessa="${encodeURIComponent(k)}" title="Chiudi commessa">✓ Chiudi</button>
-            </div>
-          </div>
-          <div class="text-[10px] text-teal-600 italic">Commessa attiva — aggiungi le risorse con "+ Aggiungi risorsa"</div>
-          ${renderConfrontoBox(k, meseSelVuota)}
-        </div>`;
-    }
-
-    const rows = ass.map(a => {
-      const ggTot = a.mesi.reduce((s,v)=>s+(Number(v)||0), 0);
-      const mesiHtml = a.mesi.map((v, i) => {
-        const val = Number(v) || 0;
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
-        const isPast = i < mc;
-        const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
-        const inputCls = val > gl
-          ? 'border-red-400 text-red-700 font-bold'
-          : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
-        const title = isPast
-          ? `${MESI_LONG[i]} (mese storico) · ${gl} gg lavorativi`
-          : `${MESI_LONG[i]} · ${gl} gg lavorativi disponibili`;
-        return `<td class="p-0.5 ${bgCls}" title="${title}">
-          <input type="number" min="0" max="99" step="0.5"
-            class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ${inputCls} ${isPast?'opacity-50':''}"
-            data-idx="${a._idx}" data-mese="${i}" data-gl="${gl}"
-            value="${val || ''}" placeholder="·"
-            ${isPast ? 'title="Mese storico — modifica comunque se necessario"' : ''}>
-        </td>`;
-      }).join('');
-      return `
-        <tr class="border-b border-slate-100 staffing-row" data-idx="${a._idx}">
-          <td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white">${esc(a.risorsa)}${isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-400 rounded px-1 ml-1">ex</span>' : ''}</td>
-          ${mesiHtml}
-          <td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="${a._idx}">${ggTot || '—'}</td>
-          <td class="p-1 text-right">
-            <button class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="${a._idx}" title="Rimuovi tutta questa riga">🗑</button>
-          </td>
-        </tr>`;
-    }).join('');
-
-    // Stima fabbisogno
-    let fabbisognoBox = '';
-    if (!isOreNonLav) {
-      const f = calcolaFabbisognoCommessa(k);
-      if (f) {
-        if (f.completata) {
-          fabbisognoBox = `<div class="fabbisogno-box my-2 p-2 rounded border bg-slate-100 border-slate-300 text-[11px] text-slate-600">
-            <b>⓵ Nessun carico futuro</b> · Tutte le ${f.mesiAttiviStorici} mesi allocati sono nel passato.
-            Valuta di <b>chiudere</b> questa commessa per liberare formalmente le risorse.
-          </div>`;
-        } else if (f.mesiAttivi > 0) {
-          const sr = Math.round(f.surplus * 100) / 100;
-          let sLabel, sCls, sIcon;
-          if (sr > 0.05)  { sLabel='+'+sr.toFixed(2)+' FTE surplus'; sCls='bg-amber-100 text-amber-800 border-amber-300'; sIcon='⚠'; }
-          else if (sr < -0.05) { sLabel=Math.abs(sr).toFixed(2)+' FTE carenza'; sCls='bg-red-100 text-red-800 border-red-300'; sIcon='🔴'; }
-          else { sLabel='ottimale'; sCls='bg-emerald-100 text-emerald-800 border-emerald-300'; sIcon='✓'; }
-          const storico = f.mesiAttiviStorici > 0 ? ' <span class="text-[9px] text-slate-400">(+'+f.mesiAttiviStorici+' storici)</span>' : '';
-          const fabbSrc = f.risDichiarate !== null ? '<span class="text-[9px] font-medium bg-blue-100 text-blue-700 px-1 rounded ml-1">📋 dichiarato</span>' : '<span class="text-[9px] text-slate-400 ml-1">(stimato)</span>';
-          const meseRif = f.risDichiarate !== null && f.mesePeggioreFuturo >= 0 ? MESI_LONG[f.mesePeggioreFuturo] : null;
-          const fteLabel = f.risDichiarate !== null
-            ? '<b>'+(f.fteMesePeggiore||0).toFixed(2)+' FTE</b> nel mese più scoperto'+(meseRif?' <b>('+meseRif+')</b>':'')+' su <b>'+f.nNecessari+'</b> richiesti '+fabbSrc
-            : f.fteNec+' FTE stimati (picco '+f.ftePicco.toFixed(2)+' a '+(f.mesePicco>=0?MESI_LONG[f.mesePicco]:'—')+') '+fabbSrc;
-          fabbisognoBox = '<div class="fabbisogno-box my-2 p-2 rounded border '+sCls+'"><div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[11px]"><span class="font-semibold">Fabbisogno:</span> '+fteLabel+' · '+f.totGGFuturo+' gg-uomo'+storico+'</div><span class="text-[10px] font-bold px-2 py-0.5 rounded '+sCls.replace('-100','-200')+'">'+sIcon+' '+sLabel+'</span></div>'+(sr>0.05?'<div class="text-[10px] mt-1 text-amber-700">Surplus FTE in <b>'+(meseRif||'alcuni mesi')+'</b>. Clicca il mese ▲ per dettagli.</div>':'')+(sr<-0.05?'<div class="text-[10px] mt-1 text-red-700">Mancano FTE in <b>'+(meseRif||'alcuni mesi')+'</b>. Clicca il mese ▼ per suggerimenti.</div>':'')+'</div>';
-        }
-      }
-    }
-    const meta = state.commesse_attive_meta[k] || {};
-    const meseSelConfronto = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
-    const confrontoInfo = isOreNonLav ? null : calcolaConfrontoCommessa(k, meseSelConfronto);
-    const nScostamentiConfronto = (confrontoInfo && !confrontoInfo.datiGrigliaAssenti)
-      ? confrontoInfo.righe.filter(r => r.stato !== 'ok').length : 0;
-    return `
-      <details class="commessa-card bg-white border ${isOreNonLav?'border-slate-300 bg-slate-50':'border-slate-200'} rounded-md p-3">
-        <summary class="flex items-start justify-between mb-0 gap-2 cursor-pointer list-none">
-          <div class="flex items-start gap-2">
-            <span class="chevron text-slate-400 text-xs mt-0.5 transition-transform">▸</span>
-            <div>
-              <div class="font-medium text-sm text-slate-900">${k}</div>
-              <div class="text-[11px] text-slate-500">${risorse.length} risorse · ${ass.length} righe · ${totGG} gg-uomo totali</div>
-              ${(!isOreNonLav && !meta.email_referente) ? '<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ referente tecnico non impostato</div>' : ''}
-              ${nScostamentiConfronto > 0 ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 inline-block">⚠ ${nScostamentiConfronto} scostamenti Griglia (${MESI[meseSelConfronto]})</div>` : ''}
-            </div>
-          </div>
-          ${isOreNonLav ? '' : `
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button class="edit-attiva text-xs px-2 py-1 bg-white text-slate-700 rounded border border-slate-300 hover:bg-slate-50" data-commessa="${encodeURIComponent(k)}" title="Modifica dettagli, date, proroga, note">✎</button>
-              <button class="add-risorsa-attiva text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded border border-teal-200 hover:bg-teal-100" data-commessa="${encodeURIComponent(k)}">+ Aggiungi</button>
-              <button class="close-commessa text-xs px-2 py-1 bg-emerald-50 text-emerald-700 rounded border border-emerald-200 hover:bg-emerald-100" data-commessa="${encodeURIComponent(k)}" title="Chiudi commessa e libera personale">✓ Chiudi</button>
-            </div>
-          `}
-        </summary>
-        <div class="mt-2">
-          ${fabbisognoBox}
-          ${meta.attestati_richiesti && meta.attestati_richiesti.length > 0 ? `<div class="mb-2 flex flex-wrap gap-1">${meta.attestati_richiesti.map(a => `<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto: ${a}">${a.length>14 ? a.substring(0,13)+'…' : a}</span>`).join('')}</div>` : ''}
-          ${meta.dpi_richiesti && meta.dpi_richiesti.length > 0 ? `<div class="mb-2 flex flex-wrap gap-1">${meta.dpi_richiesti.map(d => `<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-700 px-2 py-1 rounded" title="DPI richiesto: ${esc(d)}">${esc(d)}</span>`).join('')}</div>` : ''}
-          <div class="overflow-x-auto">
-            <table class="w-full text-[10px]">
-              <thead class="bg-slate-50">
-                <tr>
-                  <th class="text-left text-xs font-semibold text-slate-600 p-1 sticky left-0 bg-slate-50">Risorsa</th>
-                  ${MESI.map((m,i)=>`<th class="text-center text-[8px] font-medium ${i<mc?'text-slate-300':'text-slate-500'} px-0.5">${m}</th>`).join('')}
-                  <th class="text-center text-[8px] font-medium text-slate-500 px-1">TOT</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-          ${isOreNonLav ? '' : renderConfrontoBox(k, meseSelConfronto)}
-        </div>
-      </details>`;
-  }).join('');
-
-  // Archivio commesse chiuse in fondo
-  const archivioHtml = renderArchivioCommesseChiuse();
-
-  return `<div class="space-y-3">${cardsHtml}</div>${archivioHtml}`;
-}
-
 /* ===================== FORNITORI ===================== */
 // Registro dei fornitori esterni: anagrafica + dipendenti e strumenti che mettono
 // a disposizione di volta in volta per la programmazione settimanale. Lista
@@ -14267,50 +14822,18 @@ function _showInlineAlert(anchorEl, msg) {
 }
 
 function _refreshFabbisognoBox(commessaNome) {
-  // Rigenera solo il box fabbisogno all'interno della card già renderizzata
-  // Troviamo la card dalla lista commesse attive cercando per data attribute
-  const allCards = document.querySelectorAll('#commesse-list > div');
-  for (const card of allCards) {
-    const title = card.querySelector('.font-medium.text-sm.text-slate-900');
-    if (title && title.textContent.trim() === commessaNome) {
-      // Ricalcola il fabbisogno
-      const f = calcolaFabbisognoCommessa(commessaNome);
-      const oldBox = card.querySelector('.fabbisogno-box');
-      if (!f || (!f.completata && f.mesiAttivi === 0)) {
-        if (oldBox) oldBox.remove();
-      } else {
-        let newHtml = '';
-        if (f.completata) {
-          newHtml = `<div class="fabbisogno-box my-2 p-2 rounded border bg-slate-100 border-slate-300 text-[11px] text-slate-600">
-            <b>⓵ Nessun carico futuro</b> — valuta di chiudere questa commessa.
-          </div>`;
-        } else if (f.mesiAttivi > 0) {
-          let sCls = f.surplus > 0 ? 'bg-amber-100 border-amber-300 text-amber-800'
-            : f.surplus < 0 ? 'bg-red-100 border-red-300 text-red-800'
-            : 'bg-emerald-100 border-emerald-300 text-emerald-800';
-          let sIcon = f.surplus > 0 ? '⚠' : f.surplus < 0 ? '🔴' : '✓';
-          let sLabel = f.surplus > 0 ? `+${f.surplus} surplus` : f.surplus < 0 ? `${Math.abs(f.surplus)} carenza` : 'ottimale';
-          const fabbSrc = f.risDichiarate !== null
-            ? `<span class="bg-blue-100 text-blue-700 px-1 rounded ml-1">📋 dichiarato</span>`
-            : `<span class="text-slate-400 ml-1">(stimato)</span>`;
-          newHtml = `<div class="fabbisogno-box my-2 p-2 rounded border ${sCls}">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-[11px]"><span class="font-semibold">Fabbisogno residuo:</span>
-                ${f.risDichiarate !== null ? f.nNecessari + ' risorse ' + fabbSrc : f.fteNec + ' FTE stimati ' + fabbSrc}
-                · ${f.nAssegnati} con carico · ${f.totGGFuturo} gg-uomo
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${sCls.replace('-100','-200')}">${sIcon} ${sLabel}</span>
-            </div>
-            ${f.surplus > 0 ? '<div class="text-[10px] mt-1 text-amber-700">Suggerimento: ' + f.surplus + ' risorsa/e liberabile/i.</div>' : ''}
-            ${f.surplus < 0 ? '<div class="text-[10px] mt-1 text-red-700">⚠ Servono ' + Math.abs(f.surplus) + ' risorse aggiuntive.</div>' : ''}
-          </div>`;
-        }
-        if (oldBox) { oldBox.outerHTML = newHtml; }
-        else {
-          const subtitle = card.querySelector('.text-\\[11px\\].text-slate-500');
-          if (subtitle) subtitle.insertAdjacentHTML('afterend', newHtml);
-        }
-      }
+  // Dalla v18.336.0 lo staffing modificabile sta nel pannello laterale del tab Commesse
+  // (#cm-drawer, data-commessa = nome codificato): si rigenerano il box fabbisogno, i
+  // numeri in testa al pannello e l'elenco a sinistra, senza toccare le caselle (fuoco).
+  // Prima cercava la card per titolo fra i figli di #commesse-list e trovava sempre la prima.
+  const card = document.getElementById('cm-drawer');
+  if (card && card.dataset.commessa === encodeURIComponent(commessaNome)) {
+      const slot = card.querySelector('.cm-fabb-slot');
+      if (slot) slot.innerHTML = _cmFabbisognoHtml(commessaNome);
+      const kpi = card.querySelector('.cm-drawer-kpi');
+      const ass0 = state.staffing.filter(r => r.commessa === commessaNome);
+      if (kpi) kpi.innerHTML = _cmDrawerKpiHtml(_cmInfo(commessaNome, ass0));
+      if (state.activeTab === 'attive') _cmRenderLista();
 
       // Aggiorna colori intestazioni mese in tempo reale (logica FTE + range date)
       const meta2 = state.commesse_attive_meta[commessaNome] || {};
@@ -14323,7 +14846,7 @@ function _refreshFabbisognoBox(commessaNome) {
       if (meta2.inizio) { const d2 = new Date(meta2.inizio); if (d2.getFullYear() === ANNO) mInizio2 = d2.getMonth(); }
       if (meta2.fine)   { const d2 = new Date(meta2.fine);   if (d2.getFullYear() === ANNO) mFine2   = d2.getMonth(); }
 
-      const thead = card.querySelector('thead tr');
+      const thead = card.querySelector('.cm-staff-table thead tr');
       if (thead) {
         const ths = thead.querySelectorAll('th');
         MESI.forEach((m, i) => {
@@ -14384,8 +14907,6 @@ function _refreshFabbisognoBox(commessaNome) {
           th.onclick = ev => apriDettaglioMeseCommessa(ev, encodeURIComponent(commessaNome), i);
         });
       }
-      return;
-    }
   }
 }
 
@@ -14614,11 +15135,159 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
     </div>`;
 }
 
+/* ===================== DASHBOARD: SOTTO-TAB, PANORAMICA ===================== */
+/* Dalla v18.336.0 la Dashboard non è più una pagina unica con tutte le sezioni in fila:
+   cinque sotto-tab (Panoramica · Commesse · Operatori · Pianificazione mesi · Conformità),
+   uno visibile alla volta, l'ultimo scelto ricordato in questo browser
+   (localStorage.db_tab). I pannelli sono div .db-pane[data-db-tab] in src/head.html; il
+   CSS nasconde quelli senza .on, tranne in modalità presentazione, dove restano visibili
+   tutte le parti non .no-present (KPI, avvisi, Vista mensile, Gap) come prima.
+
+   Conformità mostra uno dei tre registri alla volta (Attestati / Limitazioni / DPI,
+   localStorage.db_conf): la sezione scelta viene aperta da sola, così il suo
+   ontoggle costruisce la matrice come quando la si apriva a mano. */
+
+const DB_TABS = ['panoramica', 'commesse', 'operatori', 'mesi', 'conformita'];
+const DB_TAB_NOMI = { panoramica: 'Panoramica', commesse: 'Commesse', operatori: 'Operatori', mesi: 'Pianificazione mesi', conformita: 'Conformità' };
+const DB_CONF = ['attestati', 'limitazioni', 'dpi'];
+
+let _dbTab = (function () {
+  try { const t = localStorage.getItem('db_tab'); return DB_TABS.includes(t) ? t : 'panoramica'; } catch (_) { return 'panoramica'; }
+})();
+let _dbConf = (function () {
+  try { const t = localStorage.getItem('db_conf'); return DB_CONF.includes(t) ? t : 'attestati'; } catch (_) { return 'attestati'; }
+})();
+
+function dbSwitchTab(tab) {
+  if (!DB_TABS.includes(tab)) tab = 'panoramica';
+  _dbTab = tab;
+  try { localStorage.setItem('db_tab', tab); } catch (_) {}
+  document.querySelectorAll('#db-subtabs .db-subtab').forEach(b => {
+    const on = b.dataset.dbTab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
+  document.querySelectorAll('main .db-pane').forEach(p => p.classList.toggle('on', p.dataset.dbTab === tab));
+  if (tab === 'conformita') dbConfMostra(_dbConf);
+  if (tab === 'commesse' && typeof _cmScorriStaffing === 'function') _cmScorriStaffing();
+}
+
+function dbConfMostra(sez) {
+  if (!DB_CONF.includes(sez)) sez = 'attestati';
+  _dbConf = sez;
+  try { localStorage.setItem('db_conf', sez); } catch (_) {}
+  document.querySelectorAll('#db-conf-seg .db-seg-btn').forEach(b => b.classList.toggle('on', b.dataset.conf === sez));
+  document.querySelectorAll('.db-conf-sez').forEach(s => {
+    const on = s.dataset.confSez === sez;
+    s.classList.toggle('on', on);
+    // La sezione scelta è sempre aperta: aprendola parte il suo ontoggle, che costruisce
+    // la matrice (finché è chiusa resta vuota apposta, vedi renderAttestati & co.).
+    const d = s.querySelector('details');
+    if (on && d && !d.open) d.open = true;
+  });
+}
+
+/* Porta a un tab (e, se indicato, a una sua vista): usata da KPI, «Da sistemare» e link. */
+function dbVai(tab, sub) {
+  if (typeof switchScreen === 'function' && document.querySelector('main') && document.querySelector('main').classList.contains('hidden')) switchScreen('dashboard');
+  if (tab === 'conformita' && sub) _dbConf = DB_CONF.includes(sub) ? sub : _dbConf;
+  dbSwitchTab(tab);
+  if (tab === 'commesse' && sub) {
+    if (['attive', 'pipeline', 'chiuse'].includes(sub)) cmImpostaTab(sub);
+    else { _cmFiltro = sub; cmImpostaTab('attive'); }
+  }
+  if (tab === 'operatori' && sub) { switchOpTab('pool'); opImpostaVista(sub === 'tutti' ? '' : sub); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* Apre una commessa attiva nel pannello laterale del tab Commesse. */
+function dbApriCommessa(nome) {
+  dbVai('commesse', 'attive');
+  cmSeleziona(nome, true);
+}
+
+/* Apre la scheda di un operatore nel tab Operatori. */
+function dbApriOperatore(opId) {
+  dbVai('operatori');
+  switchOpTab('pool');
+  opSeleziona(opId, true);
+}
+
+function dbAggiornaContatori() {
+  const set = (id, testo, warn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = testo;
+    el.classList.toggle('warn', !!warn);
+  };
+  set('db-subtab-n-commesse', String(getNomiCommesseAttive().length));
+  set('db-subtab-n-operatori', String(getOperatoriAttivi().length));
+  const att = attScadenzeOperatori();
+  const nScad = att.filter(s => s.stato === 'scaduto').length;
+  set('db-subtab-n-conformita', nScad ? String(nScad) : '', nScad > 0);
+  const tit = document.querySelector('#db-subtabs [data-db-tab="conformita"]');
+  if (tit) tit.title = nScad ? nScad + ' attestati scaduti nel pool operatori' : '';
+}
+
+function dbTabInit() {
+  document.querySelectorAll('#db-subtabs .db-subtab').forEach(b => { b.onclick = () => dbSwitchTab(b.dataset.dbTab); });
+  document.querySelectorAll('#db-conf-seg .db-seg-btn').forEach(b => { b.onclick = () => dbConfMostra(b.dataset.conf); });
+  dbSwitchTab(_dbTab);
+}
+
+/* ---------------------------------------------------------------- Panoramica: carico */
+/* FTE sulle commesse attive per mese (stessa grandezza della riga «Totale FTE attive»
+   della Vista mensile, ma solo dallo staffing delle commesse attive) + le commesse più
+   cariche nel mese corrente. Sola lettura. */
+function renderDbCarico() {
+  const box = document.getElementById('db-carico');
+  if (!box) return;
+  const mc = meseCorrente();
+  const chiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()));
+  const righe = state.staffing.filter(r => r.commessa && r.commessa !== 'ORE NON LAVORATE' && !chiuse.has(r.commessa.trim()));
+  const da = Math.max(0, mc - 2);
+  const mesi = [];
+  for (let i = da; i < 12; i++) {
+    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gg = righe.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
+    mesi.push({ i: i, fte: gg / gl });
+  }
+  const max = Math.max(1, ...mesi.map(m => m.fte));
+  const barre = mesi.map(m => {
+    const h = Math.max(3, Math.round(m.fte / max * 100));
+    const colore = m.i === mc ? 'var(--accent)' : (m.i < mc ? '#cbd5e1' : '#99f6e4');
+    return '<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;" title="' +
+      esc(MESI_LONG[m.i]) + ': ' + m.fte.toFixed(1) + ' FTE' + (m.i < mc ? ' (mese passato)' : '') + '">' +
+      '<span style="font-size:11px;font-weight:600;color:' + (m.i < mc ? '#64748b' : '#334155') + ';">' + m.fte.toFixed(1).replace('.', ',') + '</span>' +
+      '<div style="width:70%;height:' + h + '%;background:' + colore + ';border-radius:4px 4px 0 0;"></div></div>';
+  }).join('');
+  const etichette = mesi.map(m => '<div style="text-align:center;font-size:11.5px;color:' + (m.i === mc ? '#0f172a' : '#64748b') + ';font-weight:' + (m.i === mc ? '700' : '400') + ';">' + MESI[m.i] + '</div>').join('');
+
+  const perCommessa = {};
+  righe.forEach(r => { perCommessa[r.commessa] = (perCommessa[r.commessa] || 0) + (Number(r.mesi[mc]) || 0); });
+  const top = Object.entries(perCommessa).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const maxTop = top.length ? top[0][1] : 1;
+  const topHtml = top.length ? top.map(e => {
+    return '<button type="button" class="db-top-c" data-cm="' + encodeURIComponent(e[0]) + '" style="display:grid;grid-template-columns:minmax(0,1fr) 110px 56px;gap:10px;align-items:center;width:100%;padding:6px 0;background:none;border:0;cursor:pointer;text-align:left;font-size:13px;color:#0f172a;" title="Apri la commessa">' +
+      '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(e[0]) + '</span>' +
+      '<span class="db-bar"><div style="width:' + Math.round(e[1] / maxTop * 100) + '%;background:var(--accent);"></div></span>' +
+      '<span class="db-num" style="font-weight:600;">' + e[1] + ' gg</span></button>';
+  }).join('') : '<div class="text-sm text-slate-500 py-2">Nessuna commessa con giorni allocati a ' + esc(MESI_LONG[mc]) + '.</div>';
+
+  box.innerHTML =
+    '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">' +
+      '<h2 class="font-semibold text-slate-900" style="margin:0;font-size:15px;">Carico sulle commesse attive</h2>' +
+      '<button type="button" class="db-kpi-vai" style="margin-left:auto;" onclick="dbVai(\'mesi\')">Apri vista mensile →</button>' +
+    '</div>' +
+    '<div class="text-xs text-slate-500" style="margin-top:2px;">FTE per mese dallo staffing (gg-uomo ÷ giorni lavorativi).</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(' + mesi.length + ',minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:12px;border-bottom:1px solid #e2e8f0;padding-bottom:2px;">' + barre + '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(' + mesi.length + ',minmax(0,1fr));gap:6px;margin-top:5px;">' + etichette + '</div>' +
+    '<div class="db-dett-tit" style="margin-top:18px;">Più cariche a ' + esc(MESI_LONG[mc].toLowerCase()) + '</div>' + topHtml;
+  box.querySelectorAll('.db-top-c').forEach(b => { b.onclick = () => dbApriCommessa(decodeURIComponent(b.dataset.cm)); });
+}
 /* ===================== ALERT SOVRA-ALLOCAZIONE E CARENZE ===================== */
-// La sezione "problemi rilevati" parte sempre chiusa e si apre solo su click: renderAlerts()
-// viene richiamata ad ogni renderAll() (quindi ad ogni modifica), e senza questo stato
-// tracciato a parte l'innerHTML rigenerato riapriva la sezione ogni volta.
-let _alertBoxAperto = false;
+// I gruppi di «Da sistemare» partono chiusi: quelli aperti dall'utente restano aperti
+// fra un renderAll() e l'altro grazie a _alertAperti (in fondo a renderAlerts).
 
 function renderAlerts() {
   const mc = meseCorrente();
@@ -14686,27 +15355,65 @@ function renderAlerts() {
     errori.push({ tipo: 'attestato', testo: '<i>… e altri ' + (scadenzeAtt.length - MAX_ALERT_ATT) + ' attestati: vedi la sezione "Attestati &amp; scadenze"</i>' });
   }
 
+  // Commesse attive senza referente tecnico (prima era solo un'etichetta sulla card)
+  const senzaReferente = getNomiCommesseAttive().filter(n => !((state.commesse_attive_meta || {})[n] || {}).email_referente);
+  senzaReferente.forEach(n => errori.push({ tipo: 'referente', testo: '<b>' + esc(n) + '</b>' }));
+
   const el = document.getElementById('alert-box');
   if (!el) return;
-  if (!errori.length) { el.innerHTML = ''; return; }
 
-  const sovra       = errori.filter(e => e.tipo === 'sovra');
-  const carenze     = errori.filter(e => e.tipo === 'carenza');
-  const exImpiegati = errori.filter(e => e.tipo === 'exImpiegato');
-  const attScaduti  = errori.filter(e => e.tipo === 'attestato');
-  let inner = '';
-  if (sovra.length)       inner += '<div class="text-xs font-semibold text-red-700 mb-1">Sovra-allocazioni (' + sovra.length + '):</div>'   + sovra.map(e   => '<div class="text-xs text-red-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
-  if (carenze.length)     inner += '<div class="text-xs font-semibold text-orange-700 mb-1 mt-2">Carenze FTE (' + carenze.length + '):</div>' + carenze.map(e => '<div class="text-xs text-orange-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
-  if (exImpiegati.length) inner += '<div class="text-xs font-semibold text-purple-700 mb-1 mt-2">🚪 Ex collega ancora impiegato (' + exImpiegati.length + '):</div>' + exImpiegati.map(e => '<div class="text-xs text-purple-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
-  if (attScaduti.length)  inner += '<div class="text-xs font-semibold text-amber-700 mb-1 mt-2">🎓 Attestati scaduti o in scadenza (' + scadenzeAtt.length + '):</div>' + attScaduti.map(e => '<div class="text-xs text-amber-700 pl-2 mb-0.5">• ' + e.testo + '</div>').join('');
+  // «Da sistemare» (v18.336.0): un gruppo per tipo di problema, con il numero, il
+  // dettaglio apribile e il tab dove si risolve. Gli stessi controlli di prima.
+  const nAttScaduti = scadenzeAtt.filter(s => s.stato === 'scaduto').length;
+  const GRUPPI = [
+    { tipo: 'sovra', titolo: 'Operatori sovra-allocati', sub: 'più giorni dei lavorativi in un mese futuro', liv: 'r', vai: ['operatori'], dove: 'Operatori' },
+    { tipo: 'carenza', titolo: 'Commesse con carenza di FTE', sub: 'meno FTE di quelli dichiarati', liv: 'r', vai: ['commesse', 'carenza'], dove: 'Commesse' },
+    { tipo: 'exImpiegato', titolo: 'Ex colleghi ancora impiegati', sub: 'rapporto terminato, giorni ancora allocati', liv: 'r', vai: ['operatori', 'ex'], dove: 'Operatori' },
+    { tipo: 'attestato', titolo: 'Attestati scaduti o in scadenza', sub: nAttScaduti + ' scaduti, ' + (scadenzeAtt.length - nAttScaduti) + ' in scadenza', liv: nAttScaduti ? 'r' : 'a', vai: ['conformita', 'attestati'], dove: 'Conformità', n: scadenzeAtt.length },
+    { tipo: 'referente', titolo: 'Commesse senza referente tecnico', sub: 'da impostare nella scheda della commessa', liv: 'a', vai: ['commesse', 'avvisi'], dove: 'Commesse' },
+  ];
+  const COLORI = { r: '#ef4444', a: '#f59e0b' };
+  let righe = '';
+  GRUPPI.forEach(g => {
+    const voci = errori.filter(e => e.tipo === g.tipo);
+    if (!voci.length) return;
+    const n = g.n || voci.length;
+    const vaiArgs = g.vai.map(x => '&quot;' + x + '&quot;').join(', ');
+    righe += '<details class="db-todo" data-grp="' + g.tipo + '"' + (_alertAperti.has(g.tipo) ? ' open' : '') + ' ontoggle="_alertToggle(this)">' +
+      '<summary class="db-todo-row">' +
+        '<span class="db-todo-dot" style="background:' + COLORI[g.liv] + ';"></span>' +
+        '<span style="min-width:0;"><span style="font-weight:600;font-size:13px;color:#0f172a;">' + g.titolo + '</span>' +
+          '<span class="db-sub" style="display:block;">' + esc(g.sub) + '</span></span>' +
+        '<span class="db-pill ' + (g.liv === 'r' ? 't-carenza' : 't-surplus') + '">' + n + '</span>' +
+        '<button type="button" class="db-kpi-vai no-present" onclick="event.preventDefault(); event.stopPropagation(); dbVai(' + vaiArgs + ')">' + g.dove + ' →</button>' +
+      '</summary>' +
+      '<div class="db-todo-body">' + voci.map(e => '<div>• ' + e.testo + '</div>').join('') + '</div>' +
+    '</details>';
+  });
+  const nTot = GRUPPI.reduce((s, g) => { const v = errori.filter(e => e.tipo === g.tipo).length; return s + (v ? (g.n || v) : 0); }, 0);
+  el.innerHTML = '<section class="db-panel">' +
+    '<div class="db-panel-head" style="border-bottom:1px solid var(--border);">' +
+      '<h2 class="font-semibold text-slate-900" style="margin:0;font-size:15px;">Da sistemare</h2>' +
+      (nTot ? '<span class="db-pill t-carenza">' + nTot + '</span>' : '') +
+      '<span class="text-xs text-slate-500" style="margin-left:auto;">clic su una riga per il dettaglio</span>' +
+    '</div>' +
+    (righe || '<div class="db-vuoto">✓ Nessun problema rilevato.</div>') +
+  '</section>';
+}
 
-  el.innerHTML = '<div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4"><div class="flex items-center justify-between mb-2"><span class="font-semibold text-red-800 text-sm">⚠ ' + errori.length + ' problema/i rilevato/i</span><button onclick="_alertBoxAperto = !_alertBoxAperto; this.closest(\'.bg-red-50\').querySelector(\'.ab-body\').classList.toggle(\'hidden\')" class="text-xs text-red-600 hover:underline">mostra/nascondi</button></div><div class="ab-body' + (_alertBoxAperto ? '' : ' hidden') + '">' + inner + '</div></div>';
+// Gruppi di «Da sistemare» aperti: sopravvivono ai renderAll() (che rigenerano il riquadro)
+const _alertAperti = new Set();
+function _alertToggle(det) {
+  const g = det && det.dataset.grp;
+  if (!g) return;
+  if (det.open) _alertAperti.add(g); else _alertAperti.delete(g);
 }
 
 /* ===================== RENDER ALL ===================== */
 function renderAll() {
   renderKPI();
   renderAlerts();
+  renderDbCarico();
   renderGantt();
   renderSkillFilters();
   renderAttestatiFilters();
@@ -14718,14 +15425,13 @@ function renderAll() {
   renderCommesse();
   renderFornitori();
   renderGap();
-  // Se la vista operatore è aperta, aggiornala
-  if (_vistaOpId && !document.getElementById('op-vista-container')?.classList.contains('hidden')) {
-    renderVistaOperatore(_vistaOpId);
-  }
 }
 
 /* ===================== EVENT BINDING ===================== */
 document.addEventListener('DOMContentLoaded', async () => {
+  // Sotto-tab della Dashboard subito, prima del caricamento: altrimenti per qualche
+  // istante nessun pannello è visibile (il CSS nasconde quelli senza .on).
+  dbTabInit();
   await loadState();
   renderRiconciliazione();
   renderAll();
@@ -14735,10 +15441,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('op-search').addEventListener('input', e => {
     state.filters.search = e.target.value;
-    renderOperatori();
-  });
-  document.getElementById('filter-low-sat').addEventListener('change', e => {
-    state.filters.lowSat = e.target.checked;
     renderOperatori();
   });
   document.getElementById('op-filter-regione').addEventListener('change', e => {
@@ -14762,10 +15464,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.filters.aggiunta = e.target.value;
     renderOperatori();
   });
-  document.getElementById('filter-show-ex').addEventListener('change', e => {
-    state.filters.showEx = e.target.checked;
-    renderOperatori();
-  });
   document.getElementById('commesse-search').addEventListener('input', e => {
     state.searchCommesse = e.target.value;
     renderCommesse();
@@ -14785,26 +15483,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (gHistoric) gHistoric.addEventListener('change', e => { _ganttCfg.historic = e.target.checked; renderGantt(); });
   if (gSort) gSort.addEventListener('change', e => { _ganttCfg.sort = e.target.value; renderGantt(); });
 
-  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-controllo, #pw-tab-doppia';
-  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.activeTab = b.dataset.tab;
-      renderCommesse();
-    };
-  });
-
+  // Tab Commesse (Attive / In partenza / Chiuse): prima un handler generico su ogni
+  // .tab-btn della pagina, che toccava anche quelli della Pianificazione.
+  document.querySelectorAll('#commesse-panel .cm-tab').forEach(b => { b.onclick = () => cmImpostaTab(b.dataset.tab); });
   document.getElementById('btn-add-commessa').onclick = () => openCommessaModal(null);
-  const btnExpandAll = document.getElementById('btn-expand-all-commesse');
-  const btnCollapseAll = document.getElementById('btn-collapse-all-commesse');
-  if (btnExpandAll) btnExpandAll.onclick = () => document.querySelectorAll('.commessa-card').forEach(d => d.open = true);
-  if (btnCollapseAll) btnCollapseAll.onclick = () => document.querySelectorAll('.commessa-card').forEach(d => d.open = false);
   document.getElementById('btn-add-op').onclick = () => openOperatoreModal(null);
   document.getElementById('btn-export-op').onclick = () => exportOperatoriXlsx();
   document.getElementById('op-tab-pool').onclick = () => switchOpTab('pool');
   document.getElementById('op-tab-email').onclick = () => switchOpTab('email');
-  document.getElementById('op-tab-vista').onclick = () => { if (_vistaOpId) switchOpTab('vista'); };
+  document.getElementById('op-tab-fornitori').onclick = () => switchOpTab('fornitori');
+  opBindToolbar();
   // Anno selector
   const annoSel = document.getElementById('anno-selector');
   if (annoSel) {
@@ -58420,7 +59108,19 @@ function aiContesto() {
       }
     }
   } else {
-    c.dettagli.push('schermata Dashboard (pipeline commerciale, commesse, pool operatori, staffing mensile)');
+    // Dashboard a sotto-tab (v18.336.0): sezione aperta + commessa/operatore nel pannello laterale
+    const sez = typeof _dbTab !== 'undefined' ? _dbTab : 'panoramica';
+    c.tab = sez;
+    c.titolo = 'Dashboard · ' + ((typeof DB_TAB_NOMI !== 'undefined' && DB_TAB_NOMI[sez]) || sez);
+    c.dettagli.push('schermata Dashboard, sezione «' + ((typeof DB_TAB_NOMI !== 'undefined' && DB_TAB_NOMI[sez]) || sez) + '» (pipeline commerciale, commesse, pool operatori, staffing mensile)');
+    if (sez === 'commesse' && typeof _cmSel !== 'undefined' && _cmSel && state.activeTab === 'attive') {
+      c.focus.commessa = _cmSel;
+      c.dettagli.push('commessa aperta nel pannello: ' + _cmSel);
+    }
+    if (sez === 'operatori' && typeof _vistaOpId !== 'undefined' && _vistaOpId) {
+      const op = (state.operatori || []).find(o => o.id === _vistaOpId);
+      if (op) { c.focus.operatore = op.nome_esteso; c.dettagli.push('operatore aperto nella scheda: ' + op.nome_esteso); }
+    }
   }
   AI_FINESTRE.forEach(([id, nome]) => {
     if (_aiVisibile(id)) { c.dettagli.push('finestra aperta: ' + nome); c.titolo = nome; }
@@ -58474,6 +59174,13 @@ function aiSuggerimenti(c) {
       out.push('Chi è pianificato su ' + f.commessa + ' questa settimana e la prossima?');
       out.push('Dati della commessa ' + f.commessa + ': cliente, date, progetto Jira');
     }
+  } else if (c.tab === 'conformita') {
+    out.push('Quali attestati scadono nei prossimi 60 giorni?');
+    out.push('Quali operatori hanno attestati già scaduti?');
+    out.push('Quali contratti scadono entro fine mese?');
+  } else if (c.tab === 'operatori') {
+    out.push('Chi è libero il prossimo mese?');
+    out.push('Quali contratti scadono entro fine mese?');
   } else {
     out.push('Quali commesse sono in partenza nella pipeline?');
     out.push('Quali attestati scadono nei prossimi 60 giorni?');

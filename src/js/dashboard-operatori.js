@@ -110,126 +110,346 @@ function checkCoerenzaOperatori() {
   banner.innerHTML = '<span class="font-semibold">&#9888; ' + fantasmi.size + ' operatore/i con impegni futuri non nel pool:</span> ' + nomi + '. <span class="text-amber-600">Aggiungili al pool o verifica i dati.</span>';
 }
 
+/* Tab Operatori (v18.336.0): elenco ordinabile (una riga per operatore) + scheda laterale
+   dell'operatore scelto (_vistaOpId). Viste rapide al posto delle due caselle «carico
+   <50%» e «ex colleghi»; gli altri filtri stanno nel pannello «▽ Filtri» e, quando
+   attivi, compaiono come etichette togliibili. Stato di vista: filtri in memoria,
+   ordinamento e scheda aperta (tab) in questo browser. */
+let _opOrdine = (function () { try { return localStorage.getItem('db_op_ordine') || 'nome'; } catch (_) { return 'nome'; } })();
+let _opDTab = (function () { try { return localStorage.getItem('db_op_dtab') || 'impegni'; } catch (_) { return 'impegni'; } })();
+
+const OP_VISTE = [
+  { id: '', label: 'Tutti' },
+  { id: 'liberi', label: 'Liberi il prossimo mese', title: 'Carico sotto il 50% nel mese prossimo' },
+  { id: 'scadenze', label: 'Con scadenze', title: 'Attestati scaduti o in scadenza, visita medica scaduta o in scadenza, contratto a termine in scadenza' },
+  { id: 'ex', label: 'Ex colleghi' },
+];
+
+function opVistaCorrente() {
+  if (state.filters.showEx) return 'ex';
+  if (state.filters.lowSat) return 'liberi';
+  if (state.filters.scadenze) return 'scadenze';
+  return '';
+}
+
+function opImpostaVista(v) {
+  state.filters.lowSat = v === 'liberi';
+  state.filters.showEx = v === 'ex';
+  state.filters.scadenze = v === 'scadenze';
+  renderOperatori();
+}
+
+/* Avvisi di un operatore, dal più grave: { t: 'r'|'a'|'g', txt, scad (conta per «Con scadenze"), tip } */
+function opAvvisi(op) {
+  const out = [];
+  let nKo = 0, nWarn = 0;
+  (op.attestati || []).forEach(a => {
+    const st = attStatoOperatore(op, a);
+    if (st === 'scaduto') nKo++; else if (st === 'scadenza') nWarn++;
+  });
+  if (nKo) out.push({ t: 'r', txt: nKo === 1 ? '1 attestato scaduto' : nKo + ' attestati scaduti', scad: true });
+  if (nWarn) out.push({ t: 'a', txt: nWarn === 1 ? '1 attestato in scadenza' : nWarn + ' attestati in scadenza', scad: true });
+  const reg = limRegistroOperatore(op);
+  if (reg) {
+    const st = limStatoVisita(reg);
+    out.push({
+      t: st === 'scaduto' ? 'r' : 'a',
+      txt: st === 'scaduto' ? 'Visita medica scaduta' : (st === 'scadenza' ? 'Visita in scadenza' : 'Con limitazioni'),
+      scad: st === 'scaduto' || st === 'scadenza',
+      tip: limDescrizioneRegistro(reg),
+    });
+  }
+  if (op.contratto_tipo === 'determinato' && op.data_fine_rapporto) {
+    const gg = attGiorniAllaScadenza(op.data_fine_rapporto);
+    if (gg !== null && gg <= CONTRATTI_PREAVVISO_GG) {
+      out.push({ t: gg < 0 ? 'r' : 'g', txt: (gg < 0 ? 'Contratto scaduto il ' : 'Contratto fino al ') + fmtDate(op.data_fine_rapporto), scad: true });
+    }
+  }
+  if (op.orphan) out.push({ t: 'g', txt: 'no skill matrix', tip: 'Non presente nel foglio OPERATORI' });
+  return out;
+}
+
+/* Carico mese per mese (staffing + assegnazioni pipeline a tempo pieno), come la vecchia barra. */
+function _opCaricoMesi(op) {
+  const extra = new Array(12).fill(0);
+  state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
+    const c = state.pipeline.find(p => p.id === a.commessa_id);
+    if (!c) return;
+    monthsBetween(c.inizio, c.fine).forEach(i => { extra[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+  });
+  return MESI.map((m, i) => ((op.alloc_mensile[i] || 0) + extra[i]) / (INITIAL_DATA.giorni_lavorativi[i] || 20));
+}
+
+function _opPassaFiltri(op) {
+  const f = state.filters;
+  if (f.search && !op.nome_esteso.toLowerCase().includes(f.search.toLowerCase())) return false;
+  if (f.skills.size > 0 && ![...f.skills].every(s => op.skills.includes(s))) return false;
+  if (f.attestati.size > 0 && ![...f.attestati].every(a => (op.attestati || []).includes(a))) return false;
+  if (f.provincia && op.provincia !== f.provincia) return false;
+  if (f.regione && !f.provincia && operatoreRegione(op) !== f.regione) return false;
+  if (!woPassaFiltroPool(op, f.seniorita, f.wo_tipo)) return false;
+  if (!opPassaFiltroAggiunta(op, f.aggiunta)) return false;
+  return true;
+}
+
+/* Filtri del pannello attivi, ciascuno con la sua etichetta e il modo di toglierlo. */
+function _opFiltriAttivi() {
+  const f = state.filters;
+  const out = [];
+  [...f.skills].forEach(s => out.push({ txt: 'Skill: ' + s, via: () => { f.skills.delete(s); renderSkillFilters(); } }));
+  [...f.attestati].forEach(a => out.push({ txt: 'Attestato: ' + a, via: () => { f.attestati.delete(a); renderAttestatiFilters(); } }));
+  if (f.regione) out.push({ txt: 'Regione: ' + f.regione, via: () => { f.regione = ''; f.provincia = ''; } });
+  if (f.provincia) { const p = provinciaInfo(f.provincia); out.push({ txt: 'Provincia: ' + (p ? p.nome : f.provincia), via: () => { f.provincia = ''; } }); }
+  if (f.seniorita) out.push({ txt: 'Seniority: ' + ({ senior: 'Senior', junior: 'Junior', nd: 'non definita' }[f.seniorita] || f.seniorita) + (f.wo_tipo ? ' su ' + f.wo_tipo : ''), via: () => { f.seniorita = ''; } });
+  else if (f.wo_tipo) out.push({ txt: 'Livello proprio su ' + f.wo_tipo, via: () => { f.wo_tipo = ''; } });
+  if (f.aggiunta) {
+    const sel = document.getElementById('op-filter-aggiunta');
+    const opt = sel ? [...sel.options].find(o => o.value === f.aggiunta) : null;
+    out.push({ txt: 'Inserimento: ' + (opt ? opt.textContent : f.aggiunta), via: () => { f.aggiunta = ''; } });
+  }
+  return out;
+}
+
+function _opSincronizzaControlli() {
+  renderProvinciaFilterOptions();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('op-filter-seniorita', state.filters.seniorita);
+  set('op-filter-wo', state.filters.wo_tipo);
+  set('op-filter-aggiunta', state.filters.aggiunta);
+}
+
+function opAzzeraFiltri() {
+  const f = state.filters;
+  f.skills.clear(); f.attestati.clear();
+  f.regione = ''; f.provincia = ''; f.seniorita = ''; f.wo_tipo = ''; f.aggiunta = '';
+  renderSkillFilters(); renderAttestatiFilters(); _opSincronizzaControlli();
+  renderOperatori();
+}
+
+function opBindToolbar() {
+  const btn = document.getElementById('op-filtri-btn');
+  const pan = document.getElementById('op-filtri-panel');
+  if (btn && pan) btn.onclick = () => {
+    const apri = pan.classList.contains('hidden');
+    pan.classList.toggle('hidden', !apri);
+    btn.classList.toggle('on', apri);
+    btn.setAttribute('aria-expanded', apri ? 'true' : 'false');
+  };
+  const az = document.getElementById('op-filtri-azzera');
+  if (az) az.onclick = () => opAzzeraFiltri();
+  const ord = document.getElementById('op-ordine');
+  if (ord) {
+    ord.value = _opOrdine;
+    ord.onchange = () => { _opOrdine = ord.value; try { localStorage.setItem('db_op_ordine', _opOrdine); } catch (_) {} renderOperatori(); };
+  }
+}
+
 function renderOperatori() {
   const list = document.getElementById('op-list');
+  if (!list) return;
   woFiltroPoolSync();
-  const mese0 = meseCorrente();
-  const meseProx = Math.min(11, mese0+1);
+  const mc = meseCorrente();
+  const meseProx = Math.min(11, mc + 1);
+  const mesi3 = [mc, meseProx, Math.min(11, mc + 2)];
+  const vista = opVistaCorrente();
+  const modoEx = vista === 'ex';
 
-  const modoEx = state.filters.showEx;
-  let ops = state.operatori.filter(op => modoEx ? (op.licenziato || isOperatoreScaduto(op)) : (!op.licenziato && !isOperatoreScaduto(op))).filter(op => {
-    if (state.filters.search && !op.nome_esteso.toLowerCase().includes(state.filters.search.toLowerCase())) return false;
-    if (state.filters.skills.size > 0 && ![...state.filters.skills].every(s => op.skills.includes(s))) return false;
-    if (state.filters.attestati.size > 0 && ![...state.filters.attestati].every(a => (op.attestati||[]).includes(a))) return false;
-    if (state.filters.provincia && op.provincia !== state.filters.provincia) return false;
-    if (state.filters.regione && !state.filters.provincia && operatoreRegione(op) !== state.filters.regione) return false;
-    if (!woPassaFiltroPool(op, state.filters.seniorita, state.filters.wo_tipo)) return false;
-    if (!opPassaFiltroAggiunta(op, state.filters.aggiunta)) return false;
-    if (state.filters.lowSat) {
-      const s = operatoreSatPeriodo(op, [meseProx]);
-      if (s >= 0.5) return false;
-    }
-    return true;
+  const attivi = getOperatoriAttivi();
+  const exTutti = state.operatori.filter(op => op.licenziato || isOperatoreScaduto(op));
+  const base = (modoEx ? exTutti : attivi).filter(_opPassaFiltri);
+  const caricoDi = new Map();
+  const carico = op => { if (!caricoDi.has(op.id)) caricoDi.set(op.id, _opCaricoMesi(op)); return caricoDi.get(op.id); };
+  const avvisiDi = new Map();
+  const avvisi = op => { if (!avvisiDi.has(op.id)) avvisiDi.set(op.id, opAvvisi(op)); return avvisiDi.get(op.id); };
+  const testVista = {
+    '': () => true,
+    liberi: op => operatoreSatPeriodo(op, [meseProx]) < 0.5,
+    scadenze: op => avvisi(op).some(a => a.scad),
+    ex: () => true,
+  };
+  let ops = base.filter(testVista[vista] || testVista['']);
+
+  // Viste rapide con i conteggi (sui filtri del pannello già applicati)
+  const basiAttivi = attivi.filter(_opPassaFiltri);
+  const conteggi = { '': basiAttivi.length, liberi: basiAttivi.filter(testVista.liberi).length, scadenze: basiAttivi.filter(testVista.scadenze).length, ex: exTutti.filter(_opPassaFiltri).length };
+  const viste = document.getElementById('op-viste');
+  if (viste) {
+    viste.innerHTML = OP_VISTE.map(v => '<button type="button" class="db-chip' + (v.id === vista ? ' on' : '') + '" data-op-vista="' + v.id + '"' + (v.title ? ' title="' + esc(v.title) + '"' : '') + '>' + v.label + ' <span class="db-chip-n">' + conteggi[v.id] + '</span></button>').join('');
+    viste.querySelectorAll('[data-op-vista]').forEach(b => { b.onclick = () => opImpostaVista(b.dataset.opVista); });
+  }
+  // Filtri attivi come etichette togliibili + contatore sul pulsante
+  const attiviF = _opFiltriAttivi();
+  const nF = document.getElementById('op-filtri-n');
+  if (nF) nF.textContent = attiviF.length ? '(' + attiviF.length + ')' : '';
+  const chipsF = document.getElementById('op-filtri-chips');
+  if (chipsF) {
+    chipsF.classList.toggle('hidden', attiviF.length === 0);
+    chipsF.innerHTML = attiviF.map((x, i) => '<span class="db-fchip">' + esc(x.txt) + '<button type="button" data-op-fvia="' + i + '" aria-label="Togli il filtro ' + esc(x.txt) + '">×</button></span>').join('') +
+      (attiviF.length > 1 ? '<button type="button" class="db-kpi-vai" data-op-fvia="tutti">Togli tutti</button>' : '');
+    chipsF.querySelectorAll('[data-op-fvia]').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.opFvia === 'tutti') { opAzzeraFiltri(); return; }
+        const x = attiviF[Number(b.dataset.opFvia)];
+        if (x) x.via();
+        _opSincronizzaControlli();
+        renderOperatori();
+      };
+    });
+  }
+
+  const perAggiunta = state.filters.aggiunta && state.filters.aggiunta !== 'nd';
+  const peso = op => avvisi(op).reduce((s, a) => s + (a.t === 'r' ? 3 : a.t === 'a' ? 2 : 1), 0);
+  ops.sort((a, b) => {
+    if (perAggiunta) { const d = (b.data_aggiunta || '').localeCompare(a.data_aggiunta || ''); if (d) return d; }
+    if (_opOrdine === 'carico') { const d = operatoreSatPeriodo(a, mesi3) - operatoreSatPeriodo(b, mesi3); if (Math.abs(d) > 1e-9) return d; }
+    if (_opOrdine === 'avvisi') { const d = peso(b) - peso(a); if (d) return d; }
+    return (a.nome_esteso || '').localeCompare(b.nome_esteso || '');
   });
 
-  // ordina alfabeticamente per nome, per una visione più chiara e ordinata; con un
-  // filtro sulla data di inserimento i più recenti vanno in cima (a parità di data, per nome)
-  const perAggiunta = state.filters.aggiunta && state.filters.aggiunta !== 'nd';
-  ops.sort((a,b) => (perAggiunta ? (b.data_aggiunta||'').localeCompare(a.data_aggiunta||'') : 0)
-    || (a.nome_esteso||'').localeCompare(b.nome_esteso||''));
-
-  const totEx = state.operatori.filter(op => op.licenziato || isOperatoreScaduto(op)).length;
-  document.getElementById('op-count').textContent = modoEx ? `(${ops.length} ex colleghi)` : `(${ops.length}/${getOperatoriAttivi().length})`;
-  const exCountEl = document.getElementById('ex-count');
-  if (exCountEl) exCountEl.textContent = totEx > 0 ? `(${totEx})` : '';
+  document.getElementById('op-count').textContent = '(' + attivi.length + ')';
+  const nForn = document.getElementById('op-tab-fornitori-n');
+  if (nForn) nForn.textContent = (state.fornitori || []).length ? '(' + state.fornitori.length + ')' : '';
   checkCoerenzaOperatori();
   renderProvinciaFilterOptions();
 
-  list.innerHTML = ops.map(op => {
-    const sat3 = operatoreSatPeriodo(op, [mese0, meseProx, Math.min(11,mese0+2)]);
-    const isSaturo = sat3 >= 1.0;
-    const provInfo = provinciaInfo(op.provincia);
-    const regioneOp = operatoreRegione(op);
-    // Se noto, il comune di residenza (da anagrafica importata o inserito a mano) e' piu'
-    // specifico della sola provincia e viene mostrato al suo posto nel badge.
-    const localita = op.comune_residenza || (provInfo ? provInfo.nome : '');
-    const localitaTitle = [op.comune_residenza, provInfo ? `${provInfo.nome} (${provInfo.sigla})` : '', provInfo ? provInfo.regione : regioneOp].filter(Boolean).join(' · ');
-    const provBadge = localita
-      ? `<span class="text-[9px] bg-sky-50 text-sky-700 border border-sky-200 px-1 rounded" title="${esc(localitaTitle)}">📍 ${esc(localita)}</span>`
-      : (regioneOp ? `<span class="text-[9px] bg-sky-50 text-sky-700 border border-sky-200 px-1 rounded" title="Provincia non specificata">📍 ${esc(regioneOp)}</span>` : '');
-    const contrattoBadge = op.contratto_tipo === 'determinato' && op.data_fine_rapporto
-      ? `<span class="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1 rounded">📅 fino al ${fmtDate(op.data_fine_rapporto)}</span>` : '';
-    const exReason = isOperatoreScaduto(op)
-      ? `Contratto a termine scaduto il ${fmtDate(op.data_fine_rapporto)}`
-      : (op.licenziato ? 'Segnato manualmente come ex collega' + (op.licenziato_il ? ' il ' + fmtDate(op.licenziato_il) : '') : '');
-    const exBadge = modoEx ? `<span class="op-ex-tag" title="${esc(exReason)}">ex</span>` : '';
-    const skillBadges = op.skills.map(s => `<span class="skill-badge">${s}</span>`).join('') + woBadgesHtml(op);
-    // Il badge attestato porta il colore dello stato di scadenza (verde/ambra/rosso) e nel
-    // tooltip data corso + data scadenza; resta viola neutro se la scadenza non e' nota.
-    const attBadges = attBadgesHtml(op);
-    const limBadge = limBadgeOpCard(op);
-    // mini sat bar 12 mesi
-    let extraPerMese = new Array(12).fill(0);
-    state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
-      const c = state.pipeline.find(p => p.id === a.commessa_id);
-      if (!c) return;
-      monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
-    });
-    const _mc = meseCorrente();
-    const satBarHtml = MESI.map((m, i) => {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
-      const s = (op.alloc_mensile[i] + extraPerMese[i]) / gl;
-      const cls = satColorClass(s);
-      const op_style = i < _mc ? 'opacity:0.3;' : '';
-      const tip = i < _mc ? `${m} (storico): ${(s*100).toFixed(0)}%` : `${m}: ${(s*100).toFixed(0)}%`;
-      return `<div class="${cls}" style="${op_style}" title="${tip}"></div>`;
-    }).join('');
+  const barra = s => '<span class="db-bar"><div class="' + satColorClass(s) + '" style="width:' + Math.min(100, Math.round(s * 100)) + '%;"></div></span>';
+  const head = '<div class="db-row-head op-cols">' +
+    '<button type="button" class="db-sort' + (_opOrdine === 'nome' ? ' on' : '') + '" data-op-ord="nome">Operatore' + (_opOrdine === 'nome' ? ' ↓' : '') + '</button>' +
+    '<div>Seniority</div>' +
+    '<button type="button" class="db-sort' + (_opOrdine === 'carico' ? ' on' : '') + '" data-op-ord="carico" title="Ordina dal più libero nei prossimi 3 mesi">Carico ' + MESI[mc] + (_opOrdine === 'carico' ? ' ↑' : '') + '</button>' +
+    '<div>' + mesi3.filter((x, i, a) => a.indexOf(x) === i).map(i => MESI[i]).join(' · ') + '</div>' +
+    '<div>Skill</div>' +
+    '<button type="button" class="db-sort' + (_opOrdine === 'avvisi' ? ' on' : '') + '" data-op-ord="avvisi">Avvisi' + (_opOrdine === 'avvisi' ? ' ↓' : '') + '</button>' +
+    '<div></div></div>';
+  const righe = ops.map(op => {
+    const c = carico(op);
+    const s0 = c[mc];
+    const prov = provinciaInfo(op.provincia);
+    const dove = op.comune_residenza || (prov ? prov.nome : operatoreRegione(op));
+    const exTag = modoEx ? '<span class="op-ex-tag">ex</span>' : '';
+    const m3 = mesi3.filter((x, i, a) => a.indexOf(x) === i).map(i => '<span class="' + satColorClass(c[i]) + '" style="height:' + Math.max(3, Math.round(Math.min(c[i], 1.2) / 1.2 * 24)) + 'px;" title="' + MESI_LONG[i] + ': ' + Math.round(c[i] * 100) + '%"></span>').join('');
+    const skill = (op.skills || []).slice(0, 2).map(s => '<span class="skill-badge">' + esc(s) + '</span>').join('') + ((op.skills || []).length > 2 ? '<span class="text-xs text-slate-500">+' + (op.skills.length - 2) + '</span>' : '');
+    const av = avvisi(op);
+    const avHtml = av.length ? av.slice(0, 2).map(a => '<span class="db-avv ' + a.t + '"' + (a.tip ? ' title="' + esc(a.tip) + '"' : '') + '>' + esc(a.txt) + '</span>').join('') + (av.length > 2 ? '<span class="text-xs text-slate-500">+' + (av.length - 2) + '</span>' : '') : '<span class="text-xs text-slate-400">—</span>';
+    return '<button type="button" class="db-row op-cols op-row' + (op.id === _vistaOpId ? ' sel' : '') + (modoEx ? ' muted' : '') + '" data-op-id="' + esc(op.id) + '">' +
+      '<div style="min-width:0;"><div class="db-nome">' + esc(op.nome_esteso) + exTag + ' ' + opNuovoBadgeHtml(op) + '</div><div class="db-sub">' + esc(dove || '—') + '</div></div>' +
+      '<div>' + (senioritaBadgeHtml(op.seniorita) || '<span class="text-xs text-slate-400">—</span>') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;">' + barra(s0) + '<span style="font-size:12px;font-weight:600;width:38px;text-align:right;">' + Math.round(s0 * 100) + '%</span></div>' +
+      '<div class="db-m3">' + m3 + '</div>' +
+      '<div class="db-avvs">' + (skill || '<span class="text-xs text-slate-400">nessuna</span>') + '</div>' +
+      '<div class="db-avvs">' + avHtml + '</div>' +
+      _CM_CHEVRON +
+    '</button>';
+  }).join('');
+  list.innerHTML = righe ? head + righe : '<div class="db-vuoto">' + (modoEx ? 'Nessun ex collega corrisponde ai filtri.' : 'Nessun operatore corrisponde ai filtri.') + '</div>';
+  list.querySelectorAll('.op-row').forEach(b => { b.onclick = () => opSeleziona(b.dataset.opId); });
+  list.querySelectorAll('[data-op-ord]').forEach(b => {
+    b.onclick = () => {
+      _opOrdine = b.dataset.opOrd;
+      try { localStorage.setItem('db_op_ordine', _opOrdine); } catch (_) {}
+      const ord = document.getElementById('op-ordine'); if (ord) ord.value = _opOrdine;
+      renderOperatori();
+    };
+  });
+  _opRenderDrawer();
+}
 
-    return `
-      <div class="op-card bg-white border border-slate-200 rounded-md p-2 ${isSaturo&&!modoEx?'saturo':''} ${modoEx?'opacity-70':''}" data-op-id="${op.id}" draggable="${modoEx?'false':'true'}">
-        <div class="flex items-center justify-between mb-1">
-          <div class="flex items-center gap-2">
-            <div class="font-medium text-sm text-slate-900">${esc(op.nome_esteso)}</div>
-            ${exBadge}
-            ${provBadge}
-            ${senioritaBadgeHtml(op.seniorita)}
-            ${opNuovoBadgeHtml(op)}
-            ${contrattoBadge}
-            ${!modoEx && isSaturo ? '<span class="text-[9px] bg-red-100 text-red-700 px-1 rounded">SATURO</span>' : ''}
-            ${op.orphan ? '<span class="text-[9px] bg-slate-100 text-slate-600 px-1 rounded" title="Non presente nel foglio OPERATORI">no skill matrix</span>' : ''}
-            ${limBadge}
-          </div>
-          <div class="flex items-center gap-1">
-            <button class="view-op text-xs text-slate-400 hover:text-teal-700" data-id="${op.id}" title="Vedi impegni / commesse">📋</button>
-            <button class="edit-op text-xs text-slate-400 hover:text-teal-700" data-id="${op.id}" title="Modifica">✎</button>
-            ${modoEx
-              ? `<button class="reattiva-op text-xs text-slate-400 hover:text-emerald-600" data-id="${op.id}" title="Riattiva (rimuovi stato ex collega)">↩</button>`
-              : `<button class="del-op text-xs text-slate-400 hover:text-red-600" data-id="${op.id}" title="Elimina">🗑</button>`}
-          </div>
-        </div>
-        ${modoEx && exReason ? `<div class="text-[10px] text-slate-500 mb-1">${esc(exReason)}</div>` : ''}
-        <div class="mb-1">${skillBadges || '<span class="text-[10px] text-slate-400">nessuna skill</span>'}</div>
-        ${attBadges ? `<div class="mb-1.5">${attBadges}</div>` : ''}
-        <div class="sat-bar" aria-label="Saturazione mensile ${op.nome_esteso}">${satBarHtml}</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Sat. 3 mesi: <span class="font-medium">${(sat3*100).toFixed(0)}%</span></div>
-      </div>
-    `;
-  }).join('') || `<div class="text-center text-sm text-slate-400 py-4">${modoEx ? 'Nessun ex collega.' : 'Nessun operatore corrisponde ai filtri.'}</div>`;
-
-  // drag handlers (disattivati in modalità ex colleghi: non assegnabili)
-  if (!modoEx) {
-    list.querySelectorAll('.op-card').forEach(card => {
-      card.addEventListener('dragstart', e => {
-        e.dataTransfer.setData('text/plain', JSON.stringify({ type:'operatore', id: card.dataset.opId }));
-        card.classList.add('dragging');
-      });
-      card.addEventListener('dragend', () => card.classList.remove('dragging'));
-    });
+function opSeleziona(opId, scorri) {
+  _vistaOpId = opId;
+  const list = document.getElementById('op-list');
+  if (list) list.querySelectorAll('.op-row').forEach(b => b.classList.toggle('sel', b.dataset.opId === opId));
+  _opRenderDrawer();
+  const drawer = document.getElementById('op-drawer');
+  if (drawer) drawer.scrollTop = 0;
+  if (scorri && list) {
+    const riga = [...list.querySelectorAll('.op-row')].find(b => b.dataset.opId === opId);
+    if (riga) riga.scrollIntoView({ block: 'nearest' });
   }
-  list.querySelectorAll('.view-op').forEach(b => b.onclick = () => apriVistaOperatore(b.dataset.id));
-  list.querySelectorAll('.edit-op').forEach(b => b.onclick = () => openOperatoreModal(b.dataset.id));
-  list.querySelectorAll('.del-op').forEach(b => b.onclick = () => openLicenziaModal(b.dataset.id));
-  list.querySelectorAll('.reattiva-op').forEach(b => b.onclick = () => riattivaOperatore(b.dataset.id));
+}
+
+function _opRenderDrawer() {
+  const drawer = document.getElementById('op-drawer');
+  if (!drawer) return;
+  const op = _vistaOpId ? state.operatori.find(o => o.id === _vistaOpId) : null;
+  if (!op) {
+    drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessun operatore aperto</div>Clicca un operatore nell\'elenco per vederne impegni, skill, attestati, limitazioni e DPI.</div>';
+    return;
+  }
+  const mc = meseCorrente();
+  const isEx = !!(op.licenziato || isOperatoreScaduto(op));
+  const prov = provinciaInfo(op.provincia);
+  const dove = [op.comune_residenza, prov ? prov.nome + ' (' + prov.sigla + ')' : '', operatoreRegione(op)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+  const contratto = op.contratto_tipo === 'determinato'
+    ? 'Contratto a termine' + (op.data_inizio_rapporto ? ' dal ' + fmtDate(op.data_inizio_rapporto) : '') + (op.data_fine_rapporto ? ' al ' + fmtDate(op.data_fine_rapporto) : '')
+    : 'Contratto a tempo indeterminato';
+  const sat3 = operatoreSatPeriodo(op, [mc, Math.min(11, mc + 1), Math.min(11, mc + 2)]);
+  const idA = jsAttr(op.id);
+  const azioni =
+    '<div class="flex flex-wrap gap-2 mt-3">' +
+      '<button type="button" class="db-btn-primary" onclick="openOperatoreModal(\'' + idA + '\')">✎ Modifica scheda</button>' +
+      (isEx
+        ? '<button type="button" class="db-btn" onclick="riattivaOperatore(\'' + idA + '\')" title="Riattiva (rimuovi stato ex collega)">↩ Riattiva</button>'
+        : '<button type="button" class="db-btn" onclick="openLicenziaModal(\'' + idA + '\')" title="Segna come ex collega, sposta in un fornitore o elimina">🚪 Gestisci</button>') +
+    '</div>';
+  const tabs = [['impegni', 'Impegni'], ['skill', 'Skill e attestati'], ['conformita', 'Limitazioni e DPI']];
+  if (!tabs.some(t => t[0] === _opDTab)) _opDTab = 'impegni';
+  drawer.innerHTML =
+    '<div class="db-drawer-head">' +
+      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isEx ? 'Ex collega' : 'Operatore') + '</div>' +
+      '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(op.nome_esteso) + '</h2>' +
+      (dove ? '<div class="db-sub" style="white-space:normal;">📍 ' + esc(dove) + '</div>' : '') +
+      '<div class="db-sub" style="white-space:normal;">' + esc(contratto) + ' · carico 3 mesi <b>' + Math.round(sat3 * 100) + '%</b></div>' +
+      '<div class="flex flex-wrap gap-1 mt-2">' + senioritaBadgeHtml(op.seniorita) + woBadgesHtml(op) + opNuovoBadgeHtml(op) + '</div>' +
+      azioni +
+      '<div class="db-dtabs" role="tablist">' + tabs.map(t => '<button type="button" class="db-dtab' + (t[0] === _opDTab ? ' on' : '') + '" data-op-dtab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '</div>' +
+    '<div class="db-drawer-body" id="op-drawer-body"></div>';
+  drawer.querySelectorAll('[data-op-dtab]').forEach(b => {
+    b.onclick = () => { _opDTab = b.dataset.opDtab; try { localStorage.setItem('db_op_dtab', _opDTab); } catch (_) {} _opRenderDrawer(); };
+  });
+  const body = document.getElementById('op-drawer-body');
+  if (_opDTab === 'impegni') renderVistaOperatore(op.id, body);
+  else if (_opDTab === 'skill') body.innerHTML = _opSkillHtml(op);
+  else body.innerHTML = _opConformitaHtml(op);
+}
+
+function _opRigaStato(dot, nome, destra) {
+  return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef2f6;font-size:13px;">' +
+    '<span class="att-dot ' + dot + '"></span><span style="flex:1;min-width:0;">' + esc(nome) + '</span>' +
+    '<span style="font-size:12px;color:#475569;white-space:nowrap;">' + esc(destra) + '</span></div>';
+}
+const _OP_DOT = { valido: 'ok', scadenza: 'warn', scaduto: 'ko', 'senza-data': 'nodate' };
+
+function _opSkillHtml(op) {
+  const skill = (op.skills || []).map(s => '<span class="skill-badge">' + esc(s) + '</span>').join('') || '<span class="text-sm text-slate-500">Nessuna skill.</span>';
+  const att = (op.attestati || []).slice().sort((a, b) => {
+    const pa = { scaduto: 0, scadenza: 1 }[attStatoOperatore(op, a)], pb = { scaduto: 0, scadenza: 1 }[attStatoOperatore(op, b)];
+    return ((pa === undefined ? 2 : pa) - (pb === undefined ? 2 : pb)) || a.localeCompare(b);
+  }).map(a => {
+    const voce = attVoceOperatore(op, a) || {};
+    const st = attStatoOperatore(op, a);
+    const quando = voce.scad ? (st === 'scaduto' ? 'scaduto il ' : 'scade il ') + fmtDate(voce.scad) : 'scadenza non nota';
+    return _opRigaStato(_OP_DOT[st] || 'nodate', a, quando);
+  }).join('') || '<div class="text-sm text-slate-500">Nessun attestato registrato.</div>';
+  return '<div class="db-dett-tit">Skill</div><div class="flex flex-wrap gap-1">' + skill + '</div>' +
+    '<div class="db-dett-tit">Attestati</div>' + att +
+    '<div class="text-[11px] text-slate-500 mt-2">Si modificano da «✎ Modifica scheda»; il registro completo è in Conformità.</div>';
+}
+
+function _opConformitaHtml(op) {
+  const reg = limRegistroOperatore(op);
+  const lim = reg
+    ? '<div style="white-space:pre-line;font-size:13px;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;">' + esc(limDescrizioneRegistro(reg)) + '</div>'
+    : '<div class="text-sm text-slate-500">Nessuna limitazione registrata.</div>';
+  const nomiDpi = [...new Set(Object.keys(op.dpi_dett || {}).concat(op.dpi || []))].sort((a, b) => a.localeCompare(b));
+  const dpi = nomiDpi.map(n => {
+    const voce = dpiVoceOperatore(op, n) || {};
+    const st = dpiStatoOperatore(op, n);
+    const quando = voce.scad ? (st === 'scaduto' ? 'da sostituire dal ' : 'scade il ') + fmtDate(voce.scad) : 'senza scadenza';
+    return _opRigaStato(_OP_DOT[st] || 'nodate', n + (voce.taglia ? ' · taglia ' + voce.taglia : ''), quando);
+  }).join('') || '<div class="text-sm text-slate-500">Nessun DPI in dotazione.</div>';
+  return '<div class="db-dett-tit">Idoneità e limitazioni</div>' + lim +
+    '<div class="db-dett-tit">DPI in dotazione</div>' + dpi;
 }
 
 /* Esporta l'intero pool operatori (attivi ed ex) in un unico foglio Excel,
@@ -304,31 +524,18 @@ async function riattivaOperatore(id) {
 let _vistaOpId = null;
 
 function switchOpTab(tab) {
-  const tabPool = document.getElementById('op-tab-pool');
-  const tabEmail = document.getElementById('op-tab-email');
-  const tabVista = document.getElementById('op-tab-vista');
-  const opList = document.getElementById('op-list');
-  const opEmail = document.getElementById('op-email-container');
-  const opVista = document.getElementById('op-vista-container');
-  const opFilters = document.getElementById('op-pool-filters');
-  // Reset comune
-  [tabPool, tabEmail, tabVista].forEach(t => t && t.classList.remove('active'));
-  [opList, opEmail, opVista].forEach(c => c && c.classList.add('hidden'));
-  if (tab === 'pool') {
-    tabPool.classList.add('active');
-    opList.classList.remove('hidden');
-    opFilters.classList.remove('hidden');
-  } else if (tab === 'email') {
-    tabEmail.classList.add('active');
-    opEmail.classList.remove('hidden');
-    opFilters.classList.add('hidden');
-    renderEmailOperatori();
-  } else {
-    tabVista.classList.add('active');
-    opVista.classList.remove('hidden');
-    opFilters.classList.add('hidden');
-    renderVistaOperatore(_vistaOpId);
-  }
+  const tabs = { pool: 'op-tab-pool', fornitori: 'op-tab-fornitori', email: 'op-tab-email' };
+  if (!tabs[tab]) tab = 'pool';
+  Object.keys(tabs).forEach(t => { const b = document.getElementById(tabs[t]); if (b) b.classList.toggle('active', t === tab); });
+  const mostra = (id, si) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !si); };
+  mostra('op-pool-filters', tab === 'pool');
+  mostra('op-split', tab === 'pool');
+  mostra('op-email-container', tab === 'email');
+  mostra('op-fornitori-container', tab === 'fornitori');
+  const banner = document.getElementById('op-coerenza-banner');
+  if (banner && tab !== 'pool') banner.classList.add('hidden');
+  if (tab === 'email') renderEmailOperatori();
+  if (tab === 'pool') checkCoerenzaOperatori();
 }
 
 /* ===================== EMAIL / OPERATORE ===================== */
@@ -445,18 +652,14 @@ async function saveUtenteQfieldOperatore(opId, value) {
 }
 
 function apriVistaOperatore(opId) {
-  _vistaOpId = opId;
-  const op = state.operatori.find(o => o.id === opId);
-  if (!op) return;
-  const tabVista = document.getElementById('op-tab-vista');
-  const nomeEl = document.getElementById('op-tab-vista-nome');
-  if (nomeEl) nomeEl.textContent = op.nome_esteso.split(' ')[0]; // cognome breve
-  if (tabVista) tabVista.classList.remove('hidden');
-  switchOpTab('vista');
+  if (typeof dbApriOperatore === 'function') dbApriOperatore(opId);
 }
 
-function renderVistaOperatore(opId) {
-  const container = document.getElementById('op-vista-container');
+/* «Impegni» della scheda operatore (pannello laterale del tab Operatori, dalla v18.336.0):
+   saturazione mensile, commesse attive con gg preventivati (modificabili) ed effettivi
+   da Griglia, commesse solo in Griglia, pipeline assegnata. */
+function renderVistaOperatore(opId, containerEl) {
+  const container = containerEl || document.getElementById('op-drawer-body');
   if (!container) return;
   const op = state.operatori.find(o => o.id === opId);
   if (!op) { container.innerHTML = '<div class="text-sm text-slate-400 text-center py-4">Operatore non trovato.</div>'; return; }
@@ -607,21 +810,6 @@ function renderVistaOperatore(opId) {
 
   container.innerHTML = `
     <div class="space-y-3">
-      <!-- Header operatore -->
-      <div class="flex items-start justify-between">
-        <div>
-          <div class="font-semibold text-slate-900 text-sm">${esc(op.nome_esteso)}${isOperatoreScaduto(op) ? '<span class="op-ex-tag">ex</span>' : ''}</div>
-          <div class="mt-0.5">${op.skills.map(s=>`<span class="skill-badge">${s}</span>`).join('') || '<span class="text-[10px] text-slate-400">nessuna skill</span>'}</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">Sat. 3 mesi: <b>${(sat3*100).toFixed(0)}%</b></div>
-          <div class="text-[10px] text-slate-500 mt-0.5">${op.contratto_tipo === 'determinato'
-            ? `Contratto a termine: ${fmtDate(op.data_inizio_rapporto)} &rarr; <b class="${isOperatoreScaduto(op)?'text-red-600':''}">${fmtDate(op.data_fine_rapporto)}</b>`
-            : 'Contratto a tempo indeterminato'}</div>
-        </div>
-        <div class="flex gap-1">
-          <button onclick="openOperatoreModal('${jsAttr(op.id)}')" class="text-xs px-2 py-1 bg-white text-slate-600 border border-slate-300 rounded hover:bg-slate-50">✎ Modifica</button>
-          <button onclick="switchOpTab('pool')" class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded hover:bg-slate-200">← Pool</button>
-        </div>
-      </div>
       <!-- Barra saturazione espansa -->
       <div>
         <div class="text-[9px] text-slate-500 uppercase font-medium mb-1">Saturazione mensile</div>
@@ -641,10 +829,6 @@ function renderVistaOperatore(opId) {
     </div>
   `;
 
-  // Bind input changes
-  container.querySelectorAll('input[type=number][data-commessa]').forEach(inp => {
-    inp.addEventListener('change', () => aggiornaGgOpVistaCommessa(inp));
-  });
 }
 
 async function aggiornaGgOpVistaCommessa(inp) {
@@ -661,8 +845,8 @@ async function aggiornaGgOpVistaCommessa(inp) {
   // aggiorna tot
   ricalcolaAllocOperatori();
   await saveState();
-  // re-render solo la vista operatore senza reload completo
-  renderVistaOperatore(_vistaOpId);
+  // ridisegna elenco e scheda (carico cambiato) senza reload completo
+  renderOperatori();
   renderKPI();
   renderAlerts();
 }

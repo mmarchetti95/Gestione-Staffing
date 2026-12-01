@@ -42,6 +42,7 @@ JS_FILES = [
     'dashboard-dpi-admin.js',
     'dashboard-staffing-celle.js',
     'dashboard-dettaglio-mese.js',
+    'dashboard-schede.js',
     'dashboard-alerts-render.js',
     'weekly-mail-core.js',
     'weekly-ferie-import.js',
