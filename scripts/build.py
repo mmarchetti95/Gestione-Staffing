@@ -43,6 +43,7 @@ JS_FILES = [
     'dashboard-staffing-celle.js',
     'dashboard-dettaglio-mese.js',
     'dashboard-schede.js',
+    'cerca-globale.js',
     'dashboard-alerts-render.js',
     'weekly-mail-core.js',
     'weekly-ferie-import.js',

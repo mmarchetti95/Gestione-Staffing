@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.337.0
+- **Ricerca unica (Ctrl+K).** Da qualunque schermata **Ctrl+K** (Cmd+K su Mac) o «🔍 Cerca» nella barra in alto apre una ricerca: scrivi un nome e vai dritto all'operatore (scheda nel tab Operatori, ex colleghi compresi), alla commessa attiva (suo pannello nel tab Commesse), a una commessa in partenza o chiusa (elenco filtrato), a un fornitore o a una sezione dell'app (tab della Dashboard e della Pianificazione, Mappa, Programmazione). Cerca anche per skill, email, cliente e codice Jira; frecce + Invio, Esc chiude. Solo navigazione, non modifica niente; le pagine che non puoi vedere non compaiono.
+
 ## v18.336.0
 - **Dashboard a sotto-tab.** La Dashboard non è più una pagina unica con tutte le sezioni in fila: cinque tab — **Panoramica**, **Commesse**, **Operatori**, **Pianificazione mesi** (Vista mensile commesse e Gap risorse), **Conformità** (Attestati, Limitazioni, DPI, uno alla volta, già aperto). Il browser ricorda l'ultimo tab aperto. La modalità presentazione mostra come prima KPI, avvisi, Vista mensile e Gap.
 - **Panoramica.** KPI in tre gruppi (Commesse, Persone, Conformità) con «Apri →» verso il tab; tolto «Totale commesse», «Alert critici» compare solo se ce n'è almeno uno, nuovo «visite mediche scadute o in scadenza». Il riquadro rosso «N problemi rilevati» diventa **«Da sistemare»**: un gruppo per tipo (sovra-allocati, carenze FTE, ex colleghi ancora impiegati, attestati, commesse senza referente tecnico), con il dettaglio apribile e il pulsante per il tab dove si risolve. Nuovo riquadro «Carico sulle commesse attive»: FTE per mese e le commesse più cariche del mese.
