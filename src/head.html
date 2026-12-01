@@ -419,6 +419,25 @@
     0%, 60%, 100% { transform: translateY(0); opacity: .5; }
     30% { transform: translateY(-4px); opacity: 1; }
   }
+  /* Assistente AI (v18.335.0): link nelle risposte, contesto, domande suggerite */
+  .ai-link {
+    color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap;
+    border-bottom: 1px dotted currentColor; cursor: pointer;
+  }
+  .ai-link:hover { border-bottom-style: solid; }
+  .ai-ctx {
+    align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 10.5px; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 999px; padding: 2px 9px; cursor: pointer; text-align: left;
+  }
+  .ai-ctx:hover { border-color: #cbd5e1; }
+  .ai-ctx.off { color: #94a3b8; background: transparent; border-style: dashed; }
+  .ai-sugg { display: flex; flex-direction: column; gap: 4px; }
+  .ai-sugg-btn {
+    text-align: left; font-size: 11.5px; line-height: 1.35; color: #334155; background: #fff;
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 9px; cursor: pointer;
+  }
+  .ai-sugg-btn:hover { border-color: var(--accent); color: var(--accent); }
   .industry-pill {
     display: inline-block; padding: 1px 8px; border-radius: 999px;
     font-size: 10px; font-weight: 500;
@@ -2621,7 +2640,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.334.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.335.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4116,19 +4135,24 @@
   💬
 </div>
 
-<div id="ai-assistant-panel" style="display:none;position:fixed;right:20px;bottom:84px;width:360px;max-width:92vw;height:480px;max-height:70vh;background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);border:1px solid #e2e8f0;z-index:5000;flex-direction:column;overflow:hidden;">
+<div id="ai-assistant-panel" onmouseenter="aiAggiornaContesto()" style="display:none;position:fixed;right:20px;bottom:84px;width:360px;max-width:92vw;height:480px;max-height:70vh;background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);border:1px solid #e2e8f0;z-index:5000;flex-direction:column;overflow:hidden;">
   <div style="padding:12px 14px;background:var(--dark-bg);color:white;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
     <div style="font-weight:700;font-size:13px;">🤖 Assistente AI</div>
     <div style="display:flex;align-items:center;gap:10px;">
+      <button id="ai-widget-nuova-btn" onclick="aiNuovaChat()" title="Nuova conversazione" style="background:none;border:none;color:white;font-size:15px;cursor:pointer;line-height:1;">＋</button>
       <button id="ai-widget-history-btn" onclick="aiWidgetToggleHistory()" title="Storico delle tue domande" style="background:none;border:none;color:white;font-size:15px;cursor:pointer;line-height:1;">🕘</button>
       <button onclick="aiToggleWidget()" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;line-height:1;">&times;</button>
     </div>
   </div>
-  <div id="ai-assistant-messages" style="flex:1;overflow-y:auto;padding:12px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;"></div>
+  <div id="ai-assistant-messages" onclick="aiClicMessaggi(event)" style="flex:1;overflow-y:auto;padding:12px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;"></div>
   <div id="ai-assistant-disabled-banner" style="display:none;padding:10px 14px;font-size:11.5px;color:#92400e;background:#fffbeb;border-top:1px solid #fde68a;">L'assistente AI non è al momento disponibile.</div>
-  <div id="ai-assistant-input-row" style="display:none;gap:6px;padding:10px;border-top:1px solid #f1f5f9;flex-shrink:0;">
-    <input id="ai-assistant-input" type="text" placeholder="Fai una domanda…" onkeydown="if(event.key==='Enter')aiSendQuestion()" style="flex:1;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-    <button id="ai-assistant-send-btn" onclick="aiSendQuestion()" style="padding:8px 14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">Invia</button>
+  <div id="ai-assistant-input-row" style="display:none;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid #f1f5f9;flex-shrink:0;">
+    <div id="ai-assistant-sugg" class="ai-sugg" style="display:none;"></div>
+    <button type="button" id="ai-assistant-ctx" class="ai-ctx" onclick="aiToggleContesto()" style="display:none;"></button>
+    <div style="display:flex;gap:6px;">
+      <input id="ai-assistant-input" type="text" placeholder="Fai una domanda…" onfocus="aiAggiornaContesto()" onkeydown="if(event.key==='Enter')aiSendQuestion()" style="flex:1;min-width:0;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
+      <button id="ai-assistant-send-btn" onclick="aiSendQuestion()" style="padding:8px 14px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;">Invia</button>
+    </div>
   </div>
 </div>
 

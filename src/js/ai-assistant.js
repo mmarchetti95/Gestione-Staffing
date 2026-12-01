@@ -7,6 +7,9 @@
 // 'ai-assistant-config'). Storico conversazione tenuto solo in memoria,
 // azzerato al reload — nessun nuovo dominio di sync. Dalla v18.333.0 la
 // domanda va in streaming (aiChiediStream): il testo compare mentre arriva.
+// Dalla v18.335.0 ogni domanda porta il contesto della schermata (aiContesto),
+// le risposte hanno link [[op:…]]/[[cantiere:…]]/[[commessa:…]] che aprono
+// Griglia e Mappa (aiApriLink), e a chat vuota ci sono domande suggerite.
 
 let _aiHistory = [];
 let _aiPanelOpen = false;
@@ -25,7 +28,414 @@ function aiToggleWidget() {
   if (_aiPanelOpen) {
     if (_aiWidgetMode !== 'chat') aiWidgetBackToChat();
     aiCheckStatus();
+    aiAggiornaContesto();
   }
+}
+
+/* Nuova conversazione: svuota la chat in memoria (lo storico 🕘 resta) e
+   ripropone le domande suggerite per la schermata aperta. */
+function aiNuovaChat() {
+  if (_aiWidgetMode !== 'chat') aiWidgetBackToChat();
+  _aiHistory = [];
+  const box = document.getElementById('ai-assistant-messages');
+  if (box) box.innerHTML = '';
+  aiAggiornaContesto();
+  const input = document.getElementById('ai-assistant-input');
+  if (input) input.focus();
+}
+
+/* ===================== Contesto della schermata (v18.335.0) =====================
+   Con ogni domanda va alla Edge Function un riassunto di cosa l'utente sta
+   guardando: schermata, tab, settimana DI QUELLA schermata (sulla Mappa la sua,
+   indipendente dalla Griglia), filtri e pannelli aperti. Prima arrivava solo la
+   settimana della Griglia, anche dalla Mappa. Il chip «📍» sopra la casella lo
+   mostra; cliccandolo si esclude/include il contesto (solo in memoria). */
+
+const AI_TAB_NOMI = {
+  griglia: 'Griglia settimanale', ferie: 'Ferie / Permessi', autoplan: 'Auto-pianifica',
+  controllo: 'Controllo produzione', avanzamento: 'Avanzamento comuni', prestazioni: 'Prestazioni operatori',
+  'meteo-storico': 'Storico meteo', doppia: 'Doppia Week',
+};
+const AI_GIORNI = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+const AI_GIORNI_ESTESI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+// Finestre sopra le schermate che cambiano il senso di «questo/qui»
+const AI_FINESTRE = [
+  ['rs-modal', 'Ricerca squadre'], ['cpa-modal', 'Controllo anomalie'], ['cptl-modal', 'Timeline worklog'],
+  ['pw-spost-modal', 'Pianifica spostamenti'], ['chs-modal', 'Chiusura settimana'],
+  ['pw-nv-modal', 'Lavagna Note/Variazioni'], ['cpbrd-modal', 'Importa da board QField'],
+];
+let _aiContestoOff = false;
+
+function _aiVisibile(id) {
+  const el = document.getElementById(id);
+  if (!el || !el.isConnected || el.classList.contains('hidden')) return false;
+  return getComputedStyle(el).display !== 'none';
+}
+
+function _aiGiornoData(anno, week, g) {
+  const d = isoWeekToMonday(anno, week);
+  d.setUTCDate(d.getUTCDate() + g);
+  return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
+}
+
+function _aiElenco(insieme, max) {
+  const a = Array.from(insieme || []);
+  const n = max || 6;
+  return a.slice(0, n).join(', ') + (a.length > n ? ' e altri ' + (a.length - n) : '');
+}
+
+/* { schermo, tab, anno, settimana, giorno, dettagli: [testo], focus: { cantiere, commessa, operatore, elemento }, etichetta } */
+function aiContesto() {
+  const c = { schermo: 'dashboard', tab: null, anno: null, settimana: null, giorno: null, dettagli: [], focus: {}, titolo: 'Dashboard' };
+  if (_aiVisibile('screen-weekly')) {
+    const tab = typeof _pwActiveTab !== 'undefined' ? _pwActiveTab : 'griglia';
+    c.schermo = 'weekly'; c.tab = tab;
+    c.titolo = AI_TAB_NOMI[tab] || tab;
+    c.dettagli.push('Pianificazione Settimanale, tab «' + c.titolo + '»');
+    // Avanzamento e Prestazioni hanno un periodo loro, non la settimana in testata
+    if (tab !== 'avanzamento' && tab !== 'prestazioni' && typeof pwAnno !== 'undefined') { c.anno = pwAnno; c.settimana = pwWeek; }
+    if (tab === 'griglia' && typeof _pwSearchTerm !== 'undefined' && _pwSearchTerm) {
+      c.dettagli.push('ricerca in Griglia: «' + _pwSearchTerm + '»');
+      c.focus.operatore = _pwSearchTerm;
+    }
+    if (tab === 'controllo' && typeof _cpSearchTerm !== 'undefined' && _cpSearchTerm) {
+      c.dettagli.push('ricerca nel Controllo produzione: «' + _cpSearchTerm + '»');
+      c.focus.operatore = _cpSearchTerm;
+    }
+    if (tab === 'avanzamento' && typeof _av !== 'undefined' && _av.commessa) {
+      c.focus.commessa = _av.commessa;
+      c.dettagli.push('commessa scelta: ' + _av.commessa);
+      const com = _av.comuneKey && _av.mod && _av.mod.comuni && _av.mod.comuni[_av.comuneKey];
+      if (com) { c.focus.cantiere = com.nome; c.dettagli.push('comune aperto nel dettaglio: ' + com.nome); }
+    }
+  } else if (_aiVisibile('screen-mappa') && typeof _mlFonte !== 'undefined') {
+    c.schermo = 'mappa'; c.titolo = 'Mappa';
+    const fonti = { jira: 'Griglia e Jira', prg: 'Programmazione', dom: 'Domicilio operatori' };
+    c.dettagli.push('schermata Mappa, vista «' + (fonti[_mlFonte] || _mlFonte) + '»');
+    if (_mlDay === ML_ALL) c.dettagli.push('periodo: tutto lo storico della Griglia');
+    else if (_mlDay === ML_RANGE) c.dettagli.push('periodo: dal ' + (_mlRangeFrom || '?') + ' al ' + (_mlRangeTo || '?'));
+    else if (_mlAnno && _mlWeek) {
+      c.anno = _mlAnno; c.settimana = _mlWeek;
+      if (_mlDay >= 0) c.giorno = _mlDay;
+    }
+    if (_mlFiltroCommesse.size) c.dettagli.push('filtro commesse: ' + _aiElenco(_mlFiltroCommesse));
+    if (_mlFiltroOperatori.size) c.dettagli.push('filtro operatori: ' + _aiElenco(_mlFiltroOperatori));
+    if (_mlFiltroCantieri.size) c.dettagli.push('filtro cantieri: ' + _aiElenco(_mlFiltroCantieri));
+    if (_mlFiltroRegioni.size) c.dettagli.push('filtro regioni: ' + _aiElenco(_mlFiltroRegioni));
+    if (_mlFiltroCommesse.size === 1) c.focus.commessa = Array.from(_mlFiltroCommesse)[0];
+    if (_aiVisibile('ml-drawer')) {
+      const g = _mlSelCantiere ? (_mlGroups || []).find(x => x.key === _mlSelCantiere) : null;
+      if (g) {
+        c.focus.cantiere = g.cantiere;
+        c.dettagli.push((_mlFonte === 'dom' ? 'comune di residenza' : 'cantiere/comune') + ' aperto nel dettaglio: ' + g.cantiere);
+      } else if (!_mlSelCantiere && _mlComm && _mlComm.nome) {
+        c.focus.commessa = _mlComm.nome;
+        c.dettagli.push('commessa aperta nel dettaglio: ' + _mlComm.nome);
+      }
+    }
+  } else if (_aiVisibile('screen-programmazione') && typeof _prg !== 'undefined') {
+    c.schermo = 'programmazione'; c.titolo = 'Programmazione';
+    c.dettagli.push('schermata Programmazione (board di pianificazione pre-rilievo)');
+    const b = typeof prgBoard === 'function' ? prgBoard() : null;
+    if (b) {
+      c.titolo += ' · ' + b.nome;
+      c.dettagli.push('board: ' + b.nome + (b.commessa ? ' (commessa ' + b.commessa + ')' : ''));
+      if (b.commessa) c.focus.commessa = b.commessa;
+      const id = _prg.drawer && _prg.drawer.id;
+      const el = id ? (_prg.elementi[b.id] || []).find(e => e.id === id) : null;
+      if (el) {
+        c.focus.elemento = el.nome;
+        c.dettagli.push('elemento aperto: ' + el.nome);
+        const link = el.valori && el.valori.__griglia;
+        if (link && link.cantiere) c.focus.cantiere = link.cantiere;
+      }
+    }
+  } else {
+    c.dettagli.push('schermata Dashboard (pipeline commerciale, commesse, pool operatori, staffing mensile)');
+  }
+  AI_FINESTRE.forEach(([id, nome]) => {
+    if (_aiVisibile(id)) { c.dettagli.push('finestra aperta: ' + nome); c.titolo = nome; }
+  });
+  return c;
+}
+
+function _aiEtichettaContesto(c) {
+  const parti = [c.titolo];
+  if (c.settimana) parti.push('sett. ' + c.settimana + (c.giorno != null ? ' · ' + AI_GIORNI[c.giorno] + ' ' + _aiGiornoData(c.anno, c.settimana, c.giorno) : ''));
+  const f = c.focus.elemento || c.focus.cantiere || c.focus.commessa || c.focus.operatore;
+  if (f) parti.push(f);
+  return parti.join(' · ');
+}
+
+/* Domande pronte per la schermata (al massimo 3), mostrate a chat vuota */
+function aiSuggerimenti(c) {
+  const oggi = isoWeekYear(new Date());
+  const sett = !c.settimana || (c.anno === oggi.year && c.settimana === oggi.week) ? 'questa settimana' : 'in settimana ' + c.settimana;
+  const quando = c.giorno != null && c.settimana
+    ? AI_GIORNI_ESTESI[c.giorno] + ' ' + _aiGiornoData(c.anno, c.settimana, c.giorno)
+    : sett;
+  const f = c.focus;
+  const out = [];
+  if (f.cantiere) out.push('Chi lavora a ' + f.cantiere + ' ' + quando + ' e con quali strumenti?');
+  if (f.commessa && c.schermo !== 'programmazione') out.push('Quali squadre lavorano su ' + f.commessa + ' ' + sett + '?');
+  if (f.operatore) out.push(c.tab === 'controllo' ? 'Ore Jira e produzione di ' + f.operatore + ' ' + sett : 'Dove lavora ' + f.operatore + ' ' + sett + ' e con chi?');
+  if (c.schermo === 'weekly') {
+    if (c.tab === 'controllo') {
+      out.push('Chi non ha ore Jira nei giorni pianificati ' + sett + '?');
+      out.push('Quali righe hanno Km/Cad non verificati ' + sett + '?');
+      out.push('Totale ore Jira per operatore ' + sett);
+    } else if (c.tab === 'ferie') {
+      out.push('Chi è in ferie o non disponibile ' + sett + '?');
+      out.push('Chi ha la doppia week ' + sett + '?');
+    } else if (c.tab === 'doppia') {
+      out.push('Chi ha la doppia week ' + sett + '?');
+      out.push('Chi è in ferie ' + sett + '?');
+    } else if (c.tab === 'avanzamento') {
+      if (f.commessa) out.push('Chi ha lavorato su ' + f.commessa + ' nelle ultime due settimane e dove?');
+    } else {
+      out.push('Quali commesse sono pianificate ' + sett + ' e con quante squadre?');
+      out.push('Chi è in ferie o non disponibile ' + sett + '?');
+      out.push('Chi lavora sabato ' + sett + '?');
+    }
+  } else if (c.schermo === 'mappa') {
+    out.push('Quali cantieri sono attivi ' + quando + '?');
+    out.push('Quali strumenti GAR sono in uso ' + sett + ' e da chi?');
+  } else if (c.schermo === 'programmazione') {
+    if (f.commessa) {
+      out.push('Chi è pianificato su ' + f.commessa + ' questa settimana e la prossima?');
+      out.push('Dati della commessa ' + f.commessa + ': cliente, date, progetto Jira');
+    }
+  } else {
+    out.push('Quali commesse sono in partenza nella pipeline?');
+    out.push('Quali attestati scadono nei prossimi 60 giorni?');
+    out.push('Quali contratti scadono entro fine mese?');
+  }
+  if (out.length < 2) out.push('Chi è in ferie questa settimana?');
+  return [...new Set(out)].slice(0, 3);
+}
+
+/* Ridisegna chip del contesto e domande suggerite. Chiamata all'apertura, al
+   passaggio del mouse sul pannello e a ogni domanda: costa poco (niente rete). */
+function aiAggiornaContesto() {
+  const ctxEl = document.getElementById('ai-assistant-ctx');
+  const sugEl = document.getElementById('ai-assistant-sugg');
+  if (!ctxEl || !sugEl) return;
+  let c = null;
+  try { c = aiContesto(); } catch (e) { console.warn('aiContesto:', e); }
+  if (!c) { ctxEl.style.display = 'none'; sugEl.style.display = 'none'; return; }
+  ctxEl.style.display = '';
+  ctxEl.className = 'ai-ctx' + (_aiContestoOff ? ' off' : '');
+  ctxEl.textContent = _aiContestoOff ? '📍 Contesto escluso (clic per includerlo)' : '📍 ' + _aiEtichettaContesto(c);
+  ctxEl.title = _aiContestoOff
+    ? 'L\'assistente non sa cosa stai guardando. Clic per mandargli di nuovo schermata, settimana e filtri.'
+    : 'Con la domanda l\'assistente riceve:\n- ' + c.dettagli.join('\n- ') + '\n\nClic per escluderlo.';
+  const vuota = _aiWidgetMode === 'chat' && !_aiHistory.length;
+  const sug = vuota ? aiSuggerimenti(_aiContestoOff ? { schermo: 'dashboard', focus: {}, dettagli: [] } : c) : [];
+  sugEl.style.display = sug.length ? '' : 'none';
+  sugEl.innerHTML = sug.map(q => '<button type="button" class="ai-sugg-btn" data-q="' + esc(q) + '" onclick="aiChiediSuggerimento(this)">' + esc(q) + '</button>').join('');
+}
+
+function aiToggleContesto() {
+  _aiContestoOff = !_aiContestoOff;
+  aiAggiornaContesto();
+}
+
+function aiChiediSuggerimento(btn) {
+  const input = document.getElementById('ai-assistant-input');
+  if (!input || !btn || !btn.dataset.q) return;
+  input.value = btn.dataset.q;
+  aiSendQuestion();
+}
+
+/* ===================== Link nelle risposte (v18.335.0) =====================
+   Il modello scrive [[op:Nome]], [[cantiere:Nome]], [[commessa:Nome]] con
+   opzioni |sNN (settimana ISO), |gN (0 = lun … 5 = sab), |aAAAA (anno): vedi il
+   prompt di sistema in supabase/functions/ai-assistant. Il widget li mostra come
+   link che portano alla cella in Griglia, al cantiere sulla Mappa, alla commessa
+   nel pannello della Mappa. Solo navigazione: nessuna scrittura. */
+
+const AI_LINK_RE = /\[\[\s*(op|operatore|cantiere|comune|commessa)\s*:\s*([^\]|]{1,120}?)\s*((?:\|[^\]|]{0,24})*)\]\]/gi;
+
+function _aiLinkOpzioni(opz) {
+  const o = { a: null, s: null, g: null };
+  String(opz || '').split('|').forEach(t => {
+    const m = t.trim().match(/^(a|anno|s|sett|settimana|w|week|g|giorno)\s*[:=]?\s*(\d{1,4})$/i);
+    if (!m) return;
+    const k = m[1].toLowerCase()[0];
+    const v = parseInt(m[2], 10);
+    if (k === 'a') o.a = v;
+    else if (k === 's' || k === 'w') o.s = v;
+    else if (k === 'g' && v >= 0 && v <= 5) o.g = v;
+  });
+  return o;
+}
+
+// Riceve testo GIÀ passato da esc(): val e opz vanno negli attributi così come sono.
+function _aiLinkHtml(_m, tipo, val, opz) {
+  tipo = tipo.toLowerCase();
+  if (tipo === 'operatore') tipo = 'op';
+  if (tipo === 'comune') tipo = 'cantiere';
+  const o = _aiLinkOpzioni(opz);
+  const icona = { op: '👤', cantiere: '📍', commessa: '📁' }[tipo];
+  const dove = { op: 'Apri in Griglia', cantiere: 'Mostra sulla Mappa', commessa: 'Apri la commessa sulla Mappa' }[tipo];
+  const quando = o.s && tipo !== 'commessa' ? ' (settimana ' + o.s + (o.g != null ? ', ' + AI_GIORNI_ESTESI[o.g] : '') + ')' : '';
+  return '<a href="#" class="ai-link" data-ai-tipo="' + tipo + '" data-ai-val="' + val + '" data-ai-opz="' + opz + '" title="' + dove + quando + '">' +
+    icona + '&nbsp;' + val + '</a>';
+}
+
+// Toglie la sintassi dei link (storico admin, anteprime): resta il nome
+function aiTestoSemplice(t) {
+  return String(t || '').replace(AI_LINK_RE, (_m, _t, val) => val);
+}
+
+function aiClicMessaggi(ev) {
+  const a = ev.target && ev.target.closest ? ev.target.closest('.ai-link') : null;
+  if (!a) return;
+  ev.preventDefault();
+  aiApriLink(a.dataset.aiTipo, a.dataset.aiVal, a.dataset.aiOpz || '');
+}
+
+function _aiParole(s) {
+  return caNorm(s).replace(/[^a-z0-9' ]+/g, ' ').split(' ').filter(Boolean);
+}
+// Stesse parole in qualunque ordine («Rossi Mario» = «Mario Rossi»)
+function _aiStessoNome(a, b) {
+  const x = _aiParole(a).sort().join(' ');
+  return !!x && x === _aiParole(b).sort().join(' ');
+}
+// Tutte le parole cercate dentro il nome («Rossi» trova «Rossi Mario»)
+function _aiContieneNome(nome, cerca) {
+  const p = _aiParole(nome);
+  const c = _aiParole(cerca);
+  return c.length > 0 && c.every(w => p.includes(w));
+}
+
+function _aiAttendi(cond, maxMs) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    const giro = () => {
+      let ok = false;
+      try { ok = cond(); } catch (_) { ok = false; }
+      if (ok) return res(true);
+      if (Date.now() - t0 > maxMs) return res(false);
+      setTimeout(giro, 120);
+    };
+    giro();
+  });
+}
+
+async function aiApriLink(tipo, val, opz) {
+  const o = _aiLinkOpzioni(opz);
+  const oggi = isoWeekYear(new Date());
+  let anno = o.a || oggi.year;
+  // Settimana senza anno a cavallo di Capodanno: la più vicina a oggi
+  if (o.s && !o.a) {
+    if (o.s - oggi.week > 26) anno = oggi.year - 1;
+    else if (oggi.week - o.s > 26) anno = oggi.year + 1;
+  }
+  const week = o.s || oggi.week;
+  if (week < 1 || week > weeksInYear(anno)) { undoToast('Settimana ' + week + ' non valida'); return; }
+  try {
+    if (tipo === 'op') await aiApriOperatore(val, anno, week, o.g);
+    else if (tipo === 'cantiere') await aiApriCantiere(val, anno, week, o.g);
+    else if (tipo === 'commessa') await aiApriCommessa(val);
+  } catch (e) {
+    console.error('aiApriLink:', e);
+    undoToast('Non riesco ad aprire «' + val + '»: ' + (e.message || e));
+  }
+}
+
+function _aiHaVoci(op, d) {
+  const gg = op && op.giorni && op.giorni[d];
+  return !!(gg && (gg.cantieri || []).some(x => String(x || '').trim()));
+}
+
+async function aiApriOperatore(nome, anno, week, g) {
+  if (!sbCanSeePage('weekly:griglia')) { undoToast('La Griglia non è disponibile per il tuo utente'); return; }
+  if (typeof pwLoad === 'function') await pwLoad();
+  const sett = (pwData[anno] && pwData[anno][week]) || [];
+  const trovati = [];
+  (Array.isArray(sett) ? sett : []).forEach((bc, cIdx) => (bc.squadre || []).forEach((sq, sIdx) => (sq.operatori || []).forEach((op, oIdx) => {
+    if (!op || !op.nome) return;
+    const esatto = _aiStessoNome(op.nome, nome);
+    if (esatto || _aiContieneNome(op.nome, nome)) trovati.push({ cIdx, sIdx, oIdx, op, esatto });
+  })));
+  if (!trovati.length) { undoToast('«' + nome + '» non è in Griglia nella settimana ' + week); return; }
+  const esatti = trovati.filter(t => t.esatto);
+  const pool = esatti.length ? esatti : trovati;
+  const scelto = (g != null && pool.find(t => _aiHaVoci(t.op, g))) ||
+    pool.find(t => [0, 1, 2, 3, 4, 5].some(d => _aiHaVoci(t.op, d))) || pool[0];
+  let day = g;
+  if (day == null) { day = [0, 1, 2, 3, 4, 5].find(d => _aiHaVoci(scelto.op, d)); if (day == null) day = 0; }
+  mlGoToGriglia({ anno, week, cIdx: scelto.cIdx, sIdx: scelto.sIdx, oIdx: scelto.oIdx, day });
+}
+
+/* Porta la Mappa (vista «Griglia e Jira») sulla settimana/giorno del link. Restituisce
+   la generazione di render da cui aspettare il disegno. */
+function _aiMappaSu(anno, week, g) {
+  const sulla = mlIsActive();
+  if (_mlMode === 'range') { _mlMode = 'week'; mlRangeSave(); }
+  _mlAnno = anno;
+  _mlWeek = week;
+  _mlDay = g != null ? g : ML_WEEK;
+  const gen0 = _mlGen;
+  if (sulla) {
+    if (_mlFonte !== 'jira') mlSetFonte('jira'); else mlRender({});
+  } else {
+    // mlEnter rilegge la fonte da localStorage: stessi filtri azzerati di mlSetFonte
+    let fonte = null;
+    try { fonte = localStorage.getItem('ml_fonte'); } catch (_) {}
+    if (fonte && fonte !== 'jira') {
+      try { localStorage.setItem('ml_fonte', 'jira'); } catch (_) {}
+      _mlFiltroStati.clear(); _mlFiltroOperatori.clear(); _mlFiltroTipi.clear();
+      if (typeof _mlFiltroValid !== 'undefined') _mlFiltroValid.clear();
+    }
+    switchScreen('mappa');
+  }
+  return gen0;
+}
+
+async function aiApriCantiere(nome, anno, week, g) {
+  if (!sbCanSeePage('mappa')) { undoToast('La Mappa non è disponibile per il tuo utente'); return; }
+  const gen0 = _aiMappaSu(anno, week, g);
+  const pronta = await _aiAttendi(() => mlIsActive() && _mlGen > gen0 && _mlGeoCacheReady && _mlFonte === 'jira', 15000);
+  if (!pronta) { undoToast('La Mappa non ha finito di caricarsi: riprova'); return; }
+  await new Promise(r => setTimeout(r, 80));
+  const gruppi = _mlGroups || [];
+  let idx = gruppi.findIndex(x => _aiStessoNome(x.cantiere, nome));
+  if (idx < 0) {
+    const simili = gruppi.map((x, i) => i).filter(i => _aiContieneNome(gruppi[i].cantiere, nome));
+    if (simili.length === 1) idx = simili[0];
+  }
+  if (idx >= 0) { mlFocusGruppo(idx); return; }
+  const filtri = _mlFiltroCommesse.size || _mlFiltroOperatori.size || _mlFiltroStati.size || _mlFiltroRegioni.size || _mlFiltroCantieri.size;
+  undoToast(filtri
+    ? '«' + nome + '» non è visibile con i filtri attivi della Mappa'
+    : 'Nessun cantiere «' + nome + '» ' + (g != null ? AI_GIORNI_ESTESI[g] : 'nella settimana ' + week));
+}
+
+async function aiApriCommessa(nome) {
+  if (!sbCanSeePage('mappa')) { undoToast('La Mappa non è disponibile per il tuo utente'); return; }
+  const nomi = new Set(Object.keys((state && state.commesse_attive_meta) || {}));
+  Object.keys(pwData || {}).forEach(a => {
+    const anno = pwData[a];
+    if (!anno || typeof anno !== 'object') return;
+    Object.keys(anno).forEach(w => { if (Array.isArray(anno[w])) anno[w].forEach(bc => { if (bc && bc.commessa) nomi.add(bc.commessa); }); });
+  });
+  const tutti = Array.from(nomi);
+  let esatto = tutti.find(n => caNorm(n) === caNorm(nome)) || tutti.find(n => _aiStessoNome(n, nome));
+  if (!esatto) {
+    const simili = tutti.filter(n => _aiContieneNome(n, nome));
+    if (simili.length === 1) esatto = simili[0];
+  }
+  if (!esatto) { undoToast('Commessa «' + nome + '» non trovata'); return; }
+  if (!mlIsActive()) {
+    const gen0 = _mlGen;
+    switchScreen('mappa');
+    const pronta = await _aiAttendi(() => mlIsActive() && _mlGen > gen0, 15000);
+    if (!pronta) { undoToast('La Mappa non ha finito di caricarsi: riprova'); return; }
+  }
+  mlOpenCommessa(esatto);
 }
 
 async function aiCheckStatus() {
@@ -66,7 +476,7 @@ function aiFormatMarkdown(rawText) {
     htmlParts.push(line.trim() === '' ? '<div style="height:6px;"></div>' : '<div>' + line + '</div>');
   });
   flushList();
-  return htmlParts.join('').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return htmlParts.join('').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(AI_LINK_RE, _aiLinkHtml);
 }
 
 function aiAppendMessage(role, text) {
@@ -161,9 +571,18 @@ async function aiSendQuestion() {
   const question = input.value.trim();
   if (!question) return;
   input.value = '';
+  // Contesto letto adesso: la schermata può essere cambiata da quando il pannello è aperto
+  let contesto = false;
+  if (!_aiContestoOff) {
+    try {
+      const c = aiContesto();
+      contesto = { schermo: c.schermo, tab: c.tab, anno: c.anno, settimana: c.settimana, giorno: c.giorno, dettagli: c.dettagli };
+    } catch (e) { console.warn('aiContesto:', e); }
+  }
   aiAppendMessage('user', question);
   const storia = _aiHistory.slice(-12);
   _aiHistory.push({ role: 'user', content: question });
+  aiAggiornaContesto();   // a chat non più vuota i suggerimenti spariscono
   if (btn) { btn.disabled = true; btn.textContent = '…'; }
   aiShowTyping('');
   // Bolla della risposta creata al primo pezzo di testo, ridisegnata al più una
@@ -176,16 +595,19 @@ async function aiSendQuestion() {
     if (!bolla) return;
     const box = document.getElementById('ai-assistant-messages');
     const inFondo = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    bolla.innerHTML = aiFormatMarkdown(testo);
+    // un link ancora a metà («[[op:Ros») non si mostra finché non arriva la chiusura
+    bolla.innerHTML = aiFormatMarkdown(testo.replace(/\[\[[^\]]*\]?$/, ''));
     if (box && inFondo) box.scrollTop = box.scrollHeight;
   };
   try {
     const esito = await aiChiediStream({
       action: 'ask',
       question,
-      // settimana aperta in Griglia: "oggi" e la settimana corrente li calcola il server
+      // settimana aperta in Griglia (client vecchi): ora conta quella di `contesto`;
+      // "oggi" e la settimana corrente li calcola il server
       anno: typeof pwAnno !== 'undefined' ? pwAnno : new Date().getFullYear(),
       settimana: typeof pwWeek !== 'undefined' ? pwWeek : 1,
+      contesto,
       history: storia,
     }, ev => {
       if (ev.t === 'stato') {
@@ -336,6 +758,7 @@ function aiWidgetBackToChat() {
   _aiWidgetMode = 'chat';
   _aiWidgetChatSnapshot = null;
   aiCheckStatus();
+  aiAggiornaContesto();
 }
 
 /* ----- Modal admin "Gestione Assistente AI" ----- */
@@ -650,7 +1073,7 @@ function aiHistoryRenderRows(rows) {
     const dt = new Date(row.created_at);
     const dateStr = dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
     const question = row.question || '';
-    const answer = row.answer || '';
+    const answer = aiTestoSemplice(row.answer || '');
     return '<tr style="border-bottom:1px solid #f1f5f9;">' +
       '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;vertical-align:top;">' + esc(dateStr) + '</td>' +
       '<td style="padding:7px 12px;color:#374151;vertical-align:top;">' + esc(row.user_email || '') + '</td>' +

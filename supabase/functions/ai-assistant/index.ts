@@ -48,9 +48,18 @@
 //
 // Contratto richiesta (POST, JSON):
 //   { action: 'status' }
-//   { action: 'ask', question, anno, settimana, history?, stream? }
-//     anno/settimana: la settimana aperta in Griglia dall'utente (non "oggi")
+//   { action: 'ask', question, anno, settimana, contesto?, history?, stream? }
+//     anno/settimana: la settimana aperta in Griglia dall'utente (non "oggi");
+//       con `contesto` conta invece la sua settimana
+//     contesto (v18.335.0): cosa l'utente sta guardando nell'app —
+//       { schermo, tab, anno, settimana, giorno, dettagli: [testo] } — oppure false
+//       se l'ha escluso dal widget. Va in testa alla domanda (non nel prompt di
+//       sistema, che resta uguale per tutta la conversazione e si può mettere in cache).
 //     history: [{ role: 'user'|'assistant', content: string }, ...] (facoltativo, breve)
+//
+// Link (v18.335.0): il prompt chiede di scrivere operatori, cantieri e commesse dei
+// dati come [[op:Nome|sNN|gN]], [[cantiere:Nome|sNN]], [[commessa:Nome]]; il widget
+// (src/js/ai-assistant.js, AI_LINK_RE) li trasforma in link alla Griglia / Mappa.
 //
 // Contratto risposta (JSON, senza stream):
 //   { enabled: boolean } | { answer: string } | { error }
@@ -1099,26 +1108,72 @@ async function runAnthropic(apiKey: string, model: string, systemPrompt: string,
 
 /* ===================== Prompt di sistema ===================== */
 
-function promptDiSistema(ctx: Contesto, griglia: { anno: number; week: number }, customInstructions: string): string {
+/* Contesto della schermata mandato dal widget (v18.335.0), ripulito: testi corti e
+   pochi, numeri validi. null = assente o escluso dall'utente. */
+type ContestoUi = { anno: number | null; week: number | null; giorno: number | null; dettagli: string[] };
+
+function contestoDa(raw: any): ContestoUi | null {
+  if (!raw || typeof raw !== "object") return null;
+  const anno = Number(raw.anno);
+  const week = Number(raw.settimana);
+  const g = Number(raw.giorno);
+  const valida = Number.isInteger(anno) && anno > 2000 && anno < 2100 && Number.isInteger(week) && week >= 1 && week <= 53;
+  const dettagli = (Array.isArray(raw.dettagli) ? raw.dettagli : [])
+    .slice(0, 12)
+    .map((d: unknown) => testoBreve(String(d ?? "").replace(/\s+/g, " "), 200))
+    .filter(Boolean);
+  return {
+    anno: valida ? anno : null,
+    week: valida ? week : null,
+    giorno: valida && raw.giorno !== null && raw.giorno !== undefined && Number.isInteger(g) && g >= 0 && g <= 5 ? g : null,
+    dettagli,
+  };
+}
+
+/* Blocco messo in testa alla domanda corrente */
+function testoContesto(ctx: Contesto, ui: ContestoUi): string {
+  const righe = ui.dettagli.map((d) => "- " + d);
+  if (ui.anno && ui.week) {
+    const stessa = ui.anno === ctx.corrente.anno && ui.week === ctx.corrente.week;
+    righe.push("- settimana mostrata: " + descriviSettimana(ui.anno, ui.week) +
+      (stessa ? " (è la settimana di oggi)" : "") +
+      (ui.giorno !== null ? `, giorno selezionato: ${ui.giorno} (${GIORNI_ESTESI[ui.giorno]} ${ddmm(dataGiorno(ui.anno, ui.week, ui.giorno))})` : ""));
+  }
+  if (!righe.length) return "";
+  return "[Cosa sto guardando nell'app mentre faccio la domanda]\n" + righe.join("\n");
+}
+
+function promptDiSistema(ctx: Contesto, griglia: { anno: number; week: number } | null, customInstructions: string): string {
   const o = ctx.oggi;
   const dataOggi = `${String(o.d).padStart(2, "0")}/${String(o.m).padStart(2, "0")}/${o.y}`;
   const giornoGriglia = o.dow <= 5
     ? `Oggi in Griglia è il giorno ${o.dow} (${GIORNI_ESTESI[o.dow]}).`
     : "Oggi è domenica: in Griglia non c'è; 'domani' è il giorno 0 della settimana successiva.";
-  const stessa = griglia.anno === ctx.corrente.anno && griglia.week === ctx.corrente.week;
+  // griglia = solo client vecchi senza `contesto`: la settimana aperta in Griglia
+  const stessa = griglia && griglia.anno === ctx.corrente.anno && griglia.week === ctx.corrente.week;
   let p =
     "Sei l'assistente della Dashboard Staffing di Eagleprojects (reparto rilievi/surveying).\n" +
     `Oggi è ${GIORNI_ESTESI[o.dow]} ${dataOggi}, settimana ISO ${ctx.corrente.week} del ${ctx.corrente.anno} (${etichettaGiorno(ctx.corrente.anno, ctx.corrente.week, 0)} – ${etichettaGiorno(ctx.corrente.anno, ctx.corrente.week, 5)}). ` +
     "Nella Griglia i giorni sono 0 = lunedì, 1 = martedì, 2 = mercoledì, 3 = giovedì, 4 = venerdì, 5 = sabato. " + giornoGriglia + "\n" +
     "'Oggi', 'domani', 'questa settimana', 'la prossima' si riferiscono al calendario qui sopra: gli strumenti senza anno/settimana usano già la settimana di oggi. " +
-    (stessa
+    (!griglia
+      ? "\n"
+      : stessa
       ? "L'utente ha aperta in Griglia proprio questa settimana.\n"
       : `L'utente ha aperta in Griglia la settimana ${griglia.week} del ${griglia.anno}: usala solo se parla della settimana che sta guardando.\n`) +
+    "Contesto: la domanda può iniziare con un blocco «[Cosa sto guardando nell'app…]» (schermata, tab, settimana mostrata, filtri, pannello aperto). " +
+    "Usalo per capire 'qui', 'questo cantiere', 'questa squadra', 'questa commessa', 'quello che vedo'. " +
+    "Se la domanda non indica un periodo e riguarda ciò che l'utente sta guardando, usa la settimana mostrata (e il giorno selezionato, se c'è); " +
+    "se invece dice 'oggi', 'domani', 'questa settimana' valgono le date di calendario. Se il contesto non c'entra con la domanda, ignoralo. Non ripeterlo nella risposta.\n" +
     "Regole:\n" +
     "- Rispondi in italiano, breve e concreto, basandoti SOLO sui dati degli strumenti: non inventare nomi, date o numeri. Se un dato manca, dillo.\n" +
     "- 'Dove si trova / con chi è / cosa fa X' → dove_lavora (una chiamata basta). Strumenti, droni, laser scanner, codici GAR (es. 'RIEGL 1') → get_strumenti.\n" +
     "- Chiama nello stesso turno, in parallelo, gli strumenti che non dipendono l'uno dall'altro, e usa i filtri per leggere solo ciò che serve.\n" +
-    "- Formato: frasi brevi, **grassetto** ed elenchi puntati con '- '. Niente tabelle né titoli markdown: la chat è un riquadro stretto.";
+    "- Formato: frasi brevi, **grassetto** ed elenchi puntati con '- '. Niente tabelle né titoli markdown: la chat è un riquadro stretto.\n" +
+    "- Link: quando nomini un operatore, un cantiere/comune o una commessa che compaiono nei risultati degli strumenti, scrivilo come link, copiando il nome esatto dai dati: " +
+    "[[op:Nome Cognome]], [[cantiere:Nome]], [[commessa:Nome]]. Per op e cantiere aggiungi |sNN con la settimana ISO dei dati e, se parli di un giorno preciso, |gN (0 = lunedì … 5 = sabato); " +
+    "|aAAAA solo se l'anno non è quello di oggi. Esempi: [[op:Mario Rossi|s49|g2]], [[cantiere:Sondrio|s49]], [[commessa:SINFI]]. " +
+    "Il link sostituisce il nome (non ripeterlo accanto); non metterlo dentro il **grassetto**; niente link per nomi che non vengono dai dati; al massimo un link per nome per risposta, alla prima menzione.";
   if (customInstructions) {
     p += "\nIstruzioni aggiuntive impostate dall'amministratore (rispettale insieme a quelle sopra, senza contraddire la regola di non inventare dati): " + customInstructions;
   }
@@ -1173,10 +1228,16 @@ Deno.serve(async (req: Request) => {
 
       const oggi = oggiRoma();
       const ctx: Contesto = { oggi, corrente: settimanaIso(oggi.y, oggi.m, oggi.d) };
-      const griglia = {
+      // Client dal v18.335.0: `contesto` (oggetto, o false se escluso). Client vecchi: solo
+      // anno/settimana della Griglia, detti nel prompt di sistema come prima.
+      const nuovoClient = payload?.contesto !== undefined;
+      const ui = contestoDa(payload?.contesto);
+      const griglia = nuovoClient ? null : {
         anno: Number(payload?.anno) || ctx.corrente.anno,
         week: Number(payload?.settimana) || ctx.corrente.week,
       };
+      const blocco = ui ? testoContesto(ctx, ui) : "";
+      const domanda = blocco ? blocco + "\n\n" + question : question;
 
       const rawHistory = Array.isArray(payload?.history) ? payload.history : [];
       const history = rawHistory
@@ -1203,9 +1264,9 @@ Deno.serve(async (req: Request) => {
       const info: Info = { modello: model, passi: 0, strumenti: [] };
       const t0 = Date.now();
       const esegui1 = (emit: Emit): Promise<string> => {
-        if (provider === "gemini") return runGemini(apiKey, model, systemPrompt, question, history, esegui, emit, info);
-        if (provider === "groq" || provider === "openrouter") return runOpenAICompat(provider, apiKey, modelli, systemPrompt, question, history, esegui, emit, info);
-        if (provider === "anthropic") return runAnthropic(apiKey, model, systemPrompt, question, history, esegui, emit, info);
+        if (provider === "gemini") return runGemini(apiKey, model, systemPrompt, domanda, history, esegui, emit, info);
+        if (provider === "groq" || provider === "openrouter") return runOpenAICompat(provider, apiKey, modelli, systemPrompt, domanda, history, esegui, emit, info);
+        if (provider === "anthropic") return runAnthropic(apiKey, model, systemPrompt, domanda, history, esegui, emit, info);
         throw new Error("Provider configurato non valido");
       };
       // "openrouter/free" e simili sono instradatori: rispondono sempre con un altro nome,
