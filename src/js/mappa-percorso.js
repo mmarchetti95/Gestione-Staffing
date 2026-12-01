@@ -100,7 +100,8 @@ function mlPerToggle(g) {
   if (i >= 0) {
     _mlPer.tappe.splice(i, 1);
   } else {
-    const geo = mlGeo(g.key);
+    // g.geo: posizione già risolta dalla vista (Domicili: ripiego su provincia/regione).
+    const geo = g.geo || mlGeo(g.key);
     if (!geo) {
       showAlertModal('«' + g.cantiere + '» non è localizzato sulla mappa: correggine la posizione prima di calcolare le distanze.');
       return;

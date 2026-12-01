@@ -38,11 +38,14 @@ function sbGuardWrite() {
 }
 
 // Chiavi pagina della Pianificazione Settimanale, stesso ordine/id dei tab in src/head.html
-// («spostamenti» tolto dal v18.331.0 e «ricerca-squadre» dal v18.332.0: sono modal, aperti
-// dalla Mappa e dalla toolbar della Griglia; le loro chiavi restano solo in «🧩 Funzioni».)
-const PW_TAB_KEYS = ['griglia', 'ferie', 'mappa', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
+// («spostamenti» tolto dal v18.331.0, «ricerca-squadre» dal v18.332.0 e «mappa» dal
+// v18.334.0: sono modal, aperti dalla Mappa e dalla toolbar della Griglia; le loro chiavi
+// restano solo in «🧩 Funzioni».)
+const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
-const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni'];
+// 'weekly:mappa' = vista «🏠 Domicilio operatori» della Mappa (v18.334.0): comuni di
+// residenza, dato personale (scelta dell'utente: solo admin/responsabile).
+const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni', 'weekly:mappa'];
 
 // Mostra/nasconde nav Dashboard/Pianificazione e le singole tab in base alle pagine
 // visibili per il ruolo corrente (rilevante solo per il ruolo 'guest'); se lo schermo/tab

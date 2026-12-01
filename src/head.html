@@ -314,7 +314,6 @@
   }
   #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
   #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
-  #pw-tab-mappa            { --pwt-bg: #edf3ee; --pwt-bg-hover: #dbe8de; --pwt-ink: #3f6b4a; }
   #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
 
   /* Ricerca squadre (modal #rs-modal): mappa e classifica, v18.332.0 */
@@ -1343,109 +1342,6 @@
     opacity: .85;
   }
 
-  /* ===== MAPPA SQUADRE ===== */
-  .pw-map-day-btn {
-    padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
-    border: 1px solid #e2e8f0; cursor: pointer; background: white; color: #475569;
-    transition: all .15s;
-  }
-  .pw-map-day-btn:hover { background: #f1f5f9; }
-  .pw-map-day-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-  .pw-map-day-btn.is-today { border-color: #f59e0b; }
-  .pw-map-day-btn.active.is-today { background: #f59e0b; border-color: #f59e0b; }
-  /* Bottone "Tutta la settimana": separato visivamente dai giorni perché non è
-     un giorno ma una vista aggregata sull'intera week. */
-  .pw-map-day-btn.pw-map-week-btn { border-color: #c7d2fe; color: #4f46e5; margin-left: 6px; }
-  .pw-map-day-btn.pw-map-week-btn.active { background: #4f46e5; border-color: #4f46e5; color: white; }
-  /* Switch "👷 Operatori / 🔧 Strumenti" della sola mappa Cantieri */
-  .pw-map-mode-btn {
-    padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
-    border: 1px solid #e2e8f0; cursor: pointer; background: white; color: #475569;
-    transition: all .15s;
-  }
-  .pw-map-mode-btn:hover { background: #f1f5f9; }
-  .pw-map-mode-btn.active { background: #0d9488; color: white; border-color: #0d9488; }
-  /* Bottone filtro multi-strumento: attivo = evidenziato ma distinto dal
-     riempimento pieno dello switch Operatori/Strumenti, per non confondere i due. */
-  .pw-map-str-filter-btn.active { border-color: #0d9488; color: #0d9488; background: #f0fdfa; }
-  /* Overlay di caricamento sulla mappa Cantieri durante la geocodifica
-     (sequenziale, rate-limited) al cambio vista/giorno/filtro. */
-  .pw-map-loading-overlay {
-    position: absolute; inset: 0; background: rgba(255,255,255,.78);
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; font-size: 12px; font-weight: 600; color: #475569; z-index: 1000;
-  }
-  .pw-map-spinner {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 3px solid #e2e8f0; border-top-color: #0d9488;
-    animation: pwMapSpin .8s linear infinite;
-  }
-  @keyframes pwMapSpin { to { transform: rotate(360deg); } }
-  .pw-squad-card {
-    padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 4px;
-    cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s;
-  }
-  .pw-squad-card:hover { background: #f8fafc; border-color: #cbd5e1; }
-  .pw-squad-card.active { background: #eef2ff; border-color: #6366f1; box-shadow: 0 0 0 1px #6366f1 inset; }
-  .pw-squad-card.not-found { border-color: #fb923c; background: #fff7ed; }
-  .pw-squad-card .sq-name { font-size: 11px; font-weight: 700; color: #1e293b; }
-  .pw-squad-card .sq-commessa { font-size: 10px; color: #64748b; }
-  .pw-squad-card .sq-cantiere { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
-  .pw-squad-card .sq-ops { font-size: 10px; color: #64748b; margin-top: 2px; }
-  .pw-squad-card .sq-move { font-size: 10px; color: #d97706; font-weight: 600; margin-top: 2px; }
-  .pw-squad-card .sq-same { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-  .pw-squad-card .sq-warn { font-size: 10px; color: #ea580c; font-weight: 600; margin-top: 3px; }
-  /* Chip dei giorni, visibili solo nella vista "Tutta la settimana": indicano in
-     quali giorni la squadra/operatore è su quel cantiere. */
-  .pw-squad-card .sq-days { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-  .pw-squad-card .sq-day-chip {
-    font-size: 9px; font-weight: 700; color: #4f46e5; background: #eef2ff;
-    border: 1px solid #c7d2fe; border-radius: 4px; padding: 0 4px; line-height: 14px;
-  }
-  .pw-squad-group { margin-bottom: 8px; }
-  .pw-squad-group-header {
-    display: flex; align-items: center; gap: 6px; cursor: pointer;
-    padding: 4px 2px; border-radius: 4px; user-select: none;
-  }
-  .pw-squad-group-header:hover { background: #f1f5f9; }
-  .pw-squad-group-arrow { font-size: 10px; color: #94a3b8; width: 10px; flex-shrink: 0; }
-  .pw-squad-group-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-  .pw-squad-group-name {
-    font-size: 11px; font-weight: 700; color: #1e293b; flex: 1;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .pw-squad-group-count { font-size: 10px; color: #94a3b8; background: #f1f5f9; border-radius: 8px; padding: 0 6px; }
-  .pw-squad-group-body { padding-left: 14px; margin-top: 2px; }
-  /* Colonna laterale (Legenda + riepilogo) vincolata alla stessa altezza della
-     mappa affiancata: senza questo limite, con molte squadre/operatori la colonna
-     cresce oltre la mappa e spinge il blocco successivo (l'altra mappa) troppo in
-     basso, perdendo il confronto visivo immediato fra le due mappe. */
-  .pw-map-side { display: flex; flex-direction: column; gap: 10px; height: 410px; }
-  .pw-map-card { display: flex; flex-direction: column; min-height: 0; }
-  .pw-map-card-legend { flex: 0 1 35%; }
-  .pw-map-card-summary { flex: 1 1 auto; }
-  .pw-map-card-body { overflow-y: auto; min-height: 0; }
-  .pw-map-marker.active { z-index: 1000 !important; }
-  .pw-map-marker.active > div { animation: pwMarkerPulse 1.2s ease-in-out infinite; }
-  @keyframes pwMarkerPulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(99,102,241,.4), 0 2px 6px rgba(0,0,0,.4); }
-    50% { box-shadow: 0 0 0 9px rgba(99,102,241,.12), 0 2px 6px rgba(0,0,0,.4); }
-  }
-  .pw-fix-input {
-    margin-top: 3px; width: 100%;
-    border: 1px solid #fb923c; border-radius: 3px;
-    padding: 2px 6px; font-size: 10px; background: white;
-  }
-  .pw-fix-input:focus { outline: none; border-color: var(--accent); }
-  /* Icona ✏️ per correggere manualmente la posizione di un cantiere (nome o
-     coordinate dirette): input neutro di default, arancio solo nel caso
-     "luogo non trovato" dove serve più urgenza visiva (stesso .pw-fix-input). */
-  .pw-geo-edit-btn { cursor: pointer; font-size: 10px; opacity: .55; margin-left: 2px; }
-  .pw-geo-edit-btn:hover { opacity: 1; }
-  .pw-geo-edit-row { margin-top: 3px; }
-  .pw-geo-edit-row .pw-fix-input { border-color: #cbd5e1; }
-  .sq-warn .pw-geo-edit-row .pw-fix-input { border-color: #fb923c; margin-top: 3px; }
-
   /* ===== NAVIGAZIONE SCHERMATA (Dashboard / Pianificazione settimanale) ===== */
   /* Prima l'attivo/inattivo era deciso da style inline scritti una volta
      sola nell'HTML iniziale; switchScreen() però sostituiva solo la
@@ -1959,6 +1855,13 @@
   .ml-row-st { width: 8px; height: 22px; border-radius: 3px; flex-shrink: 0; }
   /* Switch fonte dei pin (Griglia e Jira | Programmazione), separato dalla navigazione date */
   .ml-fonte { display: flex; align-items: center; gap: 4px; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--border); }
+  /* «Domicilio operatori» (mappa-domicili.js): leggermente staccato dalle due viste dei
+     cantieri, con un separatore sottile, perché mostra un'altra cosa. */
+  .ml-fonte .ml-fonte-dom { margin-left: 10px; position: relative; }
+  .ml-fonte .ml-fonte-dom::before { content: ''; position: absolute; left: -8px; top: 20%; bottom: 20%; border-left: 1px dashed var(--border); }
+  .ml-pin-dom { position: relative; }
+  .ml-pin-dom-approx { border-style: dashed !important; opacity: .85; }
+  .ml-pin-casa { position: absolute; top: -9px; right: -9px; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
   .ml-warn { font-size: 10px; }
 
   /* Pin: cerchio colorato dallo stato del Task + icona meteo + eventuale allerta PC */
@@ -2718,7 +2621,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.333.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.334.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3717,7 +3620,6 @@
   <div class="pw-tabbar flex border-b border-slate-200 mb-4 no-print bg-white rounded-t-lg px-2">
     <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
     <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
-    <button id="pw-tab-mappa" class="tab-btn text-sm py-3">🗺 Mappa squadre</button>
     <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
     <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
@@ -3972,69 +3874,8 @@
     </div>
   </div>
 
-  <!-- Vista Mappa -->
-  <div id="pw-view-mappa" class="hidden">
-    <div class="bg-white border border-slate-200 rounded-lg p-3 mb-4 no-print">
-      <div class="flex items-center gap-2 flex-wrap justify-between">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-slate-600">Vista:</span>
-          <div id="pw-map-days" class="flex gap-1 flex-wrap items-center"></div>
-          <span class="text-xs text-slate-400 ml-2" id="pw-map-geocoding-status"></span>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-slate-600">Regione:</span>
-          <select id="pw-map-regione-filter" class="text-xs border border-slate-300 rounded px-2 py-1"></select>
-          <span class="text-xs font-semibold text-slate-500 ml-2" id="pw-map-week-label"></span>
-        </div>
-      </div>
-    </div>
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4 items-start">
-      <div class="lg:col-span-3">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <div class="text-xs font-semibold text-slate-700 uppercase tracking-wide">🏗️ Cantieri</div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="pw-map-strumento-filter-btn" type="button" class="pw-map-mode-btn pw-map-str-filter-btn" style="visibility:hidden;">🔧 Strumenti: tutti</button>
-            <div id="pw-map-cantieri-mode" class="flex gap-1"></div>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm" style="position:relative;">
-          <div id="pw-map" style="height:380px;width:100%;"></div>
-          <div id="pw-map-loading" class="pw-map-loading-overlay">
-            <div class="pw-map-spinner"></div>
-            <span>Aggiornamento mappa…</span>
-          </div>
-        </div>
-      </div>
-      <div class="pw-map-side">
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-legend">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Legenda</div>
-          <div id="pw-map-legend" class="space-y-1 text-xs pw-map-card-body"></div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-summary">
-          <div id="pw-map-summary-title" class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Squadre & spostamenti</div>
-          <div id="pw-map-summary" class="space-y-2 pw-map-card-body"></div>
-        </div>
-      </div>
-    </div>
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
-      <div class="lg:col-span-3">
-        <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">🏠 Residenze operatori</div>
-        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-          <div id="pw-map-op" style="height:380px;width:100%;"></div>
-        </div>
-      </div>
-      <div class="pw-map-side">
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-legend">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Legenda regioni</div>
-          <div id="pw-map-op-legend" class="space-y-1 text-xs pw-map-card-body"></div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-summary">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Operatori & provenienza</div>
-          <div id="pw-map-op-summary" class="space-y-2 pw-map-card-body"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Mappa squadre: tolta dal v18.334.0 (era un tab con le mappe Cantieri e Residenze):
+       i cantieri sono nella schermata Mappa, i domicili nella sua vista «🏠 Domicilio operatori». -->
 
   <!-- Pianifica spostamenti: dal v18.331.0 non è più un tab ma il modal #pw-spost-modal
        (insieme agli altri modal statici), aperto dal pannello «Distanze in auto» della Mappa. -->
@@ -4107,9 +3948,11 @@
   <!-- Toolbar: settimana mostrata, indipendente da quella della Griglia -->
   <div class="bg-white border border-slate-200 rounded-lg p-4 mb-3 flex items-center justify-between flex-wrap gap-3">
     <div class="flex items-center gap-2 flex-wrap">
-      <div id="ml-fonte" class="ml-fonte" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, oppure tutti gli elementi delle board della Programmazione con il loro stato">
+      <div id="ml-fonte" class="ml-fonte" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, gli elementi delle board della Programmazione con il loro stato, oppure dove abitano gli operatori">
         <button id="ml-fonte-jira" class="ml-day-btn">🎫 Griglia e Jira</button>
         <button id="ml-fonte-prg" class="ml-day-btn">📋 Programmazione</button>
+        <!-- Leggermente staccato: non mostra cantieri ma dove abitano gli operatori (mappa-domicili.js) -->
+        <button id="ml-fonte-dom" class="ml-day-btn ml-fonte-dom" data-help-key="ml-fonte-dom" title="Dove abitano gli operatori attivi del pool (comune di residenza dell'anagrafica)">🏠 Domicilio operatori</button>
       </div>
       <div id="ml-mode-box" class="flex items-center gap-1" title="Scegli se navigare per settimana o per intervallo di date">
         <button id="ml-mode-week" class="ml-day-btn">📅 Per week</button>
@@ -4164,7 +4007,7 @@
        navigabili senza scorrere un unico blocco di chip. -->
   <div class="bg-white border border-slate-200 rounded-lg p-3 mb-3">
     <div class="ml-filtri">
-      <div class="ml-filtro-col">
+      <div id="ml-col-commesse" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Commessa</span><span id="ml-n-commesse" class="ml-filtro-n" style="display:none;"></span></div>
         <input id="ml-search-commesse" type="text" placeholder="filtra commesse&hellip;" class="ml-filtro-search">
         <div id="ml-filtro-commesse" class="ml-chips"></div>
@@ -4189,12 +4032,12 @@
         <input id="ml-search-regioni" type="text" placeholder="filtra regioni&hellip;" class="ml-filtro-search">
         <div id="ml-filtro-regioni" class="ml-chips"></div>
       </div>
-      <div class="ml-filtro-col">
+      <div id="ml-col-cantieri" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Cantiere</span><span id="ml-n-cantieri" class="ml-filtro-n" style="display:none;"></span></div>
         <input id="ml-search-cantieri" type="text" placeholder="filtra cantieri&hellip;" class="ml-filtro-search">
         <div id="ml-filtro-cantieri" class="ml-chips"></div>
       </div>
-      <div class="ml-filtro-col">
+      <div id="ml-col-stati" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Stato</span><span id="ml-n-stati" class="ml-filtro-n" style="display:none;"></span></div>
         <div id="ml-filtro-stati" class="ml-chips ml-chips-col"></div>
       </div>

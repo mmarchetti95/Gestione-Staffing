@@ -19,8 +19,9 @@ HELP_TEXTS['#pw-print'] = 'Apre la finestra di stampa del browser per la scheda 
 HELP_TEXTS['#pw-tab-griglia'] = 'Mostra la Griglia della settimana selezionata: commesse, squadre e operatori, con cantiere e attività giorno per giorno (lunedì–sabato).\n\nLe modifiche fatte in Griglia vengono salvate e condivise con i colleghi in tempo reale. Per modificare serve il ruolo admin o responsabile; gli altri ruoli la consultano in sola lettura.';
 // 🏖 Ferie / Permessi
 HELP_TEXTS['#pw-tab-ferie'] = 'Mostra il prospetto Ferie / Permessi della settimana selezionata. Per ogni operatore e giorno si segna Ferie o Non disponibile; sotto c\'è il riepilogo degli operatori disponibili per giorno.\n\nLe assenze sono condivise con i colleghi e vengono usate anche dalla Doppia Week. Per modificarle serve il ruolo admin o responsabile.';
-// 🗺 Mappa squadre
-HELP_TEXTS['#pw-tab-mappa'] = 'Mostra la settimana selezionata su due mappe. Nella prima ci sono i cantieri pianificati: per giorno o per tutta la settimana, filtrabili per regione, evidenziando operatori o strumenti. Nella seconda ci sono le residenze degli operatori.\n\nÈ una vista di consultazione. Le posizioni dei cantieri vengono cercate in automatico dal nome. Se correggi a mano una posizione (✏️), la correzione vale per tutti i colleghi e per tutte le settimane in cui compare quel cantiere.';
+// 🏠 Mappa → Domicilio operatori (dal v18.334.0 al posto della vecchia «Mappa squadre»)
+HELP_TEXTS['ml-geo-fix-dettaglio'] = 'Corregge la posizione di questo cantiere o comune sulla mappa: scrivi il comune giusto (anche «Comune (PR)» per gli omonimi) oppure le coordinate «45.123, 7.456», poi Correggi. Prima di salvare chiede conferma mostrando il punto trovato.\n\nLa correzione entra nella rubrica luoghi condivisa: vale per tutte le settimane, per la Griglia (meteo, regione) e per tutti i colleghi. Prende il posto della matita ✏️ della vecchia «Mappa squadre».';
+HELP_TEXTS['ml-fonte-dom'] = 'Mostra sulla mappa dove abitano gli operatori attivi del pool: un pin per comune di residenza, col numero di operatori. La posizione viene dal comune di residenza dell\'anagrafica; se manca, o non è ancora stato localizzato, l\'operatore è messo al centro della provincia o della regione («≈», bordo tratteggiato). Cliccando un pin vedi chi ci abita e dove lavora nella settimana scelta. Ctrl+clic su più pin: distanze e tempi in auto.\n\nVisibile solo ad admin e responsabili (i comuni di residenza sono dati personali). Solo consultazione: i comuni trovati finiscono nella rubrica luoghi condivisa, come i cantieri.';
 // 🧭 Pianifica spostamenti (dal v18.331.0 modal aperto dal pannello «Distanze in auto» della Mappa)
 HELP_TEXTS['ml-per-apri'] = 'Apre «Pianifica spostamenti» con i comuni della catena, nell\'ordine attuale. Lì puoi aggiungere o togliere tappe a mano, scegliere una strategia di ordinamento (più lontano, più vicino, percorso più breve) ed esportare l\'itinerario in Excel o PDF.\n\nÈ uno strumento indipendente dalla Griglia: non legge e non modifica la pianificazione. Le tappe e l\'ultimo percorso restano salvati solo in questo browser.';
 // 🔍 Ricerca Squadre
@@ -96,11 +97,8 @@ HELP_TEXTS['pwDwMonthNav'] = 'Passa al mese precedente (‹) o successivo (›) 
 // 📄 Esporta PDF
 HELP_TEXTS['pwDoppiaWeekExportPDF'] = 'Scarica un PDF orizzontale, in una sola pagina, con il prospetto Doppia Week del mese mostrato. Usa gli stessi filtri di provenienza e lo stesso ordinamento della schermata.\n\nNel PDF compaiono solo gli operatori con almeno una doppia week nel mese. Non modifica nessun dato.';
 // Giorno della mappa
-HELP_TEXTS['pw-map-day'] = 'Sceglie il giorno della settimana selezionata da mostrare sulle mappe Cantieri e Residenze. «Tutta la settimana» mostra tutti i giorni insieme.\n\nCambia solo la visualizzazione e non modifica dati.';
 // 🔧 Filtro strumenti
-HELP_TEXTS['#pw-map-strumento-filter-btn'] = 'Compare solo in modalità «🔧 Strumenti» della mappa Cantieri. Apre l\'elenco degli strumenti: sulla mappa restano solo i cantieri delle squadre a cui sono assegnati gli strumenti scelti. «Nessun filtro» li mostra di nuovo tutti.\n\nCambia solo la visualizzazione e non modifica dati.';
 // Nessun filtro
-HELP_TEXTS['#pw-map-str-filter-clear'] = 'Toglie il filtro per strumento dalla mappa Cantieri e torna a mostrare tutti i cantieri.\n\nCambia solo la visualizzazione e non modifica dati.';
 // 🧭 Calcola percorso
 HELP_TEXTS['#pw-spost-calcola'] = 'Calcola il percorso tra il comune di partenza e le tappe inserite (una per riga, al massimo 40), con l\'ordinamento scelto e, se spuntato, il ritorno alla partenza. Se il campo partenza è vuoto, si parte dalla prima riga.\n\nMostra sulla mappa e in tabella l\'itinerario, i chilometri e i tempi di guida reali su strada. Le tappe non trovate vengono escluse e segnalate.\n\nNon tocca la Griglia: il risultato resta salvato solo in questo browser. Le località trovate vengono invece aggiunte alla rubrica comune delle posizioni.';
 // 🧹 Pulisci
@@ -249,23 +247,14 @@ HELP_TEXTS['pw-opmodal-operatore'] = 'Assegna questo operatore alla riga; i cant
 // Strumento
 HELP_TEXTS['pw-str-voce'] = 'Assegna lo strumento scelto alla posizione della squadra da cui hai aperto la tendina, nella settimana mostrata; «— nessuno —» la svuota.\n\nSi salva nella Griglia condivisa con i colleghi. Se lo strumento non è già IN USO a un operatore della squadra, subito dopo scegli a chi assegnarlo su Jira (assegnatario + IN USO) oppure «Solo in Griglia», che non scrive su Jira. Uno strumento sostituito o svuotato a mano non viene più proposto («💡») a questa squadra. Serve il ruolo admin o responsabile.';
 // Giorno
-HELP_TEXTS['pw-map-giorno'] = 'Mostra sulle mappe Cantieri e Residenze le squadre pianificate in Griglia in quel giorno della settimana mostrata, con gli spostamenti rispetto al giorno prima.\n\nSolo consultazione.';
 // 📅 Tutta la settimana
-HELP_TEXTS['pw-map-settimana'] = 'Mostra insieme tutti i cantieri della settimana mostrata, ciascuno con i giorni in cui è pianificato. Nella mappa Residenze ogni operatore compare una sola volta.\n\nSolo consultazione.';
 // 👷 Operatori
-HELP_TEXTS['pw-map-mode-operatori'] = 'Nella mappa Cantieri raggruppa e colora per commessa e squadra, con gli operatori di ogni cantiere.\n\nCambia solo la vista; la mappa Residenze non cambia.';
 // 🔧 Strumenti
-HELP_TEXTS['pw-map-mode-strumenti'] = 'Nella mappa Cantieri mette in evidenza gli strumenti assegnati alle squadre, raggruppati per commessa e strumento, e attiva il filtro per strumento.\n\nCambia solo la vista; la mappa Residenze non cambia.';
 // Gruppo commessa
-HELP_TEXTS['pw-map-gruppo'] = 'Chiude o apre il gruppo di questa commessa nell\'elenco accanto alla mappa.\n\nCambia solo la vista.';
 // Cantiere
-HELP_TEXTS['pw-map-card'] = 'Centra la mappa Cantieri su questo cantiere, apre il suo fumetto ed evidenzia la scheda.\n\nSolo consultazione.';
 // ✏️ Correggi posizione
-HELP_TEXTS['pwMapGeoEditToggle'] = 'Apre il campo per correggere a mano la posizione di questo cantiere: scrivi il nome di un comune (cercato su OpenStreetMap) oppure le coordinate «lat, lng» e premi Invio. Prima di salvare viene chiesta conferma.\n\nLa correzione vale per tutte le settimane in cui compare lo stesso nome cantiere ed è condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // Gruppo regione
-HELP_TEXTS['pw-map-op-gruppo'] = 'Chiude o apre il gruppo di operatori di questa regione di provenienza nell\'elenco accanto alla mappa Residenze.\n\nCambia solo la vista.';
 // Operatore
-HELP_TEXTS['pw-map-op-card'] = 'Centra la mappa Residenze su questo operatore (posizione della sua provincia di provenienza o, se manca, del centro della regione), apre il fumetto ed evidenzia la scheda.\n\nSolo consultazione.';
 // 📧 Genera mail
 HELP_TEXTS['#pw-gen-mail'] = 'Apre il riquadro per preparare la mail di pianificazione della settimana mostrata: orari, email sempre in CC, note e strumenti per squadra, note generali e anteprima del testo.\n\nQuello che scrivi nei campi si salva subito nella Griglia condivisa: note, strumenti per squadra e note generali solo per questa settimana; orari ed email in CC per tutte le settimane. La mail non viene inviata: la copi negli appunti o la apri in Outlook.';
 // × Cancella ricerca
@@ -653,7 +642,6 @@ HELP_TEXTS['pwDwCercaMostraTutti'] = 'L\'operatore cercato c\'è, ma il filtro d
 
 HELP_TEXTS['pwDwSetFiltro:ordine'] ='Ordina gli operatori del prospetto Doppia Week per nome oppure per provenienza. Vale anche per l\'esportazione PDF.\n\nCambia solo la vista e non modifica dati.';
 // Filtro regione
-HELP_TEXTS['#pw-map-regione-filter'] = 'Limita alla regione scelta entrambe le mappe: i cantieri nella mappa Cantieri e gli operatori nella mappa Residenze.\n\nCambia solo la vista e non modifica dati.';
 // Ordine delle tappe
 HELP_TEXTS['#pw-spost-strategia'] = 'Sceglie come ordinare le tappe al prossimo «Calcola percorso»: prima la più lontana e poi il rientro, prima la più vicina allontanandosi, il percorso più breve in assoluto, oppure nell\'ordine in cui le hai scritte.\n\nDa sola non ricalcola il percorso.';
 // Giro chiuso

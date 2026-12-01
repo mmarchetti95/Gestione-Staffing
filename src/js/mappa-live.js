@@ -1282,6 +1282,7 @@ async function mlRender(opts) {
   const gen = ++_mlGen;
   mlRenderToolbar();
   if (_mlFonte === 'prg') { await mlPrgRender(o, gen); return; }
+  if (_mlFonte === 'dom') { await mlDomRender(o, gen); return; }   // mappa-domicili.js
   const vivo = () => gen === _mlGen && _mlFonte === 'jira' && mlIsActive();
   mlRenderDays();
 
@@ -1428,32 +1429,51 @@ function mlRenderToolbar() {
   const range = _mlMode === 'range';
   const r = mlRangeBounds();
   const prg = _mlFonte === 'prg';
+  const dom = _mlFonte === 'dom';   // Domicilio operatori (mappa-domicili.js)
+  const senzaDate = prg || dom;
   const fJ = document.getElementById('ml-fonte-jira');
   const fP = document.getElementById('ml-fonte-prg');
-  if (fJ) fJ.classList.toggle('active', !prg);
+  const fD = document.getElementById('ml-fonte-dom');
+  if (fJ) fJ.classList.toggle('active', !prg && !dom);
   if (fP) fP.classList.toggle('active', prg);
+  if (fD) fD.classList.toggle('active', dom);
+  if (fP) fP.style.display = mlPrgPuo() ? '' : 'none';
+  if (fD) fD.style.display = mlDomPuo() ? '' : 'none';
   const fBox = document.getElementById('ml-fonte');
-  if (fBox) fBox.style.display = mlPrgPuo() ? '' : 'none';
-  // Programmazione: niente date (gli elementi non sono legati a un giorno), niente Jira.
+  if (fBox) fBox.style.display = mlPrgPuo() || mlDomPuo() ? '' : 'none';
+  // Programmazione e Domicili: niente date (non sono legati a un giorno), niente Jira.
   ['ml-mode-box', 'ml-jira-status', 'ml-auto-box'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.display = prg ? 'none' : '';
+    if (el) el.style.display = senzaDate ? 'none' : '';
   });
   const colOp = document.getElementById('ml-col-operatori');
   if (colOp) colOp.style.display = prg ? 'none' : '';
   const colTipi = document.getElementById('ml-col-tipi');
   if (colTipi) colTipi.style.display = prg ? '' : 'none';
+  // Domicili: solo Operatore e Regione.
+  ['ml-col-commesse', 'ml-col-cantieri', 'ml-col-stati'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = dom ? 'none' : '';
+  });
+  const sideComm = document.getElementById('ml-side-commesse');
+  if (sideComm) sideComm.style.display = dom ? 'none' : '';
+  const sideCant = document.getElementById('ml-side-cantieri');
+  if (sideCant) sideCant.textContent = dom ? '🏠 Domicili' : '📍 Cantieri';
   // «Validazione SINFI»: solo Programmazione, e lì la mostra mlPrgRenderChipsValid.
   const colValid = document.getElementById('ml-col-valid');
   if (colValid && !prg) colValid.style.display = 'none';
   const hint = document.getElementById('ml-filtro-hint');
-  if (hint) hint.textContent = (prg
+  if (hint) hint.textContent = (dom
+    ? 'Un pin per comune di residenza, col numero di operatori; «≈» e bordo tratteggiato = posizione approssimata (centro della provincia o della regione).'
+    : prg
     ? 'Il colore del pin è lo stato dell\'elemento nella Programmazione (legenda «Stato»); più elementi nello stesso comune = pin a spicchi.'
     : 'Il colore del pin indica solo lo stato del cantiere (legenda «Stato»).') +
     ' Ctrl+clic su più pin o su un punto qualsiasi della mappa: distanze e tempi in auto.';
   const lbl = document.getElementById('ml-header-dates');
   if (lbl) {
-    lbl.textContent = prg
+    lbl.textContent = dom
+      ? '🏠 Domicilio operatori'
+      : prg
       ? '📋 Programmazione · tutti gli elementi delle board, pianificati e non'
       : range
       ? '📆 ' + mlIsoFmt(r.from) + ' — ' + mlIsoFmt(r.to) + ' · ' + mlRangeDays() + ' giorni · ' + mlScopeWeeks(ML_RANGE).length + ' settimane pianificate'
@@ -1472,10 +1492,10 @@ function mlRenderToolbar() {
   if (mr) mr.classList.toggle('active', range);
   const wn = document.getElementById('ml-week-nav');
   const rn = document.getElementById('ml-range-nav');
-  if (wn) wn.style.display = range || prg ? 'none' : 'flex';
-  if (rn) rn.style.display = range && !prg ? 'flex' : 'none';
+  if (wn) wn.style.display = range || senzaDate ? 'none' : 'flex';
+  if (rn) rn.style.display = range && !senzaDate ? 'flex' : 'none';
   const dd = document.getElementById('ml-days');
-  if (dd) dd.style.display = range || prg ? 'none' : '';
+  if (dd) dd.style.display = range || senzaDate ? 'none' : '';
   const rf = document.getElementById('ml-range-from');
   const rt = document.getElementById('ml-range-to');
   if (rf && document.activeElement !== rf) rf.value = r.from;
@@ -1525,6 +1545,8 @@ function mlRenderDays() {
    applicare i filtri, altrimenti selezionare una commessa farebbe sparire le
    altre dall'elenco e non si potrebbe più deselezionare. */
 function mlRenderFiltri(tutti) {
+  // Domicili: colonne proprie (Operatore, Regione dell'operatore), mappa-domicili.js.
+  if (_mlFonte === 'dom') { mlDomRenderFiltri(tutti); return; }
   // Senza elementi passati (ricerca di colonna) si ricostruiscono dalla fonte mostrata:
   // in vista Programmazione le chip della Griglia sarebbero di un'altra mappa.
   const all = tutti || (_mlFonte === 'prg' ? mlPrgBuildItems() : mlBuildItemsCached(_mlDay));
@@ -1656,6 +1678,7 @@ function mlClearFiltri() {
    compare più sul pin: due codici colore insieme rendevano la mappa illeggibile. */
 function mlMarkerHtml(g, dateISO) {
   if (g.prg) return mlPrgMarkerHtml(g);
+  if (g.dom) return mlDomMarkerHtml(g);
   const stato = g.stato;
   const fill = stato ? ML_STATUS_COLORS[stato] : '#cbd5e1';
   const info = dateISO ? pwMeteoInfoFor(g.cantiere, dateISO) : null;
@@ -1672,7 +1695,8 @@ function mlDrawMarkers(groups, keepView) {
   const bounds = [];
 
   groups.forEach((g, idx) => {
-    const geo = mlGeo(g.key);
+    // g.geo: posizione già risolta dalla vista (Domicili: ripiego su provincia/regione).
+    const geo = g.geo || mlGeo(g.key);
     if (!geo) return;
     const icon = L.divIcon({
       className: 'ml-pin-wrap',
@@ -1752,6 +1776,9 @@ function mlOpenKpi(kind) {
     if (title) title.textContent = 'Cantieri senza stato Jira';
     body.innerHTML = mlKpiNoStatoHtml();
     mlBindGriglia(body);
+  } else if (kind === 'domapprox' || kind === 'domsenza') {
+    if (title) title.textContent = kind === 'domsenza' ? 'Operatori senza domicilio' : 'Domicilio approssimato';
+    body.innerHTML = mlDomKpiHtml(kind);
   }
   body.scrollTop = 0;
 }
@@ -1795,6 +1822,26 @@ function mlKpiNoGeoHtml() {
       '</div>' +
     '</div>').join('');
   return html;
+}
+
+/* Riga «📍 Posizione» in fondo al dettaglio di un cantiere/comune (v18.334.0): mostra dove
+   l'ha messo la rubrica e permette di correggerlo anche quando è localizzato ma nel posto
+   sbagliato. Prima lo si faceva dalla matita ✏️ di «Mappa squadre», tolta; il pannello
+   «Non localizzati» copre solo i cantieri non trovati. Stesso campo e stessa conferma. */
+function mlGeoFixDettaglioHtml(g) {
+  const geo = mlGeo(g.key);
+  const dove = geo
+    ? (geo.label || '') + ' (' + geo.lat.toFixed(4) + ', ' + geo.lng.toFixed(4) + ')'
+    : 'non localizzato';
+  return '<div class="ml-sec">' +
+    '<div class="ml-sec-t">📍 Posizione sulla mappa</div>' +
+    '<div class="ml-kv"><span>Rubrica luoghi</span><b>' + esc(dove) + '</b></div>' +
+    '<div class="ml-note" style="margin:4px 0 6px;">Se il pin è nel posto sbagliato scrivi il comune giusto (anche «Comune (PR)») oppure le coordinate <b>45.123, 7.456</b>. Vale per tutte le settimane e per tutti gli utenti.</div>' +
+    '<div class="ml-fix">' +
+      '<input type="text" class="ml-fix-input pw-write-action" data-cantiere="' + esc(g.cantiere) + '" data-ritorno="dettaglio" placeholder="Comune oppure lat, lng">' +
+      '<button class="ml-fix-btn pw-write-action" data-cantiere="' + esc(g.cantiere) + '" data-help-key="ml-geo-fix-dettaglio">Correggi</button>' +
+    '</div>' +
+  '</div>';
 }
 
 function mlBindGeoFix(root) {
@@ -1854,6 +1901,12 @@ async function mlGeoFixSubmit(cantiere, inp) {
   _geoCache[key] = result;
   await _geoCacheSaveSingle(key, result);
   await mlRender({ reloadJira: false, reloadProduzione: false, keepView: true });
+  if (inp.dataset.ritorno === 'dettaglio') {
+    // Dal dettaglio del cantiere: lo si riapre e si centra la mappa sul punto nuovo.
+    const idx = _mlGroups.findIndex(x => x.key === key);
+    if (idx >= 0) mlFocusGruppo(idx);
+    return;
+  }
   mlOpenKpi('nogeo');                      // riapre il pannello aggiornato (il cantiere corretto sparisce dall'elenco)
 }
 
@@ -2006,7 +2059,7 @@ function mlSwitchSideTab(tab) {
 function mlFocusGruppo(idx) {
   const g = _mlGroups[idx];
   if (!g) return;
-  const geo = mlGeo(g.key);
+  const geo = g.geo || mlGeo(g.key);
   if (geo) _mlMap.setView([geo.lat, geo.lng], Math.max(_mlMap.getZoom(), 11), { animate: true });
   mlOpenDettaglio(idx);
 }
@@ -2022,6 +2075,10 @@ function mlCloseDrawer() {
 function mlOpenDettaglio(idx, silent) {
   const g = _mlGroups[idx];
   if (!g) return;
+  // Ridisegno automatico (refresh, Realtime) mentre si scrive una correzione di posizione:
+  // si salta, altrimenti il testo nel campo andrebbe perso.
+  const att = document.activeElement;
+  if (silent && att && att.classList && att.classList.contains('ml-fix-input') && att.closest('#ml-drawer-body')) return;
   _mlSelCantiere = g.key;
   const d = document.getElementById('ml-drawer');
   const body = document.getElementById('ml-drawer-body');
@@ -2030,12 +2087,19 @@ function mlOpenDettaglio(idx, silent) {
   d.classList.remove('hidden');
   if (title) title.textContent = g.cantiere;
   if (g.prg) {
-    body.innerHTML = mlPrgDettaglioHtml(g);
+    body.innerHTML = mlPrgDettaglioHtml(g) + mlGeoFixDettaglioHtml(g);
     mlPrgBind(body, g);
+    mlBindGeoFix(body);
     if (!silent) body.scrollTop = 0;
     return;
   }
-  body.innerHTML = mlDettaglioHtml(g);
+  if (g.dom) {
+    body.innerHTML = mlDomDettaglioHtml(g);
+    if (!silent) body.scrollTop = 0;
+    return;
+  }
+  body.innerHTML = mlDettaglioHtml(g) + mlGeoFixDettaglioHtml(g);
+  mlBindGeoFix(body);
   // Handler agganciati via addEventListener e non con onclick="..." inline: i nomi
   // di commessa contengono apostrofi (vedi convenzione jsAttr/esc in CLAUDE.md) e
   // qui il valore viaggia in un data-attribute, mai dentro codice JS interpolato.
@@ -2605,7 +2669,10 @@ function mlOnDataChanged() {
 function mlEnter() {
   try { _mlAuto = localStorage.getItem('ml_auto') !== '0'; } catch (_) { _mlAuto = true; }
   try { _mlSideTab = localStorage.getItem('ml_side_tab') === 'commesse' ? 'commesse' : 'cantieri'; } catch (_) {}
-  try { _mlFonte = localStorage.getItem('ml_fonte') === 'prg' && mlPrgPuo() ? 'prg' : 'jira'; } catch (_) {}
+  try {
+    const f = localStorage.getItem('ml_fonte');
+    _mlFonte = f === 'prg' && mlPrgPuo() ? 'prg' : f === 'dom' && mlDomPuo() ? 'dom' : 'jira';
+  } catch (_) {}
   // Selezione dalla Programmazione («🗺️ Visualizza in mappa»): vale solo sulla sua fonte.
   if (_mlFonte !== 'prg' && _mlPrgSoloIds) { _mlPrgSoloIds = null; mlPrgRenderSel([], []); }
   // pwData può essere cambiato mentre si era su un altro screen (modifiche in Griglia).
@@ -2655,6 +2722,8 @@ function mlBindToolbar() {
   const fonteP = document.getElementById('ml-fonte-prg');
   if (fonteJ) fonteJ.onclick = () => mlSetFonte('jira');
   if (fonteP) fonteP.onclick = () => mlSetFonte('prg');
+  const fonteD = document.getElementById('ml-fonte-dom');
+  if (fonteD) fonteD.onclick = () => mlSetFonte('dom');
 
   const modeW = document.getElementById('ml-mode-week');
   const modeR = document.getElementById('ml-mode-range');

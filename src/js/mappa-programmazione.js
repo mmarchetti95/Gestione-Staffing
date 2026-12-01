@@ -101,7 +101,9 @@ function mlPrgPuo() {
 }
 
 function mlSetFonte(f) {
-  f = f === 'prg' && mlPrgPuo() ? 'prg' : 'jira';
+  f = f === 'prg' && mlPrgPuo() ? 'prg'
+    : f === 'dom' && typeof mlDomPuo === 'function' && mlDomPuo() ? 'dom'   // mappa-domicili.js
+    : 'jira';
   if (f === _mlFonte) return;
   _mlFonte = f;
   try { localStorage.setItem('ml_fonte', f); } catch (_) {}

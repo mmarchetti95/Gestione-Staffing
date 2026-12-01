@@ -14,11 +14,13 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Schermate', chiave: 'mappa', label: '🗺 Mappa (vista live)', sel: '#nav-mappa' },
   // Chiave del vecchio tab (righe già salvate restano valide): dal v18.331.0 è il modal
   // aperto da «Distanze in auto» della Mappa.
+  // Chiave della vecchia «Mappa squadre» (righe già salvate restano valide): dal v18.334.0
+  // nasconde la vista «Domicilio operatori» della Mappa (mlDomPuo la usa).
+  { gruppo: 'Schermate', chiave: 'weekly:mappa', label: '🏠 Mappa: vista «Domicilio operatori» (già solo admin/responsabili)', sel: '#ml-fonte-dom' },
   { gruppo: 'Schermate', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti (dalla Mappa, «Distanze in auto»)', sel: '[data-help-key="ml-per-apri"], #pw-spost-modal' },
   { gruppo: 'Schermate', chiave: 'programmazione', label: '📋 Programmazione (board tipo Monday)', sel: '#nav-programmazione' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
-  { gruppo: 'Pianificazione settimanale', chiave: 'weekly:mappa', label: '🗺 Mappa squadre', sel: '#pw-tab-mappa' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:controllo', label: '📊 Controllo produzione', sel: '#pw-tab-controllo' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:avanzamento', label: '📍 Avanzamento comuni', sel: '#pw-tab-avanzamento' },

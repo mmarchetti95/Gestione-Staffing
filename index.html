@@ -314,7 +314,6 @@
   }
   #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
   #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
-  #pw-tab-mappa            { --pwt-bg: #edf3ee; --pwt-bg-hover: #dbe8de; --pwt-ink: #3f6b4a; }
   #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
 
   /* Ricerca squadre (modal #rs-modal): mappa e classifica, v18.332.0 */
@@ -1343,109 +1342,6 @@
     opacity: .85;
   }
 
-  /* ===== MAPPA SQUADRE ===== */
-  .pw-map-day-btn {
-    padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
-    border: 1px solid #e2e8f0; cursor: pointer; background: white; color: #475569;
-    transition: all .15s;
-  }
-  .pw-map-day-btn:hover { background: #f1f5f9; }
-  .pw-map-day-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-  .pw-map-day-btn.is-today { border-color: #f59e0b; }
-  .pw-map-day-btn.active.is-today { background: #f59e0b; border-color: #f59e0b; }
-  /* Bottone "Tutta la settimana": separato visivamente dai giorni perché non è
-     un giorno ma una vista aggregata sull'intera week. */
-  .pw-map-day-btn.pw-map-week-btn { border-color: #c7d2fe; color: #4f46e5; margin-left: 6px; }
-  .pw-map-day-btn.pw-map-week-btn.active { background: #4f46e5; border-color: #4f46e5; color: white; }
-  /* Switch "👷 Operatori / 🔧 Strumenti" della sola mappa Cantieri */
-  .pw-map-mode-btn {
-    padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
-    border: 1px solid #e2e8f0; cursor: pointer; background: white; color: #475569;
-    transition: all .15s;
-  }
-  .pw-map-mode-btn:hover { background: #f1f5f9; }
-  .pw-map-mode-btn.active { background: #0d9488; color: white; border-color: #0d9488; }
-  /* Bottone filtro multi-strumento: attivo = evidenziato ma distinto dal
-     riempimento pieno dello switch Operatori/Strumenti, per non confondere i due. */
-  .pw-map-str-filter-btn.active { border-color: #0d9488; color: #0d9488; background: #f0fdfa; }
-  /* Overlay di caricamento sulla mappa Cantieri durante la geocodifica
-     (sequenziale, rate-limited) al cambio vista/giorno/filtro. */
-  .pw-map-loading-overlay {
-    position: absolute; inset: 0; background: rgba(255,255,255,.78);
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; font-size: 12px; font-weight: 600; color: #475569; z-index: 1000;
-  }
-  .pw-map-spinner {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 3px solid #e2e8f0; border-top-color: #0d9488;
-    animation: pwMapSpin .8s linear infinite;
-  }
-  @keyframes pwMapSpin { to { transform: rotate(360deg); } }
-  .pw-squad-card {
-    padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 4px;
-    cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s;
-  }
-  .pw-squad-card:hover { background: #f8fafc; border-color: #cbd5e1; }
-  .pw-squad-card.active { background: #eef2ff; border-color: #6366f1; box-shadow: 0 0 0 1px #6366f1 inset; }
-  .pw-squad-card.not-found { border-color: #fb923c; background: #fff7ed; }
-  .pw-squad-card .sq-name { font-size: 11px; font-weight: 700; color: #1e293b; }
-  .pw-squad-card .sq-commessa { font-size: 10px; color: #64748b; }
-  .pw-squad-card .sq-cantiere { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
-  .pw-squad-card .sq-ops { font-size: 10px; color: #64748b; margin-top: 2px; }
-  .pw-squad-card .sq-move { font-size: 10px; color: #d97706; font-weight: 600; margin-top: 2px; }
-  .pw-squad-card .sq-same { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-  .pw-squad-card .sq-warn { font-size: 10px; color: #ea580c; font-weight: 600; margin-top: 3px; }
-  /* Chip dei giorni, visibili solo nella vista "Tutta la settimana": indicano in
-     quali giorni la squadra/operatore è su quel cantiere. */
-  .pw-squad-card .sq-days { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-  .pw-squad-card .sq-day-chip {
-    font-size: 9px; font-weight: 700; color: #4f46e5; background: #eef2ff;
-    border: 1px solid #c7d2fe; border-radius: 4px; padding: 0 4px; line-height: 14px;
-  }
-  .pw-squad-group { margin-bottom: 8px; }
-  .pw-squad-group-header {
-    display: flex; align-items: center; gap: 6px; cursor: pointer;
-    padding: 4px 2px; border-radius: 4px; user-select: none;
-  }
-  .pw-squad-group-header:hover { background: #f1f5f9; }
-  .pw-squad-group-arrow { font-size: 10px; color: #94a3b8; width: 10px; flex-shrink: 0; }
-  .pw-squad-group-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-  .pw-squad-group-name {
-    font-size: 11px; font-weight: 700; color: #1e293b; flex: 1;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .pw-squad-group-count { font-size: 10px; color: #94a3b8; background: #f1f5f9; border-radius: 8px; padding: 0 6px; }
-  .pw-squad-group-body { padding-left: 14px; margin-top: 2px; }
-  /* Colonna laterale (Legenda + riepilogo) vincolata alla stessa altezza della
-     mappa affiancata: senza questo limite, con molte squadre/operatori la colonna
-     cresce oltre la mappa e spinge il blocco successivo (l'altra mappa) troppo in
-     basso, perdendo il confronto visivo immediato fra le due mappe. */
-  .pw-map-side { display: flex; flex-direction: column; gap: 10px; height: 410px; }
-  .pw-map-card { display: flex; flex-direction: column; min-height: 0; }
-  .pw-map-card-legend { flex: 0 1 35%; }
-  .pw-map-card-summary { flex: 1 1 auto; }
-  .pw-map-card-body { overflow-y: auto; min-height: 0; }
-  .pw-map-marker.active { z-index: 1000 !important; }
-  .pw-map-marker.active > div { animation: pwMarkerPulse 1.2s ease-in-out infinite; }
-  @keyframes pwMarkerPulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(99,102,241,.4), 0 2px 6px rgba(0,0,0,.4); }
-    50% { box-shadow: 0 0 0 9px rgba(99,102,241,.12), 0 2px 6px rgba(0,0,0,.4); }
-  }
-  .pw-fix-input {
-    margin-top: 3px; width: 100%;
-    border: 1px solid #fb923c; border-radius: 3px;
-    padding: 2px 6px; font-size: 10px; background: white;
-  }
-  .pw-fix-input:focus { outline: none; border-color: var(--accent); }
-  /* Icona ✏️ per correggere manualmente la posizione di un cantiere (nome o
-     coordinate dirette): input neutro di default, arancio solo nel caso
-     "luogo non trovato" dove serve più urgenza visiva (stesso .pw-fix-input). */
-  .pw-geo-edit-btn { cursor: pointer; font-size: 10px; opacity: .55; margin-left: 2px; }
-  .pw-geo-edit-btn:hover { opacity: 1; }
-  .pw-geo-edit-row { margin-top: 3px; }
-  .pw-geo-edit-row .pw-fix-input { border-color: #cbd5e1; }
-  .sq-warn .pw-geo-edit-row .pw-fix-input { border-color: #fb923c; margin-top: 3px; }
-
   /* ===== NAVIGAZIONE SCHERMATA (Dashboard / Pianificazione settimanale) ===== */
   /* Prima l'attivo/inattivo era deciso da style inline scritti una volta
      sola nell'HTML iniziale; switchScreen() però sostituiva solo la
@@ -1959,6 +1855,13 @@
   .ml-row-st { width: 8px; height: 22px; border-radius: 3px; flex-shrink: 0; }
   /* Switch fonte dei pin (Griglia e Jira | Programmazione), separato dalla navigazione date */
   .ml-fonte { display: flex; align-items: center; gap: 4px; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--border); }
+  /* «Domicilio operatori» (mappa-domicili.js): leggermente staccato dalle due viste dei
+     cantieri, con un separatore sottile, perché mostra un'altra cosa. */
+  .ml-fonte .ml-fonte-dom { margin-left: 10px; position: relative; }
+  .ml-fonte .ml-fonte-dom::before { content: ''; position: absolute; left: -8px; top: 20%; bottom: 20%; border-left: 1px dashed var(--border); }
+  .ml-pin-dom { position: relative; }
+  .ml-pin-dom-approx { border-style: dashed !important; opacity: .85; }
+  .ml-pin-casa { position: absolute; top: -9px; right: -9px; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
   .ml-warn { font-size: 10px; }
 
   /* Pin: cerchio colorato dallo stato del Task + icona meteo + eventuale allerta PC */
@@ -2718,7 +2621,7 @@
       </span>
       <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.333.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.334.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3717,7 +3620,6 @@
   <div class="pw-tabbar flex border-b border-slate-200 mb-4 no-print bg-white rounded-t-lg px-2">
     <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
     <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
-    <button id="pw-tab-mappa" class="tab-btn text-sm py-3">🗺 Mappa squadre</button>
     <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
     <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
@@ -3972,69 +3874,8 @@
     </div>
   </div>
 
-  <!-- Vista Mappa -->
-  <div id="pw-view-mappa" class="hidden">
-    <div class="bg-white border border-slate-200 rounded-lg p-3 mb-4 no-print">
-      <div class="flex items-center gap-2 flex-wrap justify-between">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-slate-600">Vista:</span>
-          <div id="pw-map-days" class="flex gap-1 flex-wrap items-center"></div>
-          <span class="text-xs text-slate-400 ml-2" id="pw-map-geocoding-status"></span>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-slate-600">Regione:</span>
-          <select id="pw-map-regione-filter" class="text-xs border border-slate-300 rounded px-2 py-1"></select>
-          <span class="text-xs font-semibold text-slate-500 ml-2" id="pw-map-week-label"></span>
-        </div>
-      </div>
-    </div>
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4 items-start">
-      <div class="lg:col-span-3">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <div class="text-xs font-semibold text-slate-700 uppercase tracking-wide">🏗️ Cantieri</div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="pw-map-strumento-filter-btn" type="button" class="pw-map-mode-btn pw-map-str-filter-btn" style="visibility:hidden;">🔧 Strumenti: tutti</button>
-            <div id="pw-map-cantieri-mode" class="flex gap-1"></div>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm" style="position:relative;">
-          <div id="pw-map" style="height:380px;width:100%;"></div>
-          <div id="pw-map-loading" class="pw-map-loading-overlay">
-            <div class="pw-map-spinner"></div>
-            <span>Aggiornamento mappa…</span>
-          </div>
-        </div>
-      </div>
-      <div class="pw-map-side">
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-legend">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Legenda</div>
-          <div id="pw-map-legend" class="space-y-1 text-xs pw-map-card-body"></div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-summary">
-          <div id="pw-map-summary-title" class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Squadre & spostamenti</div>
-          <div id="pw-map-summary" class="space-y-2 pw-map-card-body"></div>
-        </div>
-      </div>
-    </div>
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
-      <div class="lg:col-span-3">
-        <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide">🏠 Residenze operatori</div>
-        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-          <div id="pw-map-op" style="height:380px;width:100%;"></div>
-        </div>
-      </div>
-      <div class="pw-map-side">
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-legend">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Legenda regioni</div>
-          <div id="pw-map-op-legend" class="space-y-1 text-xs pw-map-card-body"></div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm pw-map-card pw-map-card-summary">
-          <div class="text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wide flex-shrink-0">Operatori & provenienza</div>
-          <div id="pw-map-op-summary" class="space-y-2 pw-map-card-body"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Mappa squadre: tolta dal v18.334.0 (era un tab con le mappe Cantieri e Residenze):
+       i cantieri sono nella schermata Mappa, i domicili nella sua vista «🏠 Domicilio operatori». -->
 
   <!-- Pianifica spostamenti: dal v18.331.0 non è più un tab ma il modal #pw-spost-modal
        (insieme agli altri modal statici), aperto dal pannello «Distanze in auto» della Mappa. -->
@@ -4107,9 +3948,11 @@
   <!-- Toolbar: settimana mostrata, indipendente da quella della Griglia -->
   <div class="bg-white border border-slate-200 rounded-lg p-4 mb-3 flex items-center justify-between flex-wrap gap-3">
     <div class="flex items-center gap-2 flex-wrap">
-      <div id="ml-fonte" class="ml-fonte" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, oppure tutti gli elementi delle board della Programmazione con il loro stato">
+      <div id="ml-fonte" class="ml-fonte" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, gli elementi delle board della Programmazione con il loro stato, oppure dove abitano gli operatori">
         <button id="ml-fonte-jira" class="ml-day-btn">🎫 Griglia e Jira</button>
         <button id="ml-fonte-prg" class="ml-day-btn">📋 Programmazione</button>
+        <!-- Leggermente staccato: non mostra cantieri ma dove abitano gli operatori (mappa-domicili.js) -->
+        <button id="ml-fonte-dom" class="ml-day-btn ml-fonte-dom" data-help-key="ml-fonte-dom" title="Dove abitano gli operatori attivi del pool (comune di residenza dell'anagrafica)">🏠 Domicilio operatori</button>
       </div>
       <div id="ml-mode-box" class="flex items-center gap-1" title="Scegli se navigare per settimana o per intervallo di date">
         <button id="ml-mode-week" class="ml-day-btn">📅 Per week</button>
@@ -4164,7 +4007,7 @@
        navigabili senza scorrere un unico blocco di chip. -->
   <div class="bg-white border border-slate-200 rounded-lg p-3 mb-3">
     <div class="ml-filtri">
-      <div class="ml-filtro-col">
+      <div id="ml-col-commesse" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Commessa</span><span id="ml-n-commesse" class="ml-filtro-n" style="display:none;"></span></div>
         <input id="ml-search-commesse" type="text" placeholder="filtra commesse&hellip;" class="ml-filtro-search">
         <div id="ml-filtro-commesse" class="ml-chips"></div>
@@ -4189,12 +4032,12 @@
         <input id="ml-search-regioni" type="text" placeholder="filtra regioni&hellip;" class="ml-filtro-search">
         <div id="ml-filtro-regioni" class="ml-chips"></div>
       </div>
-      <div class="ml-filtro-col">
+      <div id="ml-col-cantieri" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Cantiere</span><span id="ml-n-cantieri" class="ml-filtro-n" style="display:none;"></span></div>
         <input id="ml-search-cantieri" type="text" placeholder="filtra cantieri&hellip;" class="ml-filtro-search">
         <div id="ml-filtro-cantieri" class="ml-chips"></div>
       </div>
-      <div class="ml-filtro-col">
+      <div id="ml-col-stati" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Stato</span><span id="ml-n-stati" class="ml-filtro-n" style="display:none;"></span></div>
         <div id="ml-filtro-stati" class="ml-chips ml-chips-col"></div>
       </div>
@@ -4678,11 +4521,14 @@ function sbGuardWrite() {
 }
 
 // Chiavi pagina della Pianificazione Settimanale, stesso ordine/id dei tab in src/head.html
-// («spostamenti» tolto dal v18.331.0 e «ricerca-squadre» dal v18.332.0: sono modal, aperti
-// dalla Mappa e dalla toolbar della Griglia; le loro chiavi restano solo in «🧩 Funzioni».)
-const PW_TAB_KEYS = ['griglia', 'ferie', 'mappa', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
+// («spostamenti» tolto dal v18.331.0, «ricerca-squadre» dal v18.332.0 e «mappa» dal
+// v18.334.0: sono modal, aperti dalla Mappa e dalla toolbar della Griglia; le loro chiavi
+// restano solo in «🧩 Funzioni».)
+const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
-const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni'];
+// 'weekly:mappa' = vista «🏠 Domicilio operatori» della Mappa (v18.334.0): comuni di
+// residenza, dato personale (scelta dell'utente: solo admin/responsabile).
+const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni', 'weekly:mappa'];
 
 // Mostra/nasconde nav Dashboard/Pianificazione e le singole tab in base alle pagine
 // visibili per il ruolo corrente (rilevante solo per il ruolo 'guest'); se lo schermo/tab
@@ -5807,11 +5653,13 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Schermate', chiave: 'mappa', label: '🗺 Mappa (vista live)', sel: '#nav-mappa' },
   // Chiave del vecchio tab (righe già salvate restano valide): dal v18.331.0 è il modal
   // aperto da «Distanze in auto» della Mappa.
+  // Chiave della vecchia «Mappa squadre» (righe già salvate restano valide): dal v18.334.0
+  // nasconde la vista «Domicilio operatori» della Mappa (mlDomPuo la usa).
+  { gruppo: 'Schermate', chiave: 'weekly:mappa', label: '🏠 Mappa: vista «Domicilio operatori» (già solo admin/responsabili)', sel: '#ml-fonte-dom' },
   { gruppo: 'Schermate', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti (dalla Mappa, «Distanze in auto»)', sel: '[data-help-key="ml-per-apri"], #pw-spost-modal' },
   { gruppo: 'Schermate', chiave: 'programmazione', label: '📋 Programmazione (board tipo Monday)', sel: '#nav-programmazione' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
-  { gruppo: 'Pianificazione settimanale', chiave: 'weekly:mappa', label: '🗺 Mappa squadre', sel: '#pw-tab-mappa' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:controllo', label: '📊 Controllo produzione', sel: '#pw-tab-controllo' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:avanzamento', label: '📍 Avanzamento comuni', sel: '#pw-tab-avanzamento' },
@@ -14913,10 +14761,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (gHistoric) gHistoric.addEventListener('change', e => { _ganttCfg.historic = e.target.checked; renderGantt(); });
   if (gSort) gSort.addEventListener('change', e => { _ganttCfg.sort = e.target.value; renderGantt(); });
 
-  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-mappa, #pw-tab-controllo, #pw-tab-doppia';
-  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
+  const _dashTabBtns = '#pw-tab-griglia, #pw-tab-ferie, #pw-tab-controllo, #pw-tab-doppia';
+  document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-mappa):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
+      document.querySelectorAll(`.tab-btn:not(#pw-tab-griglia):not(#pw-tab-ferie):not(#pw-tab-controllo):not(#pw-tab-doppia):not(#pw-tab-meteo-storico):not(#pw-tab-avanzamento):not(#pw-tab-prestazioni)`).forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       state.activeTab = b.dataset.tab;
       renderCommesse();
@@ -14982,7 +14830,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Tab griglia / ferie / mappa
   document.getElementById('pw-tab-griglia').onclick = () => pwSwitchTab('griglia');
   document.getElementById('pw-tab-ferie').onclick   = () => pwSwitchTab('ferie');
-  document.getElementById('pw-tab-mappa').onclick   = () => pwSwitchTab('mappa');
   document.getElementById('pw-tab-autoplan').onclick = () => pwSwitchTab('autoplan');
   const _spostCalc  = document.getElementById('pw-spost-calcola');
   const _spostClear = document.getElementById('pw-spost-clear');
@@ -22151,14 +21998,15 @@ function switchScreen(screen) {
 let _pwActiveTab = (function(){ try { return localStorage.getItem('pw_last_tab') || 'griglia'; } catch(_) { return 'griglia'; } })();
 // Ricorda la posizione di scroll di ciascun tab (Griglia/Ferie/Mappa = scroll pagina,
 // Controllo Produzione = scroll interno alla tabella) finché non si fa il refresh.
-let _pwScrollY = { griglia: 0, ferie: 0, mappa: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
+let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
 function pwSwitchTab(tab) {
-  // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa) e «Ricerca Squadre»
-  // (v18.332.0, modal dalla toolbar della Griglia) non sono più tab: un pw_last_tab
-  // rimasto salvato riporta alla Griglia.
-  if (tab === 'spostamenti' || tab === 'ricerca-squadre') tab = 'griglia';
+  // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa), «Ricerca Squadre»
+  // (v18.332.0, modal dalla toolbar della Griglia) e «Mappa squadre» (tolta nel v18.334.0:
+  // domicili nella vista «Domicilio operatori» della Mappa) non sono più tab: un
+  // pw_last_tab rimasto salvato riporta alla Griglia.
+  if (tab === 'spostamenti' || tab === 'ricerca-squadre' || tab === 'mappa') tab = 'griglia';
   if (!sbCanSeePage('weekly:' + tab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed && allowed !== tab) { pwSwitchTab(allowed); }
@@ -22196,7 +22044,6 @@ function pwSwitchTab(tab) {
   pwRenderStats();
   const tg = document.getElementById('pw-tab-griglia');
   const tf = document.getElementById('pw-tab-ferie');
-  const tm = document.getElementById('pw-tab-mappa');
   const tap = document.getElementById('pw-tab-autoplan');
   const tc = document.getElementById('pw-tab-controllo');
   const td = document.getElementById('pw-tab-doppia');
@@ -22205,7 +22052,6 @@ function pwSwitchTab(tab) {
   const tpr = document.getElementById('pw-tab-prestazioni');
   const vg = document.getElementById('pw-view-griglia');
   const vf = document.getElementById('pw-view-ferie');
-  const vm = document.getElementById('pw-view-mappa');
   const vap = document.getElementById('pw-view-autoplan');
   const vc = document.getElementById('pw-view-controllo');
   const vd = document.getElementById('pw-view-doppia');
@@ -22213,29 +22059,10 @@ function pwSwitchTab(tab) {
   const vav = document.getElementById('pw-view-avanzamento');
   const vpr = document.getElementById('pw-view-prestazioni');
 
-  [tg, tf, tm, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
-  [vg, vf, vm, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  [tg, tf, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
+  [vg, vf, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
 
-  if (tab === 'mappa') {
-    tm.classList.add('active');
-    vm.classList.remove('hidden');
-    window.scrollTo(0, _pwScrollY.mappa || 0);
-    setTimeout(() => {
-      if (!_map) {
-        _map = L.map('pw-map', { preferCanvas: true }).setView([42.5, 12.5], 6);
-        const _mapStreet = mapStreetLayer().addTo(_map);
-        mapAddSatelliteToggle(_map, _mapStreet);
-        setTimeout(() => _map.invalidateSize(), 200);
-      }
-      if (!_mapOp) {
-        _mapOp = L.map('pw-map-op', { preferCanvas: true }).setView([42.5, 12.5], 6);
-        const _mapOpStreet = mapStreetLayer().addTo(_mapOp);
-        mapAddSatelliteToggle(_mapOp, _mapOpStreet);
-        setTimeout(() => _mapOp.invalidateSize(), 200);
-      }
-      pwMapRender(_mapDay);
-    }, 60);
-  } else if (tab === 'autoplan') {
+  if (tab === 'autoplan') {
     // Lista e bozza sono per settimana: apInit() le ricarica se è cambiata la week.
     tap.classList.add('active');
     vap.classList.remove('hidden');
@@ -34287,39 +34114,20 @@ async function geoCercaComune(nome, cerca, ctx) {
   }
   return migliore ? migliore.punto : null;
 }
-/* ==================== MAPPA LEAFLET + NOMINATIM ==================== */
+/* ==================== RUBRICA LUOGHI + NOMINATIM (condivisi) ====================
+   Dal v18.334.0 qui resta solo la parte usata da tutta l'app: colori delle commesse,
+   rubrica luoghi condivisa (_geoCache, Supabase geo_cache), coda Nominatim, geocodifica(),
+   nomi brevi dei giorni e lettura di coordinate scritte a mano. La vista «Mappa squadre»
+   della Pianificazione (mappe Cantieri e Residenze) è stata tolta: i cantieri sono nella
+   schermata Mappa (vista «Griglia e Jira»), i domicili nella sua vista «Domicilio
+   operatori» (mappa-domicili.js). */
 const MAP_COLORS = ['#0d9488','#6366f1','#f59e0b','#ef4444','#10b981','#8b5cf6','#ec4899','#0ea5e9','#f97316','#84cc16'];
-const MAP_COLOR_SCONOSCIUTA = '#94a3b8';
 let _mapColors = {};
 function _mapColor(commessa) {
   if (!_mapColors[commessa]) {
     _mapColors[commessa] = MAP_COLORS[Object.keys(_mapColors).length % MAP_COLORS.length];
   }
   return _mapColors[commessa];
-}
-
-/* Colore per regione (mappa Residenze operatori: raggruppa/colora per regione,
-   non per commessa, dato che la commessa è già distinguibile sulla mappa Cantieri
-   sopra). Le regioni ignote condividono un grigio neutro fisso, fuori dal ciclo. */
-let _mapColorsRegione = {};
-function _mapColorRegione(regione) {
-  if (!regione) return MAP_COLOR_SCONOSCIUTA;
-  if (!_mapColorsRegione[regione]) {
-    _mapColorsRegione[regione] = MAP_COLORS[Object.keys(_mapColorsRegione).length % MAP_COLORS.length];
-  }
-  return _mapColorsRegione[regione];
-}
-
-/* Colore per strumento (mappa Cantieri in modalità Strumenti: raggruppa/colora
-   per strumento invece che per commessa, per leggere a colpo d'occhio dove si
-   trova un dato strumento). */
-let _mapColorsStrumento = {};
-function _mapColorStrumento(key) {
-  if (!key) return MAP_COLOR_SCONOSCIUTA;
-  if (!_mapColorsStrumento[key]) {
-    _mapColorsStrumento[key] = MAP_COLORS[Object.keys(_mapColorsStrumento).length % MAP_COLORS.length];
-  }
-  return _mapColorsStrumento[key];
 }
 
 /* Rubrica luoghi persistente (sincronizzata su Supabase) */
@@ -34447,653 +34255,9 @@ async function geocodifica(nome, commesse) {
   }
 }
 
-/* Istanza Leaflet cantieri */
-let _map = null;
-let _mapMarkers = [];
-let _mapDay = 0;
-let _mapCollapsedCommesse = new Set();
-
-/* Modalità mappa Cantieri: 'operatori' (default) oppure 'strumenti' (pannello
-   destro e colore marker riorganizzati per evidenziare dove si trova ogni
-   strumento). */
-let _mapCantieriMode = 'operatori';
-/* Filtro multi-strumento (checkbox), attivo solo in modalità 'strumenti'.
-   Set vuoto = nessun filtro (mostra tutti gli strumenti assegnati). */
-let _mapStrumentiFilter = new Set();
-
-/* Istanza Leaflet residenze operatori */
-let _mapOp = null;
-let _mapOpMarkers = [];
-let _mapCollapsedRegioniOp = new Set();
-
-/* Filtro regione, condiviso dalle due mappe */
-let _mapRegioneFilter = '';
-
-function pwMapInit() {
-  if (!_map) {
-    _map = L.map('pw-map', { preferCanvas: true }).setView([42.5, 12.5], 6);
-    mapStreetLayer().addTo(_map);
-    setTimeout(() => _map.invalidateSize(), 200);
-  }
-  if (!_mapOp) {
-    _mapOp = L.map('pw-map-op', { preferCanvas: true }).setView([42.5, 12.5], 6);
-    mapStreetLayer().addTo(_mapOp);
-    setTimeout(() => _mapOp.invalidateSize(), 200);
-  }
-  pwMapRender(_mapDay);
-}
-
-/* Popola (una tantum) la select del filtro regione, condivisa dalle due mappe */
-function pwMapPopulateRegioneFilter() {
-  const sel = document.getElementById('pw-map-regione-filter');
-  if (!sel) return;
-  if (sel.options.length <= 1) {
-    sel.innerHTML = '<option value="">Tutte le regioni</option>' +
-      REGIONI_ITALIA.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
-    sel.onchange = () => { _mapRegioneFilter = sel.value; pwMapRender(_mapDay); };
-  }
-  sel.value = _mapRegioneFilter;
-}
-
-/* Bottone + pannello a checkbox per il filtro multi-strumento della mappa
-   Cantieri, visibile (in modalità Strumenti) accanto allo switch Operatori/
-   Strumenti. Il bottone resta nel DOM anche in modalità Operatori (solo
-   visibility:hidden, non display:none) così lo spazio riservato non cambia
-   e il layout non "salta" passando da una modalità all'altra. */
-function pwMapRenderStrumentoFilterButton() {
-  const btn = document.getElementById('pw-map-strumento-filter-btn');
-  if (!btn) return;
-  const show = _mapCantieriMode === 'strumenti';
-  btn.style.visibility = show ? 'visible' : 'hidden';
-  btn.onclick = () => pwMapStrFilterOpen(btn);
-  pwMapStrFilterUpdateBtnLabel();
-  const panel = document.getElementById('pw-map-str-filter-panel');
-  if (panel && panel.style.display !== 'none') pwMapStrFilterRenderList();
-}
-
-function pwMapStrFilterUpdateBtnLabel() {
-  const btn = document.getElementById('pw-map-strumento-filter-btn');
-  if (!btn) return;
-  const n = _mapStrumentiFilter.size;
-  btn.textContent = n ? `🔧 Strumenti: ${n} selezionat${n === 1 ? 'o' : 'i'}` : '🔧 Strumenti: tutti';
-  btn.classList.toggle('active', n > 0);
-}
-
-function pwMapStrFilterEnsurePanel() {
-  let p = document.getElementById('pw-map-str-filter-panel');
-  if (p) return p;
-  p = document.createElement('div');
-  p.id = 'pw-map-str-filter-panel';
-  p.className = 'pw-str-panel';
-  p.style.cssText = 'position:fixed;z-index:9999;width:260px;display:none;overflow:hidden;';
-  p.innerHTML = `
-    <div style="padding:6px 8px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:11px;font-weight:700;color:#334155;">Filtra per strumento</span>
-      <button type="button" id="pw-map-str-filter-clear" style="font-size:10px;color:#0d9488;font-weight:600;background:none;border:none;cursor:pointer;padding:0;">Nessun filtro</button>
-    </div>
-    <div id="pw-map-str-filter-list" style="max-height:240px;overflow-y:auto;"></div>`;
-  document.body.appendChild(p);
-  p.querySelector('#pw-map-str-filter-clear').onclick = () => {
-    _mapStrumentiFilter.clear();
-    pwMapStrFilterRenderList();
-    pwMapRenderCantieri(pwMapBuildSquadItems(_mapDay), _mapDay);
-  };
-  document.addEventListener('mousedown', e => {
-    const pan = document.getElementById('pw-map-str-filter-panel');
-    if (pan && pan.style.display !== 'none' && !pan.contains(e.target) && e.target.id !== 'pw-map-strumento-filter-btn') pwMapStrFilterClose();
-  }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') pwMapStrFilterClose(); });
-  return p;
-}
-function pwMapStrFilterClose() {
-  const p = document.getElementById('pw-map-str-filter-panel');
-  if (p) p.style.display = 'none';
-}
-function pwMapStrFilterOpen(btn) {
-  const p = pwMapStrFilterEnsurePanel();
-  const r = btn.getBoundingClientRect();
-  p.style.display = 'block';
-  p.style.left = Math.max(6, Math.min(r.left, window.innerWidth - 270)) + 'px';
-  p.style.top = (r.bottom + 2) + 'px';
-  pwMapStrFilterRenderList();
-}
-function pwMapStrFilterRenderList() {
-  const list = document.getElementById('pw-map-str-filter-list');
-  if (!list) return;
-  const counts = pwStrumentoCounts();
-  const keys = Object.keys(counts).sort((a, b) => pwStrLabel(a).localeCompare(pwStrLabel(b)));
-  if (!keys.length) {
-    list.innerHTML = '<div style="padding:8px;font-size:11px;color:#94a3b8;">Nessuno strumento assegnato questa settimana.</div>';
-  } else {
-    list.innerHTML = keys.map(k => `
-      <label style="display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px;cursor:pointer;">
-        <input type="checkbox" data-key="${esc(k)}" ${_mapStrumentiFilter.has(k) ? 'checked' : ''}>
-        <span>${esc(pwStrLabel(k))} <span style="color:#94a3b8;">(${counts[k]})</span></span>
-      </label>`).join('');
-    list.querySelectorAll('input[type=checkbox]').forEach(cb => {
-      cb.onchange = () => {
-        if (cb.checked) _mapStrumentiFilter.add(cb.dataset.key); else _mapStrumentiFilter.delete(cb.dataset.key);
-        pwMapStrFilterUpdateBtnLabel();
-        pwMapRenderCantieri(pwMapBuildSquadItems(_mapDay), _mapDay);
-      };
-    });
-  }
-  pwMapStrFilterUpdateBtnLabel();
-}
-
-/* Sottoinsieme di strumenti di un item da mostrare (marker, popup, legenda,
-   riepilogo) in modalità Strumenti: se un filtro è attivo, solo gli strumenti
-   selezionati; altrimenti tutti quelli della squadra. In modalità Operatori
-   ritorna sempre l'elenco completo (il filtro non si applica lì). */
-function pwMapDisplayStrumenti(item) {
-  if (_mapCantieriMode !== 'strumenti') return item.strumenti;
-  return _mapStrumentiFilter.size ? item.strumenti.filter(k => _mapStrumentiFilter.has(k)) : item.strumenti;
-}
-
-/* Regione "di lavorazione" di una commessa, con lo stesso fallback provincia→regione
-   usato per gli operatori (operatoreRegione) */
-function commessaRegione(nomeCommessa) {
-  const meta = state.commesse_attive_meta[nomeCommessa];
-  if (!meta) return '';
-  return meta.regione || (meta.provincia && provinciaInfo(meta.provincia)?.regione) || '';
-}
-
 /* Etichette brevi dei giorni, usate sia dai bottoni vista sia dai chip giorno
    della vista "Tutta la settimana". */
 const PW_MAP_DAY_SHORT = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-
-/* dayIdx === PW_MAP_WEEK indica la vista aggregata sull'intera settimana
-   (nessun giorno selezionato) invece del singolo giorno 0..5. */
-const PW_MAP_WEEK = -1;
-
-/* Chip "Lun Mar Gio…" con i giorni in cui la squadra/operatore è su quel cantiere.
-   Reso solo in vista settimana: nella vista giorno l'informazione è implicita. */
-function pwMapGiorniChips(giorni) {
-  if (!giorni || !giorni.length) return '';
-  return '<div class="sq-days">' +
-    giorni.map(d => '<span class="sq-day-chip">' + PW_MAP_DAY_SHORT[d] + '</span>').join('') +
-    '</div>';
-}
-
-/* Costruisce la lista delle squadre attive per il giorno indicato, con relativo
-   cantiere/attività/colore. Condivisa dalla mappa Cantieri e dalla mappa Residenze.
-   Con dayIdx === PW_MAP_WEEK aggrega l'intera settimana. */
-function pwMapBuildSquadItems(dayIdx) {
-  if (dayIdx === PW_MAP_WEEK) return pwMapBuildSquadItemsWeek();
-  const data = pwGetWeekData();
-  const items = []; // { commessa, squadra, operatori, cantiere, attivita, cantierePrev, color }
-
-  data.forEach(bc => {
-    if (!bc.commessa) return;
-    const color = _mapColor(bc.commessa);
-    (bc.squadre || []).forEach(sq => {
-      const ops = (sq.operatori || []).filter(o => o.nome && o.nome.trim());
-      const strumenti = pwSqStrumentiJira(sq).filter(k => k);
-      const cantieriOggi = new Set();
-      const attvOggi = new Set();
-      ops.forEach(op => {
-        const g = (op.giorni || {})[dayIdx] || {};
-        pwCellCantieri(g).forEach(c => cantieriOggi.add(c));
-        pwCellAttivitaElenco(g).forEach(a => attvOggi.add(a));
-      });
-      if (!cantieriOggi.size) return;
-
-      const cantieriPrec = new Set();
-      if (dayIdx > 0) {
-        ops.forEach(op => {
-          const g = (op.giorni || {})[dayIdx - 1] || {};
-          pwCellCantieri(g).forEach(c => cantieriPrec.add(c));
-        });
-      }
-
-      [...cantieriOggi].forEach(cantiere => {
-        items.push({
-          commessa: bc.commessa, squadra: sq.nome || 'Squadra',
-          operatori: ops.map(o => o.nome),
-          cantiere,
-          attivita: [...attvOggi].join(', '),
-          cantierePrev: cantieriPrec.size ? [...cantieriPrec].join('/') : null,
-          color, strumenti
-        });
-      });
-    });
-  });
-
-  return items;
-}
-
-/* Variante "Tutta la settimana": stessa forma di item di pwMapBuildSquadItems(),
-   ma una sola voce per (commessa, squadra, cantiere) con l'elenco dei giorni in
-   `giorni`. Lo spostamento giorno-precedente (`cantierePrev`) non ha senso qui:
-   la sequenza dei cantieri della squadra si legge dai chip dei giorni. */
-function pwMapBuildSquadItemsWeek() {
-  const data = pwGetWeekData();
-  const order = [];
-  const byKey = {};
-
-  data.forEach(bc => {
-    if (!bc.commessa) return;
-    const color = _mapColor(bc.commessa);
-    (bc.squadre || []).forEach(sq => {
-      const ops = (sq.operatori || []).filter(o => o.nome && o.nome.trim());
-      const squadra = sq.nome || 'Squadra';
-      const strumenti = pwSqStrumentiJira(sq).filter(k => k);
-
-      for (let d = 0; d < 6; d++) {
-        const cantieriGiorno = new Set();
-        const attvGiorno = new Set();
-        ops.forEach(op => {
-          const g = (op.giorni || {})[d] || {};
-          pwCellCantieri(g).forEach(c => cantieriGiorno.add(c));
-          pwCellAttivitaElenco(g).forEach(a => attvGiorno.add(a));
-        });
-        if (!cantieriGiorno.size) continue;
-
-        cantieriGiorno.forEach(cantiere => {
-          const key = bc.commessa + ' ' + squadra + ' ' + cantiere;
-          if (!byKey[key]) {
-            byKey[key] = {
-              commessa: bc.commessa, squadra, operatori: [], cantiere,
-              _attivita: new Set(), attivita: '', cantierePrev: null, color, giorni: [],
-              strumenti
-            };
-            order.push(key);
-          }
-          const it = byKey[key];
-          if (!it.giorni.includes(d)) it.giorni.push(d);
-          attvGiorno.forEach(a => it._attivita.add(a));
-          ops.forEach(o => { if (!it.operatori.includes(o.nome)) it.operatori.push(o.nome); });
-        });
-      }
-    });
-  });
-
-  return order.map(k => {
-    const it = byKey[k];
-    it.giorni.sort((a, b) => a - b);
-    it.attivita = [...it._attivita].join(', ');
-    delete it._attivita;
-    return it;
-  });
-}
-
-async function pwMapRender(dayIdx) {
-  _mapDay = dayIdx;
-  if (!_map || !_mapOp) return;
-  _mapColors = {};
-  _mapColorsRegione = {};
-  _mapColorsStrumento = {};
-
-  const monday = isoWeekToMonday(pwAnno, pwWeek);
-  const days = [];
-  for (let i = 0; i < 6; i++) {
-    const d = new Date(monday);
-    d.setUTCDate(monday.getUTCDate() + i);
-    days.push(d);
-  }
-  const todayStr = new Date().toISOString().slice(0, 10);
-
-  /* Aggiorna label settimana */
-  const mapWeekLabel = document.getElementById('pw-map-week-label');
-  if (mapWeekLabel) mapWeekLabel.textContent = `WEEK ${pwWeek} · ${formatDate(days[0])} — ${formatDate(days[5])} ${pwAnno}`;
-
-  /* Aggiorna bottoni giorni */
-  const daysEl = document.getElementById('pw-map-days');
-  if (daysEl) {
-    daysEl.innerHTML = days.map((d, i) => {
-      const ds = d.toISOString().slice(0, 10);
-      const isToday = ds === todayStr;
-      const active = i === dayIdx ? 'active' : '';
-      const today = isToday ? 'is-today' : '';
-      return `<button class="pw-map-day-btn ${active} ${today}" data-di="${i}">${PW_MAP_DAY_SHORT[i]} ${formatDate(d)}</button>`;
-    }).join('') +
-      `<button class="pw-map-day-btn pw-map-week-btn ${dayIdx === PW_MAP_WEEK ? 'active' : ''}" data-di="${PW_MAP_WEEK}">📅 Tutta la settimana</button>`;
-    daysEl.querySelectorAll('.pw-map-day-btn').forEach(b => {
-      b.dataset.helpKey = b.classList.contains('pw-map-week-btn') ? 'pw-map-settimana' : 'pw-map-giorno';
-      b.onclick = () => pwMapRender(parseInt(b.dataset.di));
-    });
-  }
-
-  pwMapPopulateRegioneFilter();
-
-  const items = pwMapBuildSquadItems(dayIdx);
-  await pwMapRenderCantieri(items, dayIdx);
-  await pwMapRenderResidenze(items, dayIdx);
-}
-
-/* ==================== MAPPA CANTIERI ==================== */
-
-/* Bottoni "👷 Operatori / 🔧 Strumenti": scelgono cosa evidenziare sulla sola
-   mappa Cantieri (Residenze operatori non è toccata, non ha senso lì). */
-function pwMapRenderCantieriModeButtons() {
-  const el = document.getElementById('pw-map-cantieri-mode');
-  if (!el) return;
-  el.innerHTML = `
-    <button class="pw-map-mode-btn ${_mapCantieriMode === 'operatori' ? 'active' : ''}" data-mode="operatori">👷 Operatori</button>
-    <button class="pw-map-mode-btn ${_mapCantieriMode === 'strumenti' ? 'active' : ''}" data-mode="strumenti">🔧 Strumenti</button>`;
-  el.querySelectorAll('.pw-map-mode-btn').forEach(b => {
-    b.dataset.helpKey = 'pw-map-mode-' + b.dataset.mode;
-    b.onclick = () => {
-      if (_mapCantieriMode === b.dataset.mode) return;
-      _mapCantieriMode = b.dataset.mode;
-      pwMapRenderCantieri(pwMapBuildSquadItems(_mapDay), _mapDay);
-    };
-  });
-  pwMapRenderStrumentoFilterButton();
-}
-
-async function pwMapRenderCantieri(itemsAll, dayIdx) {
-  pwMapRenderCantieriModeButtons();
-
-  const loadingEl = document.getElementById('pw-map-loading');
-  if (loadingEl) loadingEl.style.display = 'flex';
-
-  const itemsRegione = _mapRegioneFilter
-    ? itemsAll.filter(it => commessaRegione(it.commessa) === _mapRegioneFilter)
-    : itemsAll;
-  /* In modalità Strumenti mostra solo i cantieri della squadra a cui è
-     assegnato almeno uno strumento Jira (eventualmente ristretto agli
-     strumenti selezionati via _mapStrumentiFilter): gli strumenti sono legati
-     alla squadra (non al singolo cantiere), quindi uno strumento compare su
-     tutti i cantieri toccati dalla sua squadra nel periodo mostrato. */
-  const items = _mapCantieriMode === 'strumenti'
-    ? itemsRegione.filter(it => it.strumenti && it.strumenti.length && (!_mapStrumentiFilter.size || it.strumenti.some(k => _mapStrumentiFilter.has(k))))
-    : itemsRegione;
-
-  const sumTitleEl = document.getElementById('pw-map-summary-title');
-  if (sumTitleEl) sumTitleEl.textContent = _mapCantieriMode === 'strumenti' ? '🔧 Strumenti: dove sono' : 'Squadre & spostamenti';
-
-  /* Rimuovi marker precedenti */
-  _mapMarkers.forEach(m => _map.removeLayer(m));
-  _mapMarkers = [];
-
-  /* Geocodifica (sequenziale per rispettare rate limit Nominatim) */
-  const coords = [];
-  for (const item of items) {
-    const g = await geocodifica(item.cantiere);
-    coords.push(g);
-    await new Promise(r => setTimeout(r, 300)); // rate limit
-  }
-
-  /* Aggiungi marker */
-  const posCount = {};
-  const bounds = [];
-
-  items.forEach((item, i) => {
-    const geo = coords[i];
-    const missing = !geo;
-    let lat, lng;
-
-    if (missing) {
-      // Posizione di fallback: centro Italia + offset per non sovrapporre
-      lat = 42.5 + (i % 5) * 0.6;
-      lng = 12.5 + Math.floor(i / 5) * 0.8;
-    } else {
-      lat = geo.lat; lng = geo.lng;
-      // Sfalsamento per marker sovrapposti
-      const pk = lat.toFixed(2) + '_' + lng.toFixed(2);
-      posCount[pk] = (posCount[pk] || 0) + 1;
-      const offset = posCount[pk] - 1;
-      if (offset > 0) {
-        lat += Math.cos(offset * 1.1) * 0.009;
-        lng += Math.sin(offset * 1.1) * 0.009;
-      }
-      bounds.push([lat, lng]);
-    }
-
-    const itemStrumenti = pwMapDisplayStrumenti(item);
-
-    /* In modalità Strumenti il colore riflette il primo strumento mostrato
-       (invece della commessa), per leggerlo a colpo d'occhio insieme alla
-       legenda "per strumento" qui sotto. */
-    const dotColor = (_mapCantieriMode === 'strumenti' && itemStrumenti.length)
-      ? _mapColorStrumento(itemStrumenti[0])
-      : item.color;
-    const dotStyle = missing
-      ? `width:22px;height:22px;border-radius:50%;background:${dotColor};border:3px dashed white;box-shadow:0 2px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;`
-      : `width:18px;height:18px;border-radius:50%;background:${dotColor};border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.4);`;
-
-    const iconHtml = missing
-      ? `<div style="${dotStyle}">⚠</div>`
-      : `<div style="${dotStyle}"></div>`;
-
-    const icon = L.divIcon({ html: iconHtml, className: 'pw-map-marker', iconSize: [22, 22], iconAnchor: [11, 11] });
-
-    const strumentiHtml = itemStrumenti.length
-      ? `<div style="color:#0d9488;font-weight:600;margin:2px 0;">🔧 ${itemStrumenti.map(k => esc(pwStrLabel(k))).join(', ')}</div>`
-      : '';
-    const popup = `<div style="font-family:system-ui;min-width:170px;font-size:12px;">
-      <div style="font-weight:700;margin-bottom:3px;">${item.squadra}</div>
-      <div style="color:#475569;font-size:11px;">📋 ${esc(item.commessa)}</div>
-      <div style="color:var(--accent);font-weight:600;margin:2px 0;">📍 ${item.cantiere}</div>
-      ${strumentiHtml}
-      <div style="color:#64748b;font-size:11px;">👷 ${item.operatori.join(', ')}</div>
-      ${item.attivita ? `<div style="color:#64748b;font-style:italic;font-size:10px;">${item.attivita}</div>` : ''}
-      ${dayIdx === PW_MAP_WEEK && item.giorni ? `<div style="color:#4f46e5;font-weight:600;font-size:10px;margin-top:2px;">📅 ${item.giorni.map(d => PW_MAP_DAY_SHORT[d]).join(' · ')}</div>` : ''}
-      ${missing ? `<div style="color:#ea580c;font-weight:600;font-size:10px;margin-top:3px;">⚠ Luogo non trovato</div>` : ''}
-    </div>`;
-
-    const marker = L.marker([lat, lng], { icon }).addTo(_map).bindPopup(popup);
-    // Il dettaglio squadra (popup) si vede anche al semplice passaggio del mouse,
-    // senza dover cliccare (il click resta l'unico modo per zoomare sulla zona).
-    marker.on('mouseover', () => marker.openPopup());
-    marker.on('mouseout', () => marker.closePopup());
-    marker.on('click', () => pwMapFocusItem(i));
-    _mapMarkers.push(marker);
-  });
-
-  /* Fit bounds */
-  if (bounds.length === 1) _map.setView(bounds[0], 11);
-  else if (bounds.length > 1) _map.fitBounds(bounds, { padding: [50, 50] });
-  setTimeout(() => _map.invalidateSize(), 100);
-
-  if (loadingEl) loadingEl.style.display = 'none';
-
-  /* Legenda: per commessa in modalità Operatori, per strumento in modalità Strumenti */
-  const legendEl = document.getElementById('pw-map-legend');
-  if (legendEl) {
-    if (_mapCantieriMode === 'strumenti') {
-      const uniqStr = [...new Set(items.flatMap(i => pwMapDisplayStrumenti(i)))].sort((a, b) => pwStrLabel(a).localeCompare(pwStrLabel(b)));
-      if (!uniqStr.length) {
-        legendEl.innerHTML = `<div class="text-slate-400 italic" style="font-size:11px">Nessuno strumento assegnato ${dayIdx === PW_MAP_WEEK ? 'questa settimana' : 'oggi'}</div>`;
-      } else {
-        legendEl.innerHTML = uniqStr.map(k => `
-          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#334155;">
-            <div style="width:10px;height:10px;border-radius:50%;background:${_mapColorStrumento(k)};flex-shrink:0;"></div>
-            <span>${esc(pwStrLabel(k))}</span>
-          </div>`).join('');
-      }
-    } else {
-      const uniq = [...new Set(items.map(i => i.commessa))];
-      if (!uniq.length) {
-        legendEl.innerHTML = `<div class="text-slate-400 italic" style="font-size:11px">Nessuna commessa attiva ${dayIdx === PW_MAP_WEEK ? 'questa settimana' : 'oggi'}</div>`;
-      } else {
-        legendEl.innerHTML = uniq.map(c => `
-          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#334155;">
-            <div style="width:10px;height:10px;border-radius:50%;background:${_mapColor(c)};flex-shrink:0;"></div>
-            <span>${c}</span>
-          </div>`).join('');
-      }
-    }
-  }
-
-  /* Riepilogo: raggruppato per commessa. In modalità Operatori, una card per
-     squadra/cantiere (comportamento storico, con l'eventuale strumento
-     assegnato indicato in una riga). In modalità Strumenti, il pannello
-     cambia focus: per ogni commessa elenca gli strumenti usati e, per
-     ciascuno, dove si trova (cantiere/squadra) — la vista squadra-centrica
-     lascia il posto a una vista strumento-centrica. */
-  const sumEl = document.getElementById('pw-map-summary');
-  if (sumEl) {
-    if (!items.length) {
-      const emptyLabel = _mapCantieriMode === 'strumenti' ? 'Nessuno strumento assegnato' : 'Nessuna squadra';
-      sumEl.innerHTML = `<div class="text-slate-400 italic" style="font-size:11px">${emptyLabel} per ${dayIdx === PW_MAP_WEEK ? 'questa settimana' : 'questo giorno'}</div>`;
-    } else if (_mapCantieriMode === 'strumenti') {
-      const commessaOrder = [];
-      const byCommessa = {};
-      items.forEach((item, i) => {
-        if (!byCommessa[item.commessa]) { byCommessa[item.commessa] = {}; commessaOrder.push(item.commessa); }
-        const byStr = byCommessa[item.commessa];
-        pwMapDisplayStrumenti(item).forEach(k => {
-          if (!byStr[k]) byStr[k] = [];
-          byStr[k].push(i);
-        });
-      });
-
-      sumEl.innerHTML = commessaOrder.map(commessa => {
-        const byStr = byCommessa[commessa];
-        const strKeys = Object.keys(byStr).sort((a, b) => pwStrLabel(a).localeCompare(pwStrLabel(b)));
-        const collapsed = _mapCollapsedCommesse.has(commessa);
-        const bodyHtml = strKeys.map(k => {
-          const locHtml = byStr[k].map(i => {
-            const item = items[i];
-            const missing = !coords[i];
-            return `<div class="pw-squad-card ${missing ? 'not-found' : ''}" data-idx="${i}">
-              ${pwMapCantiereRowHtml(item, missing)}
-              <div class="sq-ops">👷 ${esc(item.squadra)} · ${item.operatori.join(' · ')}</div>
-              ${dayIdx === PW_MAP_WEEK ? pwMapGiorniChips(item.giorni) : ''}
-            </div>`;
-          }).join('');
-          return `<div style="margin-bottom:6px;">
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#0d9488;margin-bottom:3px;">
-              <div style="width:8px;height:8px;border-radius:50%;background:${_mapColorStrumento(k)};flex-shrink:0;"></div>
-              🔧 ${esc(pwStrLabel(k))}
-            </div>
-            ${locHtml}
-          </div>`;
-        }).join('');
-        return `<div class="pw-squad-group">
-          <div class="pw-squad-group-header${collapsed ? ' collapsed' : ''}" data-commessa="${esc(commessa)}">
-            <span class="pw-squad-group-arrow">${collapsed ? '▸' : '▾'}</span>
-            <div class="pw-squad-group-dot" style="background:${_mapColor(commessa)}"></div>
-            <span class="pw-squad-group-name">${esc(commessa)}</span>
-            <span class="pw-squad-group-count">${strKeys.length}</span>
-          </div>
-          <div class="pw-squad-group-body" style="${collapsed ? 'display:none;' : ''}">${bodyHtml}</div>
-        </div>`;
-      }).join('');
-
-      sumEl.querySelectorAll('.pw-squad-group-header').forEach(h => {
-        h.dataset.helpKey = 'pw-map-gruppo';
-        h.onclick = () => pwMapToggleGroup(h);
-      });
-      sumEl.querySelectorAll('.pw-squad-card').forEach(card => {
-        card.dataset.helpKey = 'pw-map-card';
-        card.onclick = () => pwMapFocusItem(parseInt(card.dataset.idx, 10));
-      });
-    } else {
-      const groupOrder = [];
-      const groups = {};
-      items.forEach((item, i) => {
-        if (!groups[item.commessa]) { groups[item.commessa] = []; groupOrder.push(item.commessa); }
-        groups[item.commessa].push(i);
-      });
-
-      sumEl.innerHTML = groupOrder.map(commessa => {
-        const idxs = groups[commessa];
-        const collapsed = _mapCollapsedCommesse.has(commessa);
-        const cardsHtml = idxs.map(i => {
-          const item = items[i];
-          const geo = coords[i];
-          const missing = !geo;
-          let moveHtml = '';
-          if (dayIdx > 0 && item.cantierePrev) {
-            if (item.cantierePrev === item.cantiere) {
-              moveHtml = '<div class="sq-same">↔ stessa sede</div>';
-            } else {
-              moveHtml = `<div class="sq-move">↗ ${item.cantierePrev} → ${item.cantiere}</div>`;
-            }
-          }
-          const strumentiLine = (item.strumenti && item.strumenti.length)
-            ? `<div class="sq-ops" style="color:#0d9488;">🔧 ${item.strumenti.map(k => esc(pwStrLabel(k))).join(' · ')}</div>` : '';
-          return `<div class="pw-squad-card ${missing ? 'not-found' : ''}" data-idx="${i}">
-            <div style="display:flex;align-items:center;gap:5px;">
-              <div style="width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0;"></div>
-              <span class="sq-name">${item.squadra}</span>
-            </div>
-            ${pwMapCantiereRowHtml(item, missing)}
-            ${strumentiLine}
-            <div class="sq-ops">👷 ${item.operatori.join(' · ')}</div>
-            ${moveHtml}${dayIdx === PW_MAP_WEEK ? pwMapGiorniChips(item.giorni) : ''}
-          </div>`;
-        }).join('');
-        return `<div class="pw-squad-group">
-          <div class="pw-squad-group-header${collapsed ? ' collapsed' : ''}" data-commessa="${esc(commessa)}">
-            <span class="pw-squad-group-arrow">${collapsed ? '▸' : '▾'}</span>
-            <div class="pw-squad-group-dot" style="background:${_mapColor(commessa)}"></div>
-            <span class="pw-squad-group-name">${esc(commessa)}</span>
-            <span class="pw-squad-group-count">${idxs.length}</span>
-          </div>
-          <div class="pw-squad-group-body" style="${collapsed ? 'display:none;' : ''}">${cardsHtml}</div>
-        </div>`;
-      }).join('');
-
-      sumEl.querySelectorAll('.pw-squad-group-header').forEach(h => {
-        h.dataset.helpKey = 'pw-map-gruppo';
-        h.onclick = () => pwMapToggleGroup(h);
-      });
-      sumEl.querySelectorAll('.pw-squad-card').forEach(card => {
-        card.dataset.helpKey = 'pw-map-card';
-        card.onclick = () => pwMapFocusItem(parseInt(card.dataset.idx, 10));
-      });
-    }
-  }
-}
-
-/* Centra la mappa cantieri su una squadra/cantiere e la evidenzia, in sync con la card cliccata */
-function pwMapFocusItem(idx) {
-  if (!_map || !_mapMarkers[idx]) return;
-  const marker = _mapMarkers[idx];
-  const latlng = marker.getLatLng();
-  _map.setView(latlng, Math.max(_map.getZoom(), 15), { animate: true });
-  marker.openPopup();
-
-  _mapMarkers.forEach(m => { const el = m.getElement(); if (el) el.classList.remove('active'); });
-  const markerEl = marker.getElement();
-  if (markerEl) markerEl.classList.add('active');
-
-  document.querySelectorAll('#pw-map-summary .pw-squad-card.active').forEach(c => c.classList.remove('active'));
-  const card = document.querySelector('#pw-map-summary .pw-squad-card[data-idx="' + idx + '"]');
-  if (card) card.classList.add('active');
-}
-
-/* Espande/comprime il gruppo squadre di una commessa nella colonna Squadre & spostamenti */
-function pwMapToggleGroup(headerEl) {
-  const commessa = headerEl.dataset.commessa;
-  const body = headerEl.nextElementSibling;
-  const arrow = headerEl.querySelector('.pw-squad-group-arrow');
-  if (_mapCollapsedCommesse.has(commessa)) {
-    _mapCollapsedCommesse.delete(commessa);
-    headerEl.classList.remove('collapsed');
-    if (body) body.style.display = '';
-    if (arrow) arrow.textContent = '▾';
-  } else {
-    _mapCollapsedCommesse.add(commessa);
-    headerEl.classList.add('collapsed');
-    if (body) body.style.display = 'none';
-    if (arrow) arrow.textContent = '▸';
-  }
-}
-
-/* Correzione manuale della posizione di un cantiere: apre/chiude la riga con
-   l'input dedicato (vedi pwMapCantiereRowHtml). Chiude anche ogni altra riga
-   già aperta, per evitare più correzioni in sospeso contemporaneamente. */
-function pwMapGeoEditToggle(btn) {
-  const wrap = btn.closest('.pw-geo-wrap');
-  const row = wrap ? wrap.querySelector('.pw-geo-edit-row') : null;
-  if (!row) return;
-  document.querySelectorAll('.pw-geo-edit-row').forEach(r => { if (r !== row) r.style.display = 'none'; });
-  const opening = row.style.display === 'none';
-  row.style.display = opening ? 'block' : 'none';
-  if (opening) {
-    const inp = row.querySelector('input');
-    if (inp) {
-      inp.value = ''; inp.disabled = false; inp.style.borderColor = '';
-      inp.placeholder = 'Comune o "lat, lng" (Invio)';
-      setTimeout(() => inp.focus(), 0);
-    }
-  }
-}
 
 /* Riconosce "lat, lng" (o "lat lng"/"lat;lng", con decimali e segno) come
    coordinate dirette; altrimenti l'input va trattato come nome da geocodificare. */
@@ -35103,289 +34267,6 @@ function pwMapParseCoords(text) {
   const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
   if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
   return { lat, lng };
-}
-
-/* Applica la correzione di posizione digitata (nome comune o coordinate
-   dirette) all'input `data-cantiere` corrispondente. Aggiorna la rubrica
-   luoghi condivisa (geo_cache_v1) solo dopo conferma esplicita dell'utente,
-   perché la modifica vale per tutte le settimane in cui compare quel nome
-   cantiere, non solo per la card corrente. */
-async function pwMapGeoEditSubmit(inp) {
-  if (!sbGuardWrite()) return;
-  const cantiere = inp.dataset.cantiere;
-  const query = inp.value.trim();
-  if (!cantiere || !query) return;
-  const key = cantiere.toLowerCase().trim().replace(/\s+/g, ' ');
-
-  let result = pwMapParseCoords(query);
-  if (result) {
-    result = { lat: result.lat, lng: result.lng, label: `Coordinate manuali (${result.lat}, ${result.lng})` };
-  } else {
-    inp.disabled = true; inp.value = 'Ricerca…';
-    try {
-      result = await geoCercaComune(query, geoNominatimCerca, geoContestoCantiere(cantiere));
-      if (!result) {
-        inp.disabled = false; inp.value = ''; inp.style.borderColor = '#ef4444';
-        inp.placeholder = 'Non trovato, riprova…';
-        return;
-      }
-      inp.disabled = false; inp.value = query; inp.style.borderColor = '';
-    } catch (e) {
-      inp.disabled = false; inp.placeholder = 'Errore rete';
-      return;
-    }
-  }
-
-  const msg = `Impostare la posizione di "${cantiere}" su:\n${result.label}\n(${result.lat.toFixed(5)}, ${result.lng.toFixed(5)})?`;
-  if (!await showConfirmAsync(msg, 'Correggi posizione')) {
-    inp.disabled = false; inp.value = query;
-    return;
-  }
-  _geoCache[key] = result;
-  await _geoCacheSaveSingle(key, result);
-  pwMapRender(_mapDay);
-}
-
-/* Riga "📍 cantiere" con icona ✏️ per correggere manualmente la posizione
-   (nome comune, ri-geocodificato, oppure coordinate dirette "lat, lng"),
-   condivisa dalla vista Operatori e dalla vista Strumenti del riepilogo.
-   Se il luogo non è stato geocodificato l'input è già aperto e in evidenza,
-   dato che in quel caso la posizione mostrata è solo un fallback approssimato. */
-function pwMapCantiereRowHtml(item, missing) {
-  const cantiereAttr = item.cantiere.replace(/"/g, '&quot;');
-  const editInput = `<input type="text" class="pw-fix-input pw-write-action" placeholder='Comune o "lat, lng" (Invio)'
-        data-cantiere="${cantiereAttr}"
-        onkeydown="if(event.key==='Enter'){event.stopPropagation();pwMapGeoEditSubmit(this)}" onclick="event.stopPropagation()">`;
-  return `<div class="pw-geo-wrap">
-    <div class="sq-cantiere">📍 ${esc(item.cantiere)} <span class="pw-geo-edit-btn pw-write-action" onclick="event.stopPropagation();pwMapGeoEditToggle(this)" title="Correggi posizione">✏️</span></div>
-    ${missing
-      ? `<div class="sq-warn">⚠ Luogo non trovato, posizione approssimata<div class="pw-geo-edit-row" style="display:block;">${editInput}</div></div>`
-      : `<div class="pw-geo-edit-row" style="display:none;">${editInput}</div>`}
-  </div>`;
-}
-
-/* ==================== MAPPA RESIDENZE OPERATORI ==================== */
-/* Deriva dagli item-squadra una lista per-operatore con relativa posizione di
-   residenza (provincia se nota, altrimenti centroide regione, altrimenti "non trovato") */
-/* Con weekMode = true l'operatore compare una sola volta, con commesse/cantieri
-   della settimana accorpati: la sua residenza è una sola, quindi più marker sullo
-   stesso punto non aggiungerebbero informazione, solo rumore. */
-function pwMapBuildOperatorItems(itemsAll, weekMode) {
-  const out = []; // { operatore, commessa, squadra, cantiere, regione, provincia, geo, color }
-  const byOp = {};
-  itemsAll.forEach(item => {
-    item.operatori.forEach(nome => {
-      const op = state.operatori.find(o => (o.nome_esteso || o.nome_breve) === nome);
-      const regione = op ? operatoreRegione(op) : '';
-      if (_mapRegioneFilter && regione !== _mapRegioneFilter) return;
-      let geo = null;
-      if (op && op.provincia) {
-        const p = provinciaInfo(op.provincia);
-        if (p) geo = { lat: p.lat, lng: p.lng, label: `${p.nome} (${p.sigla})` };
-      } else if (regione) {
-        const c = regioneCentroid(regione);
-        if (c) geo = { lat: c.lat, lng: c.lng, label: regione };
-      }
-
-      if (weekMode) {
-        let e = byOp[nome];
-        if (!e) {
-          e = {
-            operatore: nome, commessa: '', squadra: item.squadra, cantiere: '',
-            regione, provincia: op ? op.provincia : '', geo, color: _mapColorRegione(regione),
-            _commesse: [], _cantieri: [], giorni: []
-          };
-          byOp[nome] = e;
-          out.push(e);
-        }
-        if (!e._commesse.includes(item.commessa)) e._commesse.push(item.commessa);
-        if (!e._cantieri.includes(item.cantiere)) e._cantieri.push(item.cantiere);
-        (item.giorni || []).forEach(d => { if (!e.giorni.includes(d)) e.giorni.push(d); });
-      } else {
-        out.push({
-          operatore: nome, commessa: item.commessa, squadra: item.squadra, cantiere: item.cantiere,
-          regione, provincia: op ? op.provincia : '', geo, color: _mapColorRegione(regione)
-        });
-      }
-    });
-  });
-
-  if (weekMode) {
-    out.forEach(e => {
-      e.giorni.sort((a, b) => a - b);
-      e.commessa = e._commesse.join(', ');
-      e.cantiere = e._cantieri.join(' · ');
-      delete e._commesse;
-      delete e._cantieri;
-    });
-  }
-  return out;
-}
-
-async function pwMapRenderResidenze(itemsAll, dayIdx) {
-  const items = pwMapBuildOperatorItems(itemsAll, dayIdx === PW_MAP_WEEK);
-
-  /* Rimuovi marker precedenti */
-  _mapOpMarkers.forEach(m => _mapOp.removeLayer(m));
-  _mapOpMarkers = [];
-
-  /* Aggiungi marker */
-  const posCount = {};
-  const bounds = [];
-
-  items.forEach((item, i) => {
-    const missing = !item.geo;
-    let lat, lng;
-
-    if (missing) {
-      lat = 42.5 + (i % 5) * 0.6;
-      lng = 12.5 + Math.floor(i / 5) * 0.8;
-    } else {
-      lat = item.geo.lat; lng = item.geo.lng;
-      const pk = lat.toFixed(2) + '_' + lng.toFixed(2);
-      posCount[pk] = (posCount[pk] || 0) + 1;
-      const offset = posCount[pk] - 1;
-      if (offset > 0) {
-        lat += Math.cos(offset * 1.1) * 0.009;
-        lng += Math.sin(offset * 1.1) * 0.009;
-      }
-      bounds.push([lat, lng]);
-    }
-
-    const dotStyle = missing
-      ? `width:22px;height:22px;border-radius:50%;background:${item.color};border:3px dashed white;box-shadow:0 2px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;`
-      : `width:18px;height:18px;border-radius:50%;background:${item.color};border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.4);`;
-
-    const iconHtml = missing
-      ? `<div style="${dotStyle}">⚠</div>`
-      : `<div style="${dotStyle}"></div>`;
-
-    const icon = L.divIcon({ html: iconHtml, className: 'pw-map-marker', iconSize: [22, 22], iconAnchor: [11, 11] });
-
-    const provinciaLabel = item.geo && !missing ? item.geo.label : (item.regione || 'provenienza sconosciuta');
-    const popup = `<div style="font-family:system-ui;min-width:170px;font-size:12px;">
-      <div style="font-weight:700;margin-bottom:3px;">👷 ${esc(item.operatore)}</div>
-      <div style="color:#475569;font-size:11px;">📋 ${esc(item.commessa)} · ${esc(item.squadra)}</div>
-      <div style="color:var(--accent);font-weight:600;margin:2px 0;">🏠 ${esc(provinciaLabel)}</div>
-      <div style="color:#64748b;font-size:11px;">📍 cantiere: ${esc(item.cantiere)}</div>
-      ${dayIdx === PW_MAP_WEEK && item.giorni ? `<div style="color:#4f46e5;font-weight:600;font-size:10px;margin-top:2px;">📅 ${item.giorni.map(d => PW_MAP_DAY_SHORT[d]).join(' · ')}</div>` : ''}
-      ${missing ? `<div style="color:#ea580c;font-weight:600;font-size:10px;margin-top:3px;">⚠ Regione/provincia non impostata</div>` : ''}
-    </div>`;
-
-    const marker = L.marker([lat, lng], { icon }).addTo(_mapOp).bindPopup(popup);
-    marker.on('click', () => pwMapOpFocusItem(i));
-    _mapOpMarkers.push(marker);
-  });
-
-  if (bounds.length === 1) _mapOp.setView(bounds[0], 11);
-  else if (bounds.length > 1) _mapOp.fitBounds(bounds, { padding: [50, 50] });
-  setTimeout(() => _mapOp.invalidateSize(), 100);
-
-  /* Legenda per regione (non per commessa: la commessa è già distinguibile
-     sulla mappa Cantieri sopra) */
-  const legendEl = document.getElementById('pw-map-op-legend');
-  if (legendEl) {
-    const uniq = [...new Set(items.map(i => i.regione))].sort((a,b) => (a||'zzz').localeCompare(b||'zzz'));
-    if (!uniq.length) {
-      legendEl.innerHTML = `<div class="text-slate-400 italic" style="font-size:11px">Nessun operatore assegnato ${dayIdx === PW_MAP_WEEK ? 'questa settimana' : 'oggi'}</div>`;
-    } else {
-      legendEl.innerHTML = uniq.map(r => `
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#334155;">
-          <div style="width:10px;height:10px;border-radius:50%;background:${_mapColorRegione(r)};flex-shrink:0;"></div>
-          <span>${esc(r || 'Provenienza non impostata')}</span>
-        </div>`).join('');
-    }
-  }
-
-  /* Riepilogo operatori, raggruppato per regione di provenienza (espandibile/comprimibile) */
-  const sumEl = document.getElementById('pw-map-op-summary');
-  if (sumEl) {
-    if (!items.length) {
-      sumEl.innerHTML = `<div class="text-slate-400 italic" style="font-size:11px">Nessun operatore per ${dayIdx === PW_MAP_WEEK ? 'questa settimana' : 'questo giorno'}</div>`;
-    } else {
-      const groupOrder = [];
-      const groups = {};
-      items.forEach((item, i) => {
-        const key = item.regione || '';
-        if (!(key in groups)) { groups[key] = []; groupOrder.push(key); }
-        groups[key].push(i);
-      });
-      groupOrder.sort((a,b) => (a||'zzz').localeCompare(b||'zzz'));
-
-      sumEl.innerHTML = groupOrder.map(regione => {
-        const idxs = groups[regione];
-        const collapsed = _mapCollapsedRegioniOp.has(regione);
-        const cardsHtml = idxs.map(i => {
-          const item = items[i];
-          const missing = !item.geo;
-          const provinciaLabel = item.geo && !missing ? item.geo.label : '';
-          const warnHtml = missing ? `<div class="sq-warn">⚠ Regione/provincia non impostata</div>` : '';
-          return `<div class="pw-squad-card ${missing ? 'not-found' : ''}" data-idx="${i}">
-            <div style="display:flex;align-items:center;gap:5px;">
-              <div style="width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0;"></div>
-              <span class="sq-name">${esc(item.operatore)}</span>
-            </div>
-            ${provinciaLabel ? `<div class="sq-cantiere">🏠 ${esc(provinciaLabel)}</div>` : ''}
-            <div class="sq-ops">📋 ${esc(item.commessa)} · 📍 ${esc(item.cantiere)}</div>
-            ${warnHtml}${dayIdx === PW_MAP_WEEK ? pwMapGiorniChips(item.giorni) : ''}
-          </div>`;
-        }).join('');
-        return `<div class="pw-squad-group">
-          <div class="pw-squad-group-header${collapsed ? ' collapsed' : ''}" data-group="${esc(regione)}">
-            <span class="pw-squad-group-arrow">${collapsed ? '▸' : '▾'}</span>
-            <div class="pw-squad-group-dot" style="background:${_mapColorRegione(regione)}"></div>
-            <span class="pw-squad-group-name">${esc(regione || 'Provenienza non impostata')}</span>
-            <span class="pw-squad-group-count">${idxs.length}</span>
-          </div>
-          <div class="pw-squad-group-body" style="${collapsed ? 'display:none;' : ''}">${cardsHtml}</div>
-        </div>`;
-      }).join('');
-
-      sumEl.querySelectorAll('.pw-squad-group-header').forEach(h => {
-        h.dataset.helpKey = 'pw-map-op-gruppo';
-        h.onclick = () => pwMapOpToggleGroup(h);
-      });
-      sumEl.querySelectorAll('.pw-squad-card').forEach(card => {
-        card.dataset.helpKey = 'pw-map-op-card';
-        card.onclick = () => pwMapOpFocusItem(parseInt(card.dataset.idx, 10));
-      });
-    }
-  }
-}
-
-/* Centra la mappa residenze su un operatore e lo evidenzia, in sync con la card cliccata */
-function pwMapOpFocusItem(idx) {
-  if (!_mapOp || !_mapOpMarkers[idx]) return;
-  const marker = _mapOpMarkers[idx];
-  const latlng = marker.getLatLng();
-  _mapOp.setView(latlng, Math.max(_mapOp.getZoom(), 15), { animate: true });
-  marker.openPopup();
-
-  _mapOpMarkers.forEach(m => { const el = m.getElement(); if (el) el.classList.remove('active'); });
-  const markerEl = marker.getElement();
-  if (markerEl) markerEl.classList.add('active');
-
-  document.querySelectorAll('#pw-map-op-summary .pw-squad-card.active').forEach(c => c.classList.remove('active'));
-  const card = document.querySelector('#pw-map-op-summary .pw-squad-card[data-idx="' + idx + '"]');
-  if (card) card.classList.add('active');
-}
-
-/* Espande/comprime il gruppo operatori di una regione nella colonna Operatori & provenienza */
-function pwMapOpToggleGroup(headerEl) {
-  const regione = headerEl.dataset.group;
-  const body = headerEl.nextElementSibling;
-  const arrow = headerEl.querySelector('.pw-squad-group-arrow');
-  if (_mapCollapsedRegioniOp.has(regione)) {
-    _mapCollapsedRegioniOp.delete(regione);
-    headerEl.classList.remove('collapsed');
-    if (body) body.style.display = '';
-    if (arrow) arrow.textContent = '▾';
-  } else {
-    _mapCollapsedRegioniOp.add(regione);
-    headerEl.classList.add('collapsed');
-    if (body) body.style.display = 'none';
-    if (arrow) arrow.textContent = '▸';
-  }
 }
 /* ==================== PIANIFICA SPOSTAMENTI (OSRM) ==================== */
 /* Tab "Pianifica spostamenti" della Pianificazione settimanale: data una lista di
@@ -46609,8 +45490,9 @@ HELP_TEXTS['#pw-print'] = 'Apre la finestra di stampa del browser per la scheda 
 HELP_TEXTS['#pw-tab-griglia'] = 'Mostra la Griglia della settimana selezionata: commesse, squadre e operatori, con cantiere e attività giorno per giorno (lunedì–sabato).\n\nLe modifiche fatte in Griglia vengono salvate e condivise con i colleghi in tempo reale. Per modificare serve il ruolo admin o responsabile; gli altri ruoli la consultano in sola lettura.';
 // 🏖 Ferie / Permessi
 HELP_TEXTS['#pw-tab-ferie'] = 'Mostra il prospetto Ferie / Permessi della settimana selezionata. Per ogni operatore e giorno si segna Ferie o Non disponibile; sotto c\'è il riepilogo degli operatori disponibili per giorno.\n\nLe assenze sono condivise con i colleghi e vengono usate anche dalla Doppia Week. Per modificarle serve il ruolo admin o responsabile.';
-// 🗺 Mappa squadre
-HELP_TEXTS['#pw-tab-mappa'] = 'Mostra la settimana selezionata su due mappe. Nella prima ci sono i cantieri pianificati: per giorno o per tutta la settimana, filtrabili per regione, evidenziando operatori o strumenti. Nella seconda ci sono le residenze degli operatori.\n\nÈ una vista di consultazione. Le posizioni dei cantieri vengono cercate in automatico dal nome. Se correggi a mano una posizione (✏️), la correzione vale per tutti i colleghi e per tutte le settimane in cui compare quel cantiere.';
+// 🏠 Mappa → Domicilio operatori (dal v18.334.0 al posto della vecchia «Mappa squadre»)
+HELP_TEXTS['ml-geo-fix-dettaglio'] = 'Corregge la posizione di questo cantiere o comune sulla mappa: scrivi il comune giusto (anche «Comune (PR)» per gli omonimi) oppure le coordinate «45.123, 7.456», poi Correggi. Prima di salvare chiede conferma mostrando il punto trovato.\n\nLa correzione entra nella rubrica luoghi condivisa: vale per tutte le settimane, per la Griglia (meteo, regione) e per tutti i colleghi. Prende il posto della matita ✏️ della vecchia «Mappa squadre».';
+HELP_TEXTS['ml-fonte-dom'] = 'Mostra sulla mappa dove abitano gli operatori attivi del pool: un pin per comune di residenza, col numero di operatori. La posizione viene dal comune di residenza dell\'anagrafica; se manca, o non è ancora stato localizzato, l\'operatore è messo al centro della provincia o della regione («≈», bordo tratteggiato). Cliccando un pin vedi chi ci abita e dove lavora nella settimana scelta. Ctrl+clic su più pin: distanze e tempi in auto.\n\nVisibile solo ad admin e responsabili (i comuni di residenza sono dati personali). Solo consultazione: i comuni trovati finiscono nella rubrica luoghi condivisa, come i cantieri.';
 // 🧭 Pianifica spostamenti (dal v18.331.0 modal aperto dal pannello «Distanze in auto» della Mappa)
 HELP_TEXTS['ml-per-apri'] = 'Apre «Pianifica spostamenti» con i comuni della catena, nell\'ordine attuale. Lì puoi aggiungere o togliere tappe a mano, scegliere una strategia di ordinamento (più lontano, più vicino, percorso più breve) ed esportare l\'itinerario in Excel o PDF.\n\nÈ uno strumento indipendente dalla Griglia: non legge e non modifica la pianificazione. Le tappe e l\'ultimo percorso restano salvati solo in questo browser.';
 // 🔍 Ricerca Squadre
@@ -46686,11 +45568,8 @@ HELP_TEXTS['pwDwMonthNav'] = 'Passa al mese precedente (‹) o successivo (›) 
 // 📄 Esporta PDF
 HELP_TEXTS['pwDoppiaWeekExportPDF'] = 'Scarica un PDF orizzontale, in una sola pagina, con il prospetto Doppia Week del mese mostrato. Usa gli stessi filtri di provenienza e lo stesso ordinamento della schermata.\n\nNel PDF compaiono solo gli operatori con almeno una doppia week nel mese. Non modifica nessun dato.';
 // Giorno della mappa
-HELP_TEXTS['pw-map-day'] = 'Sceglie il giorno della settimana selezionata da mostrare sulle mappe Cantieri e Residenze. «Tutta la settimana» mostra tutti i giorni insieme.\n\nCambia solo la visualizzazione e non modifica dati.';
 // 🔧 Filtro strumenti
-HELP_TEXTS['#pw-map-strumento-filter-btn'] = 'Compare solo in modalità «🔧 Strumenti» della mappa Cantieri. Apre l\'elenco degli strumenti: sulla mappa restano solo i cantieri delle squadre a cui sono assegnati gli strumenti scelti. «Nessun filtro» li mostra di nuovo tutti.\n\nCambia solo la visualizzazione e non modifica dati.';
 // Nessun filtro
-HELP_TEXTS['#pw-map-str-filter-clear'] = 'Toglie il filtro per strumento dalla mappa Cantieri e torna a mostrare tutti i cantieri.\n\nCambia solo la visualizzazione e non modifica dati.';
 // 🧭 Calcola percorso
 HELP_TEXTS['#pw-spost-calcola'] = 'Calcola il percorso tra il comune di partenza e le tappe inserite (una per riga, al massimo 40), con l\'ordinamento scelto e, se spuntato, il ritorno alla partenza. Se il campo partenza è vuoto, si parte dalla prima riga.\n\nMostra sulla mappa e in tabella l\'itinerario, i chilometri e i tempi di guida reali su strada. Le tappe non trovate vengono escluse e segnalate.\n\nNon tocca la Griglia: il risultato resta salvato solo in questo browser. Le località trovate vengono invece aggiunte alla rubrica comune delle posizioni.';
 // 🧹 Pulisci
@@ -46839,23 +45718,14 @@ HELP_TEXTS['pw-opmodal-operatore'] = 'Assegna questo operatore alla riga; i cant
 // Strumento
 HELP_TEXTS['pw-str-voce'] = 'Assegna lo strumento scelto alla posizione della squadra da cui hai aperto la tendina, nella settimana mostrata; «— nessuno —» la svuota.\n\nSi salva nella Griglia condivisa con i colleghi. Se lo strumento non è già IN USO a un operatore della squadra, subito dopo scegli a chi assegnarlo su Jira (assegnatario + IN USO) oppure «Solo in Griglia», che non scrive su Jira. Uno strumento sostituito o svuotato a mano non viene più proposto («💡») a questa squadra. Serve il ruolo admin o responsabile.';
 // Giorno
-HELP_TEXTS['pw-map-giorno'] = 'Mostra sulle mappe Cantieri e Residenze le squadre pianificate in Griglia in quel giorno della settimana mostrata, con gli spostamenti rispetto al giorno prima.\n\nSolo consultazione.';
 // 📅 Tutta la settimana
-HELP_TEXTS['pw-map-settimana'] = 'Mostra insieme tutti i cantieri della settimana mostrata, ciascuno con i giorni in cui è pianificato. Nella mappa Residenze ogni operatore compare una sola volta.\n\nSolo consultazione.';
 // 👷 Operatori
-HELP_TEXTS['pw-map-mode-operatori'] = 'Nella mappa Cantieri raggruppa e colora per commessa e squadra, con gli operatori di ogni cantiere.\n\nCambia solo la vista; la mappa Residenze non cambia.';
 // 🔧 Strumenti
-HELP_TEXTS['pw-map-mode-strumenti'] = 'Nella mappa Cantieri mette in evidenza gli strumenti assegnati alle squadre, raggruppati per commessa e strumento, e attiva il filtro per strumento.\n\nCambia solo la vista; la mappa Residenze non cambia.';
 // Gruppo commessa
-HELP_TEXTS['pw-map-gruppo'] = 'Chiude o apre il gruppo di questa commessa nell\'elenco accanto alla mappa.\n\nCambia solo la vista.';
 // Cantiere
-HELP_TEXTS['pw-map-card'] = 'Centra la mappa Cantieri su questo cantiere, apre il suo fumetto ed evidenzia la scheda.\n\nSolo consultazione.';
 // ✏️ Correggi posizione
-HELP_TEXTS['pwMapGeoEditToggle'] = 'Apre il campo per correggere a mano la posizione di questo cantiere: scrivi il nome di un comune (cercato su OpenStreetMap) oppure le coordinate «lat, lng» e premi Invio. Prima di salvare viene chiesta conferma.\n\nLa correzione vale per tutte le settimane in cui compare lo stesso nome cantiere ed è condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // Gruppo regione
-HELP_TEXTS['pw-map-op-gruppo'] = 'Chiude o apre il gruppo di operatori di questa regione di provenienza nell\'elenco accanto alla mappa Residenze.\n\nCambia solo la vista.';
 // Operatore
-HELP_TEXTS['pw-map-op-card'] = 'Centra la mappa Residenze su questo operatore (posizione della sua provincia di provenienza o, se manca, del centro della regione), apre il fumetto ed evidenzia la scheda.\n\nSolo consultazione.';
 // 📧 Genera mail
 HELP_TEXTS['#pw-gen-mail'] = 'Apre il riquadro per preparare la mail di pianificazione della settimana mostrata: orari, email sempre in CC, note e strumenti per squadra, note generali e anteprima del testo.\n\nQuello che scrivi nei campi si salva subito nella Griglia condivisa: note, strumenti per squadra e note generali solo per questa settimana; orari ed email in CC per tutte le settimane. La mail non viene inviata: la copi negli appunti o la apri in Outlook.';
 // × Cancella ricerca
@@ -47243,7 +46113,6 @@ HELP_TEXTS['pwDwCercaMostraTutti'] = 'L\'operatore cercato c\'è, ma il filtro d
 
 HELP_TEXTS['pwDwSetFiltro:ordine'] ='Ordina gli operatori del prospetto Doppia Week per nome oppure per provenienza. Vale anche per l\'esportazione PDF.\n\nCambia solo la vista e non modifica dati.';
 // Filtro regione
-HELP_TEXTS['#pw-map-regione-filter'] = 'Limita alla regione scelta entrambe le mappe: i cantieri nella mappa Cantieri e gli operatori nella mappa Residenze.\n\nCambia solo la vista e non modifica dati.';
 // Ordine delle tappe
 HELP_TEXTS['#pw-spost-strategia'] = 'Sceglie come ordinare le tappe al prossimo «Calcola percorso»: prima la più lontana e poi il rientro, prima la più vicina allontanandosi, il percorso più breve in assoluto, oppure nell\'ordine in cui le hai scritte.\n\nDa sola non ricalcola il percorso.';
 // Giro chiuso
@@ -49677,6 +48546,7 @@ async function mlRender(opts) {
   const gen = ++_mlGen;
   mlRenderToolbar();
   if (_mlFonte === 'prg') { await mlPrgRender(o, gen); return; }
+  if (_mlFonte === 'dom') { await mlDomRender(o, gen); return; }   // mappa-domicili.js
   const vivo = () => gen === _mlGen && _mlFonte === 'jira' && mlIsActive();
   mlRenderDays();
 
@@ -49823,32 +48693,51 @@ function mlRenderToolbar() {
   const range = _mlMode === 'range';
   const r = mlRangeBounds();
   const prg = _mlFonte === 'prg';
+  const dom = _mlFonte === 'dom';   // Domicilio operatori (mappa-domicili.js)
+  const senzaDate = prg || dom;
   const fJ = document.getElementById('ml-fonte-jira');
   const fP = document.getElementById('ml-fonte-prg');
-  if (fJ) fJ.classList.toggle('active', !prg);
+  const fD = document.getElementById('ml-fonte-dom');
+  if (fJ) fJ.classList.toggle('active', !prg && !dom);
   if (fP) fP.classList.toggle('active', prg);
+  if (fD) fD.classList.toggle('active', dom);
+  if (fP) fP.style.display = mlPrgPuo() ? '' : 'none';
+  if (fD) fD.style.display = mlDomPuo() ? '' : 'none';
   const fBox = document.getElementById('ml-fonte');
-  if (fBox) fBox.style.display = mlPrgPuo() ? '' : 'none';
-  // Programmazione: niente date (gli elementi non sono legati a un giorno), niente Jira.
+  if (fBox) fBox.style.display = mlPrgPuo() || mlDomPuo() ? '' : 'none';
+  // Programmazione e Domicili: niente date (non sono legati a un giorno), niente Jira.
   ['ml-mode-box', 'ml-jira-status', 'ml-auto-box'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.display = prg ? 'none' : '';
+    if (el) el.style.display = senzaDate ? 'none' : '';
   });
   const colOp = document.getElementById('ml-col-operatori');
   if (colOp) colOp.style.display = prg ? 'none' : '';
   const colTipi = document.getElementById('ml-col-tipi');
   if (colTipi) colTipi.style.display = prg ? '' : 'none';
+  // Domicili: solo Operatore e Regione.
+  ['ml-col-commesse', 'ml-col-cantieri', 'ml-col-stati'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = dom ? 'none' : '';
+  });
+  const sideComm = document.getElementById('ml-side-commesse');
+  if (sideComm) sideComm.style.display = dom ? 'none' : '';
+  const sideCant = document.getElementById('ml-side-cantieri');
+  if (sideCant) sideCant.textContent = dom ? '🏠 Domicili' : '📍 Cantieri';
   // «Validazione SINFI»: solo Programmazione, e lì la mostra mlPrgRenderChipsValid.
   const colValid = document.getElementById('ml-col-valid');
   if (colValid && !prg) colValid.style.display = 'none';
   const hint = document.getElementById('ml-filtro-hint');
-  if (hint) hint.textContent = (prg
+  if (hint) hint.textContent = (dom
+    ? 'Un pin per comune di residenza, col numero di operatori; «≈» e bordo tratteggiato = posizione approssimata (centro della provincia o della regione).'
+    : prg
     ? 'Il colore del pin è lo stato dell\'elemento nella Programmazione (legenda «Stato»); più elementi nello stesso comune = pin a spicchi.'
     : 'Il colore del pin indica solo lo stato del cantiere (legenda «Stato»).') +
     ' Ctrl+clic su più pin o su un punto qualsiasi della mappa: distanze e tempi in auto.';
   const lbl = document.getElementById('ml-header-dates');
   if (lbl) {
-    lbl.textContent = prg
+    lbl.textContent = dom
+      ? '🏠 Domicilio operatori'
+      : prg
       ? '📋 Programmazione · tutti gli elementi delle board, pianificati e non'
       : range
       ? '📆 ' + mlIsoFmt(r.from) + ' — ' + mlIsoFmt(r.to) + ' · ' + mlRangeDays() + ' giorni · ' + mlScopeWeeks(ML_RANGE).length + ' settimane pianificate'
@@ -49867,10 +48756,10 @@ function mlRenderToolbar() {
   if (mr) mr.classList.toggle('active', range);
   const wn = document.getElementById('ml-week-nav');
   const rn = document.getElementById('ml-range-nav');
-  if (wn) wn.style.display = range || prg ? 'none' : 'flex';
-  if (rn) rn.style.display = range && !prg ? 'flex' : 'none';
+  if (wn) wn.style.display = range || senzaDate ? 'none' : 'flex';
+  if (rn) rn.style.display = range && !senzaDate ? 'flex' : 'none';
   const dd = document.getElementById('ml-days');
-  if (dd) dd.style.display = range || prg ? 'none' : '';
+  if (dd) dd.style.display = range || senzaDate ? 'none' : '';
   const rf = document.getElementById('ml-range-from');
   const rt = document.getElementById('ml-range-to');
   if (rf && document.activeElement !== rf) rf.value = r.from;
@@ -49920,6 +48809,8 @@ function mlRenderDays() {
    applicare i filtri, altrimenti selezionare una commessa farebbe sparire le
    altre dall'elenco e non si potrebbe più deselezionare. */
 function mlRenderFiltri(tutti) {
+  // Domicili: colonne proprie (Operatore, Regione dell'operatore), mappa-domicili.js.
+  if (_mlFonte === 'dom') { mlDomRenderFiltri(tutti); return; }
   // Senza elementi passati (ricerca di colonna) si ricostruiscono dalla fonte mostrata:
   // in vista Programmazione le chip della Griglia sarebbero di un'altra mappa.
   const all = tutti || (_mlFonte === 'prg' ? mlPrgBuildItems() : mlBuildItemsCached(_mlDay));
@@ -50051,6 +48942,7 @@ function mlClearFiltri() {
    compare più sul pin: due codici colore insieme rendevano la mappa illeggibile. */
 function mlMarkerHtml(g, dateISO) {
   if (g.prg) return mlPrgMarkerHtml(g);
+  if (g.dom) return mlDomMarkerHtml(g);
   const stato = g.stato;
   const fill = stato ? ML_STATUS_COLORS[stato] : '#cbd5e1';
   const info = dateISO ? pwMeteoInfoFor(g.cantiere, dateISO) : null;
@@ -50067,7 +48959,8 @@ function mlDrawMarkers(groups, keepView) {
   const bounds = [];
 
   groups.forEach((g, idx) => {
-    const geo = mlGeo(g.key);
+    // g.geo: posizione già risolta dalla vista (Domicili: ripiego su provincia/regione).
+    const geo = g.geo || mlGeo(g.key);
     if (!geo) return;
     const icon = L.divIcon({
       className: 'ml-pin-wrap',
@@ -50147,6 +49040,9 @@ function mlOpenKpi(kind) {
     if (title) title.textContent = 'Cantieri senza stato Jira';
     body.innerHTML = mlKpiNoStatoHtml();
     mlBindGriglia(body);
+  } else if (kind === 'domapprox' || kind === 'domsenza') {
+    if (title) title.textContent = kind === 'domsenza' ? 'Operatori senza domicilio' : 'Domicilio approssimato';
+    body.innerHTML = mlDomKpiHtml(kind);
   }
   body.scrollTop = 0;
 }
@@ -50190,6 +49086,26 @@ function mlKpiNoGeoHtml() {
       '</div>' +
     '</div>').join('');
   return html;
+}
+
+/* Riga «📍 Posizione» in fondo al dettaglio di un cantiere/comune (v18.334.0): mostra dove
+   l'ha messo la rubrica e permette di correggerlo anche quando è localizzato ma nel posto
+   sbagliato. Prima lo si faceva dalla matita ✏️ di «Mappa squadre», tolta; il pannello
+   «Non localizzati» copre solo i cantieri non trovati. Stesso campo e stessa conferma. */
+function mlGeoFixDettaglioHtml(g) {
+  const geo = mlGeo(g.key);
+  const dove = geo
+    ? (geo.label || '') + ' (' + geo.lat.toFixed(4) + ', ' + geo.lng.toFixed(4) + ')'
+    : 'non localizzato';
+  return '<div class="ml-sec">' +
+    '<div class="ml-sec-t">📍 Posizione sulla mappa</div>' +
+    '<div class="ml-kv"><span>Rubrica luoghi</span><b>' + esc(dove) + '</b></div>' +
+    '<div class="ml-note" style="margin:4px 0 6px;">Se il pin è nel posto sbagliato scrivi il comune giusto (anche «Comune (PR)») oppure le coordinate <b>45.123, 7.456</b>. Vale per tutte le settimane e per tutti gli utenti.</div>' +
+    '<div class="ml-fix">' +
+      '<input type="text" class="ml-fix-input pw-write-action" data-cantiere="' + esc(g.cantiere) + '" data-ritorno="dettaglio" placeholder="Comune oppure lat, lng">' +
+      '<button class="ml-fix-btn pw-write-action" data-cantiere="' + esc(g.cantiere) + '" data-help-key="ml-geo-fix-dettaglio">Correggi</button>' +
+    '</div>' +
+  '</div>';
 }
 
 function mlBindGeoFix(root) {
@@ -50249,6 +49165,12 @@ async function mlGeoFixSubmit(cantiere, inp) {
   _geoCache[key] = result;
   await _geoCacheSaveSingle(key, result);
   await mlRender({ reloadJira: false, reloadProduzione: false, keepView: true });
+  if (inp.dataset.ritorno === 'dettaglio') {
+    // Dal dettaglio del cantiere: lo si riapre e si centra la mappa sul punto nuovo.
+    const idx = _mlGroups.findIndex(x => x.key === key);
+    if (idx >= 0) mlFocusGruppo(idx);
+    return;
+  }
   mlOpenKpi('nogeo');                      // riapre il pannello aggiornato (il cantiere corretto sparisce dall'elenco)
 }
 
@@ -50401,7 +49323,7 @@ function mlSwitchSideTab(tab) {
 function mlFocusGruppo(idx) {
   const g = _mlGroups[idx];
   if (!g) return;
-  const geo = mlGeo(g.key);
+  const geo = g.geo || mlGeo(g.key);
   if (geo) _mlMap.setView([geo.lat, geo.lng], Math.max(_mlMap.getZoom(), 11), { animate: true });
   mlOpenDettaglio(idx);
 }
@@ -50417,6 +49339,10 @@ function mlCloseDrawer() {
 function mlOpenDettaglio(idx, silent) {
   const g = _mlGroups[idx];
   if (!g) return;
+  // Ridisegno automatico (refresh, Realtime) mentre si scrive una correzione di posizione:
+  // si salta, altrimenti il testo nel campo andrebbe perso.
+  const att = document.activeElement;
+  if (silent && att && att.classList && att.classList.contains('ml-fix-input') && att.closest('#ml-drawer-body')) return;
   _mlSelCantiere = g.key;
   const d = document.getElementById('ml-drawer');
   const body = document.getElementById('ml-drawer-body');
@@ -50425,12 +49351,19 @@ function mlOpenDettaglio(idx, silent) {
   d.classList.remove('hidden');
   if (title) title.textContent = g.cantiere;
   if (g.prg) {
-    body.innerHTML = mlPrgDettaglioHtml(g);
+    body.innerHTML = mlPrgDettaglioHtml(g) + mlGeoFixDettaglioHtml(g);
     mlPrgBind(body, g);
+    mlBindGeoFix(body);
     if (!silent) body.scrollTop = 0;
     return;
   }
-  body.innerHTML = mlDettaglioHtml(g);
+  if (g.dom) {
+    body.innerHTML = mlDomDettaglioHtml(g);
+    if (!silent) body.scrollTop = 0;
+    return;
+  }
+  body.innerHTML = mlDettaglioHtml(g) + mlGeoFixDettaglioHtml(g);
+  mlBindGeoFix(body);
   // Handler agganciati via addEventListener e non con onclick="..." inline: i nomi
   // di commessa contengono apostrofi (vedi convenzione jsAttr/esc in CLAUDE.md) e
   // qui il valore viaggia in un data-attribute, mai dentro codice JS interpolato.
@@ -51000,7 +49933,10 @@ function mlOnDataChanged() {
 function mlEnter() {
   try { _mlAuto = localStorage.getItem('ml_auto') !== '0'; } catch (_) { _mlAuto = true; }
   try { _mlSideTab = localStorage.getItem('ml_side_tab') === 'commesse' ? 'commesse' : 'cantieri'; } catch (_) {}
-  try { _mlFonte = localStorage.getItem('ml_fonte') === 'prg' && mlPrgPuo() ? 'prg' : 'jira'; } catch (_) {}
+  try {
+    const f = localStorage.getItem('ml_fonte');
+    _mlFonte = f === 'prg' && mlPrgPuo() ? 'prg' : f === 'dom' && mlDomPuo() ? 'dom' : 'jira';
+  } catch (_) {}
   // Selezione dalla Programmazione («🗺️ Visualizza in mappa»): vale solo sulla sua fonte.
   if (_mlFonte !== 'prg' && _mlPrgSoloIds) { _mlPrgSoloIds = null; mlPrgRenderSel([], []); }
   // pwData può essere cambiato mentre si era su un altro screen (modifiche in Griglia).
@@ -51050,6 +49986,8 @@ function mlBindToolbar() {
   const fonteP = document.getElementById('ml-fonte-prg');
   if (fonteJ) fonteJ.onclick = () => mlSetFonte('jira');
   if (fonteP) fonteP.onclick = () => mlSetFonte('prg');
+  const fonteD = document.getElementById('ml-fonte-dom');
+  if (fonteD) fonteD.onclick = () => mlSetFonte('dom');
 
   const modeW = document.getElementById('ml-mode-week');
   const modeR = document.getElementById('ml-mode-range');
@@ -57999,7 +56937,9 @@ function mlPrgPuo() {
 }
 
 function mlSetFonte(f) {
-  f = f === 'prg' && mlPrgPuo() ? 'prg' : 'jira';
+  f = f === 'prg' && mlPrgPuo() ? 'prg'
+    : f === 'dom' && typeof mlDomPuo === 'function' && mlDomPuo() ? 'dom'   // mappa-domicili.js
+    : 'jira';
   if (f === _mlFonte) return;
   _mlFonte = f;
   try { localStorage.setItem('ml_fonte', f); } catch (_) {}
@@ -58536,6 +57476,328 @@ function mlPrgApri(it) {
 function mlPrgOnDataChanged() {
   mlPrgRidisegna();
 }
+/* ==================== MAPPA: DOMICILIO OPERATORI (fonte «dom») ====================
+   Terza vista dello screen Mappa (v18.334.0), accanto a «Griglia e Jira» e «Programmazione»
+   nel selettore #ml-fonte, un po' staccata perché non mostra cantieri ma dove abitano gli
+   operatori. Sostituisce la mappa «Residenze operatori» di «Mappa squadre» (Pianificazione
+   Settimanale), tolta: dove lavorano le squadre si vede già nella vista Griglia e Jira.
+   Prefisso mlDom*.
+   - Operatori: quelli attivi del pool (getOperatoriAttivi: niente ex colleghi né contratti
+     scaduti), anche se non pianificati.
+   - Posizione: il COMUNE di residenza dell'anagrafica (op.comune_residenza, con la sigla di
+     provincia per gli omonimi: «Foligno (PG)»), cercato con geocodifica() come i cantieri e
+     salvato nella stessa rubrica condivisa. Finché il comune non è localizzato, o se manca,
+     si ripiega sul centro della provincia, poi della regione («≈», bordo tratteggiato).
+     Senza nessuno dei tre l'operatore non va in mappa e compare in «Senza domicilio».
+   - Un pin per luogo col numero di operatori; il dettaglio dice anche dove lavorano nella
+     settimana scelta in Mappa (_mlAnno/_mlWeek, da pwData).
+   - Filtri: solo Operatore e Regione (regione = quella dell'operatore, non di un cantiere).
+   - Ctrl+clic su pin/righe = distanze in auto (mappa-percorso.js), come nelle altre viste:
+     i gruppi portano `geo` già risolto (mlDrawMarkers/mlFocusGruppo/mlPerToggle lo usano
+     prima di mlGeo, perché il ripiego su provincia/regione non è nella rubrica).
+   Nessuna scrittura, tranne le posizioni trovate da geocodifica() nella rubrica condivisa. */
+
+const ML_DOM_COLORE = '#0ea5e9';
+
+/* Solo admin e responsabile (domicili = dati personali): la chiave weekly:mappa, quella della
+   vecchia «Mappa squadre», è in SB_PAGINE_RESPONSABILI (sb-admin.js), quindi sbCanSeePage la
+   nega agli altri ruoli. Nascondibile anche da «🧩 Funzioni». */
+function mlDomPuo() {
+  return typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:mappa');
+}
+
+function _mlDomNorm(s) {
+  return String(s || '').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+
+/* Nome da cercare per il comune di residenza: «Comune (SIGLA)» se la sigla è nota. */
+function _mlDomNomeComune(op) {
+  const c = String(op.comune_residenza || '').trim();
+  if (!c) return '';
+  const p = String(op.provincia || '').trim().toUpperCase();
+  return p && provinciaInfo(p) ? c + ' (' + p + ')' : c;
+}
+
+/* Una voce per operatore attivo, con il luogo risolto. */
+function mlDomBuildItems() {
+  const ops = typeof getOperatoriAttivi === 'function' ? getOperatoriAttivi() : (state.operatori || []);
+  const out = [];
+  ops.forEach(op => {
+    const nome = op.nome_esteso || op.nome_breve || op.nome || '';
+    if (!nome) return;
+    const regione = operatoreRegione(op) || '';
+    const sigla = String(op.provincia || '').trim().toUpperCase();
+    const prov = sigla ? provinciaInfo(sigla) : null;
+    const nomeComune = _mlDomNomeComune(op);
+    const it = { dom: true, op, nome, operatori: [nome], commessa: '', regione, sigla, nomeComune,
+                 key: null, cantiere: '', geo: null, approx: null };
+    if (nomeComune) {
+      it.key = _mlDomNorm(nomeComune);
+      it.cantiere = nomeComune;
+      const g = mlGeo(it.key);
+      if (g) it.geo = g;
+      else if (prov) { it.geo = { lat: prov.lat, lng: prov.lng }; it.approx = 'provincia'; }
+      else if (regione) { const c = regioneCentroid(regione); if (c) { it.geo = c; it.approx = 'regione'; } }
+    } else if (prov) {
+      it.key = '__prov:' + sigla;
+      it.cantiere = 'Provincia di ' + prov.nome + ' (' + sigla + ')';
+      it.geo = { lat: prov.lat, lng: prov.lng };
+      it.approx = 'provincia';
+    } else if (regione) {
+      const c = regioneCentroid(regione);
+      it.key = '__reg:' + _mlDomNorm(regione);
+      it.cantiere = regione;
+      if (c) { it.geo = c; it.approx = 'regione'; }
+    }
+    out.push(it);
+  });
+  return out;
+}
+
+/* Filtri della vista: Operatore e Regione. */
+function mlDomFiltra(items) {
+  return items.filter(it =>
+    (!_mlFiltroOperatori.size || _mlFiltroOperatori.has(it.nome)) &&
+    (!_mlFiltroRegioni.size || _mlFiltroRegioni.has(it.regione || 'n/d')));
+}
+
+/* Un gruppo per luogo, ordinati per nome; operatori in ordine alfabetico. */
+function mlDomRaggruppa(items) {
+  const by = {};
+  const groups = [];
+  items.forEach(it => {
+    if (!it.key || !it.geo) return;
+    if (!by[it.key]) {
+      by[it.key] = { dom: true, key: it.key, cantiere: it.cantiere, items: [], geo: it.geo, approx: it.approx,
+                     commesse: new Set(), squadre: new Set(), operatori: new Set() };
+      groups.push(by[it.key]);
+    }
+    by[it.key].items.push(it);
+    by[it.key].operatori.add(it.nome);
+  });
+  groups.forEach(g => {
+    g.items.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+    g.nOperatori = g.items.length;
+    g.stato = 'dom';
+  });
+  groups.sort((a, b) => a.cantiere.localeCompare(b.cantiere, 'it'));
+  return groups;
+}
+
+function mlDomMarkerHtml(g) {
+  return '<div class="ml-pin ml-pin-dom' + (g.approx ? ' ml-pin-dom-approx' : '') + '" style="background:' + ML_DOM_COLORE + '">' +
+    '<span class="ml-pin-n">' + g.items.length + '</span><span class="ml-pin-casa">🏠</span></div>';
+}
+
+/* Dove lavora ciascun operatore nella settimana scelta in Mappa: nome → [{ giorno, cantiere }]. */
+function _mlDomLavoroSettimana() {
+  const out = {};
+  const wk = (pwData[_mlAnno] && pwData[_mlAnno][_mlWeek]) || [];
+  if (!Array.isArray(wk)) return out;
+  wk.forEach(bc => (bc.squadre || []).forEach(sq => (sq.operatori || []).forEach(o => {
+    const n = (o.nome || '').trim();
+    if (!n) return;
+    for (let d = 0; d < 6; d++) {
+      pwCellCantieri((o.giorni || {})[d]).forEach(c => {
+        (out[n] = out[n] || []).push({ giorno: d, cantiere: c, commessa: bc.commessa || '' });
+      });
+    }
+  })));
+  return out;
+}
+
+function _mlDomLavoroTesto(voci) {
+  if (!voci || !voci.length) return 'non pianificato';
+  const per = new Map();
+  voci.forEach(v => {
+    if (!per.has(v.cantiere)) per.set(v.cantiere, []);
+    if (!per.get(v.cantiere).includes(v.giorno)) per.get(v.cantiere).push(v.giorno);
+  });
+  return [...per.entries()].map(([c, gg]) => c + ' (' + gg.sort((a, b) => a - b).map(d => PW_MAP_DAY_SHORT[d]).join('·') + ')').join(', ');
+}
+
+/* Render chiamato da mlRender con la sua generazione: niente rete da attendere, la
+   geocodifica dei comuni nuovi gira in sottofondo (mlDomGeoSfondo). */
+async function mlDomRender(o, gen) {
+  if (!_mlGeoCacheReady) {
+    if (_mlLayer) _mlLayer.clearLayers();
+    mlAttesa(gen, 'carico la rubrica dei luoghi…');
+    await mlGeoAttendiRubrica();
+    if (gen === _mlGen) mlAttesa(gen, null);
+    if (gen !== _mlGen || _mlFonte !== 'dom' || !mlIsActive()) return;
+  }
+  mlDomDisegna(o.keepView === true);
+}
+
+function mlDomDisegna(keepView) {
+  const tutti = mlDomBuildItems();
+  mlDomRenderFiltri(tutti);
+  const items = mlDomFiltra(tutti);
+  const groups = mlDomRaggruppa(items);
+  _mlGroups = groups;
+  _mlItems = items;
+  mlDrawMarkers(groups, keepView);
+  mlDomRenderLista(groups, items);
+  mlDomRenderRiepilogo(groups, items);
+  mlDomTestata(tutti);
+  if (_mlSelCantiere) {
+    const still = groups.findIndex(g => g.key === _mlSelCantiere);
+    if (still >= 0) mlOpenDettaglio(still, true); else mlCloseDrawer();
+  }
+  mlDomGeoSfondo(tutti);
+}
+
+/* Colonne Operatore e Regione (le altre sono nascoste in vista domicili). */
+function mlDomRenderFiltri(tutti) {
+  const all = tutti || mlDomBuildItems();
+  const operatori = [...new Set(all.map(i => i.nome))].sort((a, b) => a.localeCompare(b, 'it'));
+  const regioni = [...new Set(all.map(i => i.regione || 'n/d'))]
+    .sort((a, b) => (a === 'n/d') - (b === 'n/d') || a.localeCompare(b, 'it'));
+  [..._mlFiltroOperatori].forEach(o => { if (!operatori.includes(o)) _mlFiltroOperatori.delete(o); });
+  [..._mlFiltroRegioni].forEach(r => { if (!regioni.includes(r)) _mlFiltroRegioni.delete(r); });
+  mlRenderChips('ml-filtro-operatori', operatori, _mlFiltroOperatori, _mlSearchOperatori, 'nessun operatore attivo', false);
+  mlRenderChips('ml-filtro-regioni', regioni, _mlFiltroRegioni, _mlSearchRegioni, 'nessuna regione nota', false);
+  mlSetFiltroCount('ml-n-operatori', _mlFiltroOperatori.size);
+  mlSetFiltroCount('ml-n-regioni', _mlFiltroRegioni.size);
+  const btnClear = document.getElementById('ml-filtro-clear');
+  if (btnClear) btnClear.style.display = (_mlFiltroOperatori.size + _mlFiltroRegioni.size) ? '' : 'none';
+}
+
+function mlDomRenderLista(groups) {
+  const el = document.getElementById('ml-lista');
+  if (!el) return;
+  const tc = document.getElementById('ml-side-cantieri');
+  if (tc) tc.classList.add('active');
+  if (!groups.length) {
+    el.innerHTML = '<div class="ml-empty" style="padding:14px;">Nessun operatore con domicilio noto con i filtri attivi.</div>';
+    return;
+  }
+  el.innerHTML = groups.map((g, idx) => {
+    const approx = g.approx ? '<span class="ml-warn" title="Posizione approssimata: centro della ' + g.approx + '">≈</span>' : '';
+    const nomi = g.items.map(it => it.nome);
+    return '<button class="ml-row" data-idx="' + idx + '">' +
+      '<span class="ml-row-main">' +
+        '<span class="ml-row-t">' + esc(g.cantiere) + ' ' + approx + '</span>' +
+        '<span class="ml-row-s" title="' + esc(nomi.join('\n')) + '">' + esc(nomi.join(' · ')) + '</span>' +
+      '</span>' +
+      '<span class="ml-row-n" title="Operatori">' + g.items.length + '</span>' +
+      '<span class="ml-row-st" style="background:' + ML_DOM_COLORE + '"></span>' +
+    '</button>';
+  }).join('');
+  el.querySelectorAll('.ml-row').forEach(b => {
+    b.onclick = ev => {
+      const i = parseInt(b.dataset.idx, 10);
+      if (mlPerClic(ev, _mlGroups[i])) return;
+      mlFocusGruppo(i);
+    };
+  });
+}
+
+function mlDomRenderRiepilogo(groups, items) {
+  const el = document.getElementById('ml-riepilogo');
+  if (!el) return;
+  const senza = items.filter(it => !it.geo).length;
+  const approx = items.filter(it => it.geo && it.approx).length;
+  const box = (v, l, kind, titolo) =>
+    '<button class="ml-kpi" data-ml-kpi="' + kind + '" title="' + esc(titolo) + '">' +
+      '<span class="ml-kpi-v">' + v + '</span><span class="ml-kpi-l">' + esc(l) + '</span></button>';
+  let html =
+    box(items.length - senza, 'Operatori', 'cantieri', 'Operatori attivi con un domicilio in mappa: mostra l\'elenco per luogo') +
+    box(groups.length, 'Comuni', 'cantieri', 'Luoghi di residenza: mostra l\'elenco');
+  if (approx) html += box(approx, 'Posizione ≈', 'domapprox', 'Operatori messi al centro della provincia o della regione: comune di residenza mancante o non ancora localizzato');
+  if (senza) html += box(senza, 'Senza domicilio', 'domsenza', 'Operatori senza comune, provincia né regione in anagrafica: non sono in mappa');
+  el.innerHTML = html;
+  el.querySelectorAll('[data-ml-kpi]').forEach(b => { b.onclick = () => mlOpenKpi(b.dataset.mlKpi); });
+}
+
+function mlDomTestata(tutti) {
+  const lbl = document.getElementById('ml-header-dates');
+  if (!lbl || _mlFonte !== 'dom') return;
+  let t = '🏠 Domicilio operatori · ' + tutti.length + ' operatori attivi del pool';
+  if (_mlDomGeo.attivo && _mlDomGeo.resto) t += ' · 📍 localizzo ' + _mlDomGeo.resto + ' comuni…';
+  lbl.textContent = t;
+}
+
+/* Elenco per i KPI «Posizione ≈» e «Senza domicilio» (drawer). */
+function mlDomKpiHtml(kind) {
+  const tutti = mlDomFiltra(mlDomBuildItems());
+  const lista = kind === 'domsenza' ? tutti.filter(it => !it.geo) : tutti.filter(it => it.geo && it.approx);
+  if (!lista.length) return '<div class="ml-empty" style="padding:14px;">Nessuno.</div>';
+  const nota = kind === 'domsenza'
+    ? 'Manca in anagrafica il comune di residenza, la provincia e la regione. Si completa dalla scheda operatore (Dashboard → Pool operatori) o con «Importa anagrafica».'
+    : 'Sono al centro della provincia o della regione: il comune di residenza manca in anagrafica, o non è ancora stato localizzato (succede da solo in pochi secondi) o non è stato trovato.';
+  return '<div class="ml-sec"><div class="ml-kv" style="display:block;color:#64748b;font-size:11px;">' + esc(nota) + '</div></div>' +
+    '<div class="ml-sec">' + lista.map(it => {
+      const dove = it.nomeComune ? it.nomeComune + (it.geo ? ' (non localizzato)' : '')
+        : it.sigla ? 'provincia ' + it.sigla : it.regione || '—';
+      return '<div class="ml-kv"><span>' + esc(it.nome) + '</span><b>' + esc(dove) + '</b></div>';
+    }).join('') + '</div>';
+}
+
+/* Dettaglio di un luogo: gli operatori che ci abitano e dove lavorano nella settimana scelta. */
+function mlDomDettaglioHtml(g) {
+  const lavoro = _mlDomLavoroSettimana();
+  const kv = (l, v) => '<div class="ml-kv"><span>' + esc(l) + '</span><b>' + esc(v) + '</b></div>';
+  let h = '';
+  if (g.approx) {
+    h += '<div class="ml-sec"><div class="ml-kv" style="display:block;color:#b45309;font-size:11px;">≈ Posizione approssimata al centro della ' +
+      esc(g.approx) + ': ' + esc(g.items[0].nomeComune ? 'comune non ancora localizzato o non trovato.' : 'comune di residenza mancante in anagrafica.') + '</div></div>';
+  }
+  h += g.items.map(it => {
+    const op = it.op;
+    let s = '<div class="ml-sec"><div class="ml-sec-t">👷 ' + esc(it.nome) + '</div>';
+    s += kv('Residenza', [op.comune_residenza, it.sigla].filter(Boolean).join(' · ') || '—');
+    if (it.regione) s += kv('Regione', it.regione);
+    if (op.contratto_tipo) s += kv('Contratto', op.contratto_tipo + (op.data_fine_rapporto ? ' fino al ' + op.data_fine_rapporto.split('-').reverse().join('/') : ''));
+    s += kv('Week ' + _mlWeek + ' lavora a', _mlDomLavoroTesto(lavoro[it.nome]));
+    return s + '</div>';
+  }).join('');
+  return h;
+}
+
+/* Geocodifica in sottofondo dei comuni di residenza non ancora in rubrica: una ricerca al
+   secondo (limite Nominatim), ridisegno ogni 10 trovati e alla fine. Un solo giro alla volta,
+   si ferma cambiando vista o schermata. */
+const _mlDomGeo = { attivo: false, resto: 0 };
+
+async function mlDomGeoSfondo(tutti) {
+  if (_mlDomGeo.attivo) return;
+  const visti = new Set();
+  const coda = tutti.filter(it => {
+    if (!it.nomeComune || visti.has(it.key)) return false;
+    visti.add(it.key);
+    return mlGeoPending(it.key);
+  });
+  if (!coda.length) return;
+  _mlDomGeo.attivo = true;
+  _mlDomGeo.resto = coda.length;
+  mlDomTestata(tutti);
+  let nuovi = 0;
+  try {
+    for (const it of coda) {
+      if (_mlFonte !== 'dom' || !mlIsActive()) break;
+      if (mlGeoPending(it.key)) {
+        await geocodifica(it.nomeComune);
+        if (!(it.key in _geoCache)) _mlGeoFailed.add(it.key);
+        nuovi++;
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      _mlDomGeo.resto--;
+      mlDomTestata(tutti);
+      if (nuovi && nuovi % 10 === 0) mlDomRidisegna();
+    }
+  } finally {
+    _mlDomGeo.attivo = false;
+    _mlDomGeo.resto = 0;
+    if (nuovi) mlDomRidisegna();
+    else mlDomTestata(tutti);
+  }
+}
+
+function mlDomRidisegna() {
+  if (_mlFonte !== 'dom' || !mlIsActive() || !_mlMap || !_mlGeoCacheReady) return;
+  mlDomDisegna(true);
+}
 /* ==================== MAPPA: DISTANZE IN AUTO (Ctrl+clic sui pin) ====================
    Stima al volo di quanto sono distanti, su strada, i comuni della Mappa e quanto ci
    mette una squadra a spostarsi dall'uno all'altro. Prefisso mlPer*.
@@ -58638,7 +57900,8 @@ function mlPerToggle(g) {
   if (i >= 0) {
     _mlPer.tappe.splice(i, 1);
   } else {
-    const geo = mlGeo(g.key);
+    // g.geo: posizione già risolta dalla vista (Domicili: ripiego su provincia/regione).
+    const geo = g.geo || mlGeo(g.key);
     if (!geo) {
       showAlertModal('«' + g.cantiere + '» non è localizzato sulla mappa: correggine la posizione prima di calcolare le distanze.');
       return;

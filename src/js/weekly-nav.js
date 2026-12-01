@@ -138,14 +138,15 @@ function switchScreen(screen) {
 let _pwActiveTab = (function(){ try { return localStorage.getItem('pw_last_tab') || 'griglia'; } catch(_) { return 'griglia'; } })();
 // Ricorda la posizione di scroll di ciascun tab (Griglia/Ferie/Mappa = scroll pagina,
 // Controllo Produzione = scroll interno alla tabella) finché non si fa il refresh.
-let _pwScrollY = { griglia: 0, ferie: 0, mappa: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
+let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
 function pwSwitchTab(tab) {
-  // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa) e «Ricerca Squadre»
-  // (v18.332.0, modal dalla toolbar della Griglia) non sono più tab: un pw_last_tab
-  // rimasto salvato riporta alla Griglia.
-  if (tab === 'spostamenti' || tab === 'ricerca-squadre') tab = 'griglia';
+  // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa), «Ricerca Squadre»
+  // (v18.332.0, modal dalla toolbar della Griglia) e «Mappa squadre» (tolta nel v18.334.0:
+  // domicili nella vista «Domicilio operatori» della Mappa) non sono più tab: un
+  // pw_last_tab rimasto salvato riporta alla Griglia.
+  if (tab === 'spostamenti' || tab === 'ricerca-squadre' || tab === 'mappa') tab = 'griglia';
   if (!sbCanSeePage('weekly:' + tab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed && allowed !== tab) { pwSwitchTab(allowed); }
@@ -183,7 +184,6 @@ function pwSwitchTab(tab) {
   pwRenderStats();
   const tg = document.getElementById('pw-tab-griglia');
   const tf = document.getElementById('pw-tab-ferie');
-  const tm = document.getElementById('pw-tab-mappa');
   const tap = document.getElementById('pw-tab-autoplan');
   const tc = document.getElementById('pw-tab-controllo');
   const td = document.getElementById('pw-tab-doppia');
@@ -192,7 +192,6 @@ function pwSwitchTab(tab) {
   const tpr = document.getElementById('pw-tab-prestazioni');
   const vg = document.getElementById('pw-view-griglia');
   const vf = document.getElementById('pw-view-ferie');
-  const vm = document.getElementById('pw-view-mappa');
   const vap = document.getElementById('pw-view-autoplan');
   const vc = document.getElementById('pw-view-controllo');
   const vd = document.getElementById('pw-view-doppia');
@@ -200,29 +199,10 @@ function pwSwitchTab(tab) {
   const vav = document.getElementById('pw-view-avanzamento');
   const vpr = document.getElementById('pw-view-prestazioni');
 
-  [tg, tf, tm, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
-  [vg, vf, vm, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  [tg, tf, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
+  [vg, vf, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
 
-  if (tab === 'mappa') {
-    tm.classList.add('active');
-    vm.classList.remove('hidden');
-    window.scrollTo(0, _pwScrollY.mappa || 0);
-    setTimeout(() => {
-      if (!_map) {
-        _map = L.map('pw-map', { preferCanvas: true }).setView([42.5, 12.5], 6);
-        const _mapStreet = mapStreetLayer().addTo(_map);
-        mapAddSatelliteToggle(_map, _mapStreet);
-        setTimeout(() => _map.invalidateSize(), 200);
-      }
-      if (!_mapOp) {
-        _mapOp = L.map('pw-map-op', { preferCanvas: true }).setView([42.5, 12.5], 6);
-        const _mapOpStreet = mapStreetLayer().addTo(_mapOp);
-        mapAddSatelliteToggle(_mapOp, _mapOpStreet);
-        setTimeout(() => _mapOp.invalidateSize(), 200);
-      }
-      pwMapRender(_mapDay);
-    }, 60);
-  } else if (tab === 'autoplan') {
+  if (tab === 'autoplan') {
     // Lista e bozza sono per settimana: apInit() le ricarica se è cambiata la week.
     tap.classList.add('active');
     vap.classList.remove('hidden');
