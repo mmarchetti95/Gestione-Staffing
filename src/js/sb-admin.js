@@ -733,34 +733,12 @@ async function sbOnLoggedIn() {
     const { data: { user } } = await _sbClient.auth.getUser();
     if (user) _sbUser = user;
   } catch(e) { console.warn('getUser error:', e); }
-  // Mostra pulsante log/sessioni e sezione riconciliazione solo agli admin
-  const btnLog = document.getElementById('sb-btn-log');
-  const btnSessions = document.getElementById('sb-btn-sessions');
-  const btnBackups = document.getElementById('sb-btn-backups');
-  const btnUsers = document.getElementById('sb-btn-users');
-  const btnAiConfig = document.getElementById('sb-btn-ai-config');
-  const btnAiHistory = document.getElementById('sb-btn-ai-history');
-  const btnFunzioni = document.getElementById('sb-btn-funzioni');
+  // Barra utente: stato sync, «Sincronizza» e strumenti admin (.sb-solo-admin) solo agli
+  // admin; gli altri vedono nome al centro + Cambia password / Esci (CSS su .sb-banner-admin).
+  const banner = document.getElementById('sb-banner');
+  if (banner) banner.classList.toggle('sb-banner-admin', sbIsAdmin());
   const secRecon = document.getElementById('section-riconciliazione');
-  if (sbIsAdmin()) {
-    if (btnLog) btnLog.style.visibility = 'visible';
-    if (btnSessions) btnSessions.style.visibility = 'visible';
-    if (btnBackups) btnBackups.style.visibility = 'visible';
-    if (btnUsers) btnUsers.style.visibility = 'visible';
-    if (btnAiConfig) btnAiConfig.style.visibility = 'visible';
-    if (btnAiHistory) btnAiHistory.style.visibility = 'visible';
-    if (btnFunzioni) btnFunzioni.style.visibility = 'visible';
-    if (secRecon) secRecon.style.display = '';
-  } else {
-    if (btnLog) btnLog.style.visibility = 'hidden';
-    if (btnSessions) btnSessions.style.visibility = 'hidden';
-    if (btnBackups) btnBackups.style.visibility = 'hidden';
-    if (btnUsers) btnUsers.style.visibility = 'hidden';
-    if (btnAiConfig) btnAiConfig.style.visibility = 'hidden';
-    if (btnAiHistory) btnAiHistory.style.visibility = 'hidden';
-    if (btnFunzioni) btnFunzioni.style.visibility = 'hidden';
-    if (secRecon) secRecon.style.display = 'none';
-  }
+  if (secRecon) secRecon.style.display = sbIsAdmin() ? '' : 'none';
   if (typeof aiApplyWidgetVisibility === 'function') aiApplyWidgetVisibility();
   await sbFnLoad();
   sbFnApply(); // chiama anche sbApplyPageVisibility()
@@ -820,7 +798,9 @@ async function sbLogout() {
   await _sbClient.auth.signOut();
   _sbUser = null;
   document.getElementById('sb-login-screen').style.display = 'flex';
-  document.getElementById('sb-banner').style.display = 'none';
+  const banner = document.getElementById('sb-banner');
+  banner.style.display = 'none';
+  banner.classList.remove('sb-banner-admin');
 }
 
 function sbShowChangePwd() {

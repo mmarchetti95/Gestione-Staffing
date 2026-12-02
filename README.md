@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.354.0
+- **Barra utente in alto ridotta per chi non è admin.** Stato della sincronizzazione, «↺ Sincronizza», Log attività, Sessioni attive, Backup dati, Gestione utenti, Assistente AI, Storico Assistente AI e Funzioni sono visibili solo agli amministratori. Gli altri utenti vedono solo il proprio nome al centro e, a destra, «🔑 Cambia password» ed «Esci». La sincronizzazione automatica continua a funzionare per tutti. Nessun cambio a Supabase.
+
 ## v18.353.0
 - **Periodo della Mappa allineato come quello della Pianificazione.** Il selettore «Per week / Intervallo» ha la stessa altezza degli altri controlli; i campi «Dal»/«Al» dell'intervallo sono bianchi, alti come l'anno, con etichette uniformi; spaziature uguali in tutta la scheda. Solo grafica.
 

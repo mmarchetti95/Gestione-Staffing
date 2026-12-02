@@ -1669,6 +1669,13 @@
   .dark-link-btn { color: var(--dark-text-muted); transition: color .15s; }
   .dark-link-btn:hover { color: var(--dark-text); }
   .dark-link-btn-danger:hover { color: #f87171; }
+  /* Barra utente (#sb-banner): admin = stato a sinistra, nome + strumenti a destra;
+     altri utenti = solo nome al centro e Cambia password / Esci a destra (v18.355.0). */
+  #sb-banner:not(.sb-banner-admin) .sb-solo-admin { display: none !important; }
+  #sb-banner.sb-banner-admin .sb-ban-sx { flex: 1 1 auto; }
+  #sb-banner:not(.sb-banner-admin) .sb-ban-sx,
+  #sb-banner:not(.sb-banner-admin) .sb-ban-dx { flex: 1 1 0; }
+  #sb-banner:not(.sb-banner-admin) .sb-ban-dx { justify-content: flex-end; }
 
   /* ===== POPOVER (statistiche settimana) ===== */
   /* Prima costruito interamente con uno style inline (radius/shadow/bordo
@@ -3193,7 +3200,7 @@
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.353.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.354.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3237,36 +3244,43 @@
 </div>
 
 <!-- Banner Supabase Sync -->
-<div id="sb-banner" class="no-print px-4 py-2 flex items-center justify-between gap-3 text-sm" style="display:none;background:var(--dark-bg);border-bottom:1px solid var(--dark-border);">
-  <div class="flex items-center gap-2">
-    <span id="sb-status-dot" style="width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block;flex-shrink:0;"></span>
-    <span id="sb-status-text" class="text-xs" style="color:var(--dark-text-muted);">Sync: in attesa…</span>
-    <span id="sb-last-sync" class="text-xs hidden" style="color:var(--dark-text-muted);"></span>
+<!-- Stato sync, «Sincronizza» e strumenti admin (.sb-solo-admin) solo con la classe
+     .sb-banner-admin, messa da sbOnLoggedIn per gli admin (v18.355.0). Agli altri utenti
+     restano il nome al centro e «Cambia password» / «Esci» a destra. -->
+<div id="sb-banner" class="no-print px-4 py-2 flex items-center gap-3 text-sm" style="display:none;background:var(--dark-bg);border-bottom:1px solid var(--dark-border);">
+  <div class="sb-ban-sx flex items-center gap-2">
+    <span class="sb-solo-admin flex items-center gap-2">
+      <span id="sb-status-dot" style="width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block;flex-shrink:0;"></span>
+      <span id="sb-status-text" class="text-xs" style="color:var(--dark-text-muted);">Sync: in attesa…</span>
+      <span id="sb-last-sync" class="text-xs hidden" style="color:var(--dark-text-muted);"></span>
+    </span>
   </div>
-  <div class="flex items-center gap-2">
+  <div class="sb-ban-centro flex items-center">
     <span id="sb-user-email" class="text-xs" style="color:var(--dark-text-muted);"></span>
-    <button onclick="sbSync()" class="text-xs px-3 py-1 bg-teal-600 text-white rounded hover:bg-teal-700">
+  </div>
+  <div class="sb-ban-dx flex items-center gap-2">
+    <button onclick="sbSync()" class="sb-solo-admin text-xs px-3 py-1 bg-teal-600 text-white rounded hover:bg-teal-700">
       ↺ Sincronizza
     </button>
-    <button id="sb-btn-log" onclick="sbShowLog()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;">
+    <button id="sb-btn-log" onclick="sbShowLog()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       📋 Log attività
     </button>
-    <button id="sb-btn-sessions" onclick="sbShowSessions()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;">
+    <button id="sb-btn-sessions" onclick="sbShowSessions()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       🟢 Sessioni attive
     </button>
-    <button id="sb-btn-backups" onclick="sbShowBackups()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;">
+    <button id="sb-btn-backups" onclick="sbShowBackups()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       🗄️ Backup dati
     </button>
-    <button id="sb-btn-users" onclick="sbShowUsers()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;">
+    <button id="sb-btn-users" onclick="sbShowUsers()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       👥 Gestione utenti
     </button>
-    <button id="sb-btn-ai-config" onclick="aiConfigOpen()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;">
+    <button id="sb-btn-ai-config" onclick="aiConfigOpen()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       🤖 Assistente AI
     </button>
-    <button id="sb-btn-ai-history" onclick="aiHistoryShow()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;">
+    <button id="sb-btn-ai-history" onclick="aiHistoryShow()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       🗨️ Storico Assistente AI
     </button>
-    <button id="sb-btn-funzioni" onclick="sbFnShow()" class="dark-link-btn text-xs px-2 py-1" style="visibility:hidden;" title="Nascondi pagine e pulsanti agli utenti non admin">
+    <button id="sb-btn-funzioni" onclick="sbFnShow()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1" title="Nascondi pagine e pulsanti agli utenti non admin">
       🧩 Funzioni
     </button>
     <button onclick="sbShowChangePwd()" class="dark-link-btn text-xs px-2 py-1">
@@ -5884,34 +5898,12 @@ async function sbOnLoggedIn() {
     const { data: { user } } = await _sbClient.auth.getUser();
     if (user) _sbUser = user;
   } catch(e) { console.warn('getUser error:', e); }
-  // Mostra pulsante log/sessioni e sezione riconciliazione solo agli admin
-  const btnLog = document.getElementById('sb-btn-log');
-  const btnSessions = document.getElementById('sb-btn-sessions');
-  const btnBackups = document.getElementById('sb-btn-backups');
-  const btnUsers = document.getElementById('sb-btn-users');
-  const btnAiConfig = document.getElementById('sb-btn-ai-config');
-  const btnAiHistory = document.getElementById('sb-btn-ai-history');
-  const btnFunzioni = document.getElementById('sb-btn-funzioni');
+  // Barra utente: stato sync, «Sincronizza» e strumenti admin (.sb-solo-admin) solo agli
+  // admin; gli altri vedono nome al centro + Cambia password / Esci (CSS su .sb-banner-admin).
+  const banner = document.getElementById('sb-banner');
+  if (banner) banner.classList.toggle('sb-banner-admin', sbIsAdmin());
   const secRecon = document.getElementById('section-riconciliazione');
-  if (sbIsAdmin()) {
-    if (btnLog) btnLog.style.visibility = 'visible';
-    if (btnSessions) btnSessions.style.visibility = 'visible';
-    if (btnBackups) btnBackups.style.visibility = 'visible';
-    if (btnUsers) btnUsers.style.visibility = 'visible';
-    if (btnAiConfig) btnAiConfig.style.visibility = 'visible';
-    if (btnAiHistory) btnAiHistory.style.visibility = 'visible';
-    if (btnFunzioni) btnFunzioni.style.visibility = 'visible';
-    if (secRecon) secRecon.style.display = '';
-  } else {
-    if (btnLog) btnLog.style.visibility = 'hidden';
-    if (btnSessions) btnSessions.style.visibility = 'hidden';
-    if (btnBackups) btnBackups.style.visibility = 'hidden';
-    if (btnUsers) btnUsers.style.visibility = 'hidden';
-    if (btnAiConfig) btnAiConfig.style.visibility = 'hidden';
-    if (btnAiHistory) btnAiHistory.style.visibility = 'hidden';
-    if (btnFunzioni) btnFunzioni.style.visibility = 'hidden';
-    if (secRecon) secRecon.style.display = 'none';
-  }
+  if (secRecon) secRecon.style.display = sbIsAdmin() ? '' : 'none';
   if (typeof aiApplyWidgetVisibility === 'function') aiApplyWidgetVisibility();
   await sbFnLoad();
   sbFnApply(); // chiama anche sbApplyPageVisibility()
@@ -5971,7 +5963,9 @@ async function sbLogout() {
   await _sbClient.auth.signOut();
   _sbUser = null;
   document.getElementById('sb-login-screen').style.display = 'flex';
-  document.getElementById('sb-banner').style.display = 'none';
+  const banner = document.getElementById('sb-banner');
+  banner.style.display = 'none';
+  banner.classList.remove('sb-banner-admin');
 }
 
 function sbShowChangePwd() {
