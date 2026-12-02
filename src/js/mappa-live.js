@@ -870,6 +870,7 @@ function mlInit() {
   let radarOn = false;
   try { radarOn = localStorage.getItem('ml_radar_on') === '1'; } catch (e) {}
   if (radarOn) mlRadarToggle(true);
+  mlAltezzaAggancia();   // mappa a finestra + Leaflet rimisurato a ogni cambio (mappa-cerca.js)
   setTimeout(() => _mlMap.invalidateSize(), 200);
 }
 
@@ -1431,6 +1432,13 @@ function mlRenderToolbar() {
   const prg = _mlFonte === 'prg';
   const dom = _mlFonte === 'dom';   // Domicilio operatori (mappa-domicili.js)
   const senzaDate = prg || dom;
+  // Periodo senza date (resta solo la riga descrittiva, che nel menu ridotto è nascosta):
+  // la classe fa sparire la scheda vuota col menu ridotto.
+  const perBox = document.getElementById('ml-periodo');
+  if (perBox) perBox.classList.toggle('ml-senza-date', senzaDate);
+  // «Cerca cantiere»: viste Griglia e Jira e Programmazione (mappa-cerca.js).
+  const cercaBox = document.getElementById('ml-cerca-box');
+  if (cercaBox) cercaBox.style.display = dom ? 'none' : '';
   const fJ = document.getElementById('ml-fonte-jira');
   const fP = document.getElementById('ml-fonte-prg');
   const fD = document.getElementById('ml-fonte-dom');
@@ -1660,7 +1668,8 @@ function mlFiltriApri(aperto) {
   pan.style.display = aperto ? '' : 'none';
   if (btn) btn.setAttribute('aria-expanded', aperto ? 'true' : 'false');
   try { localStorage.setItem('ml_filtri_aperti', aperto ? '1' : '0'); } catch (_) {}
-  // La mappa cambia posizione sulla pagina: Leaflet deve rimisurarsi.
+  // La mappa cambia altezza (non la pagina): Leaflet deve rimisurarsi. Lo fa anche il
+  // ResizeObserver di mlAltezzaAggancia; questo resta per i browser senza.
   if (_mlMap) setTimeout(() => _mlMap.invalidateSize(), 30);
 }
 
@@ -2740,6 +2749,9 @@ function mlEnter() {
     mlRangeLoad();
     if (_mlMode === 'range') { _mlDayWeekMode = _mlDay; _mlDay = ML_RANGE; }
   }
+  // La Mappa sta tutta nella finestra: si parte dall'alto e si misura lo spazio (mappa-cerca.js).
+  window.scrollTo(0, 0);
+  mlAdattaAltezza();
   mlInit();
   setTimeout(() => {
     _mlMap.invalidateSize();
@@ -2805,6 +2817,7 @@ function mlBindToolbar() {
   mlBindSearchColonna('ml-search-regioni', v => { _mlSearchRegioni = v; });
   mlBindSearchColonna('ml-search-cantieri', v => { _mlSearchCantieri = v; });
   mlBindSearchColonna('ml-search-tipi', v => { _mlSearchTipi = v; });
+  mlCercaBind();   // «Cerca cantiere», mappa-cerca.js
 }
 
 function mlBindSearchColonna(id, setter) {

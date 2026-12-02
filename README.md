@@ -116,6 +116,22 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.351.0
+- **Mappa a finestra.** La Mappa sta tutta nella finestra senza scorrere la pagina: aprendo o chiudendo i filtri, la barra degli elementi scelti o il menu ridotto cambia solo l'altezza della mappa, che resta sempre in vista. Col menu ridotto, nelle viste Programmazione e Domicilio non resta più la scheda periodo vuota.
+- **Cerca cantiere sulla Mappa.** Nuovo campo «🔍 Cerca cantiere sulla mappa…» accanto a «Filtri» (viste Griglia e Jira e Programmazione): scrivendo il nome compaiono i pin corrispondenti, scegliendone uno la mappa si centra lì con uno zoom che lascia vedere i cantieri vicini e il pin lampeggia per qualche secondo. Non è un filtro: gli altri pin restano visibili (cerca fra i pin mostrati, quindi dopo i filtri attivi). Nessuna modifica a Supabase.
+
+## v18.350.0
+- **Menu delle schermate centrato.** Nella barra in alto Dashboard / Pianificazione settimanale / Mappa / Programmazione / Logistica stanno sempre al centro dello schermo, con il titolo a sinistra e Cerca/versione a destra. Sotto i 1280 px di larghezza il menu va su una riga sua sotto titolo e Cerca. Nessuna modifica a Supabase.
+
+## v18.349.0
+- **Respiro ai lati del contenuto.** In Dashboard, Pianificazione settimanale e Mappa il menu laterale resta attaccato al bordo sinistro, mentre il contenuto centrale ha un margine su entrambi i lati che cresce con lo schermo (fino a 56 px) e oltre i 1760 px di larghezza resta centrato invece di allargarsi ancora. Nessuna modifica a Supabase.
+
+## v18.348.0
+- **Pagine a tutta larghezza.** Dashboard, Pianificazione settimanale, Mappa e la barra in alto non hanno più la larghezza massima di 1536 px centrata: su schermi larghi occupano tutto lo spazio (prima restavano fasce vuote ai lati) e il menu laterale sta vicino al bordo sinistro, come già in Programmazione e Logistica. Nessuna modifica a Supabase.
+
+## v18.347.0
+- **Periodo staccato dal menu laterale.** In Dashboard (anno pipeline), Pianificazione settimanale (settimana) e Mappa (periodo e giorni) il selettore del periodo è una scheda a sé, fissa in alto a sinistra; il menu delle sezioni è una scheda separata che resta ferma al centro della colonna. Cambiando sezione (settimana nascosta in Avanzamento/Prestazioni/Doppia Week, Mappa in «Intervallo», Programmazione o Domicilio) il menu non si allunga né si accorcia più e non salta. Su schermi molto bassi, se il periodo arriva a toccarlo, il menu scende sotto il periodo. Nessuna modifica a Supabase.
+
 ## v18.346.0
 - **Menu laterale centrato in verticale.** In Dashboard, Pianificazione settimanale e Mappa il menu a sinistra sta sempre al centro dello spazio sotto la barra in alto, anche mentre si scorre la pagina: aggiungendo voci cresce dal centro verso l'alto e verso il basso, e se non ci sta più scorre al suo interno. Sotto i 1024 px resta la barra orizzontale in alto. Nessuna modifica a Supabase.
 

@@ -110,6 +110,7 @@ JS_FILES = [
     'mappa-programmazione.js',
     'mappa-domicili.js',
     'mappa-percorso.js',
+    'mappa-cerca.js',
     'logistica.js',
     'logistica-modali.js',
     'logistica-cerca.js',

@@ -116,6 +116,7 @@ function mlSetFonte(f) {
   _mlPrgSoloIds = null;
   mlPrgRenderSel([], []);   // la vista Griglia non ridisegna la barra: va nascosta qui
   mlCloseDrawer();
+  mlCercaReset();   // il nome cercato era fra i pin dell'altra vista
   mlRender({});
 }
 
