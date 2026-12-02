@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.353.0
+- **Periodo della Mappa allineato come quello della Pianificazione.** Il selettore «Per week / Intervallo» ha la stessa altezza degli altri controlli; i campi «Dal»/«Al» dell'intervallo sono bianchi, alti come l'anno, con etichette uniformi; spaziature uguali in tutta la scheda. Solo grafica.
+
 ## v18.352.0
 - **Selettore della settimana più ordinato** (Pianificazione settimanale e Mappa). Frecce ‹ › e numero della settimana sono ora un unico controllo con divisori interni; anno e «Oggi» hanno la stessa altezza e sono allineati; le frecce dei menu a tendina sono uguali ovunque (anche l'anno della Dashboard); le date della settimana sono separate da una linea sottile. Solo grafica, nessun cambio di dati.
 
