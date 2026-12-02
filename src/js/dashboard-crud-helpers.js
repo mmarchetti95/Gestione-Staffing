@@ -62,7 +62,7 @@ function openCommessaModal(id) {
             <button type="button" id="m-att-none" class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-300 hover:bg-slate-200">Nessuno</button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-1 p-2 bg-purple-50 rounded border border-purple-200 max-h-56 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-1 p-2 bg-purple-50 rounded border border-purple-200">
           ${ATTESTATI.map(a => `<label class="flex items-center gap-1 text-xs hover:bg-white rounded px-1 cursor-pointer"><input type="checkbox" class="m-att" value="${a.replace(/"/g, '&quot;')}" ${cAttReq.includes(a)?'checked':''}><span>${a}</span></label>`).join('')}
         </div>
       </div>
@@ -74,7 +74,7 @@ function openCommessaModal(id) {
             <button type="button" id="m-dpi-none" class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-300 hover:bg-slate-200">Nessuno</button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-1 p-2 bg-yellow-50 rounded border border-yellow-200 max-h-56 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-1 p-2 bg-yellow-50 rounded border border-yellow-200">
           ${(state.dpi_disponibili || []).map(d => `<label class="flex items-center gap-1 text-xs hover:bg-white rounded px-1 cursor-pointer"><input type="checkbox" class="m-dpi" value="${esc(d)}" ${cDpiReq.includes(d)?'checked':''}><span>${esc(d)}</span></label>`).join('')}
           ${(state.dpi_disponibili || []).length === 0 ? '<div class="text-[10px] text-yellow-700 italic col-span-2">Catalogo DPI vuoto: aggiungi i tipi di DPI dalla sezione “🦺 DPI &amp; scadenze”.</div>' : ''}
         </div>
@@ -461,7 +461,7 @@ function openOperatoreModal(id) {
             <button type="button" id="mo-att-none" class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-300 hover:bg-slate-200">Nessuno</button>
           </div>
         </div>
-        <div class="space-y-0.5 p-2 bg-purple-50 rounded border border-purple-200 max-h-56 overflow-y-auto">
+        <div class="space-y-0.5 p-2 bg-purple-50 rounded border border-purple-200">
           <div class="flex items-center gap-1.5 text-[10px] text-slate-500 uppercase tracking-wider px-1 pb-0.5">
             <span class="w-3"></span><span class="flex-1">Attestato</span><span class="w-[118px]">Data del corso</span><span class="w-[86px] text-right">Scadenza</span>
           </div>
@@ -497,7 +497,7 @@ function openOperatoreModal(id) {
             <button type="button" id="mo-dpi-none" class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-300 hover:bg-slate-200">Nessuno</button>
           </div>
         </div>
-        <div class="space-y-0.5 p-2 bg-yellow-50 rounded border border-yellow-200 max-h-56 overflow-y-auto">
+        <div class="space-y-0.5 p-2 bg-yellow-50 rounded border border-yellow-200">
           <div class="flex items-center gap-1.5 text-[10px] text-slate-500 uppercase tracking-wider px-1 pb-0.5">
             <span class="w-3"></span><span class="flex-1">DPI</span><span class="w-[54px]">Taglia</span><span class="w-[112px]">Consegna</span><span class="w-[112px]">Scadenza</span>
           </div>

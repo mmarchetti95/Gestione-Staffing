@@ -237,7 +237,7 @@ function _lgMRender() {
       '<div class="lg-m-head"><div><div class="lg-m-tit">🏨 Alloggio · ' + esc(_lgM.titolo) + '</div>' +
         '<div class="lg-m-sub">Settimana ' + _lg.week + ' · ' + _lgDdMm(_lgDataNotte(0)) + ' – ' + _lgDdMm(_lgDataNotte(5)) + (ro ? ' · sola lettura' : '') + '</div></div>' +
         '<button class="lg-x" data-lgm="chiudi" title="Chiudi">✕</button></div>' +
-      '<div class="lg-m-body">' +
+      '<div class="lg-m-body lg-m-body-2col">' +   // le due colonne scorrono ciascuna per conto suo (v18.356.0)
         '<div class="lg-m-col">' +
           '<div class="lg-m-sez">Persone' + (ro ? '' : ' <span class="lg-m-link" data-lgm="tutti">tutti</span> · <span class="lg-m-link" data-lgm="nessuno">nessuno</span>') + '</div>' +
           '<div class="lg-m-pers-lista">' + persone + '</div>' +
@@ -253,7 +253,7 @@ function _lgMRender() {
             '<label style="grid-column:1/-1;">Note (camere, orari, accordi…)<textarea class="lg-input" rows="2" data-lgm-campo="note"' + (ro ? ' disabled' : '') + '>' + esc(_lgM.note) + '</textarea></label>' +
           '</div>' +
         '</div>' +
-        '<div class="lg-m-col">' +
+        '<div class="lg-m-col lg-m-col-str">' +
           '<div class="lg-m-sez">Struttura' + (st ? ': <b>' + esc(st.nome) + '</b>' : '') + '</div>' +
           (st ? _lgStrSchedaHtml(st) : '') +
           (ro ? '' :

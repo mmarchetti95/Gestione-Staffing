@@ -218,7 +218,7 @@ function caOpenEditor(opts) {
     const opzioni = '<option value="">— ignora —</option><option value="__nuova__">+ nuova attività</option>' +
       lista.map((a, i) => a.nome ? '<option value="' + i + '">alias di: ' + esc(a.nome) + '</option>' : '').join('');
     return '<div class="text-[11px] text-slate-500 mb-1">Nomi usati in Griglia non ancora coperti (' + nc.length + '): scegli se farne una nuova attività o il nome vecchio di una esistente.</div>' +
-      '<div class="max-h-48 overflow-y-auto border border-slate-200 rounded px-2">' +
+      '<div class="border border-slate-200 rounded px-2">' +
       nc.map(x => '<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-0 text-xs">' +
         '<span class="min-w-0 truncate">' + esc(x.nome) + ' <span class="text-slate-400">(' + x.n + ')</span></span>' +
         '<select class="ca-imp border border-slate-300 rounded px-1 py-0.5 text-xs w-48 shrink-0" data-nome="' + esc(x.nome) + '">' + opzioni + '</select></div>').join('') +

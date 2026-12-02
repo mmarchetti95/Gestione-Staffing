@@ -138,7 +138,7 @@ function openCommessaAttivaModal(nome) {
             <button type="button" id="ma-att-none" class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded border border-slate-300">Nessuno</button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-1 p-2 bg-purple-50 rounded border border-purple-200 max-h-48 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-1 p-2 bg-purple-50 rounded border border-purple-200">
           ${ATTESTATI.map(a=>`<label class="flex items-center gap-1 text-xs cursor-pointer hover:bg-white rounded px-1"><input type="checkbox" class="ma-at" value="${a.replace(/"/g,'&quot;')}" ${(m.attestati_richiesti||[]).includes(a)?'checked':''}>${a}</label>`).join('')||'<div class="text-[10px] text-slate-400 italic col-span-2">Nessun attestato nel sistema.</div>'}
         </div>
       </div>
@@ -150,7 +150,7 @@ function openCommessaAttivaModal(nome) {
             <button type="button" id="ma-dpi-none" class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded border border-slate-300">Nessuno</button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-1 p-2 bg-yellow-50 rounded border border-yellow-200 max-h-48 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-1 p-2 bg-yellow-50 rounded border border-yellow-200">
           ${(state.dpi_disponibili||[]).map(d=>`<label class="flex items-center gap-1 text-xs cursor-pointer hover:bg-white rounded px-1"><input type="checkbox" class="ma-dpi" value="${esc(d)}" ${(m.dpi_richiesti||[]).includes(d)?'checked':''}><span>${esc(d)}</span></label>`).join('')}
           ${(state.dpi_disponibili||[]).length===0?'<div class="text-[10px] text-yellow-700 italic col-span-2">Catalogo DPI vuoto: aggiungi i tipi di DPI dalla sezione “🦺 DPI &amp; scadenze”.</div>':''}
         </div>
@@ -164,7 +164,7 @@ function openCommessaAttivaModal(nome) {
             <input type="file" id="ma-docs-file" class="hidden" multiple>
           </div>
         </div>
-        <div class="p-2 bg-slate-50 rounded border border-slate-200 max-h-48 overflow-y-auto" id="ma-docs-list">${_cmDocsListHtml(m.documenti)}</div>
+        <div class="p-2 bg-slate-50 rounded border border-slate-200" id="ma-docs-list">${_cmDocsListHtml(m.documenti)}</div>
         <div class="text-[10px] text-slate-400 mt-1">Max 20 MB per file. Contratti, planimetrie, verbali e altri allegati restano associati a questa commessa e scaricabili da chiunque abbia accesso all'app.</div>
       </div>
     </div>

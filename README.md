@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.356.0
+- **Niente più scroll dentro lo scroll nelle finestre.** Gli elenchi dentro le finestre che già scorrono non hanno più una loro barra: skill, attestati, DPI e documenti nelle schede commessa e operatore, nomi da collegare nel catalogo attività, anteprime di importazione (anagrafica, attestati, limitazioni, ferie), dettagli del caricamento MySond, solleciti e registro solleciti, elenco strutture, skill/strumenti/tappe di Ricerca squadre, elenchi nel pannello laterale della Mappa. Nell'inserimento guidato di Auto-pianifica domanda e ricerca restano ferme e scorre solo l'elenco; nella finestra Alloggio le due colonne scorrono ciascuna per conto suo e l'elenco strutture usa tutto lo spazio rimasto. Il pannello Filtri della Mappa non scorre più (restano le colonne di chip). Solo grafica, nessun cambio di dati.
+
 ## v18.355.0
 - **Niente più scroll dentro lo scroll nelle pagine.** Controllo Produzione, Programmazione, Conformità, Operatori e Commesse, Logistica, Doppia week e Prestazioni ora stanno esattamente nella finestra: scorre solo la tabella (con le intestazioni ferme), non più anche la pagina di qualche decina di pixel. La tabella si allunga o si accorcia da sola quando si ridimensiona la finestra o si aprono filtri e barre; la colonna del menu laterale tiene conto della barra sotto l'header. «Da sistemare» della Panoramica non ha più un riquadro con la sua barra: scorre la pagina. Solo grafica, nessun cambio di dati.
 

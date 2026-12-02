@@ -85,7 +85,7 @@ function pwFerieImportShowConfirm({ fileName, righeLette, batchLength, nOpCoinvo
       return `
         <div class="mt-3">
           <div class="text-xs font-semibold ${colorClass} mb-1">⚠ ${map.size} ${title}</div>
-          <div class="border border-slate-200 rounded text-xs" style="max-height:160px;overflow-y:auto;">${items}</div>
+          <div class="border border-slate-200 rounded text-xs">${items}</div>
         </div>`;
     }
 

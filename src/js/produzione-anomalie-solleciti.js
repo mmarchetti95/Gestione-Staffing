@@ -367,7 +367,7 @@ function _cpaSollHtml(r) {
         '</div>'
       : '';
     const intestDa = '<div class="text-xs font-semibold text-slate-700 mt-3 mb-1">✉️ Da inviare (' + daInviare.length + ')</div>';
-    corpo = '<div class="mt-1" style="max-height:620px;overflow-y:auto;">' +
+    corpo = '<div class="mt-1">' +   // niente altezza propria: scorre già #cpa-body (v18.356.0)
       bloccoInviati +
       (daInviare.length
         ? intestDa + '<div class="flex flex-col gap-2">' + daInviare.map(g => _cpaSollSchedaHtml(g, r, email, inp)).join('') + '</div>'
@@ -471,7 +471,7 @@ function _cpaRegistroHtml() {
   const nOp = new Set(righe.map(x => x.anno + '|' + x.week + '|' + x.operatore)).size;
   return '<div class="bg-white border border-emerald-200 rounded-lg p-3 shadow-sm">' + intest +
     '<div class="text-[11px] text-slate-500 mt-1">' + righe.length + ' invii a ' + nOp + ' operatori. Per annullare un invio registrato per errore, togli la spunta dalla scheda in ✉️ Prepara solleciti.</div>' +
-    '<div class="mt-2" style="max-height:520px;overflow:auto;"><table class="w-full" style="border-collapse:collapse;"><thead><tr>' +
+    '<div class="mt-2"><table class="w-full" style="border-collapse:collapse;"><thead><tr>' +
       (R.tutte ? '<th class="' + th + '">Settimana</th>' : '') +
       '<th class="' + th + '">Operatore</th><th class="' + th + '">Giornate</th><th class="' + th + '">Inviato il</th><th class="' + th + '">Da</th><th class="' + th + '">Canale</th><th class="' + th + '">Stato ore</th><th class="' + th + '"></th>' +
     '</tr></thead><tbody>' + corpo + '</tbody></table></div></div>';

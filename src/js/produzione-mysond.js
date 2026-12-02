@@ -509,7 +509,7 @@ async function cpMysondImportFile(file) {
   const STILE = { ok: ['✅', 'text-slate-600'], info: ['•', 'text-slate-600'], warn: ['⚠️', 'text-amber-700'], err: ['⛔', 'text-red-700 font-semibold'] };
   const riga = (liv, html, dettagli) => '<div class="' + STILE[liv][1] + '">' + STILE[liv][0] + ' ' + html
     + (dettagli && dettagli.length ? '<details class="mt-0.5 ml-4 font-normal"><summary class="cursor-pointer text-slate-500">dettaglio</summary>'
-      + '<div class="text-slate-600" style="max-height:160px;overflow-y:auto;">' + dettagli.map(d => '<div>' + d + '</div>').join('') + '</div></details>' : '')
+      + '<div class="text-slate-600">' + dettagli.map(d => '<div>' + d + '</div>').join('') + '</div></details>' : '')
     + '</div>';
   const h = n => _cpMysondOre(arr(n)) + ' h';
   let errori = 0;
