@@ -56,6 +56,7 @@ function _collapseSets(area) {
   return _collapseByWeek[k] || (_collapseByWeek[k] = { comm: new Set(), sq: new Set() });
 }
 let _cpLoading = false;
+let _cpLoadAncora = null; // opts di una richiesta arrivata durante una lettura in corso
 
 /* Etichetta "🏖 2h" accanto all'operatore quando quel giorno ha un permesso di poche ore
    (la riga resta in Controllo Produzione, vedi pwFerieTipoGiornata). Vuota altrimenti. */
@@ -150,8 +151,16 @@ async function pwControlloLoad(opts) {
   const container = document.getElementById('cp-table-container');
   const status    = document.getElementById('cp-status');
   if (!container) return;
-  if (_cpLoading) return;
+  // Una richiesta arrivata durante la lettura (tipicamente un cambio settimana) non si scarta
+  // più: si rifà la lettura alla fine. Prima veniva ignorata e la tabella della nuova
+  // settimana mostrava Ore Jira/MySond lette per la settimana precedente.
+  if (_cpLoading) {
+    _cpLoadAncora = (_cpLoadAncora && !_cpLoadAncora.silenzioso) ? _cpLoadAncora : (opts || {});
+    return;
+  }
   _cpLoading = true;
+  _cpLoadAncora = null;
+  const anno = pwAnno, week = pwWeek;
 
   if (!silenzioso) {
     container.innerHTML = '<div class="text-center text-slate-400 py-10 text-sm">⏳ Caricamento dati...</div>';
@@ -163,15 +172,15 @@ async function pwControlloLoad(opts) {
       const { data, error } = await _sbClient
         .from('controllo_produzione')
         .select('commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket')
-        .eq('anno', pwAnno)
-        .eq('week', pwWeek);
+        .eq('anno', anno)
+        .eq('week', week);
       if (error) throw error;
       _cpData = {};
       (data || []).forEach(r => {
         const k = `${r.commessa}|||${r.squadra}|||${r.operatore}|||${r.giorno}`;
         _cpData[k] = cpRowToCell(r);
       });
-      await cpMysondLoad();
+      await cpMysondLoad(anno, week);
       await cpCampoProdLoad();
       if (status) status.textContent = `${(data||[]).length} record caricati`;
     } else {
@@ -185,6 +194,11 @@ async function pwControlloLoad(opts) {
   }
 
   _cpLoading = false;
+  if (_cpLoadAncora || anno !== pwAnno || week !== pwWeek) {
+    const prossima = _cpLoadAncora || opts;
+    _cpLoadAncora = null;
+    return pwControlloLoad(prossima);
+  }
   // Il campo in cui si scriveva durante la lettura verrebbe ricreato: si aspetta il blur.
   if (silenzioso && container.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) {
     pwRidisegnaDopoSync();
