@@ -1,16 +1,16 @@
-# Graph Report - Gestione-Staffing  (2026-12-01)
+# Graph Report - Gestione-Staffing  (2026-12-02)
 
 ## Corpus Check
-- 132 files · ~944,847 words
+- 138 files · ~990,837 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3313 nodes · 6977 edges · 159 communities (121 shown, 38 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 136 edges (avg confidence: 0.61)
+- 3484 nodes · 7368 edges · 165 communities (128 shown, 37 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 138 edges (avg confidence: 0.61)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ebde3333`
+- Built from commit: `2e6d6a0f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,21 +56,22 @@
 - Jira Edge Functions bridge
 - dashboard-anagrafica-import.js
 - jira-task-status/index.ts
-- scripts/smoke_test.py
-- Pianificazione Settimanale screen (pw*)
+- logistica.js
+- logistica-modali.js
 - mlRenderFiltri
 - mlEnter
 - weekly-doppiaweek.js
 - weekly-nav.js
-- _geoCache / geo_cache table
+- Pianificazione Settimanale screen (pw*)
 - dashboard-import-export.js
 - mlDettaglioHtml
+- logistica-cerca.js
 - Backup e ripristino dati section
 - smoke_test.py
 - SETUP_SUPABASE_GITHUB.md
 - dashboard-commesse.js
 - weekly-autoplan.js
-- Supabase backend (Postgres, Auth, Realtime, Edge Functions)
+- dashboard-schede.js
 - dashboard-staffing-celle.js
 - build_bytes
 - apriDettaglioMeseCommessa
@@ -171,18 +172,23 @@
 - mappa-percorso.js
 - geo-comune.js
 - produzione-qualita-dato.js
+- Controllo Produzione
+- cerca-globale.js
+- Ruoli utente (Utente standard / Admin access table)
+- Pianificazione settimanale
+- Schermata Mappa (ml*)
 
 ## God Nodes (most connected - your core abstractions)
 1. `apRender()` - 31 edges
-2. `mlRender()` - 27 edges
-3. `prgRenderTabella()` - 26 edges
-4. `esc()` - 26 edges
+2. `esc()` - 27 edges
+3. `mlRender()` - 27 edges
+4. `prgRenderTabella()` - 26 edges
 5. `cpaRender()` - 24 edges
 6. `pwJiraSubtaskOpenComuniModal()` - 23 edges
 7. `prgEsc()` - 22 edges
 8. `makeToolExecutor()` - 21 edges
-9. `pwGeneraMail()` - 20 edges
-10. `_cpaS()` - 19 edges
+9. `_lgRenderCorpo()` - 20 edges
+10. `pwGeneraMail()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Creative North Star: The Site Foreman's Whiteboard` --semantically_similar_to--> `Principle: information density over whitespace`  [INFERRED] [semantically similar]
@@ -209,7 +215,7 @@
 - **Modal layering under the .modal-backdrop ceiling** — src_head_modal_backdrop, src_head_modal_root, src_head_sb_admin_modals, src_head_ai_assistant_widget, src_head_ml_drawer_css, claude_modal_zindex_ceiling [INFERRED 0.85]
 - **Stack cartografico e geocoding** — readme_geo_cache, readme_nominatim, readme_carto_voyager_tiles, readme_satellite_default, readme_sentinella_non_trovato [INFERRED 0.85]
 
-## Communities (159 total, 38 thin omitted)
+## Communities (165 total, 37 thin omitted)
 
 ### Community 0 - "meteo-storico.js"
 Cohesion: 0.06
@@ -220,8 +226,8 @@ Cohesion: 0.06
 Nodes (62): checkForNewVersion(), PW_TAB_KEYS, SB_PAGE_LABELS, SB_PAGINE_RESPONSABILI, sbAllPageKeys(), sbApplyPageVisibility(), sbApplyReadOnlyBanner(), sbApplyUserRole() (+54 more)
 
 ### Community 2 - "Dashboard Staffing Eagleprojects"
-Cohesion: 0.05
-Nodes (59): admin-users Edge Function (service_role, create/list/delete users), Assistente AI in-app, Attestati & scadenze, Backup notturno pg_cron (run_nightly_backup / data_backups), Bollettino Protezione Civile, Tile stradali CARTO Voyager (mapStreetLayer), Documenti commesse (bucket commesse-docs), Controllo Produzione (+51 more)
+Cohesion: 0.16
+Nodes (18): Assistente AI in-app, Attestati & scadenze, Documenti commesse (bucket commesse-docs), Dashboard Staffing Eagleprojects, DPI & scadenze, Fornitori esterni, Gantt pipeline/commesse, Hosting GitHub Pages (+10 more)
 
 ### Community 3 - "weekly-mail-core.js"
 Cohesion: 0.07
@@ -296,8 +302,8 @@ Cohesion: 0.12
 Nodes (34): aggiungiAlloSpazio(), collectTempoTeams(), CORS_HEADERS, EsitoAggiunta, fetchKnownExtraFields(), fetchSubtaskCreateFields(), fetchTaskSubtaskKeys(), fetchTempoTeamValues() (+26 more)
 
 ### Community 21 - "dashboard-operatori.js"
-Cohesion: 0.16
-Nodes (17): aggiornaGgOpVistaCommessa(), apriVistaOperatore(), checkCoerenzaOperatori(), EMAIL_SEED, opDataGiorniFa(), opNuovoBadgeHtml(), opPassaFiltroAggiunta(), renderAttestatiFilters() (+9 more)
+Cohesion: 0.10
+Nodes (33): aggiornaGgOpVistaCommessa(), checkCoerenzaOperatori(), EMAIL_SEED, _OP_DOT, OP_VISTE, opAvvisi(), opAzzeraFiltri(), opBindToolbar() (+25 more)
 
 ### Community 22 - "New-Project Skill"
 Cohesion: 0.14
@@ -320,8 +326,8 @@ Cohesion: 0.14
 Nodes (23): mlApplyFiltroStato(), mlBindGeoFix(), mlBindGriglia(), mlCloseDrawer(), mlDisegnaJira(), mlDrawMarkers(), mlFocusGruppo(), mlGeo() (+15 more)
 
 ### Community 27 - "Mappa screen (ml*, mappa-live.js)"
-Cohesion: 0.15
-Nodes (14): Mappa screen (ml*, mappa-live.js), mlOnDataChanged, pwData[anno][week], pwFerie[anno][week], sbPull (Realtime auto-pull), staffing_state table, state.operatori[], state.pipeline / commesse_attive / commesse_attive_meta (+6 more)
+Cohesion: 0.12
+Nodes (17): Dashboard screen, Mappa screen (ml*, mappa-live.js), mlOnDataChanged, pwData[anno][week], pwFerie[anno][week], sbPull (Realtime auto-pull), staffing_state table, state.operatori[] (+9 more)
 
 ### Community 28 - "weekly-popover-stats.js"
 Cohesion: 0.19
@@ -360,12 +366,12 @@ Cohesion: 0.40
 Nodes (9): pwCellCtxMenu(), _pwCloseCtxMenu(), pwCopyCell(), pwCopyRow(), _pwCtxMenuEsc(), pwPasteCell(), pwPasteRow(), pwRowCtxMenu() (+1 more)
 
 ### Community 37 - "Modal z-index ceiling (.modal-backdrop 100050)"
-Cohesion: 0.22
-Nodes (9): Supabase Auth roles (sbIsAdmin), Modal z-index ceiling (.modal-backdrop 100050), No native alert/confirm/prompt convention, Mappa ml-* CSS (drawer position:absolute), .modal-backdrop CSS class, #modal-root, body.pw-readonly .pw-write-action CSS, sb-* admin modals (pwd, log, sessions, backups, users, guestpages) (+1 more)
+Cohesion: 0.14
+Nodes (17): Supabase Auth roles (sbIsAdmin), scripts/build.py (index.html generator), Deploy workflow (backup, build, smoke test, push to Pages), GitHub Pages hosting, Modal z-index ceiling (.modal-backdrop 100050), No native alert/confirm/prompt convention, Avoid nested template literals, Escape onclick strings via jsAttr()/esc() (+9 more)
 
 ### Community 38 - "Jira Edge Functions bridge"
-Cohesion: 0.28
-Nodes (9): Controllo Produzione (cp*), jira-list-epics / jira-list-tasks / jira-create-subtask, Jira Edge Functions bridge, jira-list-strumenti, jira-sync-worklogs, jira-task-status, jira-update-production (delta model, per ticket), v18.31.0 modello delta KM/Cad (write only diff vs last written value) (+1 more)
+Cohesion: 0.16
+Nodes (14): Controllo Produzione (cp*), Gestione Staffing web app (index.html), jira-list-epics / jira-list-tasks / jira-create-subtask, Jira Edge Functions bridge, jira-list-strumenti, jira-sync-worklogs, jira-task-status, jira-update-production (delta model, per ticket) (+6 more)
 
 ### Community 39 - "dashboard-anagrafica-import.js"
 Cohesion: 0.36
@@ -375,13 +381,13 @@ Nodes (6): anagImportFile(), anagImportParseWorkbook(), anagImportPick(), anagIm
 Cohesion: 0.19
 Nodes (20): accountIdDaEmail(), Cerca, cercaSottotask(), changelogBulk(), changelogPerIssue(), changelogStato(), chunked(), CORS_HEADERS (+12 more)
 
-### Community 41 - "scripts/smoke_test.py"
-Cohesion: 0.32
-Nodes (8): scripts/build.py (index.html generator), Deploy workflow (backup, build, smoke test, push to Pages), GitHub Pages hosting, Avoid nested template literals, Escape onclick strings via jsAttr()/esc(), scripts/smoke_test.py, src/head.html (head, CSS, body markup), #app-version (v18.182.1)
+### Community 41 - "logistica.js"
+Cohesion: 0.10
+Nodes (50): _lg, LG_GIORNI, LG_NOTTI_BASE, LG_NOTTI_EXTRA, LG_NOTTI_TUTTE, LG_STATI, LG_TIPI, lgAnalisi() (+42 more)
 
-### Community 42 - "Pianificazione Settimanale screen (pw*)"
-Cohesion: 0.25
-Nodes (8): Dashboard screen, Doppia Week (dw*), Open-Meteo weather API, switchScreen (dashboard/weekly/mappa), Pianificazione Settimanale screen (pw*), v18.33.0 Doppia Week tab (consecutive double-week away assignments), AI assistant widget (button + panel), #screen-weekly markup (pw tab bar)
+### Community 42 - "logistica-modali.js"
+Cohesion: 0.16
+Nodes (32): lgApriCella(), lgApriOrfano(), lgApriRooming(), lgApriSquadra(), lgApriStrutture(), _lgMApri(), _lgMBind(), lgMCercaVicino() (+24 more)
 
 ### Community 43 - "mlRenderFiltri"
 Cohesion: 0.22
@@ -399,9 +405,9 @@ Nodes (21): PW_MESI_IT, pwDoppiaWeekExportPDF(), pwDoppiaWeekRender(), _pwDwCerc
 Cohesion: 0.27
 Nodes (8): MAP_BASE_NOMI, mapAddSatelliteToggle(), mapPreferredBase(), _pwActiveTab, pwRidisegnaDopoSync(), _pwScrollY, pwSwitchTab(), switchScreen()
 
-### Community 47 - "_geoCache / geo_cache table"
-Cohesion: 0.29
-Nodes (7): _geoCache / geo_cache table, Geocoding not-found sentinel (0,0 '[non trovato]'), mlGeo (geo sentinel filter), OSRM routing, Nominatim geocoding, v18.111.0 Pianifica spostamenti tab (route optimizer via OSRM), Ricerca Squadre feature (team proposal by distance/skill, issue #6)
+### Community 47 - "Pianificazione Settimanale screen (pw*)"
+Cohesion: 0.17
+Nodes (12): Doppia Week (dw*), _geoCache / geo_cache table, Geocoding not-found sentinel (0,0 '[non trovato]'), mlGeo (geo sentinel filter), Open-Meteo weather API, OSRM routing, Pianificazione Settimanale screen (pw*), v18.33.0 Doppia Week tab (consecutive double-week away assignments) (+4 more)
 
 ### Community 48 - "dashboard-import-export.js"
 Cohesion: 0.48
@@ -410,6 +416,10 @@ Nodes (5): importXlsx(), normalizeForMatch(), parseDateCell(), parseXlsxToData()
 ### Community 49 - "mlDettaglioHtml"
 Cohesion: 0.15
 Nodes (15): mlBuildItems(), mlBuildItemsCached(), mlDettaglioHtml(), mlIsoToLocalDate(), mlLoadProduzione(), mlLoadProduzioneRange(), mlLoadProduzioneStorico(), mlMeteoHtml() (+7 more)
+
+### Community 50 - "logistica-cerca.js"
+Cohesion: 0.21
+Nodes (23): LG_C_RAGGI, LG_OSM_TIPI, LG_OVERPASS, lgBookingUrl(), _lgCAggiorna(), lgCAggiungi(), _lgCBind(), _lgCCache (+15 more)
 
 ### Community 51 - "Backup e ripristino dati section"
 Cohesion: 0.40
@@ -424,16 +434,16 @@ Cohesion: 0.33
 Nodes (5): Legacy sessionStorage keys migration, GitHub Pages deployment steps, RLS policies allow_read/allow_write, SB_URL/SB_ANON_KEY setup instructions, Guide: create staffing_state table
 
 ### Community 54 - "dashboard-commesse.js"
-Cohesion: 0.53
-Nodes (5): _confrontoMeseSel, getNomiCommesseAttive(), renderCommessaPipelineCard(), renderCommesse(), renderCommesseAttive()
+Cohesion: 0.19
+Nodes (21): CM_FILTRI, _cmAvvisiHtml(), _cmBind(), _cmBindLista(), _cmDrawerKpiHtml(), _cmFabbisognoHtml(), _cmFmt1(), cmImpostaTab() (+13 more)
 
 ### Community 55 - "weekly-autoplan.js"
 Cohesion: 0.05
 Nodes (112): _ap, AP_COLONNE, AP_DD_MULTI, AP_IMP_REGISTRA, AP_STATO_STILE, AP_VINCOLI_TIPI, apAccodaRighe(), apAggiungiRiga() (+104 more)
 
-### Community 56 - "Supabase backend (Postgres, Auth, Realtime, Edge Functions)"
-Cohesion: 0.40
-Nodes (5): Gestione Staffing web app (index.html), mapAddSatelliteToggle (Esri default), mapStreetLayer (CARTO Voyager tiles), Supabase backend (Postgres, Auth, Realtime, Edge Functions), CDN libraries (Tailwind, SheetJS, jsPDF, Leaflet, supabase-js)
+### Community 56 - "dashboard-schede.js"
+Cohesion: 0.22
+Nodes (12): DB_CONF, DB_TAB_NOMI, DB_TABS, dbApriCommessa(), dbApriOperatore(), _dbConf, dbConfMostra(), dbSwitchTab() (+4 more)
 
 ### Community 57 - "dashboard-staffing-celle.js"
 Cohesion: 0.60
@@ -442,6 +452,10 @@ Nodes (3): _commitInlineCell(), _refreshFabbisognoBox(), _showInlineAlert()
 ### Community 58 - "build_bytes"
 Cohesion: 0.67
 Nodes (3): build_bytes(), main(), Ritorna il contenuto di index.html così come lo produrrebbe la build, senza…
+
+### Community 62 - "dashboard-alerts-render.js"
+Cohesion: 0.50
+Nodes (3): _alertAperti, renderAlerts(), renderAll()
 
 ### Community 98 - "autoplan-solver.js"
 Cohesion: 0.09
@@ -683,29 +697,49 @@ Nodes (14): GEO_PAROLE_SERVIZIO, GEO_TIPI_COMUNE, GEO_TIPI_FRAZIONE, geoCercaCom
 Cohesion: 0.40
 Nodes (10): cpQdApplicaDom(), cpQdApri(), cpQdBoards(), cpQdCellHtml(), cpQdColonna(), cpQdElementi(), _cpQdIdx(), cpQdOnDataChanged() (+2 more)
 
+### Community 160 - "Controllo Produzione"
+Cohesion: 0.18
+Nodes (12): Backup notturno pg_cron (run_nightly_backup / data_backups), Controllo Produzione, Edge Function jira-create-subtask, Edge Functions jira-list-epics / jira-list-tasks, Edge Function jira-sync-worklogs (Ore Jira), Edge Function jira-task-status, Edge Function jira-update-production, Modello KM/Cad per singolo ticket (+4 more)
+
+### Community 161 - "cerca-globale.js"
+Cohesion: 0.33
+Nodes (11): _cg, cgApri(), cgChiudi(), _cgEsegui(), _cgFiltra(), _cgModal(), _cgMuovi(), _cgNorm() (+3 more)
+
+### Community 162 - "Ruoli utente (Utente standard / Admin access table)"
+Cohesion: 0.22
+Nodes (10): admin-users Edge Function (service_role, create/list/delete users), Dashboard Staffing app (README overview), v18.135.0 Gerarchia di ruoli (Admin/Responsabile/Operatore/Guest) + RLS enforcement, Gestione utenti (admin-users), Log attivita' admin, Riconciliazione nomi (debug admin), Ruoli utente (Utente standard / Admin access table), Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages) (+2 more)
+
+### Community 163 - "Pianificazione settimanale"
+Cohesion: 0.36
+Nodes (10): Bollettino Protezione Civile, Doppia Week, Ferie & Permessi (pwFerie), Genera mail settimanale, Griglia settimanale, Strumenti Jira (GAR) in Griglia, Open-Meteo, Pianificazione settimanale (+2 more)
+
+### Community 164 - "Schermata Mappa (ml*)"
+Cohesion: 0.29
+Nodes (9): Tile stradali CARTO Voyager (mapStreetLayer), Filtro Regione Mappa, geo_cache / _geoCache (rubrica luoghi), Mappa squadre (tab settimanale), Pianifica spostamenti (OSRM), Ricerca Squadre (issue #6), Vista satellite Esri predefinita (map_base_layer), Schermata Mappa (ml*) (+1 more)
+
 ## Ambiguous Edges - Review These
 - `Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages)` → `v18.58.0 removed unused sortablejs/chart.js CDN references`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **451 isolated node(s):** `_aiHistory`, `AI_TAB_NOMI`, `AI_GIORNI`, `AI_GIORNI_ESTESI`, `AI_FINESTRE` (+446 more)
+- **475 isolated node(s):** `_aiHistory`, `AI_TAB_NOMI`, `AI_GIORNI`, `AI_GIORNI_ESTESI`, `AI_FINESTRE` (+470 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Stack tecnico (Tailwind, Chart.js, Leaflet.js, Supabase, GitHub Pages)` and `v18.58.0 removed unused sortablejs/chart.js CDN references`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `esc()` connect `esc` to `meteo-storico.js`, `produzione-copia-worklog.js`, `produzione-stato-giornata.js`, `weekly-jira-subtask.js`, `weekly-jira-bonifica.js`, `produzione-board.js`, `dashboard-crud-helpers.js`, `weekly-jira-check.js`, `produzione-timeline-copia.js`, `produzione-mysond.js`, `weekly-ferie-import.js`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `esc()` connect `esc` to `meteo-storico.js`, `produzione-copia-worklog.js`, `produzione-stato-giornata.js`, `weekly-jira-subtask.js`, `weekly-jira-bonifica.js`, `produzione-board.js`, `dashboard-crud-helpers.js`, `weekly-jira-check.js`, `produzione-timeline-copia.js`, `dashboard-commesse.js`, `produzione-mysond.js`, `weekly-ferie-import.js`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Why does `msOperatoriHtml()` connect `meteo-storico.js` to `esc`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Why does `cpBrdRender()` connect `produzione-board.js` to `esc`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Are the 13 inferred relationships involving `esc()` (e.g. with `msOperatoriHtml()` and `cpBrdRender()`) actually correct?**
-  _`esc()` has 13 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `pwJiraSubtaskRenderPreview()` connect `weekly-jira-subtask.js` to `esc`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **Are the 14 inferred relationships involving `esc()` (e.g. with `_cmRenderDrawer()` and `msOperatoriHtml()`) actually correct?**
+  _`esc()` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `_aiHistory`, `AI_TAB_NOMI`, `AI_GIORNI` to the rest of the system?**
-  _451 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _475 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `meteo-storico.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06260406260406261 - nodes in this community are weakly interconnected._
