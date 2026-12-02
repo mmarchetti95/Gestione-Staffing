@@ -188,8 +188,6 @@ function mlDomRenderFiltri(tutti) {
 function mlDomRenderLista(groups) {
   const el = document.getElementById('ml-lista');
   if (!el) return;
-  const tc = document.getElementById('ml-side-cantieri');
-  if (tc) tc.classList.add('active');
   if (!groups.length) {
     el.innerHTML = '<div class="ml-empty" style="padding:14px;">Nessun operatore con domicilio noto con i filtri attivi.</div>';
     return;

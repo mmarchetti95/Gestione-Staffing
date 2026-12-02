@@ -111,7 +111,7 @@ let _mlSearchCantieri = '';
 let _mlFiltroTipi = new Set();            // solo fonte Programmazione: tipo attività (mappa-programmazione.js)
 let _mlSearchTipi = '';
 
-let _mlSideTab = 'cantieri';              // elenco laterale: 'cantieri' | 'commesse'
+let _mlSideTab = 'cantieri';              // elenco nel drawer, aperto dai contatori: 'cantieri' | 'commesse'
 // Fonte dei pin: 'jira' = cantieri in Griglia colorati dal Task Jira (giorno/settimana),
 // 'prg' = elementi delle board della Programmazione colorati dal loro stato (mappa-programmazione.js).
 let _mlFonte = 'jira';
@@ -1455,10 +1455,10 @@ function mlRenderToolbar() {
     const el = document.getElementById(id);
     if (el) el.style.display = dom ? 'none' : '';
   });
-  const sideComm = document.getElementById('ml-side-commesse');
-  if (sideComm) sideComm.style.display = dom ? 'none' : '';
-  const sideCant = document.getElementById('ml-side-cantieri');
-  if (sideCant) sideCant.textContent = dom ? '🏠 Domicili' : '📍 Cantieri';
+  // Programmazione e Domicili non hanno date: del blocco periodo nel menu laterale resta
+  // solo la riga descrittiva (#ml-header-dates).
+  const perLbl = document.querySelector('#ml-periodo .sn-periodo-lbl');
+  if (perLbl) perLbl.style.display = senzaDate ? 'none' : '';
   // «Validazione SINFI»: solo Programmazione, e lì la mostra mlPrgRenderChipsValid.
   const colValid = document.getElementById('ml-col-valid');
   if (colValid && !prg) colValid.style.display = 'none';
@@ -1479,7 +1479,7 @@ function mlRenderToolbar() {
       ? '📆 ' + mlIsoFmt(r.from) + ' — ' + mlIsoFmt(r.to) + ' · ' + mlRangeDays() + ' giorni · ' + mlScopeWeeks(ML_RANGE).length + ' settimane pianificate'
       : _mlDay === ML_ALL
       ? '🗂 Tutto lo storico · ' + mlScopeWeeks(ML_ALL).length + ' settimane pianificate'
-      : 'WEEK ' + _mlWeek + ' · ' + formatDate(days[0]) + ' — ' + formatDate(days[5]) + ' ' + _mlAnno;
+      : formatDate(days[0]) + ' — ' + formatDate(days[5]) + ' ' + _mlAnno;   // il numero della week è nel selettore
   }
   const auto = document.getElementById('ml-auto');
   if (auto) auto.checked = _mlAuto;
@@ -1523,10 +1523,14 @@ function mlRenderDays() {
     const cls = ['ml-day-btn'];
     if (i === _mlDay) cls.push('active');
     if (ds === todayStr) cls.push('is-today');
-    return '<button class="' + cls.join(' ') + '" data-di="' + i + '">' + ML_DAY_SHORT[i] + ' ' + formatDate(d) + '</button>';
+    // Due parti: col menu laterale ridotto resta solo il giorno (v18.344.0)
+    return '<button class="' + cls.join(' ') + '" data-di="' + i + '" title="' + ML_DAY_SHORT[i] + ' ' + formatDate(d) + '">'
+      + '<span class="ml-day-g">' + ML_DAY_SHORT[i] + '</span><span class="ml-day-d">' + formatDate(d) + '</span></button>';
   }).join('');
-  html += '<button class="ml-day-btn ml-week-btn' + (_mlDay === ML_WEEK ? ' active' : '') + '" data-di="' + ML_WEEK + '">📅 Tutta la settimana</button>';
-  html += '<button class="ml-day-btn ml-all-btn' + (_mlDay === ML_ALL ? ' active' : '') + '" data-di="' + ML_ALL + '">🗂 Tutto lo storico</button>';
+  html += '<button class="ml-day-btn ml-week-btn' + (_mlDay === ML_WEEK ? ' active' : '') + '" data-di="' + ML_WEEK + '" title="Tutta la settimana">'
+    + '<span class="sn-seg-ico">📅</span><span class="sn-lbl">Tutta la settimana</span></button>';
+  html += '<button class="ml-day-btn ml-all-btn' + (_mlDay === ML_ALL ? ' active' : '') + '" data-di="' + ML_ALL + '" title="Tutto lo storico">'
+    + '<span class="sn-seg-ico">🗂</span><span class="sn-lbl">Tutto lo storico</span></button>';
   el.innerHTML = html;
   el.querySelectorAll('.ml-day-btn').forEach(b => {
     b.onclick = () => {
@@ -1546,7 +1550,7 @@ function mlRenderDays() {
    altre dall'elenco e non si potrebbe più deselezionare. */
 function mlRenderFiltri(tutti) {
   // Domicili: colonne proprie (Operatore, Regione dell'operatore), mappa-domicili.js.
-  if (_mlFonte === 'dom') { mlDomRenderFiltri(tutti); return; }
+  if (_mlFonte === 'dom') { mlDomRenderFiltri(tutti); mlRenderFiltriAttivi(); return; }
   // Senza elementi passati (ricerca di colonna) si ricostruiscono dalla fonte mostrata:
   // in vista Programmazione le chip della Griglia sarebbero di un'altra mappa.
   const all = tutti || (_mlFonte === 'prg' ? mlPrgBuildItems() : mlBuildItemsCached(_mlDay));
@@ -1600,6 +1604,64 @@ function mlRenderFiltri(tutti) {
     _mlFiltroCantieri.size + _mlFiltroStati.size + (_mlFonte === 'prg' ? _mlFiltroTipi.size + _mlFiltroValid.size : 0);
   const btnClear = document.getElementById('ml-filtro-clear');
   if (btnClear) btnClear.style.display = nAttivi ? '' : 'none';
+  mlRenderFiltriAttivi();
+}
+
+/* Filtri attivi sotto la riga dei contatori (v18.344.0): il pannello dei filtri è chiuso di
+   default, quindi ogni selezione compare qui come chip con la ✕ per toglierla, più «Azzera».
+   L'etichetta è quella della chip nel pannello (per gli stati della Programmazione e per la
+   Validazione SINFI il valore è una chiave, non un testo leggibile). */
+const ML_FILTRI_ATTIVI = [
+  { set: () => _mlFiltroCommesse, box: 'ml-filtro-commesse', l: 'Commessa' },
+  { set: () => _mlFiltroOperatori, box: 'ml-filtro-operatori', l: 'Operatore' },
+  { set: () => _mlFiltroTipi, box: 'ml-filtro-tipi', l: 'Tipo', prg: true },
+  { set: () => _mlFiltroValid, box: 'ml-filtro-valid', l: 'Validazione', prg: true },
+  { set: () => _mlFiltroRegioni, box: 'ml-filtro-regioni', l: 'Regione' },
+  { set: () => _mlFiltroCantieri, box: 'ml-filtro-cantieri', l: 'Cantiere' },
+  { set: () => _mlFiltroStati, box: 'ml-filtro-stati', l: 'Stato' },
+];
+
+function mlRenderFiltriAttivi() {
+  const el = document.getElementById('ml-filtri-attivi');
+  if (!el) return;
+  const chip = [];
+  ML_FILTRI_ATTIVI.forEach((f, fi) => {
+    if (f.prg && _mlFonte !== 'prg') return;
+    const box = document.getElementById(f.box);
+    [...f.set()].forEach(v => {
+      let testo = String(v);
+      if (box) box.querySelectorAll('.ml-chip').forEach(c => { if (c.dataset.v === String(v)) testo = c.textContent.trim(); });
+      chip.push('<button class="ml-fa-chip" data-fi="' + fi + '" data-v="' + esc(String(v)) + '" title="Togli questo filtro">'
+        + '<i>' + esc(f.l) + '</i>' + esc(testo) + '<b>✕</b></button>');
+    });
+  });
+  const n = chip.length;
+  const badge = document.getElementById('ml-filtri-n');
+  if (badge) { badge.textContent = n ? String(n) : ''; badge.style.display = n ? '' : 'none'; }
+  el.style.display = n ? '' : 'none';
+  el.innerHTML = n ? chip.join('') + '<button class="ml-fa-via" data-ml-fa-via="1">Azzera filtri</button>' : '';
+  el.querySelectorAll('.ml-fa-chip').forEach(b => {
+    b.onclick = () => {
+      const set = ML_FILTRI_ATTIVI[parseInt(b.dataset.fi, 10)].set();
+      [...set].forEach(v => { if (String(v) === b.dataset.v) set.delete(v); });
+      mlRender({ reloadJira: false, reloadProduzione: false, keepView: true });
+    };
+  });
+  const via = el.querySelector('[data-ml-fa-via]');
+  if (via) via.onclick = () => mlClearFiltri();
+}
+
+/* «▽ Filtri»: apre/chiude il pannello dei filtri; la scelta resta in questo browser. */
+function mlFiltriApri(aperto) {
+  const pan = document.getElementById('ml-filtri-panel');
+  const btn = document.getElementById('ml-filtri-btn');
+  if (!pan) return;
+  if (aperto === undefined) aperto = pan.style.display === 'none';
+  pan.style.display = aperto ? '' : 'none';
+  if (btn) btn.setAttribute('aria-expanded', aperto ? 'true' : 'false');
+  try { localStorage.setItem('ml_filtri_aperti', aperto ? '1' : '0'); } catch (_) {}
+  // La mappa cambia posizione sulla pagina: Leaflet deve rimisurarsi.
+  if (_mlMap) setTimeout(() => _mlMap.invalidateSize(), 30);
 }
 
 /* Una colonna di chip. `ricerca` è il testo della casella di quella colonna e
@@ -1749,21 +1811,27 @@ function mlRenderRiepilogo(groups, items) {
    legata a una singola settimana, mentre qui i cantieri possono venire da
    settimane diverse, soprattutto in vista storico). */
 function mlOpenKpi(kind) {
-  // Questi due non aprono un pannello: portano all'elenco laterale corrispondente,
-  // chiudendo il drawer così l'elenco resta effettivamente visibile anche quando la
-  // scheda era già quella attiva.
-  if (kind === 'cantieri' || kind === 'commesse') {
-    mlCloseDrawer();
-    mlSwitchSideTab(kind);
-    return;
-  }
-
   const d = document.getElementById('ml-drawer');
   const body = document.getElementById('ml-drawer-body');
   const title = document.getElementById('ml-drawer-title');
   if (!d || !body) return;
   _mlSelCantiere = null;                  // così un refresh non sostituisce questo pannello
   d.classList.remove('hidden');
+
+  // Elenco dei cantieri (comuni, domicili) o delle commesse: dal v18.344.0 sta qui, non più
+  // in una colonna accanto alla mappa. #ml-lista vive nel drawer finché resta aperto su
+  // questo elenco, e ogni ridisegno della vista lo aggiorna (mlRenderLista & co.).
+  if (kind === 'cantieri' || kind === 'commesse') {
+    _mlSideTab = kind;
+    if (title) title.textContent = kind === 'commesse' ? 'Commesse'
+      : _mlFonte === 'dom' ? 'Domicili' : _mlFonte === 'prg' ? 'Comuni' : 'Cantieri';
+    body.innerHTML = '<div id="ml-lista" class="ml-lista-drawer"></div>';
+    if (_mlFonte === 'prg') mlPrgRenderLista(_mlGroups, _mlItems);
+    else if (_mlFonte === 'dom') mlDomRenderLista(_mlGroups, _mlItems);
+    else mlRenderLista(_mlGroups, _mlItems);
+    body.scrollTop = 0;
+    return;
+  }
 
   if (kind === 'operatori') {
     if (title) title.textContent = 'Operatori pianificati';
@@ -1963,10 +2031,6 @@ function mlKpiNoStatoHtml() {
 function mlRenderLista(groups, items) {
   const el = document.getElementById('ml-lista');
   if (!el) return;
-  const tc = document.getElementById('ml-side-cantieri');
-  const tm = document.getElementById('ml-side-commesse');
-  if (tc) tc.classList.toggle('active', _mlSideTab !== 'commesse');
-  if (tm) tm.classList.toggle('active', _mlSideTab === 'commesse');
   if (_mlSideTab === 'commesse') { mlRenderCommesseList(items); return; }
   if (!groups.length) {
     el.innerHTML = '<div class="ml-empty" style="padding:14px;">Nessun cantiere pianificato con i filtri attivi.</div>';
@@ -1996,7 +2060,7 @@ function mlRenderLista(groups, items) {
   });
 }
 
-/* Scheda "Commesse" dell'elenco laterale: accesso diretto all'andamento di una
+/* Elenco "Commesse" (drawer aperto dal contatore Commesse, dal v18.344.0; prima colonna laterale): accesso diretto all'andamento di una
    commessa senza dover prima trovare e cliccare un suo cantiere sulla mappa.
    Ogni riga porta il conteggio dei cantieri e una barra con la ripartizione per
    stato; il click apre la stessa vista commessa del drawer. */
@@ -2047,13 +2111,6 @@ function mlRenderCommesseList(items) {
   el.querySelectorAll('.ml-row-comm').forEach(b => {
     b.onclick = () => mlOpenCommessa(b.dataset.comm);
   });
-}
-
-function mlSwitchSideTab(tab) {
-  if (_mlSideTab === tab) return;
-  _mlSideTab = tab;
-  try { localStorage.setItem('ml_side_tab', tab); } catch (_) {}
-  mlRender({ reloadJira: false, reloadProduzione: false, keepView: true });
 }
 
 function mlFocusGruppo(idx) {
@@ -2668,7 +2725,6 @@ function mlOnDataChanged() {
 
 function mlEnter() {
   try { _mlAuto = localStorage.getItem('ml_auto') !== '0'; } catch (_) { _mlAuto = true; }
-  try { _mlSideTab = localStorage.getItem('ml_side_tab') === 'commesse' ? 'commesse' : 'cantieri'; } catch (_) {}
   try {
     const f = localStorage.getItem('ml_fonte');
     _mlFonte = f === 'prg' && mlPrgPuo() ? 'prg' : f === 'dom' && mlDomPuo() ? 'dom' : 'jira';
@@ -2734,10 +2790,12 @@ function mlBindToolbar() {
   if (rFrom) rFrom.onchange = () => { if (rFrom.value) mlSetRange(rFrom.value, rTo ? rTo.value : null); };
   if (rTo) rTo.onchange = () => { if (rTo.value) mlSetRange(rFrom ? rFrom.value : null, rTo.value); };
 
-  const sideC = document.getElementById('ml-side-cantieri');
-  const sideM = document.getElementById('ml-side-commesse');
-  if (sideC) sideC.onclick = () => mlSwitchSideTab('cantieri');
-  if (sideM) sideM.onclick = () => mlSwitchSideTab('commesse');
+  // «▽ Filtri»: pannello chiuso di default, l'ultima scelta resta in questo browser.
+  const fBtn = document.getElementById('ml-filtri-btn');
+  if (fBtn) fBtn.onclick = () => mlFiltriApri();
+  let filtriAperti = false;
+  try { filtriAperti = localStorage.getItem('ml_filtri_aperti') === '1'; } catch (_) {}
+  mlFiltriApri(filtriAperti);
 
   // Le ricerche di colonna restringono solo l'elenco delle chip: nulla cambia sulla
   // mappa finché non si seleziona qualcosa, quindi basta ridisegnare i filtri —

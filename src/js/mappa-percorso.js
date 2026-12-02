@@ -1,7 +1,7 @@
 /* ==================== MAPPA: DISTANZE IN AUTO (Ctrl+clic sui pin) ====================
    Stima al volo di quanto sono distanti, su strada, i comuni della Mappa e quanto ci
    mette una squadra a spostarsi dall'uno all'altro. Prefisso mlPer*.
-   - Ctrl+clic (Cmd+clic su Mac) su un pin, o su una riga dell'elenco laterale, aggiunge
+   - Ctrl+clic (Cmd+clic su Mac) su un pin, o su una riga dell'elenco Cantieri (drawer aperto dal contatore), aggiunge
      il comune in coda alla catena; un secondo Ctrl+clic lo toglie. Il clic normale resta
      il dettaglio del cantiere.
    - La catena è nell'ordine dei clic: tratta per tratta km e tempo di guida, più i

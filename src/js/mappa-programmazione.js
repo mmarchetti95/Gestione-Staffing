@@ -489,10 +489,6 @@ function mlPrgRenderChipsStato() {
 function mlPrgRenderLista(groups, items) {
   const el = document.getElementById('ml-lista');
   if (!el) return;
-  const tc = document.getElementById('ml-side-cantieri');
-  const tm = document.getElementById('ml-side-commesse');
-  if (tc) tc.classList.toggle('active', _mlSideTab !== 'commesse');
-  if (tm) tm.classList.toggle('active', _mlSideTab === 'commesse');
   if (_mlSideTab === 'commesse') { mlPrgRenderCommesse(items); return; }
   if (!groups.length) {
     el.innerHTML = '<div class="ml-empty" style="padding:14px;">' + esc(_prg.errore

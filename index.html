@@ -2068,24 +2068,63 @@
   .ml-doc:hover { text-decoration: underline; }
   .ml-doc-m { font-size: 10px; color: #94a3b8; }
 
+  /* Mappa a tutta larghezza e a tutta l'altezza rimasta sotto la riga dei contatori
+     (v18.344.0: niente più colonna con l'elenco, ora nel drawer dai contatori). */
   .ml-stage {
-    position: relative; display: grid; grid-template-columns: 300px 1fr;
-    gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg);
-    overflow: hidden; background: white; height: calc(100vh - 330px); min-height: 460px;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: hidden; background: white; height: calc(100vh - var(--pw-toolbar-top) - 118px); min-height: 460px;
   }
-  @media (max-width: 900px) { .ml-stage { grid-template-columns: 1fr; height: auto; } }
-  .ml-side {
-    border-right: 1px solid var(--border); background: #fbfcfd;
-    display: flex; flex-direction: column; min-height: 0;
+  .ml-lista-drawer { margin: -10px -12px; }
+  /* Riga in alto: contatori · Filtri · stato Jira e Aggiorna */
+  .ml-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ml-barra-dx { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .ml-filtri-btn {
+    display: inline-flex; align-items: center; gap: 6px; align-self: stretch; padding: 0 14px;
+    font-size: 13px; font-weight: 600; color: #334155; background: #fff;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
   }
-  .ml-side-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; background: white; }
-  .ml-side-tab {
-    flex: 1; padding: 8px 6px; font-size: 12px; font-weight: 600; color: #64748b;
-    background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+  .ml-filtri-btn:hover, .ml-filtri-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-dark); background: #f8fffe; }
+  .ml-filtri-n { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: 0 7px; }
+  .ml-filtri-attivi { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .ml-fa-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; font-size: 12px;
+    color: #0f172a; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; cursor: pointer;
   }
-  .ml-side-tab:hover { background: #f8fafc; }
-  .ml-side-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .ml-side-list { flex: 1; overflow-y: auto; min-height: 0; }
+  .ml-fa-chip:hover { border-color: #dc2626; }
+  .ml-fa-chip i { font-style: normal; color: #64748b; font-size: 11px; }
+  .ml-fa-chip b { font-weight: 400; color: #94a3b8; font-size: 13px; line-height: 1; }
+  .ml-fa-chip:hover b { color: #dc2626; }
+  .ml-fa-via { font-size: 12px; color: #64748b; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+  /* Periodo della Mappa nel menu laterale */
+  .sn-seg { display: flex; gap: 2px; background: #f1f5f9; border-radius: 8px; padding: 2px; }
+  .sn-seg-btn {
+    flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0;
+    padding: 5px 4px; font-size: 12px; font-weight: 600; color: #475569; background: none; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .sn-seg-btn.active { background: #fff; color: var(--accent-dark); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+  .sn-week-nav { flex-direction: column; gap: 4px; }
+  .sn-range { flex-direction: column; gap: 4px; }
+  .sn-range-r { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #64748b; }
+  .sn-range-r span { width: 22px; }
+  .sn-range-r input { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 6px; background: #f8fafc; }
+  .sn-days { flex-direction: column; flex-wrap: nowrap; gap: 2px; margin-top: 2px; }
+  .sn-days .ml-day-btn { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 6px 10px; font-size: 12.5px; border-color: transparent; border-radius: 8px; }
+  .sn-days .ml-day-btn:hover { background: #f1f5f9; }
+  .sn-days .ml-day-btn.is-today { border-color: #f59e0b; }
+  .sn-days .ml-day-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sn-days .ml-day-btn.active.is-today { background: #f59e0b; border-color: #f59e0b; }
+  .sn-days .ml-day-btn.ml-week-btn { margin: 4px 0 0; border-color: transparent; color: #4f46e5; }
+  .sn-days .ml-day-btn.ml-week-btn.active { background: #4f46e5; color: #fff; }
+  .ml-day-g { font-weight: 600; min-width: 28px; }
+  .ml-day-d { color: inherit; opacity: .8; }
+  .sn-item.ml-fonte-dom { margin-top: 6px; position: relative; }
+  .sn-item.ml-fonte-dom::before { content: ''; position: absolute; left: 8px; right: 8px; top: -4px; border-top: 1px dashed var(--border); }
+  html.sn-ridotto .sn-seg { flex-direction: column; }
+  html.sn-ridotto .sn-range, html.sn-ridotto .ml-day-d { display: none !important; }
+  html.sn-ridotto .sn-days .ml-day-btn { justify-content: center; padding: 6px 0; }
+  html.sn-ridotto .ml-day-g { min-width: 0; }
+  @media (max-width: 1024px) { .sn-days { flex-direction: row; flex-wrap: wrap; } .sn-days .ml-day-btn { width: auto; } }
 
   /* Barra di avanzamento della commessa: una fascia per stato, larghezza
      proporzionale al numero di cantieri in quello stato. */
@@ -2110,12 +2149,8 @@
     border-radius: 999px; padding: 1px 7px; flex-shrink: 0;
   }
   .ml-row-st { width: 8px; height: 22px; border-radius: 3px; flex-shrink: 0; }
-  /* Switch fonte dei pin (Griglia e Jira | Programmazione), separato dalla navigazione date */
-  .ml-fonte { display: flex; align-items: center; gap: 4px; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--border); }
-  /* «Domicilio operatori» (mappa-domicili.js): leggermente staccato dalle due viste dei
-     cantieri, con un separatore sottile, perché mostra un'altra cosa. */
-  .ml-fonte .ml-fonte-dom { margin-left: 10px; position: relative; }
-  .ml-fonte .ml-fonte-dom::before { content: ''; position: absolute; left: -8px; top: 20%; bottom: 20%; border-left: 1px dashed var(--border); }
+  /* «Domicilio operatori» (mappa-domicili.js): nel menu laterale è staccato dalle due viste
+     dei cantieri da un separatore tratteggiato (.sn-item.ml-fonte-dom), perché mostra un'altra cosa. */
   .ml-pin-dom { position: relative; }
   .ml-pin-dom-approx { border-style: dashed !important; opacity: .85; }
   .ml-pin-casa { position: absolute; top: -9px; right: -9px; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
@@ -3017,7 +3052,7 @@
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.343.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.344.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4408,68 +4443,76 @@
      src/js/mappa-live.js (prefisso ml*). Sola lettura: non contiene controlli di
      scrittura, quindi nessuna classe pw-write-action. -->
 <div id="screen-mappa" class="hidden max-w-screen-2xl mx-auto px-4 py-6">
+<div class="sn-layout">
 
-  <!-- Toolbar: settimana mostrata, indipendente da quella della Griglia -->
-  <div class="bg-white border border-slate-200 rounded-lg p-4 mb-3 flex items-center justify-between flex-wrap gap-3">
-    <div class="flex items-center gap-2 flex-wrap">
-      <div id="ml-fonte" class="ml-fonte" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, gli elementi delle board della Programmazione con il loro stato, oppure dove abitano gli operatori">
-        <button id="ml-fonte-jira" class="ml-day-btn">🎫 Griglia e Jira</button>
-        <button id="ml-fonte-prg" class="ml-day-btn">📋 Programmazione</button>
-        <!-- Leggermente staccato: non mostra cantieri ma dove abitano gli operatori (mappa-domicili.js) -->
-        <button id="ml-fonte-dom" class="ml-day-btn ml-fonte-dom" data-help-key="ml-fonte-dom" title="Dove abitano gli operatori attivi del pool (comune di residenza dell'anagrafica)">🏠 Domicilio operatori</button>
+  <!-- Menu laterale della Mappa (v18.344.0, side-nav.js): in cima il periodo mostrato (settimana
+       o intervallo, indipendente da quello della Griglia) con i giorni in colonna, sotto le tre
+       viste (fonte dei pin). Periodo e giorni spariscono nelle viste senza date
+       (Programmazione, Domicilio operatori): li governa mlRenderToolbar. -->
+  <aside class="sn-side" aria-label="Viste della Mappa">
+    <div id="ml-periodo" class="sn-periodo">
+      <div class="sn-periodo-lbl">Periodo</div>
+      <div id="ml-mode-box" class="sn-seg" title="Scegli se navigare per settimana o per intervallo di date">
+        <button id="ml-mode-week" class="sn-seg-btn" title="Per settimana"><span class="sn-seg-ico">📅</span><span class="sn-lbl">Per week</span></button>
+        <button id="ml-mode-range" class="sn-seg-btn" title="Intervallo di date"><span class="sn-seg-ico">📆</span><span class="sn-lbl">Intervallo</span></button>
       </div>
-      <div id="ml-mode-box" class="flex items-center gap-1" title="Scegli se navigare per settimana o per intervallo di date">
-        <button id="ml-mode-week" class="ml-day-btn">📅 Per week</button>
-        <button id="ml-mode-range" class="ml-day-btn">📆 Intervallo date</button>
-      </div>
-      <div id="ml-range-nav" class="items-center gap-2" style="display:none;">
-        <div class="flex items-center gap-1 border border-slate-200 rounded px-3 py-1.5 bg-slate-50">
-          <span class="text-xs text-slate-500 font-medium">Dal</span>
-          <input id="ml-range-from" type="date" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
-          <span class="text-xs text-slate-500 font-medium ml-2">Al</span>
-          <input id="ml-range-to" type="date" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
+      <div id="ml-week-nav" class="sn-week-nav">
+        <div class="sn-week">
+          <button id="ml-prev" class="sn-freccia" title="Settimana precedente" aria-label="Settimana precedente">‹</button>
+          <label class="sn-week-box"><span class="sn-week-pre">Week</span><select id="ml-week" class="sn-week-sel" aria-label="Settimana"></select></label>
+          <button id="ml-next" class="sn-freccia" title="Settimana successiva" aria-label="Settimana successiva">›</button>
+        </div>
+        <div class="sn-week-riga">
+          <select id="ml-anno" class="sn-select sn-anno-sel" aria-label="Anno">
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+          <button id="ml-today" class="sn-oggi" title="Torna a oggi">Adesso</button>
         </div>
       </div>
-      <div id="ml-week-nav" class="flex items-center gap-2">
-      <button id="ml-prev" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">← Prec.</button>
-      <div class="flex items-center gap-1 border border-slate-200 rounded px-3 py-1.5 bg-slate-50">
-        <span class="text-xs text-slate-500 font-medium">Anno</span>
-        <select id="ml-anno" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
-          <option value="2025">2025</option>
-          <option value="2026">2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
-        <span class="text-xs text-slate-500 font-medium ml-2">Week</span>
-        <select id="ml-week" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1 w-16"></select>
+      <div id="ml-range-nav" class="sn-range" style="display:none;">
+        <label class="sn-range-r"><span>Dal</span><input id="ml-range-from" type="date"></label>
+        <label class="sn-range-r"><span>Al</span><input id="ml-range-to" type="date"></label>
       </div>
-      <button id="ml-next" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Succ. →</button>
-      <button id="ml-today" class="px-3 py-1.5 text-sm bg-teal-50 text-teal-700 border border-teal-200 rounded hover:bg-teal-100">Adesso</button>
-      </div>
+      <div id="ml-header-dates" class="sn-date"></div>
+      <!-- Giorno mostrato: Lun…Sab, Tutta la settimana, Tutto lo storico (mlRenderDays) -->
+      <div id="ml-days" class="ml-days sn-days"></div>
     </div>
-    <div id="ml-header-dates" class="text-sm font-semibold text-slate-700"></div>
-    <div class="flex items-center gap-3">
+    <nav id="ml-fonte" class="sn-nav" aria-label="Viste della Mappa" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, gli elementi delle board della Programmazione con il loro stato, oppure dove abitano gli operatori">
+      <button id="ml-fonte-jira" class="sn-item" title="Cantieri in Griglia con lo stato del Task Jira"><span class="sn-ico">🎫</span><span class="sn-lbl">Griglia e Jira</span></button>
+      <button id="ml-fonte-prg" class="sn-item" title="Elementi delle board della Programmazione con il loro stato"><span class="sn-ico">📋</span><span class="sn-lbl">Programmazione</span></button>
+      <!-- Leggermente staccato: non mostra cantieri ma dove abitano gli operatori (mappa-domicili.js) -->
+      <button id="ml-fonte-dom" class="sn-item ml-fonte-dom" data-help-key="ml-fonte-dom" title="Dove abitano gli operatori attivi del pool (comune di residenza dell'anagrafica)"><span class="sn-ico">🏠</span><span class="sn-lbl">Domicilio operatori</span></button>
+    </nav>
+    <button type="button" class="sn-riduci" onclick="snRiduciToggle()" title="Riduci il menu alle sole icone">«</button>
+  </aside>
+
+  <div class="sn-main">
+
+  <!-- Una sola riga: contatori della selezione (cliccabili: elenchi nel pannello di dettaglio),
+       Filtri con accanto i filtri attivi come chip, stato Jira e Aggiorna. -->
+  <div class="ml-barra">
+    <div id="ml-riepilogo" class="ml-kpis"></div>
+    <button id="ml-filtri-btn" class="ml-filtri-btn" aria-expanded="false" aria-controls="ml-filtri-panel" title="Apri o chiudi i filtri (commessa, operatore, regione, cantiere, stato)">▽ Filtri <span id="ml-filtri-n" class="ml-filtri-n" style="display:none;"></span></button>
+    <div id="ml-filtri-attivi" class="ml-filtri-attivi" style="display:none;"></div>
+    <div class="ml-barra-dx">
       <span id="ml-jira-status" class="text-[11px] text-slate-400"></span>
       <label id="ml-auto-box" class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer" title="Rilegge lo stato dei Task Jira ogni 2 minuti mentre questa schermata è aperta">
         <input id="ml-auto" type="checkbox" class="cursor-pointer"> auto
       </label>
-      <button id="ml-refresh" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">🔄 Aggiorna</button>
+      <button id="ml-refresh" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50 bg-white">🔄 Aggiorna</button>
     </div>
   </div>
 
-  <!-- Riepilogo numerico della selezione corrente -->
   <!-- Elementi scelti nella Programmazione («🗺️ Visualizza in mappa»), mappa-programmazione.js -->
   <div id="ml-prg-sel" class="ml-prg-sel mb-3" style="display:none;"></div>
-  <div id="ml-riepilogo" class="ml-kpis mb-3"></div>
-
-  <!-- Giorno mostrato -->
-  <div id="ml-days" class="ml-days mb-3"></div>
 
   <!-- Filtri combinabili: commessa AND operatore AND regione AND cantiere AND stato.
        Ogni colonna è autonoma: ha la propria ricerca sui valori disponibili e il
-       proprio insieme di selezioni, così liste lunghe (commesse, operatori) restano
-       navigabili senza scorrere un unico blocco di chip. -->
-  <div class="bg-white border border-slate-200 rounded-lg p-3 mb-3">
+       proprio insieme di selezioni. Pannello chiuso di default (v18.344.0, «▽ Filtri»). -->
+  <div id="ml-filtri-panel" class="ml-filtri-panel bg-white border border-slate-200 rounded-lg p-3 mb-3" style="display:none;">
     <div class="ml-filtri">
       <div id="ml-col-commesse" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Commessa</span><span id="ml-n-commesse" class="ml-filtro-n" style="display:none;"></span></div>
@@ -4512,15 +4555,9 @@
     </div>
   </div>
 
-  <!-- Elenco + mappa + drawer di dettaglio -->
+  <!-- Mappa a tutta larghezza + drawer di dettaglio (anche gli elenchi Cantieri/Commesse,
+       aperti dai contatori: dal v18.344.0 non c'è più la colonna con l'elenco) -->
   <div class="ml-stage">
-    <div class="ml-side">
-      <div class="ml-side-tabs">
-        <button id="ml-side-cantieri" class="ml-side-tab active">📍 Cantieri</button>
-        <button id="ml-side-commesse" class="ml-side-tab">📁 Commesse</button>
-      </div>
-      <div id="ml-lista" class="ml-side-list"></div>
-    </div>
     <div class="ml-map-wrap">
       <div id="ml-map"></div>
       <button id="ml-windy-btn" class="ml-windy-btn" onclick="mlWindyToggle()" title="Mappa meteo interattiva (Windy) sulla zona inquadrata">🌦 Meteo live</button>
@@ -4556,6 +4593,8 @@
     </div>
   </div>
 
+  </div><!-- /.sn-main -->
+</div><!-- /.sn-layout -->
 </div>
 
 <!-- MODALE generica -->
@@ -47084,6 +47123,7 @@ HELP_TEXTS['#pw-tab-griglia'] = 'Mostra la Griglia della settimana selezionata: 
 HELP_TEXTS['#pw-tab-ferie'] = 'Mostra il prospetto Ferie / Permessi della settimana selezionata. Per ogni operatore e giorno si segna Ferie o Non disponibile; sotto c\'è il riepilogo degli operatori disponibili per giorno.\n\nLe assenze sono condivise con i colleghi e vengono usate anche dalla Doppia Week. Per modificarle serve il ruolo admin o responsabile.';
 // 🏠 Mappa → Domicilio operatori (dal v18.334.0 al posto della vecchia «Mappa squadre»)
 HELP_TEXTS['ml-geo-fix-dettaglio'] = 'Corregge la posizione di questo cantiere o comune sulla mappa: scrivi il comune giusto (anche «Comune (PR)» per gli omonimi) oppure le coordinate «45.123, 7.456», poi Correggi. Prima di salvare chiede conferma mostrando il punto trovato.\n\nLa correzione entra nella rubrica luoghi condivisa: vale per tutte le settimane, per la Griglia (meteo, regione) e per tutti i colleghi. Prende il posto della matita ✏️ della vecchia «Mappa squadre».';
+HELP_TEXTS['#ml-filtri-btn'] = 'Apre o chiude i filtri della Mappa: commessa, operatore, regione, cantiere e stato (in Programmazione anche tipo attività). I filtri scelti restano attivi anche a pannello chiuso e compaiono accanto a questo pulsante: la ✕ su ciascuno lo toglie, «Azzera filtri» li toglie tutti.\n\nSolo vista: non modifica nessun dato. Se il pannello è aperto o chiuso viene ricordato da questo browser.';
 HELP_TEXTS['ml-fonte-dom'] = 'Mostra sulla mappa dove abitano gli operatori attivi del pool: un pin per comune di residenza, col numero di operatori. La posizione viene dal comune di residenza dell\'anagrafica; se manca, o non è ancora stato localizzato, l\'operatore è messo al centro della provincia o della regione («≈», bordo tratteggiato). Cliccando un pin vedi chi ci abita e dove lavora nella settimana scelta. Ctrl+clic su più pin: distanze e tempi in auto.\n\nVisibile solo ad admin e responsabili (i comuni di residenza sono dati personali). Solo consultazione: i comuni trovati finiscono nella rubrica luoghi condivisa, come i cantieri.';
 // 🧭 Pianifica spostamenti (dal v18.331.0 modal aperto dal pannello «Distanze in auto» della Mappa)
 HELP_TEXTS['ml-per-apri'] = 'Apre «Pianifica spostamenti» con i comuni della catena, nell\'ordine attuale. Lì puoi aggiungere o togliere tappe a mano, scegliere una strategia di ordinamento (più lontano, più vicino, percorso più breve) ed esportare l\'itinerario in Excel o PDF.\n\nÈ uno strumento indipendente dalla Griglia: non legge e non modifica la pianificazione. Le tappe e l\'ultimo percorso restano salvati solo in questo browser.';
@@ -49013,7 +49053,7 @@ let _mlSearchCantieri = '';
 let _mlFiltroTipi = new Set();            // solo fonte Programmazione: tipo attività (mappa-programmazione.js)
 let _mlSearchTipi = '';
 
-let _mlSideTab = 'cantieri';              // elenco laterale: 'cantieri' | 'commesse'
+let _mlSideTab = 'cantieri';              // elenco nel drawer, aperto dai contatori: 'cantieri' | 'commesse'
 // Fonte dei pin: 'jira' = cantieri in Griglia colorati dal Task Jira (giorno/settimana),
 // 'prg' = elementi delle board della Programmazione colorati dal loro stato (mappa-programmazione.js).
 let _mlFonte = 'jira';
@@ -50357,10 +50397,10 @@ function mlRenderToolbar() {
     const el = document.getElementById(id);
     if (el) el.style.display = dom ? 'none' : '';
   });
-  const sideComm = document.getElementById('ml-side-commesse');
-  if (sideComm) sideComm.style.display = dom ? 'none' : '';
-  const sideCant = document.getElementById('ml-side-cantieri');
-  if (sideCant) sideCant.textContent = dom ? '🏠 Domicili' : '📍 Cantieri';
+  // Programmazione e Domicili non hanno date: del blocco periodo nel menu laterale resta
+  // solo la riga descrittiva (#ml-header-dates).
+  const perLbl = document.querySelector('#ml-periodo .sn-periodo-lbl');
+  if (perLbl) perLbl.style.display = senzaDate ? 'none' : '';
   // «Validazione SINFI»: solo Programmazione, e lì la mostra mlPrgRenderChipsValid.
   const colValid = document.getElementById('ml-col-valid');
   if (colValid && !prg) colValid.style.display = 'none';
@@ -50381,7 +50421,7 @@ function mlRenderToolbar() {
       ? '📆 ' + mlIsoFmt(r.from) + ' — ' + mlIsoFmt(r.to) + ' · ' + mlRangeDays() + ' giorni · ' + mlScopeWeeks(ML_RANGE).length + ' settimane pianificate'
       : _mlDay === ML_ALL
       ? '🗂 Tutto lo storico · ' + mlScopeWeeks(ML_ALL).length + ' settimane pianificate'
-      : 'WEEK ' + _mlWeek + ' · ' + formatDate(days[0]) + ' — ' + formatDate(days[5]) + ' ' + _mlAnno;
+      : formatDate(days[0]) + ' — ' + formatDate(days[5]) + ' ' + _mlAnno;   // il numero della week è nel selettore
   }
   const auto = document.getElementById('ml-auto');
   if (auto) auto.checked = _mlAuto;
@@ -50425,10 +50465,14 @@ function mlRenderDays() {
     const cls = ['ml-day-btn'];
     if (i === _mlDay) cls.push('active');
     if (ds === todayStr) cls.push('is-today');
-    return '<button class="' + cls.join(' ') + '" data-di="' + i + '">' + ML_DAY_SHORT[i] + ' ' + formatDate(d) + '</button>';
+    // Due parti: col menu laterale ridotto resta solo il giorno (v18.344.0)
+    return '<button class="' + cls.join(' ') + '" data-di="' + i + '" title="' + ML_DAY_SHORT[i] + ' ' + formatDate(d) + '">'
+      + '<span class="ml-day-g">' + ML_DAY_SHORT[i] + '</span><span class="ml-day-d">' + formatDate(d) + '</span></button>';
   }).join('');
-  html += '<button class="ml-day-btn ml-week-btn' + (_mlDay === ML_WEEK ? ' active' : '') + '" data-di="' + ML_WEEK + '">📅 Tutta la settimana</button>';
-  html += '<button class="ml-day-btn ml-all-btn' + (_mlDay === ML_ALL ? ' active' : '') + '" data-di="' + ML_ALL + '">🗂 Tutto lo storico</button>';
+  html += '<button class="ml-day-btn ml-week-btn' + (_mlDay === ML_WEEK ? ' active' : '') + '" data-di="' + ML_WEEK + '" title="Tutta la settimana">'
+    + '<span class="sn-seg-ico">📅</span><span class="sn-lbl">Tutta la settimana</span></button>';
+  html += '<button class="ml-day-btn ml-all-btn' + (_mlDay === ML_ALL ? ' active' : '') + '" data-di="' + ML_ALL + '" title="Tutto lo storico">'
+    + '<span class="sn-seg-ico">🗂</span><span class="sn-lbl">Tutto lo storico</span></button>';
   el.innerHTML = html;
   el.querySelectorAll('.ml-day-btn').forEach(b => {
     b.onclick = () => {
@@ -50448,7 +50492,7 @@ function mlRenderDays() {
    altre dall'elenco e non si potrebbe più deselezionare. */
 function mlRenderFiltri(tutti) {
   // Domicili: colonne proprie (Operatore, Regione dell'operatore), mappa-domicili.js.
-  if (_mlFonte === 'dom') { mlDomRenderFiltri(tutti); return; }
+  if (_mlFonte === 'dom') { mlDomRenderFiltri(tutti); mlRenderFiltriAttivi(); return; }
   // Senza elementi passati (ricerca di colonna) si ricostruiscono dalla fonte mostrata:
   // in vista Programmazione le chip della Griglia sarebbero di un'altra mappa.
   const all = tutti || (_mlFonte === 'prg' ? mlPrgBuildItems() : mlBuildItemsCached(_mlDay));
@@ -50502,6 +50546,64 @@ function mlRenderFiltri(tutti) {
     _mlFiltroCantieri.size + _mlFiltroStati.size + (_mlFonte === 'prg' ? _mlFiltroTipi.size + _mlFiltroValid.size : 0);
   const btnClear = document.getElementById('ml-filtro-clear');
   if (btnClear) btnClear.style.display = nAttivi ? '' : 'none';
+  mlRenderFiltriAttivi();
+}
+
+/* Filtri attivi sotto la riga dei contatori (v18.344.0): il pannello dei filtri è chiuso di
+   default, quindi ogni selezione compare qui come chip con la ✕ per toglierla, più «Azzera».
+   L'etichetta è quella della chip nel pannello (per gli stati della Programmazione e per la
+   Validazione SINFI il valore è una chiave, non un testo leggibile). */
+const ML_FILTRI_ATTIVI = [
+  { set: () => _mlFiltroCommesse, box: 'ml-filtro-commesse', l: 'Commessa' },
+  { set: () => _mlFiltroOperatori, box: 'ml-filtro-operatori', l: 'Operatore' },
+  { set: () => _mlFiltroTipi, box: 'ml-filtro-tipi', l: 'Tipo', prg: true },
+  { set: () => _mlFiltroValid, box: 'ml-filtro-valid', l: 'Validazione', prg: true },
+  { set: () => _mlFiltroRegioni, box: 'ml-filtro-regioni', l: 'Regione' },
+  { set: () => _mlFiltroCantieri, box: 'ml-filtro-cantieri', l: 'Cantiere' },
+  { set: () => _mlFiltroStati, box: 'ml-filtro-stati', l: 'Stato' },
+];
+
+function mlRenderFiltriAttivi() {
+  const el = document.getElementById('ml-filtri-attivi');
+  if (!el) return;
+  const chip = [];
+  ML_FILTRI_ATTIVI.forEach((f, fi) => {
+    if (f.prg && _mlFonte !== 'prg') return;
+    const box = document.getElementById(f.box);
+    [...f.set()].forEach(v => {
+      let testo = String(v);
+      if (box) box.querySelectorAll('.ml-chip').forEach(c => { if (c.dataset.v === String(v)) testo = c.textContent.trim(); });
+      chip.push('<button class="ml-fa-chip" data-fi="' + fi + '" data-v="' + esc(String(v)) + '" title="Togli questo filtro">'
+        + '<i>' + esc(f.l) + '</i>' + esc(testo) + '<b>✕</b></button>');
+    });
+  });
+  const n = chip.length;
+  const badge = document.getElementById('ml-filtri-n');
+  if (badge) { badge.textContent = n ? String(n) : ''; badge.style.display = n ? '' : 'none'; }
+  el.style.display = n ? '' : 'none';
+  el.innerHTML = n ? chip.join('') + '<button class="ml-fa-via" data-ml-fa-via="1">Azzera filtri</button>' : '';
+  el.querySelectorAll('.ml-fa-chip').forEach(b => {
+    b.onclick = () => {
+      const set = ML_FILTRI_ATTIVI[parseInt(b.dataset.fi, 10)].set();
+      [...set].forEach(v => { if (String(v) === b.dataset.v) set.delete(v); });
+      mlRender({ reloadJira: false, reloadProduzione: false, keepView: true });
+    };
+  });
+  const via = el.querySelector('[data-ml-fa-via]');
+  if (via) via.onclick = () => mlClearFiltri();
+}
+
+/* «▽ Filtri»: apre/chiude il pannello dei filtri; la scelta resta in questo browser. */
+function mlFiltriApri(aperto) {
+  const pan = document.getElementById('ml-filtri-panel');
+  const btn = document.getElementById('ml-filtri-btn');
+  if (!pan) return;
+  if (aperto === undefined) aperto = pan.style.display === 'none';
+  pan.style.display = aperto ? '' : 'none';
+  if (btn) btn.setAttribute('aria-expanded', aperto ? 'true' : 'false');
+  try { localStorage.setItem('ml_filtri_aperti', aperto ? '1' : '0'); } catch (_) {}
+  // La mappa cambia posizione sulla pagina: Leaflet deve rimisurarsi.
+  if (_mlMap) setTimeout(() => _mlMap.invalidateSize(), 30);
 }
 
 /* Una colonna di chip. `ricerca` è il testo della casella di quella colonna e
@@ -50651,21 +50753,27 @@ function mlRenderRiepilogo(groups, items) {
    legata a una singola settimana, mentre qui i cantieri possono venire da
    settimane diverse, soprattutto in vista storico). */
 function mlOpenKpi(kind) {
-  // Questi due non aprono un pannello: portano all'elenco laterale corrispondente,
-  // chiudendo il drawer così l'elenco resta effettivamente visibile anche quando la
-  // scheda era già quella attiva.
-  if (kind === 'cantieri' || kind === 'commesse') {
-    mlCloseDrawer();
-    mlSwitchSideTab(kind);
-    return;
-  }
-
   const d = document.getElementById('ml-drawer');
   const body = document.getElementById('ml-drawer-body');
   const title = document.getElementById('ml-drawer-title');
   if (!d || !body) return;
   _mlSelCantiere = null;                  // così un refresh non sostituisce questo pannello
   d.classList.remove('hidden');
+
+  // Elenco dei cantieri (comuni, domicili) o delle commesse: dal v18.344.0 sta qui, non più
+  // in una colonna accanto alla mappa. #ml-lista vive nel drawer finché resta aperto su
+  // questo elenco, e ogni ridisegno della vista lo aggiorna (mlRenderLista & co.).
+  if (kind === 'cantieri' || kind === 'commesse') {
+    _mlSideTab = kind;
+    if (title) title.textContent = kind === 'commesse' ? 'Commesse'
+      : _mlFonte === 'dom' ? 'Domicili' : _mlFonte === 'prg' ? 'Comuni' : 'Cantieri';
+    body.innerHTML = '<div id="ml-lista" class="ml-lista-drawer"></div>';
+    if (_mlFonte === 'prg') mlPrgRenderLista(_mlGroups, _mlItems);
+    else if (_mlFonte === 'dom') mlDomRenderLista(_mlGroups, _mlItems);
+    else mlRenderLista(_mlGroups, _mlItems);
+    body.scrollTop = 0;
+    return;
+  }
 
   if (kind === 'operatori') {
     if (title) title.textContent = 'Operatori pianificati';
@@ -50865,10 +50973,6 @@ function mlKpiNoStatoHtml() {
 function mlRenderLista(groups, items) {
   const el = document.getElementById('ml-lista');
   if (!el) return;
-  const tc = document.getElementById('ml-side-cantieri');
-  const tm = document.getElementById('ml-side-commesse');
-  if (tc) tc.classList.toggle('active', _mlSideTab !== 'commesse');
-  if (tm) tm.classList.toggle('active', _mlSideTab === 'commesse');
   if (_mlSideTab === 'commesse') { mlRenderCommesseList(items); return; }
   if (!groups.length) {
     el.innerHTML = '<div class="ml-empty" style="padding:14px;">Nessun cantiere pianificato con i filtri attivi.</div>';
@@ -50898,7 +51002,7 @@ function mlRenderLista(groups, items) {
   });
 }
 
-/* Scheda "Commesse" dell'elenco laterale: accesso diretto all'andamento di una
+/* Elenco "Commesse" (drawer aperto dal contatore Commesse, dal v18.344.0; prima colonna laterale): accesso diretto all'andamento di una
    commessa senza dover prima trovare e cliccare un suo cantiere sulla mappa.
    Ogni riga porta il conteggio dei cantieri e una barra con la ripartizione per
    stato; il click apre la stessa vista commessa del drawer. */
@@ -50949,13 +51053,6 @@ function mlRenderCommesseList(items) {
   el.querySelectorAll('.ml-row-comm').forEach(b => {
     b.onclick = () => mlOpenCommessa(b.dataset.comm);
   });
-}
-
-function mlSwitchSideTab(tab) {
-  if (_mlSideTab === tab) return;
-  _mlSideTab = tab;
-  try { localStorage.setItem('ml_side_tab', tab); } catch (_) {}
-  mlRender({ reloadJira: false, reloadProduzione: false, keepView: true });
 }
 
 function mlFocusGruppo(idx) {
@@ -51570,7 +51667,6 @@ function mlOnDataChanged() {
 
 function mlEnter() {
   try { _mlAuto = localStorage.getItem('ml_auto') !== '0'; } catch (_) { _mlAuto = true; }
-  try { _mlSideTab = localStorage.getItem('ml_side_tab') === 'commesse' ? 'commesse' : 'cantieri'; } catch (_) {}
   try {
     const f = localStorage.getItem('ml_fonte');
     _mlFonte = f === 'prg' && mlPrgPuo() ? 'prg' : f === 'dom' && mlDomPuo() ? 'dom' : 'jira';
@@ -51636,10 +51732,12 @@ function mlBindToolbar() {
   if (rFrom) rFrom.onchange = () => { if (rFrom.value) mlSetRange(rFrom.value, rTo ? rTo.value : null); };
   if (rTo) rTo.onchange = () => { if (rTo.value) mlSetRange(rFrom ? rFrom.value : null, rTo.value); };
 
-  const sideC = document.getElementById('ml-side-cantieri');
-  const sideM = document.getElementById('ml-side-commesse');
-  if (sideC) sideC.onclick = () => mlSwitchSideTab('cantieri');
-  if (sideM) sideM.onclick = () => mlSwitchSideTab('commesse');
+  // «▽ Filtri»: pannello chiuso di default, l'ultima scelta resta in questo browser.
+  const fBtn = document.getElementById('ml-filtri-btn');
+  if (fBtn) fBtn.onclick = () => mlFiltriApri();
+  let filtriAperti = false;
+  try { filtriAperti = localStorage.getItem('ml_filtri_aperti') === '1'; } catch (_) {}
+  mlFiltriApri(filtriAperti);
 
   // Le ricerche di colonna restringono solo l'elenco delle chip: nulla cambia sulla
   // mappa finché non si seleziona qualcosa, quindi basta ridisegnare i filtri —
@@ -58963,10 +59061,6 @@ function mlPrgRenderChipsStato() {
 function mlPrgRenderLista(groups, items) {
   const el = document.getElementById('ml-lista');
   if (!el) return;
-  const tc = document.getElementById('ml-side-cantieri');
-  const tm = document.getElementById('ml-side-commesse');
-  if (tc) tc.classList.toggle('active', _mlSideTab !== 'commesse');
-  if (tm) tm.classList.toggle('active', _mlSideTab === 'commesse');
   if (_mlSideTab === 'commesse') { mlPrgRenderCommesse(items); return; }
   if (!groups.length) {
     el.innerHTML = '<div class="ml-empty" style="padding:14px;">' + esc(_prg.errore
@@ -59304,8 +59398,6 @@ function mlDomRenderFiltri(tutti) {
 function mlDomRenderLista(groups) {
   const el = document.getElementById('ml-lista');
   if (!el) return;
-  const tc = document.getElementById('ml-side-cantieri');
-  if (tc) tc.classList.add('active');
   if (!groups.length) {
     el.innerHTML = '<div class="ml-empty" style="padding:14px;">Nessun operatore con domicilio noto con i filtri attivi.</div>';
     return;
@@ -59439,7 +59531,7 @@ function mlDomRidisegna() {
 /* ==================== MAPPA: DISTANZE IN AUTO (Ctrl+clic sui pin) ====================
    Stima al volo di quanto sono distanti, su strada, i comuni della Mappa e quanto ci
    mette una squadra a spostarsi dall'uno all'altro. Prefisso mlPer*.
-   - Ctrl+clic (Cmd+clic su Mac) su un pin, o su una riga dell'elenco laterale, aggiunge
+   - Ctrl+clic (Cmd+clic su Mac) su un pin, o su una riga dell'elenco Cantieri (drawer aperto dal contatore), aggiunge
      il comune in coda alla catena; un secondo Ctrl+clic lo toglie. Il clic normale resta
      il dettaglio del cantiere.
    - La catena è nell'ordine dei clic: tratta per tratta km e tempo di guida, più i

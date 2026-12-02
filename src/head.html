@@ -2068,24 +2068,63 @@
   .ml-doc:hover { text-decoration: underline; }
   .ml-doc-m { font-size: 10px; color: #94a3b8; }
 
+  /* Mappa a tutta larghezza e a tutta l'altezza rimasta sotto la riga dei contatori
+     (v18.344.0: niente più colonna con l'elenco, ora nel drawer dai contatori). */
   .ml-stage {
-    position: relative; display: grid; grid-template-columns: 300px 1fr;
-    gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg);
-    overflow: hidden; background: white; height: calc(100vh - 330px); min-height: 460px;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: hidden; background: white; height: calc(100vh - var(--pw-toolbar-top) - 118px); min-height: 460px;
   }
-  @media (max-width: 900px) { .ml-stage { grid-template-columns: 1fr; height: auto; } }
-  .ml-side {
-    border-right: 1px solid var(--border); background: #fbfcfd;
-    display: flex; flex-direction: column; min-height: 0;
+  .ml-lista-drawer { margin: -10px -12px; }
+  /* Riga in alto: contatori · Filtri · stato Jira e Aggiorna */
+  .ml-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ml-barra-dx { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .ml-filtri-btn {
+    display: inline-flex; align-items: center; gap: 6px; align-self: stretch; padding: 0 14px;
+    font-size: 13px; font-weight: 600; color: #334155; background: #fff;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
   }
-  .ml-side-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; background: white; }
-  .ml-side-tab {
-    flex: 1; padding: 8px 6px; font-size: 12px; font-weight: 600; color: #64748b;
-    background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+  .ml-filtri-btn:hover, .ml-filtri-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-dark); background: #f8fffe; }
+  .ml-filtri-n { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: 0 7px; }
+  .ml-filtri-attivi { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .ml-fa-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; font-size: 12px;
+    color: #0f172a; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; cursor: pointer;
   }
-  .ml-side-tab:hover { background: #f8fafc; }
-  .ml-side-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .ml-side-list { flex: 1; overflow-y: auto; min-height: 0; }
+  .ml-fa-chip:hover { border-color: #dc2626; }
+  .ml-fa-chip i { font-style: normal; color: #64748b; font-size: 11px; }
+  .ml-fa-chip b { font-weight: 400; color: #94a3b8; font-size: 13px; line-height: 1; }
+  .ml-fa-chip:hover b { color: #dc2626; }
+  .ml-fa-via { font-size: 12px; color: #64748b; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+  /* Periodo della Mappa nel menu laterale */
+  .sn-seg { display: flex; gap: 2px; background: #f1f5f9; border-radius: 8px; padding: 2px; }
+  .sn-seg-btn {
+    flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0;
+    padding: 5px 4px; font-size: 12px; font-weight: 600; color: #475569; background: none; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .sn-seg-btn.active { background: #fff; color: var(--accent-dark); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+  .sn-week-nav { flex-direction: column; gap: 4px; }
+  .sn-range { flex-direction: column; gap: 4px; }
+  .sn-range-r { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #64748b; }
+  .sn-range-r span { width: 22px; }
+  .sn-range-r input { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 6px; background: #f8fafc; }
+  .sn-days { flex-direction: column; flex-wrap: nowrap; gap: 2px; margin-top: 2px; }
+  .sn-days .ml-day-btn { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 6px 10px; font-size: 12.5px; border-color: transparent; border-radius: 8px; }
+  .sn-days .ml-day-btn:hover { background: #f1f5f9; }
+  .sn-days .ml-day-btn.is-today { border-color: #f59e0b; }
+  .sn-days .ml-day-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sn-days .ml-day-btn.active.is-today { background: #f59e0b; border-color: #f59e0b; }
+  .sn-days .ml-day-btn.ml-week-btn { margin: 4px 0 0; border-color: transparent; color: #4f46e5; }
+  .sn-days .ml-day-btn.ml-week-btn.active { background: #4f46e5; color: #fff; }
+  .ml-day-g { font-weight: 600; min-width: 28px; }
+  .ml-day-d { color: inherit; opacity: .8; }
+  .sn-item.ml-fonte-dom { margin-top: 6px; position: relative; }
+  .sn-item.ml-fonte-dom::before { content: ''; position: absolute; left: 8px; right: 8px; top: -4px; border-top: 1px dashed var(--border); }
+  html.sn-ridotto .sn-seg { flex-direction: column; }
+  html.sn-ridotto .sn-range, html.sn-ridotto .ml-day-d { display: none !important; }
+  html.sn-ridotto .sn-days .ml-day-btn { justify-content: center; padding: 6px 0; }
+  html.sn-ridotto .ml-day-g { min-width: 0; }
+  @media (max-width: 1024px) { .sn-days { flex-direction: row; flex-wrap: wrap; } .sn-days .ml-day-btn { width: auto; } }
 
   /* Barra di avanzamento della commessa: una fascia per stato, larghezza
      proporzionale al numero di cantieri in quello stato. */
@@ -2110,12 +2149,8 @@
     border-radius: 999px; padding: 1px 7px; flex-shrink: 0;
   }
   .ml-row-st { width: 8px; height: 22px; border-radius: 3px; flex-shrink: 0; }
-  /* Switch fonte dei pin (Griglia e Jira | Programmazione), separato dalla navigazione date */
-  .ml-fonte { display: flex; align-items: center; gap: 4px; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--border); }
-  /* «Domicilio operatori» (mappa-domicili.js): leggermente staccato dalle due viste dei
-     cantieri, con un separatore sottile, perché mostra un'altra cosa. */
-  .ml-fonte .ml-fonte-dom { margin-left: 10px; position: relative; }
-  .ml-fonte .ml-fonte-dom::before { content: ''; position: absolute; left: -8px; top: 20%; bottom: 20%; border-left: 1px dashed var(--border); }
+  /* «Domicilio operatori» (mappa-domicili.js): nel menu laterale è staccato dalle due viste
+     dei cantieri da un separatore tratteggiato (.sn-item.ml-fonte-dom), perché mostra un'altra cosa. */
   .ml-pin-dom { position: relative; }
   .ml-pin-dom-approx { border-style: dashed !important; opacity: .85; }
   .ml-pin-casa { position: absolute; top: -9px; right: -9px; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
@@ -3017,7 +3052,7 @@
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.343.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.344.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4408,68 +4443,76 @@
      src/js/mappa-live.js (prefisso ml*). Sola lettura: non contiene controlli di
      scrittura, quindi nessuna classe pw-write-action. -->
 <div id="screen-mappa" class="hidden max-w-screen-2xl mx-auto px-4 py-6">
+<div class="sn-layout">
 
-  <!-- Toolbar: settimana mostrata, indipendente da quella della Griglia -->
-  <div class="bg-white border border-slate-200 rounded-lg p-4 mb-3 flex items-center justify-between flex-wrap gap-3">
-    <div class="flex items-center gap-2 flex-wrap">
-      <div id="ml-fonte" class="ml-fonte" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, gli elementi delle board della Programmazione con il loro stato, oppure dove abitano gli operatori">
-        <button id="ml-fonte-jira" class="ml-day-btn">🎫 Griglia e Jira</button>
-        <button id="ml-fonte-prg" class="ml-day-btn">📋 Programmazione</button>
-        <!-- Leggermente staccato: non mostra cantieri ma dove abitano gli operatori (mappa-domicili.js) -->
-        <button id="ml-fonte-dom" class="ml-day-btn ml-fonte-dom" data-help-key="ml-fonte-dom" title="Dove abitano gli operatori attivi del pool (comune di residenza dell'anagrafica)">🏠 Domicilio operatori</button>
+  <!-- Menu laterale della Mappa (v18.344.0, side-nav.js): in cima il periodo mostrato (settimana
+       o intervallo, indipendente da quello della Griglia) con i giorni in colonna, sotto le tre
+       viste (fonte dei pin). Periodo e giorni spariscono nelle viste senza date
+       (Programmazione, Domicilio operatori): li governa mlRenderToolbar. -->
+  <aside class="sn-side" aria-label="Viste della Mappa">
+    <div id="ml-periodo" class="sn-periodo">
+      <div class="sn-periodo-lbl">Periodo</div>
+      <div id="ml-mode-box" class="sn-seg" title="Scegli se navigare per settimana o per intervallo di date">
+        <button id="ml-mode-week" class="sn-seg-btn" title="Per settimana"><span class="sn-seg-ico">📅</span><span class="sn-lbl">Per week</span></button>
+        <button id="ml-mode-range" class="sn-seg-btn" title="Intervallo di date"><span class="sn-seg-ico">📆</span><span class="sn-lbl">Intervallo</span></button>
       </div>
-      <div id="ml-mode-box" class="flex items-center gap-1" title="Scegli se navigare per settimana o per intervallo di date">
-        <button id="ml-mode-week" class="ml-day-btn">📅 Per week</button>
-        <button id="ml-mode-range" class="ml-day-btn">📆 Intervallo date</button>
-      </div>
-      <div id="ml-range-nav" class="items-center gap-2" style="display:none;">
-        <div class="flex items-center gap-1 border border-slate-200 rounded px-3 py-1.5 bg-slate-50">
-          <span class="text-xs text-slate-500 font-medium">Dal</span>
-          <input id="ml-range-from" type="date" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
-          <span class="text-xs text-slate-500 font-medium ml-2">Al</span>
-          <input id="ml-range-to" type="date" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
+      <div id="ml-week-nav" class="sn-week-nav">
+        <div class="sn-week">
+          <button id="ml-prev" class="sn-freccia" title="Settimana precedente" aria-label="Settimana precedente">‹</button>
+          <label class="sn-week-box"><span class="sn-week-pre">Week</span><select id="ml-week" class="sn-week-sel" aria-label="Settimana"></select></label>
+          <button id="ml-next" class="sn-freccia" title="Settimana successiva" aria-label="Settimana successiva">›</button>
+        </div>
+        <div class="sn-week-riga">
+          <select id="ml-anno" class="sn-select sn-anno-sel" aria-label="Anno">
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+          <button id="ml-today" class="sn-oggi" title="Torna a oggi">Adesso</button>
         </div>
       </div>
-      <div id="ml-week-nav" class="flex items-center gap-2">
-      <button id="ml-prev" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">← Prec.</button>
-      <div class="flex items-center gap-1 border border-slate-200 rounded px-3 py-1.5 bg-slate-50">
-        <span class="text-xs text-slate-500 font-medium">Anno</span>
-        <select id="ml-anno" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
-          <option value="2025">2025</option>
-          <option value="2026">2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
-        <span class="text-xs text-slate-500 font-medium ml-2">Week</span>
-        <select id="ml-week" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1 w-16"></select>
+      <div id="ml-range-nav" class="sn-range" style="display:none;">
+        <label class="sn-range-r"><span>Dal</span><input id="ml-range-from" type="date"></label>
+        <label class="sn-range-r"><span>Al</span><input id="ml-range-to" type="date"></label>
       </div>
-      <button id="ml-next" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Succ. →</button>
-      <button id="ml-today" class="px-3 py-1.5 text-sm bg-teal-50 text-teal-700 border border-teal-200 rounded hover:bg-teal-100">Adesso</button>
-      </div>
+      <div id="ml-header-dates" class="sn-date"></div>
+      <!-- Giorno mostrato: Lun…Sab, Tutta la settimana, Tutto lo storico (mlRenderDays) -->
+      <div id="ml-days" class="ml-days sn-days"></div>
     </div>
-    <div id="ml-header-dates" class="text-sm font-semibold text-slate-700"></div>
-    <div class="flex items-center gap-3">
+    <nav id="ml-fonte" class="sn-nav" aria-label="Viste della Mappa" title="Cosa mostrano i pin: i cantieri in Griglia con lo stato del Task Jira, gli elementi delle board della Programmazione con il loro stato, oppure dove abitano gli operatori">
+      <button id="ml-fonte-jira" class="sn-item" title="Cantieri in Griglia con lo stato del Task Jira"><span class="sn-ico">🎫</span><span class="sn-lbl">Griglia e Jira</span></button>
+      <button id="ml-fonte-prg" class="sn-item" title="Elementi delle board della Programmazione con il loro stato"><span class="sn-ico">📋</span><span class="sn-lbl">Programmazione</span></button>
+      <!-- Leggermente staccato: non mostra cantieri ma dove abitano gli operatori (mappa-domicili.js) -->
+      <button id="ml-fonte-dom" class="sn-item ml-fonte-dom" data-help-key="ml-fonte-dom" title="Dove abitano gli operatori attivi del pool (comune di residenza dell'anagrafica)"><span class="sn-ico">🏠</span><span class="sn-lbl">Domicilio operatori</span></button>
+    </nav>
+    <button type="button" class="sn-riduci" onclick="snRiduciToggle()" title="Riduci il menu alle sole icone">«</button>
+  </aside>
+
+  <div class="sn-main">
+
+  <!-- Una sola riga: contatori della selezione (cliccabili: elenchi nel pannello di dettaglio),
+       Filtri con accanto i filtri attivi come chip, stato Jira e Aggiorna. -->
+  <div class="ml-barra">
+    <div id="ml-riepilogo" class="ml-kpis"></div>
+    <button id="ml-filtri-btn" class="ml-filtri-btn" aria-expanded="false" aria-controls="ml-filtri-panel" title="Apri o chiudi i filtri (commessa, operatore, regione, cantiere, stato)">▽ Filtri <span id="ml-filtri-n" class="ml-filtri-n" style="display:none;"></span></button>
+    <div id="ml-filtri-attivi" class="ml-filtri-attivi" style="display:none;"></div>
+    <div class="ml-barra-dx">
       <span id="ml-jira-status" class="text-[11px] text-slate-400"></span>
       <label id="ml-auto-box" class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer" title="Rilegge lo stato dei Task Jira ogni 2 minuti mentre questa schermata è aperta">
         <input id="ml-auto" type="checkbox" class="cursor-pointer"> auto
       </label>
-      <button id="ml-refresh" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">🔄 Aggiorna</button>
+      <button id="ml-refresh" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50 bg-white">🔄 Aggiorna</button>
     </div>
   </div>
 
-  <!-- Riepilogo numerico della selezione corrente -->
   <!-- Elementi scelti nella Programmazione («🗺️ Visualizza in mappa»), mappa-programmazione.js -->
   <div id="ml-prg-sel" class="ml-prg-sel mb-3" style="display:none;"></div>
-  <div id="ml-riepilogo" class="ml-kpis mb-3"></div>
-
-  <!-- Giorno mostrato -->
-  <div id="ml-days" class="ml-days mb-3"></div>
 
   <!-- Filtri combinabili: commessa AND operatore AND regione AND cantiere AND stato.
        Ogni colonna è autonoma: ha la propria ricerca sui valori disponibili e il
-       proprio insieme di selezioni, così liste lunghe (commesse, operatori) restano
-       navigabili senza scorrere un unico blocco di chip. -->
-  <div class="bg-white border border-slate-200 rounded-lg p-3 mb-3">
+       proprio insieme di selezioni. Pannello chiuso di default (v18.344.0, «▽ Filtri»). -->
+  <div id="ml-filtri-panel" class="ml-filtri-panel bg-white border border-slate-200 rounded-lg p-3 mb-3" style="display:none;">
     <div class="ml-filtri">
       <div id="ml-col-commesse" class="ml-filtro-col">
         <div class="ml-filtro-h"><span>Commessa</span><span id="ml-n-commesse" class="ml-filtro-n" style="display:none;"></span></div>
@@ -4512,15 +4555,9 @@
     </div>
   </div>
 
-  <!-- Elenco + mappa + drawer di dettaglio -->
+  <!-- Mappa a tutta larghezza + drawer di dettaglio (anche gli elenchi Cantieri/Commesse,
+       aperti dai contatori: dal v18.344.0 non c'è più la colonna con l'elenco) -->
   <div class="ml-stage">
-    <div class="ml-side">
-      <div class="ml-side-tabs">
-        <button id="ml-side-cantieri" class="ml-side-tab active">📍 Cantieri</button>
-        <button id="ml-side-commesse" class="ml-side-tab">📁 Commesse</button>
-      </div>
-      <div id="ml-lista" class="ml-side-list"></div>
-    </div>
     <div class="ml-map-wrap">
       <div id="ml-map"></div>
       <button id="ml-windy-btn" class="ml-windy-btn" onclick="mlWindyToggle()" title="Mappa meteo interattiva (Windy) sulla zona inquadrata">🌦 Meteo live</button>
@@ -4556,6 +4593,8 @@
     </div>
   </div>
 
+  </div><!-- /.sn-main -->
+</div><!-- /.sn-layout -->
 </div>
 
 <!-- MODALE generica -->
