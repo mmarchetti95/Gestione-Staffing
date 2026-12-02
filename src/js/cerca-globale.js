@@ -5,7 +5,8 @@
    - una commessa attiva → suo pannello nel tab Commesse; in partenza / chiusa → elenco
      filtrato su quel nome;
    - un fornitore → tab Fornitori con la ricerca impostata;
-   - una sezione dell'app (tab della Dashboard e della Pianificazione, Mappa, Programmazione).
+   - una sezione dell'app (tab della Dashboard e della Pianificazione, Mappa, Programmazione,
+     finestre come lo Storico meteo).
    Solo navigazione: non scrive niente. Frecce + Invio, Esc chiude. Le pagine che l'utente
    non può vedere (sbCanSeePage) non compaiono. */
 
@@ -36,8 +37,12 @@ function _cgTutteLeVoci() {
       out.push({ tipo: 'Sezione', icona: '🗓', titolo: 'Pianificazione · ' + nome, sub: '', vai: () => { switchScreen('weekly'); setTimeout(() => pwSwitchTab(k), 0); } });
     });
   }
+  // Storico meteo (v18.339.0): non è più un tab, si apre la sua finestra sopra la schermata attuale
+  if (_cgPuo('weekly:meteo-storico')) out.push({ tipo: 'Sezione', icona: '🌦️', titolo: 'Storico meteo', sub: 'meteo osservato sui cantieri, giorni passati', vai: () => msApri() });
   if (_cgPuo('mappa')) out.push({ tipo: 'Sezione', icona: '🗺', titolo: 'Mappa', sub: 'chi lavora dove', vai: () => switchScreen('mappa') });
   if (_cgPuo('programmazione')) out.push({ tipo: 'Sezione', icona: '📋', titolo: 'Programmazione', sub: 'board dei comuni', vai: () => switchScreen('programmazione') });
+  if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Logistica', sub: 'alloggi delle squadre', vai: () => switchScreen('logistica') });
+  if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Strutture (alberghi)', sub: 'Logistica · anagrafica', vai: () => { switchScreen('logistica'); lgApriStrutture(); } });
   if (!dash) return out;
 
   // Operatori (attivi prima, poi ex)

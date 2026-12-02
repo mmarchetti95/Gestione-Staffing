@@ -539,7 +539,6 @@
   #rs-risultati tr.rs-riga:hover { background: #eef2ff !important; }
   #rs-risultati tr.rs-riga-sel { background: #e0e7ff !important; box-shadow: inset 3px 0 0 #4f46e5; }
   #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
-  #pw-tab-meteo-storico    { --pwt-bg: #edf2f6; --pwt-bg-hover: #dae5ee; --pwt-ink: #3d6380; }
   #pw-tab-avanzamento      { --pwt-bg: #eef5f0; --pwt-bg-hover: #dcebe0; --pwt-ink: #2f6a46; }
   #pw-tab-prestazioni      { --pwt-bg: #f6f3e9; --pwt-bg-hover: #ece5cf; --pwt-ink: #74602a; }
   #pw-tab-doppia           { --pwt-bg: #f5eff0; --pwt-bg-hover: #eadcdf; --pwt-ink: #7a4852; }
@@ -1671,7 +1670,10 @@
   .ml-filtro-search:focus { border-color: var(--accent); }
   .ml-filtro-hint { font-size: 10.5px; color: #94a3b8; line-height: 1.35; }
 
-  /* ----- Tab Storico meteo (meteo-storico.js) ----- */
+  /* ----- Storico meteo (meteo-storico.js), modal #ms-modal dal v18.339.0 ----- */
+  .ms-modal-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px; display: flex; flex-direction: column; }
+  .ms-modal-tab { flex: 1; min-height: 260px; display: flex; flex-direction: column; }
+  #ms-modal .ms-table-wrap { flex: 1; min-height: 0; max-height: none; }
   .ms-kpi { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px;
     background: #fff; border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 8px; padding: 10px 14px;
     cursor: pointer; transition: box-shadow .15s, background .15s; }
@@ -1900,7 +1902,7 @@
   .ms-muted { color: #94a3b8; }
   .ms-empty { text-align: center; color: #94a3b8; padding: 40px 12px; font-size: 13px; }
   .ms-foot { font-size: 12px; color: #94a3b8; padding: 8px 12px; }
-  .ms-pop { position: fixed; z-index: 1000; width: 280px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  .ms-pop { position: fixed; z-index: 99975; width: 280px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
     box-shadow: 0 10px 30px rgba(15,23,42,.15); padding: 10px; font-size: 13px; color: #1e293b; }
   .ms-pop-h { font-weight: 600; margin-bottom: 6px; }
   .ms-pop-sort { display: flex; gap: 4px; margin-bottom: 8px; }
@@ -2789,6 +2791,142 @@
   .prg-app-tit { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
   .prg-app-prop-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 10px; margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .prg-app-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; vertical-align: middle; }
+
+  /* ===== Logistica (lg*, src/js/logistica*.js) ===== */
+  .lg-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+  .lg-tb-gruppo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lg-settimana { font-size: 14px; color: var(--text); min-width: 230px; text-align: center; }
+  .lg-input { padding: 5px 8px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: var(--text); }
+  .lg-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .lg-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #475569; cursor: pointer; white-space: nowrap; }
+  .lg-tag { display: inline-block; padding: 0 7px; border-radius: 9999px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; font-weight: 600; }
+  .lg-riepilogo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .lg-pill { padding: 2px 10px; border-radius: 9999px; font-size: 12px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .lg-pill-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .lg-pill-wait { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .lg-pill-ko { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .lg-vuoto { padding: 40px 12px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px; }
+  .lg-errore { color: #b91c1c; }
+  .lg-ro { font-size: 12.5px; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+  .lg-wrap { overflow: auto; max-height: calc(100vh - 220px); background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+  .lg-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; }
+  .lg-table th { position: sticky; top: 0; z-index: 3; background: #f8fafc; color: #475569; font-weight: 600; font-size: 12px; padding: 6px 6px !important; border-bottom: 1px solid var(--border); text-align: center; }
+  .lg-table th span { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .lg-table td { padding: 4px 6px !important; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .lg-table .lg-col-nome { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 190px; max-width: 240px; text-align: left; border-right: 1px solid var(--border); }
+  .lg-table th.lg-col-nome { z-index: 4; background: #f8fafc; }
+  .lg-th-notte { background: #eef2ff !important; color: #4338ca !important; min-width: 120px; }
+  .lg-th-giorno { min-width: 110px; }
+  .lg-comm td { background: #0f172a; color: #fff; font-weight: 700; font-size: 12.5px; padding: 6px 10px !important; position: sticky; left: 0; text-align: left; }
+  .lg-sq td { background: #f8fafc; border-top: 1px solid var(--border); }
+  .lg-sq .lg-col-nome { background: #f8fafc; }
+  .lg-sq-nome { font-weight: 700; color: var(--text); }
+  .lg-sq-n { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .lg-sq-btn { margin-top: 3px; font-size: 11px; padding: 1px 7px; border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; border-radius: 6px; cursor: pointer; }
+  .lg-sq-btn:hover { background: #e0e7ff; }
+  .lg-op-nome { padding-left: 16px !important; color: #334155; }
+  .lg-giorno { text-align: left; color: #334155; }
+  .lg-cant { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .lg-nulla { color: #cbd5e1; }
+  .lg-ferie { font-size: 11px; color: #9a3412; background: #ffedd5; border-radius: 4px; padding: 0 5px; }
+  .lg-notte { background: #f5f7ff; text-align: center; border-left: 1px dashed #c7d2fe; border-right: 1px dashed #c7d2fe; }
+  .lg-sq .lg-notte { background: #eef2ff; }
+  .lg-click { cursor: pointer; }
+  .lg-click:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+  .lg-piu { color: #a5b4fc; font-size: 15px; opacity: 0; }
+  .lg-click:hover .lg-piu { opacity: 1; }
+  .lg-manca { color: #b45309; font-weight: 600; font-size: 11.5px; background: repeating-linear-gradient(45deg, #fffbeb, #fffbeb 6px, #fef3c7 6px, #fef3c7 12px) !important; }
+  .lg-casa { color: #94a3b8; }
+  .lg-pn { display: flex; flex-direction: column; align-items: center; line-height: 1.2; border-radius: 6px; padding: 2px 5px; border: 1px solid transparent; }
+  .lg-pn-nome { font-weight: 600; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .lg-pn-com { font-size: 10.5px; opacity: .75; }
+  .lg-st-confermata { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+  .lg-st-richiesta { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+  .lg-st-da_prenotare { background: #fff; color: #9a3412; border-color: #fdba74; border-style: dashed; }
+  .lg-pn.lg-avv { box-shadow: 0 0 0 2px #f87171; }
+  .lg-sqn { font-size: 11px; }
+  .lg-sqn-str { font-weight: 600; color: #3730a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; margin: 0 auto; }
+  .lg-sqn-n { color: #475569; }
+  .lg-sqn-manca { color: #b45309; font-weight: 600; }
+  .lg-sqn-avv { color: #b91c1c; }
+  .lg-orfani { margin-top: 14px; background: #fff; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 12px; }
+  .lg-orfani-tit { font-weight: 600; color: #b91c1c; margin-bottom: 6px; font-size: 13px; }
+  .lg-orfani-tab { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+  .lg-orfani-tab th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 6px !important; }
+  .lg-orfani-tab td { padding: 4px 6px !important; border-top: 1px solid #f1f5f9; }
+  .lg-modal-back { position: fixed; inset: 0; background: var(--backdrop); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .lg-modal-box { background: #fff; border-radius: 12px; box-shadow: var(--shadow-lg); width: 100%; max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; }
+  .lg-m-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .lg-m-tit { font-weight: 700; font-size: 15px; color: var(--text); }
+  .lg-m-sub { font-size: 12px; color: var(--muted); }
+  .lg-x { border: none; background: none; font-size: 16px; color: #64748b; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+  .lg-x:hover { background: #f1f5f9; }
+  .lg-m-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 16px; overflow: auto; }
+  @media (max-width: 760px) { .lg-m-body { grid-template-columns: 1fr; } }
+  .lg-m-col { min-width: 0; }
+  .lg-m-sez { font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .03em; margin: 10px 0 5px; }
+  .lg-m-sez:first-child { margin-top: 0; }
+  .lg-m-link { text-transform: none; font-weight: 500; color: var(--accent); cursor: pointer; letter-spacing: 0; }
+  .lg-m-pers-lista { display: flex; flex-wrap: wrap; gap: 5px; }
+  .lg-m-pers, .lg-m-notte { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12.5px; cursor: pointer; background: #fff; }
+  .lg-m-pers.on, .lg-m-notte.on { border-color: var(--accent); background: #f0fdfa; }
+  .lg-m-notti { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+  .lg-m-data { color: var(--muted); font-size: 11.5px; }
+  .lg-m-gia { font-size: 11px; color: #4338ca; }
+  .lg-m-serve { font-size: 11px; color: #b45309; font-weight: 600; }
+  .lg-m-campi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lg-m-campi label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #475569; }
+  .lg-m-str-lista { max-height: 330px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .lg-m-str { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .lg-m-str:hover { background: #f8fafc; }
+  .lg-m-str.on { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .lg-m-str.off { opacity: .6; }
+  .lg-m-str-nome { font-weight: 600; font-size: 13px; color: var(--text); }
+  .lg-m-str-tipo { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  .lg-m-str-sub { font-size: 12px; color: #64748b; }
+  .lg-m-str-hint { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .lg-m-km { font-size: 11.5px; color: #047857; font-weight: 600; }
+  .lg-m-km.lontano { color: #b91c1c; }
+  .lg-m-vuoto { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .lg-m-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); background: #f8fafc; }
+  .lg-m-riep { flex: 1; font-size: 12.5px; color: #475569; }
+  .lg-m-warn { color: #b45309; }
+  .lg-m-err { color: #b91c1c; font-weight: 600; }
+  .lg-btn-del { color: #b91c1c; border-color: #fecaca; }
+  .lg-btn-del:hover:not(:disabled) { background: #fef2f2 !important; }
+  .lg-scheda { font-size: 12px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 9px; margin: 4px 0; display: flex; flex-direction: column; gap: 2px; }
+  .lg-scheda a { color: var(--accent-dark); text-decoration: underline; }
+  .lg-scheda-link { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lg-scheda-note { white-space: pre-line; color: #64748b; font-style: italic; }
+  .lg-str-lista { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow: auto; }
+  .lg-str-riga { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .lg-str-riga.off { opacity: .6; }
+  .lg-str-azioni { display: flex; gap: 4px; flex-shrink: 0; }
+  .lg-rl-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .lg-rl-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .lg-rl-azioni { display: flex; gap: 6px; flex-shrink: 0; }
+  .lg-rl-tab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  .lg-rl-tab th { font-weight: 600; color: #475569; padding: 4px 6px !important; border-bottom: 1px solid var(--border); text-align: center; }
+  .lg-rl-tab th:first-child, .lg-rl-tab td:first-child { text-align: left; }
+  .lg-rl-tab td { padding: 3px 6px !important; border-bottom: 1px solid #f1f5f9; }
+  .lg-rl-c { text-align: center; }
+  .lg-rl-tot td { font-weight: 700; color: #334155; }
+  .lg-c-filtri { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; font-size: 12.5px; color: #475569; }
+  .lg-c-filtri label { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-c-booking { background: #eff6ff; border-top: 1px solid #dbeafe; border-bottom: 1px solid #dbeafe; }
+  .lg-c-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 1fr) 1.2fr; }
+  @media (max-width: 860px) { .lg-c-body { grid-template-columns: 1fr; grid-template-rows: 1fr 300px; } }
+  .lg-c-lista-wrap { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); }
+  .lg-c-stato { padding: 8px 12px; font-size: 12.5px; color: #475569; border-bottom: 1px solid #f1f5f9; }
+  .lg-c-lista { flex: 1; overflow: auto; position: relative; }
+  .lg-c-mappa { min-height: 300px; }
+  .lg-c-item { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .lg-c-item:hover { background: #f8fafc; }
+  .lg-c-item.on { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .lg-c-item.anag .lg-m-str-nome { color: #047857; }
+  .lg-c-item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .lg-c-link { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: 12px; }
+  .lg-c-link a { color: var(--accent-dark); text-decoration: underline; }
 </style>
 </head>
 <body class="min-h-screen">
@@ -2812,12 +2950,13 @@
         <button id="nav-weekly" class="topnav-btn">📅 Pianificazione settimanale</button>
         <button id="nav-mappa" class="topnav-btn">🗺 Mappa</button>
         <button id="nav-programmazione" class="topnav-btn" data-help-key="prg-nav">📋 Programmazione</button>
+        <button id="nav-logistica" class="topnav-btn" data-help-key="lg-nav">🏨 Logistica</button>
       </div>
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.337.1</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.339.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3132,6 +3271,52 @@
           </div>
           <div id="rs-mappa-container"></div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Storico meteo (src/js/meteo-storico.js), dal v18.339.0 modal invece del tab di Pianificazione:
+     aperto da «🌦️ Storico meteo» nella toolbar del Controllo Produzione (msApri), dalla colonna
+     Meteo, dal pannello cantiere della Mappa e dalla ricerca Ctrl+K. Sta fuori dalle schermate
+     così si apre sopra qualunque schermata. z-index sotto .modal-backdrop (100050): il dettaglio
+     di una riga e gli avvisi vanno in #modal-root e compaiono sopra; il filtro di colonna
+     (.ms-pop) sta fra i due. -->
+<div id="ms-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99970;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) msChiudi()">
+  <div style="background:#f8fafc;border-radius:var(--radius-lg);width:1400px;max-width:97vw;height:92vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;">
+    <div style="background:white;padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🌦️ Storico meteo cantieri</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">Meteo realmente osservato e bollettino Protezione Civile dei giorni passati, per ogni cantiere pianificato in Griglia. Il periodo è indipendente dalla settimana.</div>
+      </div>
+      <button id="ms-chiudi" onclick="msChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
+    </div>
+    <div class="ms-modal-body">
+      <div class="bg-white border border-slate-200 rounded-lg px-4 py-3 mb-3 flex items-center gap-3 flex-wrap">
+        <label class="text-xs text-slate-500 flex items-center gap-1">Dal
+          <input id="ms-dal" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
+        <label class="text-xs text-slate-500 flex items-center gap-1">Al
+          <input id="ms-al" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
+        <div class="flex gap-1">
+          <button data-ms-range="7" data-help-key="ms-range-7" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">7 gg</button>
+          <button data-ms-range="30" data-help-key="ms-range-30" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">30 gg</button>
+          <button data-ms-range="all" data-help-key="ms-range-all" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50" title="Dal primo giorno pianificato in Griglia">Tutto</button>
+        </div>
+        <div class="relative flex-1 min-w-[180px] max-w-sm">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
+          <input id="ms-q" type="text" placeholder="Cerca cantiere, squadra o operatore…"
+            class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-400 bg-slate-50">
+        </div>
+        <button id="ms-export" class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
+        <span id="ms-status" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="ms-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3"></div>
+      <div id="ms-chips" class="ms-chips"></div>
+      <div class="ms-modal-tab bg-white border border-slate-200 rounded-lg shadow-sm">
+        <div id="ms-table" class="ms-table-wrap">
+          <div class="text-center text-slate-400 py-10 text-sm">Caricamento…</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">Meteo realmente osservato (archivio Open-Meteo) e bollettino Protezione Civile del giorno, per ogni cantiere pianificato in Griglia nei giorni già passati. Lo storico viene recuperato e salvato in automatico, anche per le settimane pianificate in passato; gli ultimi 7 giorni sono provvisori e si consolidano da soli. Clicca una riga per il dettaglio orario.</p>
     </div>
   </div>
 </div>
@@ -3852,7 +4037,6 @@
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
     <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
     <button id="pw-tab-prestazioni" class="tab-btn text-sm py-3">⚡ Prestazioni</button>
-    <button id="pw-tab-meteo-storico" class="tab-btn text-sm py-3">🌦️ Storico meteo</button>
     <button id="pw-tab-doppia" class="tab-btn text-sm py-3">🔁 Doppia Week</button>
   </div>
 
@@ -3937,36 +4121,7 @@
     </div>
   </div>
 
-  <!-- Vista Storico meteo (meteo osservato nei giorni passati, per cantiere pianificato) -->
-  <div id="pw-view-meteo-storico" class="hidden">
-    <div class="bg-white border border-slate-200 rounded-lg px-4 py-3 mb-3 no-print flex items-center gap-3 flex-wrap">
-      <span class="text-xs font-semibold text-slate-600">🌦️ Storico meteo cantieri</span>
-      <label class="text-xs text-slate-500 flex items-center gap-1">Dal
-        <input id="ms-dal" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
-      <label class="text-xs text-slate-500 flex items-center gap-1">Al
-        <input id="ms-al" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
-      <div class="flex gap-1">
-        <button data-ms-range="7" data-help-key="ms-range-7" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">7 gg</button>
-        <button data-ms-range="30" data-help-key="ms-range-30" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">30 gg</button>
-        <button data-ms-range="all" data-help-key="ms-range-all" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50" title="Dal primo giorno pianificato in Griglia">Tutto</button>
-      </div>
-      <div class="relative flex-1 min-w-[180px] max-w-sm">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
-        <input id="ms-q" type="text" placeholder="Cerca cantiere, squadra o operatore…"
-          class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-400 bg-slate-50">
-      </div>
-      <button id="ms-export" class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
-      <span id="ms-status" class="text-xs text-slate-400"></span>
-    </div>
-    <div id="ms-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3"></div>
-    <div id="ms-chips" class="ms-chips"></div>
-    <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
-      <div id="ms-table" class="ms-table-wrap">
-        <div class="text-center text-slate-400 py-10 text-sm">Caricamento…</div>
-      </div>
-    </div>
-    <p class="text-xs text-slate-400 mt-2">Meteo realmente osservato (archivio Open-Meteo) e bollettino Protezione Civile del giorno, per ogni cantiere pianificato in Griglia nei giorni già passati. Lo storico viene recuperato e salvato in automatico, anche per le settimane pianificate in passato; gli ultimi 7 giorni sono provvisori e si consolidano da soli. Clicca una riga per il dettaglio orario.</p>
-  </div>
+  <!-- Storico meteo: dal v18.339.0 non è più un tab ma il modal #ms-modal (con gli altri modal, fuori dalle schermate). -->
 
   <!-- Vista Avanzamento comuni (src/js/avanzamento-comuni.js) -->
   <div id="pw-view-avanzamento" class="hidden">
@@ -4142,6 +4297,7 @@
         <button id="cp-chs-btn" onclick="chsApri()" class="px-3 py-1.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 rounded-lg flex items-center gap-1.5 no-print hover:bg-slate-50" title="Passi guidati per chiudere la settimana mostrata — Click destro per la guida">🏁 Chiusura settimana</button>
         <button id="cpa-toggle" onclick="cpaToggle()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#b45309;" title="Confronta Griglia e ore Jira della settimana e propone correzioni (non scrive su Jira)">🔍 Controllo anomalie</button>
         <button id="cptl-toggle" onclick="cpTlApri()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#0f766e;" title="Barra oraria dei worklog Jira di ogni operatore: inizio, fine, pause e totale (click destro per la guida; click destro su una riga della tabella apre la timeline di quell'operatore e giorno)">🕘 Timeline worklog</button>
+        <button id="ms-btn" onclick="msApri()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#0369a1;" title="Meteo osservato dei giorni passati sui cantieri pianificati, con periodo, filtri ed export (click destro per la guida)">🌦️ Storico meteo</button>
         <button id="cpfw-toggle" onclick="cpFornWlApri()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#4338ca;" title="Worklog dei dipendenti dei fornitori, copiati dal collega Eagle in squadra (click destro per la guida)">🏢 Worklog fornitori</button>
         <button id="cp-sync-jira" data-help-key="cp-sync-jira" onclick="pwControlloSyncJira()" class="px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-1.5 no-print pw-write-action" title="Click destro per la guida">
           🔄 Sincronizza da Jira
@@ -4331,6 +4487,15 @@
      bisogno nel body. -->
 <div id="screen-programmazione" class="hidden px-4 py-5">
   <div id="prg-root"></div>
+</div>
+
+<!-- ============ SCREEN "LOGISTICA" ============
+     Alloggi delle squadre in trasferta: giorni letti dalla Griglia (sola lettura), notti fra un
+     giorno e l'altro con l'alloggio assegnato. Logica in src/js/logistica*.js (prefisso lg*),
+     dati nelle tabelle Supabase lg_struttura / lg_pernotto. Contenuto generato da lgRender()
+     dentro #lg-root; i modali sono creati al bisogno nel body. -->
+<div id="screen-logistica" class="hidden px-4 py-5">
+  <div id="lg-root"></div>
 </div>
 
 <div id="modal-root"></div>
@@ -4758,8 +4923,9 @@ function sbGuardWrite() {
 // Chiavi pagina della Pianificazione Settimanale, stesso ordine/id dei tab in src/head.html
 // («spostamenti» tolto dal v18.331.0, «ricerca-squadre» dal v18.332.0 e «mappa» dal
 // v18.334.0: sono modal, aperti dalla Mappa e dalla toolbar della Griglia; le loro chiavi
-// restano solo in «🧩 Funzioni».)
-const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
+// restano solo in «🧩 Funzioni». «meteo-storico» dal v18.339.0: modal #ms-modal, ma la sua
+// chiave resta assegnabile ai guest, vedi sbAllPageKeys.)
+const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'doppia'];
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
 // 'weekly:mappa' = vista «🏠 Domicilio operatori» della Mappa (v18.334.0): comuni di
 // residenza, dato personale (scelta dell'utente: solo admin/responsabile).
@@ -4773,24 +4939,34 @@ function sbApplyPageVisibility() {
   const navWk = document.getElementById('nav-weekly');
   const navMl = document.getElementById('nav-mappa');
   const navPrg = document.getElementById('nav-programmazione');
+  const navLg = document.getElementById('nav-logistica');
   const canDash = sbCanSeePage('dashboard');
   const anyWeekly = PW_TAB_KEYS.some(k => sbCanSeePage('weekly:' + k));
   const canMappa = sbCanSeePage('mappa');
   const canPrg = sbCanSeePage('programmazione');
+  const canLg = sbCanSeePage('logistica');
   if (navDash) navDash.style.display = canDash ? '' : 'none';
   if (navWk) navWk.style.display = anyWeekly ? '' : 'none';
   if (navMl) navMl.style.display = canMappa ? '' : 'none';
   if (navPrg) navPrg.style.display = canPrg ? '' : 'none';
+  if (navLg) navLg.style.display = canLg ? '' : 'none';
   PW_TAB_KEYS.forEach(k => {
     const el = document.getElementById('pw-tab-' + k);
     if (el) el.style.display = sbCanSeePage('weekly:' + k) ? '' : 'none';
   });
+  // Storico meteo (modal dal v18.339.0): pulsante nel Controllo Produzione e finestra
+  const canMs = sbCanSeePage('weekly:meteo-storico');
+  const msBtn = document.getElementById('ms-btn');
+  if (msBtn) msBtn.style.display = canMs ? '' : 'none';
+  if (!canMs && typeof msAperto === 'function' && msAperto()) msChiudi();
   const weeklyEl = document.getElementById('screen-weekly');
   const mappaEl = document.getElementById('screen-mappa');
   const prgScr = document.getElementById('screen-programmazione');
   const onWeekly = weeklyEl && !weeklyEl.classList.contains('hidden');
   const onMappa = mappaEl && !mappaEl.classList.contains('hidden');
   const onPrg = prgScr && !prgScr.classList.contains('hidden');
+  const lgScr = document.getElementById('screen-logistica');
+  const onLg = lgScr && !lgScr.classList.contains('hidden');
   // Se lo screen aperto non è più visibile per il ruolo corrente, si ripiega sul
   // primo consentito nell'ordine Dashboard -> Pianificazione -> Mappa -> Programmazione.
   const ripiega = () => {
@@ -4798,9 +4974,10 @@ function sbApplyPageVisibility() {
     else if (anyWeekly) switchScreen('weekly');
     else if (canMappa) switchScreen('mappa');
     else if (canPrg) switchScreen('programmazione');
+    else if (canLg) switchScreen('logistica');
   };
-  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg)) ripiega();
-  else if (!onWeekly && !onMappa && !onPrg && !canDash) ripiega();
+  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg) || (onLg && !canLg)) ripiega();
+  else if (!onWeekly && !onMappa && !onPrg && !onLg && !canDash) ripiega();
   if (onWeekly && typeof _pwActiveTab !== 'undefined' && !sbCanSeePage('weekly:' + _pwActiveTab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed) pwSwitchTab(allowed);
@@ -4810,7 +4987,13 @@ function sbApplyPageVisibility() {
 // Banner "sola lettura" in header + badge ruolo accanto al nome utente
 function sbApplyReadOnlyBanner() {
   const banner = document.getElementById('readonly-banner');
-  if (banner) banner.style.display = sbCanWrite() ? 'none' : '';
+  if (banner) {
+    banner.style.display = sbCanWrite() ? 'none' : '';
+    // Guest della logistica: sola lettura ovunque tranne gli alloggi (lgPuoScrivere).
+    banner.textContent = (!sbCanWrite() && typeof lgPuoScrivere === 'function' && lgPuoScrivere())
+      ? '👁 Sola lettura sulla pianificazione — puoi modificare solo gli alloggi della Logistica.'
+      : '👁 Sei in sola lettura — le modifiche non vengono salvate.';
+  }
   document.body.classList.toggle('pw-readonly', !sbCanWrite());
   const badge = document.getElementById('sb-role-badge');
   if (badge) {
@@ -5101,9 +5284,10 @@ const SB_PAGE_LABELS = {
   'weekly:doppia': 'Doppia Week',
   'mappa': 'Mappa (vista d\'insieme)',
   'programmazione': 'Programmazione',
+  'logistica': 'Logistica (alloggi; un guest con questa pagina può modificare gli alloggi)',
 };
 function sbAllPageKeys() {
-  return ['dashboard', ...PW_TAB_KEYS.map(k => 'weekly:' + k).filter(k => !SB_PAGINE_RESPONSABILI.includes(k)), 'mappa', 'programmazione'];
+  return ['dashboard', ...PW_TAB_KEYS.map(k => 'weekly:' + k).filter(k => !SB_PAGINE_RESPONSABILI.includes(k)), 'weekly:meteo-storico', 'mappa', 'programmazione', 'logistica'];
 }
 function sbGuestPagesChecksHtml(checked) {
   return sbAllPageKeys().map(k =>
@@ -5511,6 +5695,7 @@ async function sbLogout() {
   }
   pwNvUnsubscribe();
   if (typeof prgUnsubscribe === 'function') prgUnsubscribe();
+  if (typeof lgUnsubscribe === 'function') lgUnsubscribe();
   pwJsubUnsubscribe();
   cpaIgnUnsubscribe();
   sbFnUnsubscribe();
@@ -5682,6 +5867,8 @@ async function sbPull() {
     // Lo screen Mappa legge pwData: va ridisegnato anche lui dopo un pull, altrimenti
     // resterebbe fermo alla pianificazione precedente finché non si cambia giorno.
     if ((cambioPw || cambioCore) && typeof mlOnDataChanged === 'function') mlOnDataChanged();
+    // La Logistica legge i giorni delle squadre da pwData (e gli operatori dal core).
+    if ((cambioPw || cambioCore) && typeof lgOnDataChanged === 'function') lgOnDataChanged();
     // Il modal Genera mail, se aperto, riporta nel nuovo pwData le note scritte nel frattempo.
     if (cambioPw && typeof pwMailOnDataChanged === 'function') pwMailOnDataChanged();
 
@@ -5893,13 +6080,13 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Schermate', chiave: 'weekly:mappa', label: '🏠 Mappa: vista «Domicilio operatori» (già solo admin/responsabili)', sel: '#ml-fonte-dom' },
   { gruppo: 'Schermate', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti (dalla Mappa, «Distanze in auto»)', sel: '[data-help-key="ml-per-apri"], #pw-spost-modal' },
   { gruppo: 'Schermate', chiave: 'programmazione', label: '📋 Programmazione (board tipo Monday)', sel: '#nav-programmazione' },
+  { gruppo: 'Schermate', chiave: 'logistica', label: '🏨 Logistica (alloggi delle squadre)', sel: '#nav-logistica' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:controllo', label: '📊 Controllo produzione', sel: '#pw-tab-controllo' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:avanzamento', label: '📍 Avanzamento comuni', sel: '#pw-tab-avanzamento' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:prestazioni', label: '⚡ Prestazioni operatori (anche il chip ⚡ in Griglia)', sel: '#pw-tab-prestazioni, .prf-griglia' },
-  { gruppo: 'Pianificazione settimanale', chiave: 'weekly:meteo-storico', label: '🌦️ Storico meteo', sel: '#pw-tab-meteo-storico' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:doppia', label: '🔁 Doppia Week', sel: '#pw-tab-doppia' },
   { gruppo: 'Griglia', chiave: 'griglia:strumenti', label: '🔧 Aggiorna strumenti Jira', sel: '#pw-strumenti-refresh, #pw-strumenti-status' },
   { gruppo: 'Griglia', chiave: 'griglia:meteo-settimana', label: '⛈️ Meteo settimana', sel: '#pw-weather-week-btn' },
@@ -5917,6 +6104,8 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Controllo produzione', chiave: 'controllo:timeline-modifica', label: '✎ Timeline: correggi/aggiungi/elimina worklog Jira', sel: '.cptl-add, .cptl-appunti, #cptl-wl-modal, #cptl-cp-modal' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:copia-worklog', label: '⧉ Copia worklog Jira da un operatore a un compagno di squadra', sel: '.cp-cw-btn, #cpcw-modal' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:stato-giornata', label: '✎ Stato: sistema stato e ore di un sottotask su Jira', sel: '.cp-gs-btn, #cpgs-modal' },
+  // Chiave del vecchio tab (righe già salvate restano valide): dal v18.339.0 è un modal.
+  { gruppo: 'Controllo produzione', chiave: 'weekly:meteo-storico', label: '🌦️ Storico meteo (anche dalla Mappa e da Ctrl+K)', sel: '#ms-btn, #ms-modal, #ms-dett-tab, [data-ml-storico]' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:fornitori-worklog', label: '🏢 Worklog fornitori', sel: '#cpfw-toggle, #cpfw-modal' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:sync-jira', label: '🔄 Sincronizza da Jira', sel: '#cp-sync-jira' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:board-import', label: '📡 Importa da board QField (per squadra) e 🔄 Aggiorna board', sel: '.cp-brd-btn, .cp-brd-agg-btn, #cpbrd-modal' },
@@ -15310,7 +15499,8 @@ function renderDbCarico() {
    - una commessa attiva → suo pannello nel tab Commesse; in partenza / chiusa → elenco
      filtrato su quel nome;
    - un fornitore → tab Fornitori con la ricerca impostata;
-   - una sezione dell'app (tab della Dashboard e della Pianificazione, Mappa, Programmazione).
+   - una sezione dell'app (tab della Dashboard e della Pianificazione, Mappa, Programmazione,
+     finestre come lo Storico meteo).
    Solo navigazione: non scrive niente. Frecce + Invio, Esc chiude. Le pagine che l'utente
    non può vedere (sbCanSeePage) non compaiono. */
 
@@ -15341,8 +15531,12 @@ function _cgTutteLeVoci() {
       out.push({ tipo: 'Sezione', icona: '🗓', titolo: 'Pianificazione · ' + nome, sub: '', vai: () => { switchScreen('weekly'); setTimeout(() => pwSwitchTab(k), 0); } });
     });
   }
+  // Storico meteo (v18.339.0): non è più un tab, si apre la sua finestra sopra la schermata attuale
+  if (_cgPuo('weekly:meteo-storico')) out.push({ tipo: 'Sezione', icona: '🌦️', titolo: 'Storico meteo', sub: 'meteo osservato sui cantieri, giorni passati', vai: () => msApri() });
   if (_cgPuo('mappa')) out.push({ tipo: 'Sezione', icona: '🗺', titolo: 'Mappa', sub: 'chi lavora dove', vai: () => switchScreen('mappa') });
   if (_cgPuo('programmazione')) out.push({ tipo: 'Sezione', icona: '📋', titolo: 'Programmazione', sub: 'board dei comuni', vai: () => switchScreen('programmazione') });
+  if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Logistica', sub: 'alloggi delle squadre', vai: () => switchScreen('logistica') });
+  if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Strutture (alberghi)', sub: 'Logistica · anagrafica', vai: () => { switchScreen('logistica'); lgApriStrutture(); } });
   if (!dash) return out;
 
   // Operatori (attivi prima, poi ex)
@@ -15756,6 +15950,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (_navMappa) _navMappa.onclick = () => switchScreen('mappa');
   const _navPrg = document.getElementById('nav-programmazione');
   if (_navPrg) _navPrg.onclick = () => switchScreen('programmazione');
+  const _navLg = document.getElementById('nav-logistica');
+  if (_navLg) _navLg.onclick = () => switchScreen('logistica');
   if (typeof prgBind === 'function') prgBind();
   // Toolbar/filtri dello screen Mappa: agganciati una volta sola qui, non ad ogni
   // ingresso nello screen, così non si accumulano handler duplicati.
@@ -15771,7 +15967,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (_spostClear) _spostClear.onclick = () => pwSpostClear();
   document.getElementById('pw-tab-controllo').onclick = () => pwSwitchTab('controllo');
   document.getElementById('pw-tab-doppia').onclick = () => pwSwitchTab('doppia');
-  document.getElementById('pw-tab-meteo-storico').onclick = () => pwSwitchTab('meteo-storico');
   document.getElementById('pw-tab-avanzamento').onclick = () => pwSwitchTab('avanzamento');
   document.getElementById('pw-tab-prestazioni').onclick = () => pwSwitchTab('prestazioni');
 
@@ -15790,7 +15985,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // che state/Supabase siano già pronti (loadState + sbInitAndCheck sopra).
   try {
     const _last = localStorage.getItem('last_screen');
-    if (_last === 'weekly' || _last === 'mappa' || _last === 'programmazione') switchScreen(_last);
+    if (_last === 'weekly' || _last === 'mappa' || _last === 'programmazione' || _last === 'logistica') switchScreen(_last);
   } catch (_) {}
 });
 
@@ -22876,16 +23071,19 @@ function switchScreen(screen) {
   if (screen === 'weekly' && !PW_TAB_KEYS.some(k => sbCanSeePage('weekly:' + k))) return;
   if (screen === 'mappa' && !sbCanSeePage('mappa')) return;
   if (screen === 'programmazione' && !sbCanSeePage('programmazione')) return;
+  if (screen === 'logistica' && !sbCanSeePage('logistica')) return;
   const _cpTorna = document.getElementById('cp-torna-btn');
   if (_cpTorna) _cpTorna.remove();
   const mainEl   = document.querySelector('main');
   const weeklyEl = document.getElementById('screen-weekly');
   const mappaEl  = document.getElementById('screen-mappa');
   const prgScr   = document.getElementById('screen-programmazione');
+  const lgScr    = document.getElementById('screen-logistica');
   const navDash  = document.getElementById('nav-dashboard');
   const navWk    = document.getElementById('nav-weekly');
   const navMl    = document.getElementById('nav-mappa');
   const navPrg   = document.getElementById('nav-programmazione');
+  const navLg    = document.getElementById('nav-logistica');
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
@@ -22894,7 +23092,8 @@ function switchScreen(screen) {
   weeklyEl.classList.add('hidden');
   if (mappaEl) mappaEl.classList.add('hidden');
   if (prgScr) prgScr.classList.add('hidden');
-  [navDash, navWk, navMl, navPrg].forEach(n => n && n.classList.remove('active'));
+  if (lgScr) lgScr.classList.add('hidden');
+  [navDash, navWk, navMl, navPrg, navLg].forEach(n => n && n.classList.remove('active'));
   // Pannello elemento e popover della Programmazione sono fuori dallo screen (position:fixed)
   if (screen !== 'programmazione' && typeof prgChiudiDrawer === 'function') { prgChiudiDrawer(); prgPopChiudi(); }
   // Il timer di refresh Jira della Mappa gira solo mentre la Mappa è aperta
@@ -22915,6 +23114,11 @@ function switchScreen(screen) {
     if (prgScr) prgScr.classList.remove('hidden');
     if (navPrg) navPrg.classList.add('active');
     prgEnter();
+  } else if (screen === 'logistica') {
+    if (lgScr) lgScr.classList.remove('hidden');
+    if (navLg) navLg.classList.add('active');
+    // Legge pwData (giorni delle squadre): come per la Mappa, prima pwLoad().
+    pwLoad().then(() => lgEnter());
   } else {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');
@@ -22922,18 +23126,25 @@ function switchScreen(screen) {
 }
 
 /* ==================== TAB GRIGLIA / FERIE / MAPPA ==================== */
-let _pwActiveTab = (function(){ try { return localStorage.getItem('pw_last_tab') || 'griglia'; } catch(_) { return 'griglia'; } })();
+let _pwActiveTab = (function(){
+  try {
+    const t = localStorage.getItem('pw_last_tab') || 'griglia';
+    return t === 'meteo-storico' ? 'controllo' : t;   // non più un tab dal v18.339.0 (modal #ms-modal)
+  } catch(_) { return 'griglia'; }
+})();
 // Ricorda la posizione di scroll di ciascun tab (Griglia/Ferie/Mappa = scroll pagina,
 // Controllo Produzione = scroll interno alla tabella) finché non si fa il refresh.
-let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
+let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
 function pwSwitchTab(tab) {
   // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa), «Ricerca Squadre»
   // (v18.332.0, modal dalla toolbar della Griglia) e «Mappa squadre» (tolta nel v18.334.0:
   // domicili nella vista «Domicilio operatori» della Mappa) non sono più tab: un
-  // pw_last_tab rimasto salvato riporta alla Griglia.
+  // pw_last_tab rimasto salvato riporta alla Griglia. Nemmeno «Storico meteo» (v18.339.0,
+  // modal #ms-modal aperto dal Controllo Produzione): riporta al Controllo Produzione.
   if (tab === 'spostamenti' || tab === 'ricerca-squadre' || tab === 'mappa') tab = 'griglia';
+  if (tab === 'meteo-storico') tab = 'controllo';
   if (!sbCanSeePage('weekly:' + tab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed && allowed !== tab) { pwSwitchTab(allowed); }
@@ -22974,7 +23185,6 @@ function pwSwitchTab(tab) {
   const tap = document.getElementById('pw-tab-autoplan');
   const tc = document.getElementById('pw-tab-controllo');
   const td = document.getElementById('pw-tab-doppia');
-  const tms = document.getElementById('pw-tab-meteo-storico');
   const tav = document.getElementById('pw-tab-avanzamento');
   const tpr = document.getElementById('pw-tab-prestazioni');
   const vg = document.getElementById('pw-view-griglia');
@@ -22982,12 +23192,11 @@ function pwSwitchTab(tab) {
   const vap = document.getElementById('pw-view-autoplan');
   const vc = document.getElementById('pw-view-controllo');
   const vd = document.getElementById('pw-view-doppia');
-  const vms = document.getElementById('pw-view-meteo-storico');
   const vav = document.getElementById('pw-view-avanzamento');
   const vpr = document.getElementById('pw-view-prestazioni');
 
-  [tg, tf, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
-  [vg, vf, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  [tg, tf, tap, tc, td, tav, tpr].forEach(t => t && t.classList.remove('active'));
+  [vg, vf, vap, vc, vd, vav, vpr].forEach(v => v && v.classList.add('hidden'));
 
   if (tab === 'autoplan') {
     // Lista e bozza sono per settimana: apInit() le ricarica se è cambiata la week.
@@ -23015,12 +23224,6 @@ function pwSwitchTab(tab) {
     vd.classList.remove('hidden');
     pwDoppiaWeekRender();
     window.scrollTo(0, _pwScrollY.doppia || 0);
-  } else if (tab === 'meteo-storico') {
-    // Periodo indipendente dalla settimana della Griglia (filtri propri Dal/Al).
-    tms.classList.add('active');
-    vms.classList.remove('hidden');
-    msRender();
-    window.scrollTo(0, _pwScrollY['meteo-storico'] || 0);
   } else if (tab === 'avanzamento') {
     // Commessa/comune propri, indipendenti dalla settimana della Griglia.
     tav.classList.add('active');
@@ -46406,9 +46609,9 @@ function pwRedo() { return _pwUndo.redo(); }
 
 // ---- Barra della settimana, schede e strumenti in testata ----
 // ← Prec.
-HELP_TEXTS['#pw-prev'] = 'Passa alla settimana precedente (al cambio d\'anno va all\'ultima settimana dell\'anno prima) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week e Storico meteo hanno una navigazione propria e non dipendono da questa.';
+HELP_TEXTS['#pw-prev'] = 'Passa alla settimana precedente (al cambio d\'anno va all\'ultima settimana dell\'anno prima) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
 // Succ. →
-HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settimana dell\'anno va alla prima dell\'anno dopo) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week e Storico meteo hanno una navigazione propria e non dipendono da questa.';
+HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settimana dell\'anno va alla prima dell\'anno dopo) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
 // Oggi
 HELP_TEXTS['#pw-today'] = 'Torna alla settimana corrente, cioè quella che contiene la data di oggi, restando nella scheda aperta.\n\nSolo navigazione: non modifica nessun dato.';
 // 🖨 Stampa
@@ -46473,7 +46676,7 @@ HELP_TEXTS['av-export'] = 'Scarica un file Excel del comune con tre fogli: riepi
 HELP_TEXTS['av-week'] = 'Apre o chiude i giorni di questa settimana per questa attività: operatore, ticket Jira, ore e produzione. In giallo i giorni pianificati senza ore, in grigio quelli in programma.';
 HELP_TEXTS['av-cp'] = 'Apre questa settimana nel Controllo produzione, dove si possono sincronizzare le ore da Jira e correggere i Km/Cad.\n\nCambia la settimana selezionata in alto.';
 // 🌦️ Storico meteo
-HELP_TEXTS['#pw-tab-meteo-storico'] = 'Mostra, per ogni cantiere pianificato in Griglia, il meteo realmente osservato nei giorni già passati e il bollettino della Protezione Civile di quel giorno. Puoi filtrare per periodo e fare ricerche.\n\nIl periodo è indipendente dalla settimana selezionata in alto. Lo storico viene recuperato e salvato in automatico in un archivio comune. I dati degli ultimi 7 giorni sono provvisori e si consolidano da soli.';
+HELP_TEXTS['#ms-btn'] = 'Apre la finestra dello Storico meteo: per ogni cantiere pianificato in Griglia, il meteo realmente osservato nei giorni già passati e il bollettino della Protezione Civile di quel giorno. Puoi filtrare per periodo e per colonna, fare ricerche ed esportare in Excel. Si apre anche dalla ricerca (Ctrl+K), dalla colonna Meteo e dal pannello di un cantiere nella Mappa.\n\nIl periodo è indipendente dalla settimana selezionata in alto. Lo storico viene recuperato e salvato in automatico in un archivio comune. I dati degli ultimi 7 giorni sono provvisori e si consolidano da soli. Non modifica la Griglia.';
 // 🔁 Doppia Week
 HELP_TEXTS['#pw-tab-doppia'] = 'Apre il prospetto mensile Doppia Week, con le settimane del mese per ogni operatore attivo. Cliccando una cella assegni o rimuovi una doppia week: due settimane di fila, con rientro il giovedì e riposo compensativo il venerdì della seconda.\n\nLe assegnazioni sono condivise con i colleghi e richiedono il ruolo admin o responsabile. Non si possono assegnare a chi è in ferie in una delle due settimane. Il mese si sceglie con le frecce del prospetto, non con la settimana in alto.';
 // Meteo settimana
@@ -46662,6 +46865,8 @@ HELP_TEXTS['#pw-search-op-info'] = 'Apre l\'elenco dei risultati della ricerca, 
 // Risultati ricerca
 HELP_TEXTS['#cp-search-op-info'] = 'Porta alla prima riga del Controllo Produzione che corrisponde alla ricerca e la evidenzia per qualche secondo (anche Invio nel campo di ricerca fa lo stesso).\n\nSolo navigazione.';
 // ⬇ Esporta Excel
+HELP_TEXTS['#ms-chiudi'] = 'Chiude la finestra dello Storico meteo (anche con Esc o cliccando fuori). Periodo e filtri restano finché non ricarichi la pagina.\n\nNon modifica nulla.';
+
 HELP_TEXTS['#ms-export'] = 'Scarica un file Excel con le righe dello storico meteo che passano i filtri attuali, nell\'ordine mostrato. Ci sono tutte, anche oltre le 1500 visibili in tabella, con condizione, temperature, pioggia, maltempo e rischi del bollettino Protezione Civile.\n\nIl file resta solo sul tuo computer: non modifica dati.';
 // 7 gg
 HELP_TEXTS['ms-range-7'] = 'Imposta il periodo dello storico meteo sugli ultimi 7 giorni fino a ieri.\n\nIl meteo osservato che manca per i cantieri pianificati in quel periodo viene recuperato in automatico e salvato nello storico condiviso con i colleghi.';
@@ -46887,7 +47092,7 @@ HELP_TEXTS['#pw-jira-confirm-create'] = 'SCRIVE SU JIRA. Crea davvero i sottotas
 // Commessa
 HELP_TEXTS['cpToggleComm'] = 'Apre o chiude tutte le righe di questa commessa nel Controllo Produzione. Solo visualizzazione: vale per questa settimana finché non ricarichi la pagina e non modifica dati.';
 // Squadra
-HELP_TEXTS['cpMeteoApri'] = 'Apre il meteo osservato di quel giorno sul cantiere della riga (lo stesso dello Storico meteo): tempo e temperature, pioggia per fasce orarie e bollettino della Protezione Civile. Con più cantieri nella riga parte dal più piovoso e puoi passare agli altri. Da lì puoi aprire la tab Storico meteo filtrata su quel cantiere e giorno, o la cella in Griglia.\n\nSolo giorni già passati: per oggi e i giorni futuri c\'è la previsione in Griglia. Non modifica nulla.';
+HELP_TEXTS['cpMeteoApri'] = 'Apre il meteo osservato di quel giorno sul cantiere della riga (lo stesso dello Storico meteo): tempo e temperature, pioggia per fasce orarie e bollettino della Protezione Civile. Con più cantieri nella riga parte dal più piovoso e puoi passare agli altri. Da lì puoi aprire la finestra Storico meteo filtrata su quel cantiere e giorno, o la cella in Griglia.\n\nSolo giorni già passati: per oggi e i giorni futuri c\'è la previsione in Griglia. Non modifica nulla.';
 HELP_TEXTS['cpToggleSq'] = 'Apre o chiude le righe di questa squadra nel Controllo Produzione. Solo visualizzazione: non modifica dati.';
 // 🔄 Sincronizza squadra
 HELP_TEXTS['pwControlloSyncJira'] = 'Come «Sincronizza da Jira», ma solo per questa squadra in questa settimana. Legge da Jira i worklog degli operatori con email e SOVRASCRIVE «Ore Jira» e Ticket/Epic: un giorno senza worklog va a 0 e senza ticket. Per i ticket che qui non hanno ancora un Km/Cad, legge il valore da Jira e lo mette come «👁 da verificare».\n\nDopo una seconda conferma SCRIVE SU JIRA i Km/Cad verificati (da report o confermati a mano), ma solo la differenza rispetto all\'ultimo invio, nel campo scelto per la commessa. Su Actual Production la stessa differenza va anche sul Task padre, su KPI_Quantità lavorata solo sul sottotask. I valori «da verificare» non vengono inviati.\n\nTutto viene salvato nel Controllo Produzione condiviso. Gli operatori senza email vengono saltati. Riservato ad admin e responsabili.';
@@ -47111,7 +47316,7 @@ HELP_TEXTS['aiChiediSuggerimento'] = 'Domanda pronta per la schermata aperta: cl
        serve riscaricare il topojson (~1 MB/giorno) ad ogni consultazione.
    Non essendo possibile recuperare "la previsione che si vedeva allora", per il passato
    si mostra sempre l'osservato. Il recupero parte da solo: priorità alla settimana/giorno
-   visibile (Griglia, Mappa, tab Storico meteo), poi in background tutta la pianificazione
+   visibile (Griglia, Mappa, finestra Storico meteo), poi in background tutta la pianificazione
    dal primo inserimento (msStartBackfill). Tutte le scritture sono upsert idempotenti:
    più utenti che recuperano lo stesso giorno in contemporanea non creano problemi. */
 
@@ -47501,16 +47706,53 @@ async function msStartBackfill(tentativo) {
   msUpdateStatus();
 }
 
-/* Dopo un recupero riuscito: aggiorna ciò che è aperto (badge Griglia, tab Storico). */
+/* Dopo un recupero riuscito: aggiorna ciò che è aperto (badge Griglia, finestra Storico). */
 function msOnStoricoChanged() {
+  if (msAperto()) msScheduleRender();
   const weeklyEl = document.getElementById('screen-weekly');
   if (!weeklyEl || weeklyEl.classList.contains('hidden')) return;
   if (_pwActiveTab === 'griglia') pwApplyMeteoBadgesToDom();
   else if (_pwActiveTab === 'controllo') cpApplyMeteoToDom();
-  else if (_pwActiveTab === 'meteo-storico') msScheduleRender();
 }
 
-/* ==================== TAB "STORICO METEO" (Pianificazione Settimanale) ==================== */
+/* ==================== FINESTRA "STORICO METEO" ====================
+   Fino al v18.338.0 era un tab della Pianificazione Settimanale; dal v18.339.0 è il modal
+   #ms-modal (src/head.html, fuori dalle schermate), perché il suo periodo non segue la
+   settimana in testata e serve a consultare, non a pianificare. Si apre da «🌦️ Storico
+   meteo» nella toolbar del Controllo Produzione, dal dettaglio della colonna Meteo, dal
+   pannello cantiere della Mappa e dalla ricerca Ctrl+K (msApri, msOpenStoricoCantiere,
+   msOpenStoricoGiorno). Chiave pagina e «🧩 Funzioni»: sempre 'weekly:meteo-storico'. */
+
+function msAperto() {
+  const m = document.getElementById('ms-modal');
+  return !!m && m.style.display !== 'none' && m.style.display !== '';
+}
+
+function msApri() {
+  if (typeof sbCanSeePage === 'function' && !sbCanSeePage('weekly:meteo-storico')) return;
+  const m = document.getElementById('ms-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  // In cattura: deve vedere il filtro di colonna ancora aperto prima che lo chiuda il
+  // listener di msInitUi (Esc chiude prima il filtro, poi la finestra).
+  document.addEventListener('keydown', _msEsc, true);
+  msRender();
+}
+
+function msChiudi() {
+  const m = document.getElementById('ms-modal');
+  if (m) m.style.display = 'none';
+  document.removeEventListener('keydown', _msEsc, true);
+  msClosePop();
+}
+
+function _msEsc(e) {
+  if (e.key !== 'Escape' || _msPop) return;
+  // Dettaglio di una riga, avvisi e conferme stanno in #modal-root, sopra: Esc è loro.
+  const mr = document.getElementById('modal-root');
+  if (mr && mr.querySelector('.modal-backdrop')) return;
+  msChiudi();
+}
 
 const METEO_DESCR = {
   0: 'Sereno', 1: 'Prevalentemente sereno', 2: 'Parzialmente nuvoloso', 3: 'Coperto',
@@ -47541,7 +47783,7 @@ let _msRenderTimer = null;
 
 function msScheduleRender() {
   clearTimeout(_msRenderTimer);
-  _msRenderTimer = setTimeout(() => { if (_pwActiveTab === 'meteo-storico') msRender(); }, 400);
+  _msRenderTimer = setTimeout(() => { if (msAperto()) msRender(); }, 400);
 }
 
 function msDefaultRange() {
@@ -47600,6 +47842,9 @@ function msInitUi() {
     });
     table.addEventListener('scroll', () => msClosePop());
   }
+  // Il filtro di colonna è position:fixed: scorrendo la finestra resterebbe staccato dalla colonna.
+  const corpo = document.querySelector('#ms-modal .ms-modal-body');
+  if (corpo) corpo.addEventListener('scroll', () => msClosePop());
   on('ms-kpi', 'click', e => { const t = e.target.closest('[data-ms-kpi]'); if (t) msKpiFilter(t.dataset.msKpi); });
   on('ms-chips', 'click', e => {
     const c = e.target.closest('[data-ms-chip]');
@@ -47622,12 +47867,12 @@ function msSetRange(kind) {
   msRender();
 }
 
-/* Aperto dal dettaglio cantiere della Mappa: tutto lo storico di quel cantiere. */
+/* Aperto dal dettaglio cantiere della Mappa: tutto lo storico di quel cantiere, in una
+   finestra sopra la Mappa (prima portava alla Pianificazione e si perdeva la Mappa). */
 function msOpenStoricoCantiere(cantiere) {
   _msFiltri = { dal: msPrimaData() || msDefaultRange().dal, al: msAddDays(meteoTodayISO(), -1), q: '' };
   _msColFiltri = cantiere ? { cantiere: new Set([cantiere]) } : {};
-  _pwActiveTab = 'meteo-storico';
-  switchScreen('weekly');
+  msApri();
 }
 
 function msUpdateStatus() {
@@ -47726,8 +47971,7 @@ function msKpiFilter(kind) {
 /* ----- Render ----- */
 
 async function msRender() {
-  const view = document.getElementById('pw-view-meteo-storico');
-  if (!view) return;
+  if (!msAperto()) return;
   msInitUi();
   if (!_msFiltri.dal || !_msFiltri.al) Object.assign(_msFiltri, msDefaultRange());
   if (_msFiltri.dal > _msFiltri.al) { const t = _msFiltri.dal; _msFiltri.dal = _msFiltri.al; _msFiltri.al = t; }
@@ -47737,7 +47981,7 @@ async function msRender() {
   setVal('ms-q', _msFiltri.q || '');
 
   await msLoadRange(_msFiltri.dal, _msFiltri.al, { hourly: false });
-  if (_pwActiveTab !== 'meteo-storico') return;
+  if (!msAperto()) return;
 
   const q = (_msFiltri.q || '').toLowerCase().trim();
   let rows = msBuildRows(_msFiltri.dal, _msFiltri.al);
@@ -47758,7 +48002,7 @@ async function msRender() {
     _msFillKey = fillKey;
     const pairs = msPairsOf(msBuildRows(_msFiltri.dal, _msFiltri.al));
     msRun(() => msEnsurePast(pairs)).then(changed => {
-      if (changed && _pwActiveTab === 'meteo-storico') msRender();
+      if (changed && msAperto()) msRender();
     });
   }
 }
@@ -48074,7 +48318,7 @@ async function msOpenDettaglio(i) {
 
 /* Dettaglio di una riga (stessa forma di msBuildRows). opts.altri = altre righe dello stesso
    giorno fra cui passare (cantieri della stessa cella), opts.linkTab = mostra «Apri nello
-   Storico meteo» (aperto da fuori dalla tab, es. colonna Meteo del Controllo Produzione). */
+   Storico meteo» (aperto da fuori dalla finestra, es. colonna Meteo del Controllo Produzione). */
 async function msDettaglioRiga(r, opts) {
   opts = opts || {};
   if (r.pcInfo === undefined) r.pcInfo = typeof pcInfoFor === 'function' ? pcInfoFor(r.cantiere, r.dateISO) : null;
@@ -48135,7 +48379,7 @@ async function msDettaglioRiga(r, opts) {
     '</div>' +
   '</div></div>';
   const btn = document.getElementById('ms-dett-griglia');
-  if (btn) btn.onclick = () => { closeModal(); mlGoToGriglia(r.loc); };
+  if (btn) btn.onclick = () => { closeModal(); msChiudi(); mlGoToGriglia(r.loc); };
   const btnTab = document.getElementById('ms-dett-tab');
   if (btnTab) btnTab.onclick = () => { closeModal(); msOpenStoricoGiorno(r.cantiere, r.dateISO); };
   root.querySelectorAll('[data-ms-altro]').forEach(b => {
@@ -48168,11 +48412,11 @@ function msApriGiornoCantieri(cantieri, dateISO, commessa, squadra) {
   msDettaglioRiga(prima, { altri: scelte, linkTab: true });
 }
 
-/* Tab Storico meteo filtrata su un cantiere e un giorno. */
+/* Finestra Storico meteo filtrata su un cantiere e un giorno. */
 function msOpenStoricoGiorno(cantiere, dateISO) {
   _msFiltri = { dal: dateISO, al: dateISO, q: '' };
   _msColFiltri = cantiere ? { cantiere: new Set([cantiere]) } : {};
-  pwSwitchTab('meteo-storico');
+  msApri();
 }
 
 function msExportExcel() {
@@ -59170,6 +59414,1682 @@ function _mlPerDisegna() {
     }).addTo(_mlPerLayer);
   });
 }
+/* ==================== LOGISTICA: ALLOGGI DELLE SQUADRE ====================
+   Schermata «🏨 Logistica» (#screen-logistica, prefisso lg*, dal v18.338.0). Serve a chi
+   organizza la logistica per assegnare gli alloggi alle squadre in trasferta.
+   - I GIORNI vengono dalla Griglia (pwData), in sola lettura: nessuna copia, se un
+     pianificatore sposta una squadra la Logistica lo vede al prossimo render (sbPull chiama
+     lgOnDataChanged). Settimana propria (_lg.anno/_lg.week), indipendente da pwAnno/pwWeek
+     come la Mappa: navigare qui non sposta la Griglia.
+   - Le NOTTI stanno fra un giorno e l'altro: notte n = sera del giorno n (0 = lunedì), cioè
+     la notte fra il giorno n e il giorno n+1; -1 = domenica sera (partenza anticipata),
+     4 = venerdì sera (lavoro il sabato). Di default si vedono solo Lun→Ven (0..3).
+   - Dati nelle tabelle Supabase lg_struttura (anagrafica) e lg_pernotto (una riga per
+     PERSONA e notte, unica su notte+operatore), migrazione 20261202_logistica.sql, NON in
+     pwData. Assegnare «a tutta la squadra» scrive una riga per membro: le squadre si
+     ricompongono ogni settimana, la persona resta.
+   - «Serve un alloggio» (cella ⚠ manca) = la persona lavora sia il giorno n sia il giorno
+     n+1 e non abita vicino al cantiere del giorno dopo (LG_KM_CASA): così chi rientra il
+     giovedì pomeriggio (venerdì vuoto in Griglia) non risulta scoperto la notte Gio→Ven.
+   - Avvisi su un pernotto: il giorno dopo non è pianificato / è in ferie, oppure la struttura
+     è lontana dal cantiere del giorno dopo (LG_KM_LONTANO). Distanze in linea d'aria sulla
+     rubrica condivisa _geoCache (meteoGeoFor/mlGeo, mai _geoCache diretto).
+   - Scrivono admin, responsabile e i guest con la pagina «logistica» (lgPuoScrivere, stessa
+     regola della RLS lg_puo_scrivere()). Non coperta da Indietro/Avanti (come Note/Variazioni).
+   Modali (assegna, strutture, rooming list) in logistica-modali.js. */
+
+const LG_T_STRUTTURA = 'lg_struttura';
+const LG_T_PERNOTTO = 'lg_pernotto';
+const LG_GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+const LG_NOTTI_BASE = [0, 1, 2, 3];
+const LG_NOTTI_EXTRA = [-1, 4];
+const LG_NOTTI_TUTTE = [-1, 0, 1, 2, 3, 4];
+const LG_KM_CASA = 50;      // abita entro tanti km dal cantiere del giorno dopo: non serve alloggio
+const LG_KM_LONTANO = 60;   // struttura oltre tanti km dal cantiere del giorno dopo: avviso
+const LG_STATI = {
+  da_prenotare: { label: 'Da prenotare', icona: '⏳' },
+  richiesta: { label: 'Richiesta inviata', icona: '✉️' },
+  confermata: { label: 'Confermata', icona: '✅' },
+};
+const LG_TIPI = { hotel: '🏨 Hotel', bnb: '🛏 B&B', appartamento: '🏠 Appartamento', altro: '📍 Altro' };
+
+const _lg = {
+  anno: null, week: null,
+  strutture: null,     // null = non ancora lette
+  pernotti: {},        // 'anno|week' -> righe lg_pernotto delle notti -1..4
+  inflight: {},
+  errore: '',
+  filtri: { commessa: '', cerca: '', soloProblemi: false },
+  notteExtra: (function () { try { return localStorage.getItem('lg_notti_extra') === '1'; } catch (_) { return false; } })(),
+  channel: null,
+  ricaricaTimer: null,
+  geoInCorso: false,
+  geoFalliti: new Set(),
+  modello: null,       // ultimo modello disegnato: gli indici data-lg-* puntano qui
+  legato: false,
+};
+
+/* Stessa regola della RLS (lg_puo_scrivere): admin/responsabile, oppure guest con la pagina
+   «logistica» fra quelle visibili. */
+function lgPuoScrivere() {
+  if (typeof sbCanWrite === 'function' && sbCanWrite()) return true;
+  return typeof sbRole === 'function' && sbRole() === 'guest' && sbGuestPages().includes('logistica');
+}
+
+function _lgKey(anno, week) { return anno + '|' + week; }
+function _lgNorm(s) { return String(s || '').toLowerCase().trim().replace(/\s+/g, ' '); }
+function _lgDataNotte(n, anno, week) {
+  const d = isoWeekToMonday(anno == null ? _lg.anno : anno, week == null ? _lg.week : week);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function _lgDdMm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+function _lgLabelNotte(n) { return (n < 0 ? 'Dom' : LG_GIORNI[n]) + '→' + (LG_GIORNI[n + 1] || 'Dom'); }
+function _lgLabelNotteLunga(n) {
+  return _lgLabelNotte(n) + ' · ' + _lgDdMm(_lgDataNotte(n)) + '→' + _lgDdMm(_lgDataNotte(n + 1));
+}
+function _lgIndiceNotte(iso) {
+  const n = Math.round((Date.parse(iso + 'T00:00:00Z') - isoWeekToMonday(_lg.anno, _lg.week).getTime()) / 86400000);
+  return n >= -1 && n <= 4 ? n : null;
+}
+function _lgSettimanaOggi() {
+  const w = isoWeekYear(new Date());
+  _lg.anno = w.year; _lg.week = w.week;
+}
+function lgStruttura(id) {
+  return (_lg.strutture || []).find(s => s.id === id) || null;
+}
+function _lgRigheSettimana() { return _lg.pernotti[_lgKey(_lg.anno, _lg.week)] || null; }
+
+/* ----- Lettura ----- */
+
+async function lgCaricaStrutture(forza) {
+  if (_lg.strutture && !forza) return _lg.strutture;
+  if (!_sbClient || !_sbUser) return [];
+  const { data, error } = await _sbClient.from(LG_T_STRUTTURA).select('*').order('nome');
+  if (error) throw error;
+  _lg.strutture = data || [];
+  return _lg.strutture;
+}
+
+async function lgCaricaSettimana(anno, week, forza) {
+  const k = _lgKey(anno, week);
+  if (!forza && _lg.pernotti[k]) return _lg.pernotti[k];
+  if (_lg.inflight[k]) return _lg.inflight[k];
+  if (!_sbClient || !_sbUser) return [];
+  _lg.inflight[k] = (async () => {
+    try {
+      const { data, error } = await _sbClient.from(LG_T_PERNOTTO).select('*')
+        .gte('notte', _lgDataNotte(-1, anno, week)).lte('notte', _lgDataNotte(4, anno, week))
+        .order('notte');
+      if (error) throw error;
+      _lg.pernotti[k] = data || [];
+      return _lg.pernotti[k];
+    } finally {
+      delete _lg.inflight[k];
+    }
+  })();
+  return _lg.inflight[k];
+}
+
+/* ----- Modello della settimana dalla Griglia ----- */
+
+/* Assenza per tutta la giornata (stessa regola di pwFerieTipoGiornata, ma sulla settimana
+   della Logistica e non su pwAnno/pwWeek). */
+function _lgFerie(nome, g) {
+  const fw = pwFerie[_lg.anno] && pwFerie[_lg.anno][_lg.week];
+  const tipo = fw && fw[nome] ? pwFerieTipo(fw[nome][g]) : null;
+  if (tipo !== 'ferie') return tipo;
+  const dw = pwFerieDettagli[_lg.anno] && pwFerieDettagli[_lg.anno][_lg.week];
+  const dett = dw && dw[nome] && dw[nome][g];
+  const ore = Array.isArray(dett) ? dett.reduce((s, d) => s + (Number(d.ore) || 0), 0) : 0;
+  return (ore > 0 && ore < PW_FERIE_ORE_GIORNATA) ? null : tipo;
+}
+
+/* { comm: [{ commessa, squadre: [{ nome, commessa, membri: [{ nome, giorni: [voci×6] }] }] }],
+     persone: { nome: { giorni: [voci×6] (unione di tutte le squadre), ferie: [×6] } } } */
+function lgModello() {
+  const sett = pwData[_lg.anno] && pwData[_lg.anno][_lg.week];
+  const blocchi = Array.isArray(sett) ? sett : [];
+  const persone = {};
+  const comm = [];
+  blocchi.forEach(bc => {
+    if (!bc) return;
+    const b = { commessa: bc.commessa || '(senza commessa)', squadre: [] };
+    (bc.squadre || []).forEach((sq, si) => {
+      const s = { nome: (sq && sq.nome) || ('Squadra ' + (si + 1)), commessa: b.commessa, membri: [] };
+      ((sq && sq.operatori) || []).forEach(op => {
+        const nome = String((op && op.nome) || '').trim();
+        if (!nome) return;
+        const giorni = [];
+        for (let g = 0; g < 6; g++) giorni.push(pwCellVoci((op.giorni || {})[g]));
+        s.membri.push({ nome, giorni });
+        const p = persone[nome] || (persone[nome] = { nome, giorni: [[], [], [], [], [], []], ferie: [], squadre: [] });
+        giorni.forEach((v, g) => v.forEach(x => p.giorni[g].push(x)));
+        p.squadre.push(b.commessa + ' · ' + s.nome);
+      });
+      if (s.membri.length) b.squadre.push(s);
+    });
+    if (b.squadre.length) comm.push(b);
+  });
+  Object.values(persone).forEach(p => { for (let g = 0; g < 6; g++) p.ferie[g] = _lgFerie(p.nome, g); });
+  return { comm, persone };
+}
+
+function _lgLavora(p, g) {
+  return !!p && g >= 0 && g <= 5 && p.giorni[g].length > 0 && !p.ferie[g];
+}
+
+function _lgIndicePernotti(righe) {
+  const idx = {};
+  (righe || []).forEach(r => { idx[r.operatore + '|' + r.notte] = r; });
+  return idx;
+}
+
+/* ----- Distanze ----- */
+
+function _lgGeoCantiere(nome) {
+  return typeof meteoGeoFor === 'function' ? meteoGeoFor(nome) : null;
+}
+function _lgKmMin(lat, lng, voci) {
+  let min = null;
+  (voci || []).forEach(v => {
+    const g = _lgGeoCantiere(v.cantiere);
+    if (!g) return;
+    const km = haversineKm(lat, lng, g.lat, g.lng);
+    if (min === null || km < min) min = km;
+  });
+  return min;
+}
+function _lgOperatore(nome) {
+  return (state.operatori || []).find(o => (o.nome_esteso || o.nome_breve || o.nome) === nome) || null;
+}
+/* Comune di residenza (stessa chiave della vista «Domicilio operatori» della Mappa). Usato
+   solo per decidere se serve un alloggio: il comune non viene mai mostrato qui. */
+function _lgChiaveCasa(op) {
+  if (!op || typeof _mlDomNomeComune !== 'function') return '';
+  const n = _mlDomNomeComune(op);
+  return n ? _lgNorm(n) : '';
+}
+function _lgKmCasa(nome, voci) {
+  const k = _lgChiaveCasa(_lgOperatore(nome));
+  const g = k && typeof mlGeo === 'function' ? mlGeo(k) : null;
+  return g ? _lgKmMin(g.lat, g.lng, voci) : null;
+}
+
+/* Cantieri di riferimento per la notte n: quelli del giorno dopo, altrimenti del giorno stesso. */
+function _lgRiferimento(p, n) {
+  if (_lgLavora(p, n + 1)) return p.giorni[n + 1];
+  if (_lgLavora(p, n)) return p.giorni[n];
+  return [];
+}
+
+/* Analisi di una persona in una notte: { pern, serve, vicinoCasa, avvisi[] }. */
+function lgAnalisi(p, n, idx) {
+  const pern = p ? idx[p.nome + '|' + _lgDataNotte(n)] || null : null;
+  const out = { pern, serve: false, vicinoCasa: false, avvisi: [] };
+  if (!p) return out;
+  const dopo = n + 1;
+  if (!pern) {
+    if (n >= 0 && _lgLavora(p, n) && _lgLavora(p, dopo)) {
+      const km = _lgKmCasa(p.nome, p.giorni[dopo]);
+      if (km !== null && km <= LG_KM_CASA) out.vicinoCasa = true;
+      else out.serve = true;
+    }
+    return out;
+  }
+  if (!_lgLavora(p, dopo)) {
+    if (dopo <= 5 && p.ferie[dopo]) out.avvisi.push(LG_GIORNI[dopo] + ': ' + (p.ferie[dopo] === 'ferie' ? 'in ferie' : 'non disponibile'));
+    else out.avvisi.push((LG_GIORNI[dopo] || 'Domenica') + ' non lavora in Griglia: forse rientra prima');
+  }
+  const s = lgStruttura(pern.struttura_id);
+  const rif = _lgRiferimento(p, n);
+  if (s && s.lat != null && s.lng != null && rif.length) {
+    const km = _lgKmMin(s.lat, s.lng, rif);
+    if (km !== null && km > LG_KM_LONTANO) {
+      out.avvisi.push('Struttura a ' + Math.round(km) + ' km dal cantiere (' + rif.map(v => v.cantiere).join(', ') + ')');
+    }
+  }
+  return out;
+}
+
+function _lgProblema(an) {
+  return an.serve || an.avvisi.length > 0 || (an.pern && an.pern.stato !== 'confermata');
+}
+
+function lgNottiVisibili(righe) {
+  const s = new Set(LG_NOTTI_BASE);
+  if (_lg.notteExtra) LG_NOTTI_EXTRA.forEach(n => s.add(n));
+  (righe || []).forEach(r => { const n = _lgIndiceNotte(r.notte); if (n !== null) s.add(n); });
+  return [...s].sort((a, b) => a - b);
+}
+
+/* ----- Geocodifica in background di cantieri e comuni di residenza mancanti ----- */
+
+function _lgGeoSfondo(mod) {
+  if (_lg.geoInCorso || typeof geocodifica !== 'function') return;
+  if (typeof _mlGeoCacheReady !== 'undefined' && !_mlGeoCacheReady) {
+    if (typeof mlGeoAttendiRubrica === 'function') mlGeoAttendiRubrica().then(() => lgRender()).catch(() => {});
+    return;
+  }
+  const da = new Map();   // chiave -> { nome, commesse: Set }
+  mod.comm.forEach(b => b.squadre.forEach(s => s.membri.forEach(m => {
+    m.giorni.forEach(voci => voci.forEach(v => {
+      const k = _lgNorm(v.cantiere);
+      if (!k || k in _geoCache || _lg.geoFalliti.has(k)) return;
+      const e = da.get(k) || { nome: v.cantiere, commesse: new Set() };
+      e.commesse.add(b.commessa);
+      da.set(k, e);
+    }));
+    const op = _lgOperatore(m.nome);
+    const kc = _lgChiaveCasa(op);
+    if (kc && !(kc in _geoCache) && !_lg.geoFalliti.has(kc) && !da.has(kc)) da.set(kc, { nome: _mlDomNomeComune(op), commesse: new Set() });
+  })));
+  if (!da.size) return;
+  _lg.geoInCorso = true;
+  (async () => {
+    let i = 0;
+    for (const [k, e] of da) {
+      try {
+        const r = await geocodifica(e.nome, [...e.commesse]);
+        if (!r && !(k in _geoCache)) _lg.geoFalliti.add(k);
+      } catch (_) { _lg.geoFalliti.add(k); }
+      if (++i % 10 === 0) lgRender();
+    }
+  })().finally(() => { _lg.geoInCorso = false; lgRender(); });
+}
+
+/* ----- Ingresso, navigazione, realtime ----- */
+
+function lgEnter() {
+  if (_lg.anno == null) _lgSettimanaOggi();
+  lgSubscribe();
+  lgRender();
+  lgRicarica(false);
+}
+
+function lgSchermoAperto() {
+  const el = document.getElementById('screen-logistica');
+  return !!el && !el.classList.contains('hidden');
+}
+
+async function lgRicarica(forza) {
+  _lg.errore = '';
+  try {
+    await Promise.all([lgCaricaStrutture(forza), lgCaricaSettimana(_lg.anno, _lg.week, forza)]);
+  } catch (e) {
+    _lg.errore = (e && e.message) || String(e);
+  }
+  lgRender();
+  if (typeof lgModaliOnDataChanged === 'function') lgModaliOnDataChanged();
+}
+
+function lgCambiaSettimana(delta) {
+  let a = _lg.anno, w = _lg.week + delta;
+  if (w < 1) { a--; w = weeksInYear(a); }
+  else if (w > weeksInYear(a)) { a++; w = 1; }
+  _lg.anno = a; _lg.week = w;
+  lgRender();
+  lgRicarica(false);
+}
+
+/* Chiamata da sbPull quando cambia pwData (pianificazione) o il core (operatori). */
+function lgOnDataChanged() {
+  if (lgSchermoAperto()) lgRender();
+}
+
+function lgSubscribe() {
+  if (_lg.channel || !_sbClient || !_sbUser) return;
+  const suCambio = (tabella) => {
+    if (tabella === LG_T_STRUTTURA) _lg.strutture = null;
+    _lg.pernotti = {};
+    clearTimeout(_lg.ricaricaTimer);
+    _lg.ricaricaTimer = setTimeout(() => { if (lgSchermoAperto()) lgRicarica(false); }, 400);
+  };
+  try {
+    _lg.channel = _sbClient.channel('logistica')
+      .on('postgres_changes', { event: '*', schema: 'public', table: LG_T_PERNOTTO }, () => suCambio(LG_T_PERNOTTO))
+      .on('postgres_changes', { event: '*', schema: 'public', table: LG_T_STRUTTURA }, () => suCambio(LG_T_STRUTTURA))
+      .subscribe();
+  } catch (e) { console.warn('Realtime logistica:', e); }
+}
+
+function lgUnsubscribe() {
+  if (_lg.channel) {
+    try { _sbClient.removeChannel(_lg.channel); } catch (_) {}
+    _lg.channel = null;
+  }
+  _lg.strutture = null;
+  _lg.pernotti = {};
+}
+
+/* ----- Render ----- */
+
+function _lgScheletro(root) {
+  root.innerHTML =
+    '<div class="lg-toolbar">' +
+      '<div class="lg-tb-gruppo">' +
+        '<button class="prg-btn" data-lg="prev" title="Settimana precedente">‹</button>' +
+        '<div id="lg-settimana" class="lg-settimana"></div>' +
+        '<button class="prg-btn" data-lg="next" title="Settimana successiva">›</button>' +
+        '<button class="prg-btn" data-lg="oggi" data-help-key="lg-oggi">Oggi</button>' +
+      '</div>' +
+      '<div class="lg-tb-gruppo">' +
+        '<select id="lg-f-commessa" class="lg-input" data-lg-f="commessa" title="Filtra per commessa"></select>' +
+        '<input id="lg-f-cerca" class="lg-input" data-lg-f="cerca" type="search" placeholder="Cerca persona, squadra, cantiere…" style="width:220px;">' +
+        '<label class="lg-check" data-help-key="lg-solo-problemi"><input type="checkbox" data-lg-f="soloProblemi"> Solo da sistemare</label>' +
+        '<label class="lg-check" data-help-key="lg-notti-extra"><input type="checkbox" data-lg-f="extra"> Anche domenica e venerdì sera</label>' +
+      '</div>' +
+      '<div class="lg-tb-gruppo" style="margin-left:auto;">' +
+        '<button class="prg-btn" data-lg="strutture" data-help-key="lg-strutture">🏨 Strutture</button>' +
+        '<button class="prg-btn" data-lg="rooming" data-help-key="lg-rooming">📋 Rooming list</button>' +
+        '<button class="prg-btn" data-lg="ricarica" title="Rileggi alloggi e strutture" data-help-key="lg-ricarica">↻</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="lg-riepilogo" class="lg-riepilogo"></div>' +
+    '<div id="lg-corpo"></div>';
+  root.querySelector('[data-lg-f="extra"]').checked = _lg.notteExtra;
+  root.querySelector('[data-lg-f="soloProblemi"]').checked = _lg.filtri.soloProblemi;
+}
+
+function _lgBind(root) {
+  if (_lg.legato) return;
+  _lg.legato = true;
+  root.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-lg]');
+    if (b) {
+      const a = b.getAttribute('data-lg');
+      if (a === 'prev') lgCambiaSettimana(-1);
+      else if (a === 'next') lgCambiaSettimana(1);
+      else if (a === 'oggi') { _lgSettimanaOggi(); lgRender(); lgRicarica(false); }
+      else if (a === 'ricarica') lgRicarica(true);
+      else if (a === 'strutture') lgApriStrutture();
+      else if (a === 'rooming') lgApriRooming();
+      return;
+    }
+    const c = ev.target.closest('[data-lg-cella]');
+    if (c) { const [ci, si, mi, n] = c.getAttribute('data-lg-cella').split('|').map(Number); lgApriCella(ci, si, mi, n); return; }
+    const sn = ev.target.closest('[data-lg-sqn]');
+    if (sn) { const [ci, si, n] = sn.getAttribute('data-lg-sqn').split('|').map(Number); lgApriSquadra(ci, si, [n]); return; }
+    const sq = ev.target.closest('[data-lg-sq]');
+    if (sq) { const [ci, si] = sq.getAttribute('data-lg-sq').split('|').map(Number); lgApriSquadra(ci, si, null); return; }
+    const o = ev.target.closest('[data-lg-orfano]');
+    if (o) lgApriOrfano(Number(o.getAttribute('data-lg-orfano')));
+  });
+  root.addEventListener('input', (ev) => {
+    const f = ev.target.getAttribute && ev.target.getAttribute('data-lg-f');
+    if (f === 'cerca') { _lg.filtri.cerca = ev.target.value; _lgRenderCorpo(); }
+  });
+  root.addEventListener('change', (ev) => {
+    const f = ev.target.getAttribute && ev.target.getAttribute('data-lg-f');
+    if (f === 'commessa') _lg.filtri.commessa = ev.target.value;
+    else if (f === 'soloProblemi') _lg.filtri.soloProblemi = ev.target.checked;
+    else if (f === 'extra') {
+      _lg.notteExtra = ev.target.checked;
+      try { localStorage.setItem('lg_notti_extra', _lg.notteExtra ? '1' : '0'); } catch (_) {}
+    } else return;
+    _lgRenderCorpo();
+  });
+}
+
+function lgRender() {
+  const root = document.getElementById('lg-root');
+  if (!root) return;
+  if (!root.querySelector('#lg-corpo')) _lgScheletro(root);
+  _lgBind(root);
+  if (_lg.anno == null) _lgSettimanaOggi();
+  const lun = isoWeekToMonday(_lg.anno, _lg.week);
+  const sab = new Date(lun); sab.setUTCDate(lun.getUTCDate() + 5);
+  const fmt = d => d.toISOString().slice(0, 10).split('-').reverse().join('/');
+  const oggi = isoWeekYear(new Date());
+  const corrente = oggi.year === _lg.anno && oggi.week === _lg.week;
+  document.getElementById('lg-settimana').innerHTML =
+    '<b>Settimana ' + _lg.week + '</b> · ' + fmt(lun).slice(0, 5) + ' – ' + fmt(sab) +
+    (corrente ? ' <span class="lg-tag">questa settimana</span>' : '');
+  _lgRenderCorpo();
+}
+
+function _lgRenderCorpo() {
+  const corpo = document.getElementById('lg-corpo');
+  if (!corpo) return;
+  const righe = _lgRigheSettimana();
+  const mod = lgModello();
+  _lg.modello = mod;
+
+  // Tendina commesse (mantiene la scelta se la commessa c'è ancora)
+  const sel = document.getElementById('lg-f-commessa');
+  if (sel) {
+    const nomi = mod.comm.map(b => b.commessa);
+    if (_lg.filtri.commessa && nomi.indexOf(_lg.filtri.commessa) < 0) nomi.push(_lg.filtri.commessa);
+    sel.innerHTML = '<option value="">Tutte le commesse</option>' +
+      nomi.map(n => '<option value="' + esc(n) + '"' + (n === _lg.filtri.commessa ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+  }
+
+  if (_lg.errore) {
+    corpo.innerHTML = '<div class="lg-vuoto lg-errore">Errore nel caricamento degli alloggi: ' + esc(_lg.errore) +
+      '<br><span style="font-size:12px;">Se la schermata è nuova, le tabelle Supabase lg_struttura / lg_pernotto potrebbero non esistere ancora.</span></div>';
+    document.getElementById('lg-riepilogo').innerHTML = '';
+    return;
+  }
+  if (!righe || !_lg.strutture) {
+    corpo.innerHTML = '<div class="lg-vuoto">⏳ Caricamento alloggi…</div>';
+    document.getElementById('lg-riepilogo').innerHTML = '';
+    return;
+  }
+
+  const idx = _lgIndicePernotti(righe);
+  const notti = lgNottiVisibili(righe);
+  const mostraSab = notti.indexOf(4) >= 0 || Object.values(mod.persone).some(p => p.giorni[5].length);
+  // Colonne: [notte -1] Lun [0] Mar [1] Mer [2] Gio [3] Ven [4] Sab
+  const colonne = [];
+  if (notti.indexOf(-1) >= 0) colonne.push({ notte: -1 });
+  for (let g = 0; g <= (mostraSab ? 5 : 4); g++) {
+    colonne.push({ giorno: g });
+    if (g < 5 && notti.indexOf(g) >= 0 && (g < 4 || mostraSab)) colonne.push({ notte: g });
+  }
+
+  _lgRenderRiepilogo(mod, idx, notti, righe);
+  _lgGeoSfondo(mod);
+
+  const cerca = _lgNorm(_lg.filtri.cerca);
+  const puo = lgPuoScrivere();
+  let html = '';
+  let nSquadre = 0;
+  mod.comm.forEach((b, ci) => {
+    if (_lg.filtri.commessa && b.commessa !== _lg.filtri.commessa) return;
+    let blocco = '';
+    b.squadre.forEach((s, si) => {
+      if (cerca) {
+        const testo = _lgNorm(s.nome + ' ' + s.membri.map(m => m.nome + ' ' + m.giorni.map(v => v.map(x => x.cantiere).join(' ')).join(' ')).join(' '));
+        if (testo.indexOf(cerca) < 0) return;
+      }
+      const analisi = s.membri.map(m => {
+        const p = mod.persone[m.nome];
+        const o = {};
+        notti.forEach(n => { o[n] = lgAnalisi(p, n, idx); });
+        return o;
+      });
+      if (_lg.filtri.soloProblemi && !analisi.some(o => notti.some(n => _lgProblema(o[n])))) return;
+      nSquadre++;
+      blocco += _lgRigaSquadra(s, ci, si, colonne, analisi, puo);
+      s.membri.forEach((m, mi) => { blocco += _lgRigaMembro(mod, m, ci, si, mi, colonne, analisi[mi], puo); });
+    });
+    if (blocco) {
+      html += '<tr class="lg-comm"><td colspan="' + (colonne.length + 1) + '">' + esc(b.commessa) + '</td></tr>' + blocco;
+    }
+  });
+
+  let testata = '<tr><th class="lg-col-nome">Squadra / persona</th>';
+  colonne.forEach(c => {
+    if (c.notte != null) testata += '<th class="lg-th-notte" title="Notte ' + esc(_lgLabelNotteLunga(c.notte)) + '">🌙<br><span>' + esc(_lgLabelNotte(c.notte)) + '</span></th>';
+    else testata += '<th class="lg-th-giorno">' + LG_GIORNI[c.giorno] + '<br><span>' + _lgDdMm(_lgDataNotte(c.giorno)) + '</span></th>';
+  });
+  testata += '</tr>';
+
+  let out = '';
+  if (!mod.comm.length) {
+    out = '<div class="lg-vuoto">Nessuna squadra pianificata in Griglia per questa settimana.</div>';
+  } else if (!nSquadre) {
+    out = '<div class="lg-vuoto">Nessuna squadra corrisponde ai filtri.</div>';
+  } else {
+    out = '<div class="lg-wrap"><table class="lg-table"><thead>' + testata + '</thead><tbody>' + html + '</tbody></table></div>';
+  }
+  out += _lgOrfaniHtml(mod, righe);
+  if (!puo) out = '<div class="lg-ro">👁 Sola lettura: gli alloggi li modifica chi gestisce la logistica.</div>' + out;
+  corpo.innerHTML = out;
+}
+
+function _lgVociHtml(voci, ferie) {
+  if (ferie) return '<span class="lg-ferie">' + (ferie === 'ferie' ? '🏖 Ferie' : '⛔ Non disp.') + '</span>';
+  if (!voci.length) return '<span class="lg-nulla">—</span>';
+  const visti = new Set();
+  return voci.filter(v => { const k = _lgNorm(v.cantiere); if (visti.has(k)) return false; visti.add(k); return true; })
+    .map(v => '<div class="lg-cant" title="' + esc(v.cantiere + (v.attivita ? ' · ' + v.attivita : '')) + '">' + esc(v.cantiere) + '</div>').join('');
+}
+
+function _lgRigaSquadra(s, ci, si, colonne, analisi, puo) {
+  let h = '<tr class="lg-sq"><td class="lg-col-nome"><div class="lg-sq-nome">' + esc(s.nome) +
+    ' <span class="lg-sq-n">' + s.membri.length + '</span></div>' +
+    (puo ? '<button class="lg-sq-btn" data-lg-sq="' + ci + '|' + si + '" data-help-key="lg-assegna-settimana">🏨 Assegna settimana</button>' : '') + '</td>';
+  colonne.forEach(c => {
+    if (c.notte == null) {
+      const voci = [];
+      s.membri.forEach(m => m.giorni[c.giorno].forEach(v => voci.push(v)));
+      h += '<td class="lg-giorno">' + _lgVociHtml(voci, null) + '</td>';
+      return;
+    }
+    const n = c.notte;
+    const an = analisi.map(o => o[n]);
+    const conAll = an.filter(a => a.pern);
+    const mancano = an.filter(a => a.serve).length;
+    const avvisi = an.filter(a => a.avvisi.length).length;
+    const strutture = [...new Set(conAll.map(a => a.pern.struttura_id))];
+    let testo = '';
+    if (conAll.length) {
+      const s0 = strutture.length === 1 ? lgStruttura(strutture[0]) : null;
+      testo = '<div class="lg-sqn-str">' + esc(s0 ? s0.nome : strutture.length + ' strutture') + '</div>' +
+        '<div class="lg-sqn-n">🛏 ' + conAll.length + '/' + s.membri.length + '</div>';
+    }
+    if (mancano) testo += '<div class="lg-sqn-manca">⚠ ' + mancano + ' senza alloggio</div>';
+    if (avvisi) testo += '<div class="lg-sqn-avv">⚠ ' + avvisi + ' da verificare</div>';
+    const cls = 'lg-notte lg-sqn' + (mancano ? ' lg-sqn-ko' : '') + (puo ? ' lg-click' : '');
+    h += '<td class="' + cls + '"' + (puo ? ' data-lg-sqn="' + ci + '|' + si + '|' + n + '" title="Assegna un alloggio alla squadra per la notte ' + esc(_lgLabelNotteLunga(n)) + '"' : '') + '>' +
+      (testo || (puo ? '<span class="lg-piu">＋</span>' : '')) + '</td>';
+  });
+  return h + '</tr>';
+}
+
+function _lgRigaMembro(mod, m, ci, si, mi, colonne, analisi, puo) {
+  const p = mod.persone[m.nome];
+  const altre = p && p.squadre.length > 1 ? ' <span class="lg-tag" title="' + esc(p.squadre.join('\n')) + '">anche in ' + (p.squadre.length - 1) + ' altra/e</span>' : '';
+  let h = '<tr class="lg-op"><td class="lg-col-nome lg-op-nome">' + esc(m.nome) + altre + '</td>';
+  colonne.forEach(c => {
+    if (c.notte == null) {
+      h += '<td class="lg-giorno">' + _lgVociHtml(m.giorni[c.giorno], p ? p.ferie[c.giorno] : null) + '</td>';
+      return;
+    }
+    const an = analisi[c.notte];
+    const click = puo || an.pern;
+    const attr = click ? ' data-lg-cella="' + ci + '|' + si + '|' + mi + '|' + c.notte + '"' : '';
+    if (an.pern) {
+      h += '<td class="lg-notte lg-click"' + attr + '>' + lgChipHtml(an) + '</td>';
+    } else if (an.serve) {
+      h += '<td class="lg-notte lg-manca' + (puo ? ' lg-click' : '') + '"' + attr + ' title="Lavora sia ' + LG_GIORNI[c.notte] + ' sia ' + LG_GIORNI[c.notte + 1] + ': serve un alloggio">⚠ manca</td>';
+    } else if (an.vicinoCasa) {
+      h += '<td class="lg-notte lg-casa' + (puo ? ' lg-click' : '') + '"' + attr + ' title="Abita entro ' + LG_KM_CASA + ' km dal cantiere del giorno dopo: di norma rientra a casa">🏠</td>';
+    } else {
+      h += '<td class="lg-notte' + (puo ? ' lg-click' : '') + '"' + attr + '>' + (puo ? '<span class="lg-piu">＋</span>' : '') + '</td>';
+    }
+  });
+  return h + '</tr>';
+}
+
+function lgChipHtml(an) {
+  const r = an.pern;
+  const s = lgStruttura(r.struttura_id);
+  const st = LG_STATI[r.stato] || LG_STATI.confermata;
+  const tit = [
+    s ? s.nome : 'Struttura #' + r.struttura_id,
+    s ? [s.indirizzo, s.comune].filter(Boolean).join(', ') : '',
+    s && s.telefono ? '☎ ' + s.telefono : '',
+    'Stato: ' + st.label,
+    r.codice_prenotazione ? 'Codice: ' + r.codice_prenotazione : '',
+    r.note ? 'Note: ' + r.note : '',
+  ].concat(an.avvisi.map(a => '⚠ ' + a)).filter(Boolean).join('\n');
+  return '<div class="lg-pn lg-st-' + esc(r.stato) + (an.avvisi.length ? ' lg-avv' : '') + '" title="' + esc(tit) + '">' +
+    '<span class="lg-pn-nome">' + (an.avvisi.length ? '⚠ ' : '') + st.icona + ' ' + esc(s ? s.nome : '?') + '</span>' +
+    (s && s.comune ? '<span class="lg-pn-com">' + esc(s.comune) + '</span>' : '') +
+    '</div>';
+}
+
+function _lgRenderRiepilogo(mod, idx, notti, righe) {
+  const el = document.getElementById('lg-riepilogo');
+  if (!el) return;
+  let assegnate = 0, confermate = 0, attesa = 0, mancano = 0, avvisi = 0;
+  Object.values(mod.persone).forEach(p => notti.forEach(n => {
+    const an = lgAnalisi(p, n, idx);
+    if (an.pern) {
+      assegnate++;
+      if (an.pern.stato === 'confermata') confermate++; else attesa++;
+      if (an.avvisi.length) avvisi++;
+    } else if (an.serve) mancano++;
+  }));
+  const orfani = (righe || []).filter(r => !mod.persone[r.operatore]).length;
+  const pill = (cls, testo, tit) => '<span class="lg-pill ' + cls + '" title="' + esc(tit) + '">' + testo + '</span>';
+  el.innerHTML =
+    pill('', '🛏 ' + assegnate + ' notti assegnate', 'Pernotti delle persone in Griglia nelle notti mostrate') +
+    pill('lg-pill-ok', '✅ ' + confermate + ' confermate', 'Prenotazioni confermate') +
+    (attesa ? pill('lg-pill-wait', '⏳ ' + attesa + ' da prenotare / in attesa', 'Stato «Da prenotare» o «Richiesta inviata»') : '') +
+    (mancano ? pill('lg-pill-ko', '⚠ ' + mancano + ' notti senza alloggio', 'Persone che lavorano il giorno prima e il giorno dopo, lontano da casa, senza alloggio') : '') +
+    (avvisi ? pill('lg-pill-ko', '⚠ ' + avvisi + ' da verificare', 'Pernotti che non tornano con la Griglia (giorno dopo non pianificato, ferie, struttura lontana dal cantiere)') : '') +
+    (orfani ? pill('lg-pill-ko', '👤 ' + orfani + ' di persone non in Griglia', 'Pernotti di persone che questa settimana non sono in Griglia: vedi in fondo') : '');
+}
+
+function _lgOrfaniHtml(mod, righe) {
+  const orf = (righe || []).filter(r => !mod.persone[r.operatore]);
+  if (!orf.length) return '';
+  const puo = lgPuoScrivere();
+  return '<div class="lg-orfani"><div class="lg-orfani-tit">👤 Alloggi di persone che questa settimana non sono in Griglia (' + orf.length + ')</div>' +
+    '<table class="lg-orfani-tab"><thead><tr><th>Persona</th><th>Notte</th><th>Struttura</th><th>Stato</th><th>Era in</th></tr></thead><tbody>' +
+    orf.map(r => {
+      const s = lgStruttura(r.struttura_id);
+      const n = _lgIndiceNotte(r.notte);
+      const st = LG_STATI[r.stato] || LG_STATI.confermata;
+      return '<tr class="' + (puo ? 'lg-click' : '') + '"' + (puo ? ' data-lg-orfano="' + r.id + '"' : '') + '>' +
+        '<td>' + esc(r.operatore) + '</td>' +
+        '<td>' + esc(n != null ? _lgLabelNotteLunga(n) : _lgDdMm(r.notte)) + '</td>' +
+        '<td>' + esc(s ? s.nome : '?') + '</td>' +
+        '<td>' + st.icona + ' ' + esc(st.label) + '</td>' +
+        '<td>' + esc([r.commessa, r.squadra].filter(Boolean).join(' · ')) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+/* Testi della guida (tasto destro), come per i bottoni della Pianificazione. */
+Object.assign(HELP_TEXTS, {
+  'lg-nav': 'Logistica: per ogni squadra della settimana mostra dove lavora giorno per giorno (letto dalla Griglia, in sola lettura) e fra un giorno e l\'altro la notte, dove si assegna l\'alloggio. Gli alloggi sono condivisi con tutti (tabelle Supabase della Logistica), la Griglia non viene mai modificata da qui.',
+  'lg-oggi': 'Torna alla settimana in corso. La settimana della Logistica è indipendente da quella aperta in Griglia.',
+  'lg-solo-problemi': 'Mostra solo le squadre con qualcosa da sistemare: notti senza alloggio, prenotazioni non ancora confermate, alloggi che non tornano con la Griglia. Vale solo per questo schermo.',
+  'lg-notti-extra': 'Aggiunge le colonne della domenica sera (chi parte il giorno prima) e del venerdì sera (chi lavora il sabato). Le notti con un alloggio già assegnato si vedono comunque. Preferenza salvata solo in questo browser.',
+  'lg-strutture': 'Anagrafica delle strutture (hotel, B&B, appartamenti) con indirizzo, telefono, email, referente e note. Condivisa con tutti. Una struttura già usata non si elimina: si disattiva.',
+  'lg-rooming': 'Elenco per struttura di chi dorme dove nelle notti della settimana, da copiare o mandare per email alla struttura. Non scrive nulla.',
+  'lg-ricarica': 'Rilegge da Supabase alloggi e strutture (di norma si aggiornano da soli quando un collega modifica).',
+  'lg-assegna-settimana': 'Assegna lo stesso alloggio a più persone della squadra per più notti in un colpo solo: propone le persone e le notti in cui serve (chi lavora il giorno prima e il giorno dopo). Scrive un pernotto per persona e notte; un alloggio già presente per quella persona e quella notte viene sostituito.',
+});
+/* ==================== LOGISTICA: MODALI ====================
+   - «Assegna alloggio» (#lg-modal, z-index 99960): persone × notti × struttura + stato,
+     codice prenotazione, note. Si apre da una cella (una persona, una notte), dalla cella
+     notte della riga squadra (tutta la squadra, quella notte) o da «🏨 Assegna settimana»
+     (le notti in cui serve). Salva con un upsert su (notte, operatore): un alloggio già
+     presente per quella persona e quella notte viene sostituito, dopo conferma se cambia
+     struttura. «Togli alloggio» cancella le righe di persone × notti selezionate.
+   - Anagrafica strutture (#lg-str-modal, z-index 99965: sopra «Assegna» quando la si apre
+     da lì con «＋ Nuova struttura»). Posizione = coordinate incollate («lat, lng», per
+     esempio da Google Maps), altrimenti il comune geocodificato con geocodifica().
+   - Rooming list (#lg-rl-modal, z-index 99960): per struttura chi dorme dove nella settimana,
+     da copiare o mandare per email. Sola lettura. */
+
+let _lgM = null;          // stato del modal «Assegna alloggio»
+let _lgStr = null;        // stato del modal strutture: { vista: 'lista'|'form', cerca, form, onScelta }
+
+function _lgModalEl(id, z) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = id;
+    el.className = 'lg-modal-back no-print';
+    el.style.zIndex = String(z);
+    document.body.appendChild(el);
+  }
+  el.style.display = 'flex';
+  return el;
+}
+function _lgModalChiudi(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+}
+
+function _lgUltimoStato() {
+  try { const s = localStorage.getItem('lg_ultimo_stato'); return LG_STATI[s] ? s : 'confermata'; } catch (_) { return 'confermata'; }
+}
+
+/* ----- Apertura «Assegna alloggio» ----- */
+
+function _lgMApri(cfg) {
+  const idx = _lgIndicePernotti(_lgRigheSettimana());
+  _lgM = {
+    titolo: cfg.titolo,
+    commessa: cfg.commessa || '',
+    squadra: cfg.squadra || '',
+    persone: cfg.persone,                 // nomi mostrati nella lista
+    sel: new Set(cfg.sel),
+    notti: new Set(cfg.notti),
+    strutturaId: null, stato: _lgUltimoStato(), codice: '', note: '',
+    cerca: '', errore: '', salvando: false,
+    soloServe: !!cfg.soloServe,           // scrive solo le coppie persona/notte dove serve o c'è già un alloggio
+    soloLettura: !lgPuoScrivere(),
+  };
+  // Precompila dai pernotti già presenti nelle celle scelte (il più frequente)
+  const presenti = [];
+  _lgM.sel.forEach(p => _lgM.notti.forEach(n => { const r = idx[p + '|' + _lgDataNotte(n)]; if (r) presenti.push(r); }));
+  if (presenti.length) {
+    const conta = {};
+    presenti.forEach(r => { conta[r.struttura_id] = (conta[r.struttura_id] || 0) + 1; });
+    const id = Number(Object.keys(conta).sort((a, b) => conta[b] - conta[a])[0]);
+    const r0 = presenti.find(r => r.struttura_id === id);
+    _lgM.strutturaId = id;
+    _lgM.stato = r0.stato;
+    _lgM.codice = r0.codice_prenotazione || '';
+    _lgM.note = r0.note || '';
+  }
+  _lgMRender();
+}
+
+function lgApriCella(ci, si, mi, n) {
+  const s = _lg.modello && _lg.modello.comm[ci] && _lg.modello.comm[ci].squadre[si];
+  if (!s || !s.membri[mi]) return;
+  _lgMApri({
+    titolo: s.membri[mi].nome + ' · ' + s.nome,
+    commessa: s.commessa, squadra: s.nome,
+    persone: s.membri.map(m => m.nome), sel: [s.membri[mi].nome], notti: [n],
+  });
+}
+
+/* notti = [n] dalla cella notte della squadra, null = «Assegna settimana» (notti in cui serve). */
+function lgApriSquadra(ci, si, notti) {
+  if (!lgPuoScrivere()) return;
+  const mod = _lg.modello;
+  const s = mod && mod.comm[ci] && mod.comm[ci].squadre[si];
+  if (!s) return;
+  const idx = _lgIndicePernotti(_lgRigheSettimana());
+  const visibili = lgNottiVisibili(_lgRigheSettimana());
+  const candidate = notti || visibili;
+  const sel = [], nottiSel = new Set();
+  s.membri.forEach(m => {
+    const p = mod.persone[m.nome];
+    let serve = false;
+    candidate.forEach(n => {
+      const an = lgAnalisi(p, n, idx);
+      if (an.serve || an.pern) { serve = true; nottiSel.add(n); }
+    });
+    if (serve) sel.push(m.nome);
+  });
+  _lgMApri({
+    titolo: s.nome + ' · ' + s.commessa,
+    commessa: s.commessa, squadra: s.nome,
+    persone: s.membri.map(m => m.nome),
+    sel: sel.length ? sel : s.membri.map(m => m.nome),
+    notti: notti ? notti : (nottiSel.size ? [...nottiSel] : LG_NOTTI_BASE),
+    soloServe: sel.length > 0,
+  });
+}
+
+function lgApriOrfano(id) {
+  const r = (_lgRigheSettimana() || []).find(x => x.id === id);
+  if (!r) return;
+  const n = _lgIndiceNotte(r.notte);
+  if (n === null) return;
+  _lgMApri({
+    titolo: r.operatore + ' · non in Griglia questa settimana',
+    commessa: r.commessa || '', squadra: r.squadra || '',
+    persone: [r.operatore], sel: [r.operatore], notti: [n],
+  });
+}
+
+/* ----- Render «Assegna alloggio» ----- */
+
+/* Cantieri di riferimento per ordinare le strutture: quelli del giorno dopo delle notti
+   scelte, per le persone scelte; altrimenti tutta la settimana di quelle persone. */
+function _lgMRiferimento() {
+  const mod = _lg.modello;
+  const voci = [];
+  if (!mod) return voci;
+  _lgM.sel.forEach(nome => {
+    const p = mod.persone[nome];
+    if (!p) return;
+    _lgM.notti.forEach(n => _lgRiferimento(p, n).forEach(v => voci.push(v)));
+  });
+  if (!voci.length) _lgM.sel.forEach(nome => { const p = mod.persone[nome]; if (p) p.giorni.forEach(vv => vv.forEach(v => voci.push(v))); });
+  return voci;
+}
+
+function _lgMStruttureOrdinate() {
+  const rif = _lgMRiferimento();
+  const q = _lgNorm(_lgM.cerca);
+  return (_lg.strutture || [])
+    .filter(s => s.attiva || s.id === _lgM.strutturaId)
+    .filter(s => !q || _lgNorm([s.nome, s.comune, s.provincia, s.indirizzo, s.referente].join(' ')).indexOf(q) >= 0)
+    .map(s => ({ s, km: (s.lat != null && s.lng != null) ? _lgKmMin(s.lat, s.lng, rif) : null }))
+    .sort((a, b) => {
+      if (a.s.id === _lgM.strutturaId) return -1;
+      if (b.s.id === _lgM.strutturaId) return 1;
+      if (a.km !== null && b.km !== null) return a.km - b.km;
+      if (a.km !== null) return -1;
+      if (b.km !== null) return 1;
+      return a.s.nome.localeCompare(b.s.nome);
+    });
+}
+
+function _lgMListaStruttureHtml() {
+  const lista = _lgMStruttureOrdinate();
+  if (!(_lg.strutture || []).length) return '<div class="lg-m-vuoto">Nessuna struttura in anagrafica: aggiungila con «＋ Nuova struttura».</div>';
+  if (!lista.length) return '<div class="lg-m-vuoto">Nessuna struttura corrisponde alla ricerca.</div>';
+  return lista.slice(0, 60).map(({ s, km }) => {
+    const on = s.id === _lgM.strutturaId;
+    return '<div class="lg-m-str' + (on ? ' on' : '') + (s.attiva ? '' : ' off') + '" data-lgm-str="' + s.id + '">' +
+      '<div class="lg-m-str-nome">' + (on ? '● ' : '') + esc(s.nome) + ' <span class="lg-m-str-tipo">' + esc(LG_TIPI[s.tipo] || '') + (s.attiva ? '' : ' · disattivata') + '</span></div>' +
+      '<div class="lg-m-str-sub">' + esc([s.comune ? s.comune + (s.provincia ? ' (' + s.provincia + ')' : '') : '', s.telefono ? '☎ ' + s.telefono : ''].filter(Boolean).join(' · ')) +
+      (km !== null ? ' <span class="lg-m-km' + (km > LG_KM_LONTANO ? ' lontano' : '') + '">📍 ' + Math.round(km) + ' km</span>' : '') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* Coppie persona/notte da scrivere: tutte quelle scelte, oppure (soloServe) solo dove
+   l'alloggio serve o c'è già: con «Assegna settimana» chi rientra il giovedì non si vede
+   prenotare la notte Gio→Ven solo perché la serve a un compagno. */
+function _lgMCoppie() {
+  const mod = _lg.modello;
+  const idx = _lgIndicePernotti(_lgRigheSettimana());
+  const out = [];
+  _lgM.sel.forEach(nome => _lgM.notti.forEach(n => {
+    if (_lgM.soloServe) {
+      const p = mod && mod.persone[nome];
+      const an = lgAnalisi(p, n, idx);
+      if (p && !an.serve && !an.pern) return;
+    }
+    out.push({ nome, n, r: idx[nome + '|' + _lgDataNotte(n)] || null });
+  }));
+  return out;
+}
+
+function _lgMConteggi() {
+  const idx = _lgIndicePernotti(_lgRigheSettimana());
+  let sostituisci = 0, esistenti = 0;
+  const coppie = _lgMCoppie();
+  coppie.forEach(c => { if (c.r && _lgM.strutturaId && c.r.struttura_id !== _lgM.strutturaId) sostituisci++; });
+  _lgM.sel.forEach(p => _lgM.notti.forEach(n => { if (idx[p + '|' + _lgDataNotte(n)]) esistenti++; }));
+  return { scrivi: coppie.length, sostituisci, esistenti, tutte: _lgM.sel.size * _lgM.notti.size };
+}
+
+function _lgMRender() {
+  if (!_lgM) return;
+  const el = _lgModalEl('lg-modal', 99960);
+  const ro = _lgM.soloLettura;
+  const mod = _lg.modello;
+  const idx = _lgIndicePernotti(_lgRigheSettimana());
+
+  const persone = _lgM.persone.map(nome => {
+    const p = mod && mod.persone[nome];
+    const gia = [];
+    _lgM.notti.forEach(n => {
+      const r = idx[nome + '|' + _lgDataNotte(n)];
+      if (r) { const s = lgStruttura(r.struttura_id); gia.push(_lgLabelNotte(n) + ': ' + (s ? s.nome : '?')); }
+    });
+    return '<label class="lg-m-pers' + (_lgM.sel.has(nome) ? ' on' : '') + '" title="' + esc(gia.join('\n')) + '">' +
+      '<input type="checkbox" data-lgm-pers="' + esc(nome) + '"' + (_lgM.sel.has(nome) ? ' checked' : '') + (ro ? ' disabled' : '') + '> ' +
+      esc(nome) + (gia.length ? ' <span class="lg-m-gia">🛏 ' + gia.length + '</span>' : '') + (p ? '' : ' <span class="lg-m-gia">non in Griglia</span>') +
+    '</label>';
+  }).join('');
+
+  const notti = LG_NOTTI_TUTTE.map(n => {
+    let serve = 0;
+    _lgM.sel.forEach(nome => { const p = mod && mod.persone[nome]; if (p && lgAnalisi(p, n, idx).serve) serve++; });
+    return '<label class="lg-m-notte' + (_lgM.notti.has(n) ? ' on' : '') + '">' +
+      '<input type="checkbox" data-lgm-notte="' + n + '"' + (_lgM.notti.has(n) ? ' checked' : '') + (ro ? ' disabled' : '') + '> ' +
+      '<b>' + esc(_lgLabelNotte(n)) + '</b> <span class="lg-m-data">' + _lgDdMm(_lgDataNotte(n)) + '</span>' +
+      (serve ? ' <span class="lg-m-serve" title="Persone scelte che lavorano il giorno prima e il giorno dopo senza alloggio">⚠ ' + serve + '</span>' : '') +
+    '</label>';
+  }).join('');
+
+  const st = lgStruttura(_lgM.strutturaId);
+  const c = _lgMConteggi();
+  let riepilogo = '';
+  if (!ro) {
+    riepilogo = c.scrivi + ' pernott' + (c.scrivi === 1 ? 'o' : 'i') + ' da scrivere' +
+      (c.scrivi < c.tutte ? ' (su ' + c.tutte + ' combinazioni: solo dove serve)' : ' (' + _lgM.sel.size + ' persone × ' + _lgM.notti.size + ' notti)');
+    if (c.sostituisci) riepilogo += ' · <b class="lg-m-warn">' + c.sostituisci + ' sostituiscono un alloggio in un\'altra struttura</b>';
+  }
+
+  el.innerHTML =
+    '<div class="lg-modal-box" style="max-width:900px;">' +
+      '<div class="lg-m-head"><div><div class="lg-m-tit">🏨 Alloggio · ' + esc(_lgM.titolo) + '</div>' +
+        '<div class="lg-m-sub">Settimana ' + _lg.week + ' · ' + _lgDdMm(_lgDataNotte(0)) + ' – ' + _lgDdMm(_lgDataNotte(5)) + (ro ? ' · sola lettura' : '') + '</div></div>' +
+        '<button class="lg-x" data-lgm="chiudi" title="Chiudi">✕</button></div>' +
+      '<div class="lg-m-body">' +
+        '<div class="lg-m-col">' +
+          '<div class="lg-m-sez">Persone' + (ro ? '' : ' <span class="lg-m-link" data-lgm="tutti">tutti</span> · <span class="lg-m-link" data-lgm="nessuno">nessuno</span>') + '</div>' +
+          '<div class="lg-m-pers-lista">' + persone + '</div>' +
+          '<div class="lg-m-sez">Notti</div>' +
+          '<div class="lg-m-notti">' + notti + '</div>' +
+          (ro ? '' : '<label class="lg-check" style="margin-top:6px;" title="Scrive solo le notti in cui la persona lavora il giorno prima e il giorno dopo lontano da casa, o ha già un alloggio da aggiornare"><input type="checkbox" data-lgm-solo' + (_lgM.soloServe ? ' checked' : '') + '> Solo dove serve (non prenotare notti a chi non lavora il giorno dopo)</label>') +
+          '<div class="lg-m-sez">Prenotazione</div>' +
+          '<div class="lg-m-campi">' +
+            '<label>Stato<select class="lg-input" data-lgm-campo="stato"' + (ro ? ' disabled' : '') + '>' +
+              Object.keys(LG_STATI).map(k => '<option value="' + k + '"' + (k === _lgM.stato ? ' selected' : '') + '>' + LG_STATI[k].icona + ' ' + LG_STATI[k].label + '</option>').join('') +
+            '</select></label>' +
+            '<label>Codice prenotazione<input class="lg-input" data-lgm-campo="codice" value="' + esc(_lgM.codice) + '"' + (ro ? ' disabled' : '') + '></label>' +
+            '<label style="grid-column:1/-1;">Note (camere, orari, accordi…)<textarea class="lg-input" rows="2" data-lgm-campo="note"' + (ro ? ' disabled' : '') + '>' + esc(_lgM.note) + '</textarea></label>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lg-m-col">' +
+          '<div class="lg-m-sez">Struttura' + (st ? ': <b>' + esc(st.nome) + '</b>' : '') + '</div>' +
+          (st ? _lgStrSchedaHtml(st) : '') +
+          (ro ? '' :
+            '<div style="display:flex;gap:6px;margin:6px 0;"><input class="lg-input" data-lgm-campo="cerca" type="search" placeholder="Cerca struttura…" value="' + esc(_lgM.cerca) + '" style="flex:1;">' +
+            '<button class="prg-btn" data-lgm="cerca" data-help-key="lg-cerca" title="Alberghi e B&B intorno al cantiere: ricerca su Google Maps e Booking.com, e strutture già in anagrafica">🔎 Cerca vicino</button>' +
+            '<button class="prg-btn" data-lgm="nuova">＋ Nuova</button></div>' +
+            '<div class="lg-m-str-hint">Ordinate per distanza dal cantiere del giorno dopo.</div>' +
+            '<div id="lg-m-str-lista" class="lg-m-str-lista">' + _lgMListaStruttureHtml() + '</div>') +
+        '</div>' +
+      '</div>' +
+      '<div class="lg-m-foot">' +
+        (ro ? '' : '<button class="prg-btn lg-btn-del" data-lgm="togli"' + (c.esistenti ? '' : ' disabled') + ' title="Cancella gli alloggi già presenti per le persone e le notti scelte">🗑 Togli alloggio' + (c.esistenti ? ' (' + c.esistenti + ')' : '') + '</button>') +
+        '<div class="lg-m-riep">' + riepilogo + (_lgM.errore ? ' <span class="lg-m-err">' + esc(_lgM.errore) + '</span>' : '') + '</div>' +
+        '<button class="prg-btn" data-lgm="chiudi">' + (ro ? 'Chiudi' : 'Annulla') + '</button>' +
+        (ro ? '' : '<button class="prg-btn prg-btn-pri" data-lgm="salva"' + (_lgM.salvando ? ' disabled' : '') + '>' + (_lgM.salvando ? 'Salvataggio…' : 'Salva') + '</button>') +
+      '</div>' +
+    '</div>';
+  _lgMBind(el);
+}
+
+function _lgMBind(el) {
+  if (el._lgLegato) return;
+  el._lgLegato = true;
+  el.addEventListener('click', (ev) => {
+    if (ev.target === el) { lgMChiudi(); return; }
+    const a = ev.target.closest('[data-lgm]');
+    if (a) {
+      const k = a.getAttribute('data-lgm');
+      if (k === 'chiudi') lgMChiudi();
+      else if (k === 'salva') lgMSalva();
+      else if (k === 'togli') lgMTogli();
+      else if (k === 'tutti') { _lgM.persone.forEach(p => _lgM.sel.add(p)); _lgMRender(); }
+      else if (k === 'nessuno') { _lgM.sel.clear(); _lgMRender(); }
+      else if (k === 'cerca') lgMCercaVicino();
+      else if (k === 'nuova') lgApriStrutture({ nuova: true, onScelta: id => { if (_lgM) { _lgM.strutturaId = id; _lgM.cerca = ''; _lgMRender(); } } });
+      return;
+    }
+    const s = ev.target.closest('[data-lgm-str]');
+    if (s && !_lgM.soloLettura) { _lgM.strutturaId = Number(s.getAttribute('data-lgm-str')); _lgM.errore = ''; _lgMRender(); }
+  });
+  el.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (!_lgM) return;
+    if (t.hasAttribute('data-lgm-pers')) {
+      const n = t.getAttribute('data-lgm-pers');
+      if (t.checked) _lgM.sel.add(n); else _lgM.sel.delete(n);
+      _lgMRender();
+    } else if (t.hasAttribute('data-lgm-notte')) {
+      const n = Number(t.getAttribute('data-lgm-notte'));
+      if (t.checked) _lgM.notti.add(n); else _lgM.notti.delete(n);
+      _lgMRender();
+    } else if (t.hasAttribute('data-lgm-solo')) {
+      _lgM.soloServe = t.checked;
+      _lgMRender();
+    } else if (t.getAttribute('data-lgm-campo') === 'stato') {
+      _lgM.stato = t.value;
+    }
+  });
+  el.addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (!_lgM) return;
+    const c = t.getAttribute('data-lgm-campo');
+    if (c === 'codice') _lgM.codice = t.value;
+    else if (c === 'note') _lgM.note = t.value;
+    else if (c === 'cerca') {
+      _lgM.cerca = t.value;
+      const l = document.getElementById('lg-m-str-lista');
+      if (l) l.innerHTML = _lgMListaStruttureHtml();
+    }
+  });
+}
+
+/* «🔎 Cerca vicino» dall'assegnazione: cantieri del giorno dopo delle notti scelte, date
+   dalla prima notte alla mattina dopo l'ultima, una persona = una camera. */
+function lgMCercaVicino() {
+  if (!_lgM) return;
+  const notti = [..._lgM.notti].sort((a, b) => a - b);
+  const n = _lgM.sel.size || 1;
+  lgCercaApri({
+    voci: _lgMRiferimento(),
+    checkin: notti.length ? _lgDataNotte(notti[0]) : null,
+    checkout: notti.length ? _lgDataNotte(notti[notti.length - 1] + 1) : null,
+    adulti: n, camere: n,
+    onScelta: id => { if (_lgM) { _lgM.strutturaId = id; _lgM.errore = ''; _lgMRender(); } },
+  });
+}
+
+function lgMChiudi() {
+  _lgM = null;
+  _lgModalChiudi('lg-modal');
+}
+
+async function lgMSalva() {
+  if (!_lgM || _lgM.salvando) return;
+  if (!lgPuoScrivere()) { showAlertModal('Il tuo ruolo non può modificare gli alloggi.'); return; }
+  if (!_lgM.strutturaId) { _lgM.errore = 'Scegli una struttura.'; _lgMRender(); return; }
+  if (!_lgM.sel.size || !_lgM.notti.size) { _lgM.errore = 'Scegli almeno una persona e una notte.'; _lgMRender(); return; }
+  const c = _lgMConteggi();
+  if (!c.scrivi) { _lgM.errore = 'Nessuna notte da scrivere: alle persone scelte non serve un alloggio in quelle notti (togli la spunta «Solo dove serve» per prenotare comunque).'; _lgMRender(); return; }
+  if (c.sostituisci) {
+    const ok = await showConfirmAsync(c.sostituisci + ' pernott' + (c.sostituisci === 1 ? 'o è' : 'i sono') + ' già in un\'altra struttura e verr' + (c.sostituisci === 1 ? 'à sostituito' : 'anno sostituiti') + '. Continuare?', 'Sostituisci');
+    if (!ok || !_lgM) return;
+  }
+  const righe = _lgMCoppie().map(cp => ({
+    notte: _lgDataNotte(cp.n), operatore: cp.nome, struttura_id: _lgM.strutturaId, stato: _lgM.stato,
+    codice_prenotazione: _lgM.codice.trim() || null, note: _lgM.note.trim() || null,
+    commessa: _lgM.commessa || null, squadra: _lgM.squadra || null,
+  }));
+  _lgM.salvando = true; _lgM.errore = ''; _lgMRender();
+  try {
+    const { error } = await _sbClient.from(LG_T_PERNOTTO).upsert(righe, { onConflict: 'notte,operatore' });
+    if (error) throw error;
+    try { localStorage.setItem('lg_ultimo_stato', _lgM.stato); } catch (_) {}
+    const st = lgStruttura(_lgM.strutturaId);
+    sbLogActivity('Logistica: alloggio assegnato', { struttura: st ? st.nome : _lgM.strutturaId, pernotti: righe.map(r => r.operatore + ' ' + r.notte), stato: _lgM.stato });
+    lgMChiudi();
+    undoToast('🏨 ' + righe.length + ' pernott' + (righe.length === 1 ? 'o salvato' : 'i salvati'));
+    await lgCaricaSettimana(_lg.anno, _lg.week, true);
+    lgRender();
+  } catch (e) {
+    if (_lgM) { _lgM.salvando = false; _lgM.errore = 'Errore nel salvataggio: ' + ((e && e.message) || String(e)); _lgMRender(); }
+  }
+}
+
+async function lgMTogli() {
+  if (!_lgM || !lgPuoScrivere()) return;
+  const idx = _lgIndicePernotti(_lgRigheSettimana());
+  const ids = [];
+  _lgM.sel.forEach(p => _lgM.notti.forEach(n => { const r = idx[p + '|' + _lgDataNotte(n)]; if (r) ids.push(r.id); }));
+  if (!ids.length) return;
+  if (!(await showConfirmAsync('Togliere ' + ids.length + ' pernott' + (ids.length === 1 ? 'o' : 'i') + ' (persone e notti scelte)?', 'Togli'))) return;
+  try {
+    const { error } = await _sbClient.from(LG_T_PERNOTTO).delete().in('id', ids);
+    if (error) throw error;
+    sbLogActivity('Logistica: alloggio tolto', { persone: _lgM ? [..._lgM.sel] : [], notti: _lgM ? [..._lgM.notti].map(n => _lgDataNotte(n)) : [], n: ids.length });
+    lgMChiudi();
+    undoToast('🗑 ' + ids.length + ' pernott' + (ids.length === 1 ? 'o tolto' : 'i tolti'));
+    await lgCaricaSettimana(_lg.anno, _lg.week, true);
+    lgRender();
+  } catch (e) {
+    showAlertModal('Impossibile togliere gli alloggi: ' + ((e && e.message) || String(e)));
+  }
+}
+
+/* ----- Scheda struttura (riferimenti) ----- */
+
+function _lgStrSchedaHtml(s) {
+  const tel = s.telefono ? '<a href="tel:' + esc(String(s.telefono).replace(/[^\d+]/g, '')) + '">☎ ' + esc(s.telefono) + '</a>' : '';
+  const mail = s.email ? '<a href="mailto:' + esc(s.email) + '">✉ ' + esc(s.email) + '</a>' : '';
+  const ind = [s.indirizzo, s.comune ? s.comune + (s.provincia ? ' (' + s.provincia + ')' : '') : ''].filter(Boolean).join(', ');
+  const mappa = (s.lat != null && s.lng != null)
+    ? 'https://www.google.com/maps/search/?api=1&query=' + s.lat + ',' + s.lng
+    : (ind ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.nome + ', ' + ind) : '');
+  const sito = s.sito ? '<a href="' + esc(/^https?:\/\//i.test(s.sito) ? s.sito : 'https://' + s.sito) + '" target="_blank" rel="noopener">🌐 Sito</a>' : '';
+  return '<div class="lg-scheda">' +
+    '<div>' + esc(LG_TIPI[s.tipo] || '') + (ind ? ' · ' + esc(ind) : '') + (mappa ? ' · <a href="' + esc(mappa) + '" target="_blank" rel="noopener">mappa</a>' : '') + '</div>' +
+    ((tel || mail || sito) ? '<div class="lg-scheda-link">' + [tel, mail, sito].filter(Boolean).join(' ') + '</div>' : '') +
+    (s.referente ? '<div>Referente: ' + esc(s.referente) + '</div>' : '') +
+    (s.note ? '<div class="lg-scheda-note">' + esc(s.note) + '</div>' : '') +
+  '</div>';
+}
+
+/* ----- Anagrafica strutture ----- */
+
+function lgApriStrutture(opts) {
+  opts = opts || {};
+  _lgStr = { vista: 'lista', cerca: '', form: null, onScelta: opts.onScelta || null, errore: '', salvando: false };
+  if (opts.nuova) _lgStrForm(null);
+  else _lgStrRender();
+  if (!_lg.strutture) lgCaricaStrutture(true).then(() => _lgStrRender()).catch(() => {});
+}
+
+function _lgStrForm(s) {
+  _lgStr.vista = 'form';
+  _lgStr.errore = '';
+  _lgStr.form = s ? Object.assign({}, s, { coord: (s.lat != null && s.lng != null) ? s.lat + ', ' + s.lng : '' })
+    : { id: null, nome: '', tipo: 'hotel', indirizzo: '', comune: '', provincia: '', telefono: '', email: '', referente: '', sito: '', note: '', coord: '', attiva: true };
+  _lgStrRender();
+}
+
+function _lgStrUsi() {
+  const usi = {};
+  Object.values(_lg.pernotti).forEach(rr => (rr || []).forEach(r => { usi[r.struttura_id] = (usi[r.struttura_id] || 0) + 1; }));
+  return usi;
+}
+
+function _lgStrRender() {
+  if (!_lgStr) return;
+  const el = _lgModalEl('lg-str-modal', 99965);
+  const puo = lgPuoScrivere();
+  let corpo = '';
+  if (_lgStr.vista === 'form') {
+    const f = _lgStr.form;
+    const campo = (k, label, extra) => '<label>' + label + '<input class="lg-input" data-lgs-campo="' + k + '" value="' + esc(f[k] == null ? '' : String(f[k])) + '"' + (extra || '') + '></label>';
+    corpo =
+      '<div class="lg-m-campi lg-str-form">' +
+        campo('nome', 'Nome *', ' style="font-weight:600;"') +
+        '<label>Tipo<select class="lg-input" data-lgs-campo="tipo">' + Object.keys(LG_TIPI).map(k => '<option value="' + k + '"' + (k === f.tipo ? ' selected' : '') + '>' + LG_TIPI[k] + '</option>').join('') + '</select></label>' +
+        campo('indirizzo', 'Indirizzo') +
+        campo('comune', 'Comune *') +
+        campo('provincia', 'Provincia (sigla)', ' maxlength="2" style="text-transform:uppercase;"') +
+        campo('coord', 'Coordinate (facoltative)', ' placeholder="es. 46.1699, 9.8711"') +
+        campo('telefono', 'Telefono') +
+        campo('email', 'Email') +
+        campo('referente', 'Referente') +
+        campo('sito', 'Sito web') +
+        '<label style="grid-column:1/-1;">Note (convenzione, parcheggio furgoni, colazione, orari check-in…)<textarea class="lg-input" rows="3" data-lgs-campo="note">' + esc(f.note || '') + '</textarea></label>' +
+        '<div class="lg-m-str-hint" style="grid-column:1/-1;">Senza coordinate la posizione è il centro del comune (basta per le distanze dai cantieri). Per la posizione esatta incolla «lat, lng» da Google Maps (tasto destro sul punto).</div>' +
+      '</div>';
+  } else {
+    const q = _lgNorm(_lgStr.cerca);
+    const usi = _lgStrUsi();
+    const lista = (_lg.strutture || []).filter(s => !q || _lgNorm([s.nome, s.comune, s.provincia, s.indirizzo, s.referente, s.telefono, s.email].join(' ')).indexOf(q) >= 0);
+    corpo =
+      '<div style="display:flex;gap:6px;margin-bottom:8px;"><input class="lg-input" data-lgs-campo="__cerca" type="search" placeholder="Cerca per nome, comune, referente…" value="' + esc(_lgStr.cerca) + '" style="flex:1;">' +
+      '<button class="prg-btn" data-lgs="cerca" data-help-key="lg-cerca">🔎 Cerca vicino ai cantieri</button>' +
+      (puo ? '<button class="prg-btn prg-btn-pri" data-lgs="nuova">＋ Nuova struttura</button>' : '') + '</div>' +
+      (!_lg.strutture ? '<div class="lg-m-vuoto">⏳ Caricamento…</div>' :
+        !lista.length ? '<div class="lg-m-vuoto">' + ((_lg.strutture || []).length ? 'Nessuna struttura corrisponde alla ricerca.' : 'Nessuna struttura in anagrafica.') + '</div>' :
+        '<div id="lg-str-lista" class="lg-str-lista">' + lista.map(s =>
+          '<div class="lg-str-riga' + (s.attiva ? '' : ' off') + '">' +
+            '<div style="flex:1;min-width:0;"><div class="lg-m-str-nome">' + esc(s.nome) + ' <span class="lg-m-str-tipo">' + esc(LG_TIPI[s.tipo] || '') + (s.attiva ? '' : ' · disattivata') + (usi[s.id] ? ' · ' + usi[s.id] + ' pernotti nelle settimane aperte' : '') + '</span></div>' +
+            _lgStrSchedaHtml(s) + '</div>' +
+            '<div class="lg-str-azioni">' +
+              (_lgStr.onScelta && s.attiva ? '<button class="prg-btn prg-btn-pri" data-lgs="scegli" data-id="' + s.id + '">Scegli</button>' : '') +
+              (puo ? '<button class="prg-btn" data-lgs="modifica" data-id="' + s.id + '">✎</button>' +
+                '<button class="prg-btn" data-lgs="attiva" data-id="' + s.id + '" title="' + (s.attiva ? 'Disattiva: non compare più fra le strutture da scegliere' : 'Riattiva') + '">' + (s.attiva ? '⏸' : '▶') + '</button>' +
+                '<button class="prg-btn lg-btn-del" data-lgs="elimina" data-id="' + s.id + '" title="Elimina (solo se mai usata)">🗑</button>' : '') +
+            '</div>' +
+          '</div>').join('') + '</div>');
+  }
+  const form = _lgStr.vista === 'form';
+  el.innerHTML =
+    '<div class="lg-modal-box" style="max-width:760px;">' +
+      '<div class="lg-m-head"><div class="lg-m-tit">' + (form ? (_lgStr.form.id ? '✎ Modifica struttura' : '＋ Nuova struttura') : '🏨 Strutture') + '</div>' +
+        '<button class="lg-x" data-lgs="chiudi" title="Chiudi">✕</button></div>' +
+      '<div class="lg-m-body" style="display:block;">' + corpo + '</div>' +
+      (form ? '<div class="lg-m-foot"><div class="lg-m-riep">' + (_lgStr.errore ? '<span class="lg-m-err">' + esc(_lgStr.errore) + '</span>' : '') + '</div>' +
+        '<button class="prg-btn" data-lgs="indietro">Annulla</button>' +
+        '<button class="prg-btn prg-btn-pri" data-lgs="salva"' + (_lgStr.salvando ? ' disabled' : '') + '>' + (_lgStr.salvando ? 'Salvataggio…' : 'Salva') + '</button></div>' : '') +
+    '</div>';
+  _lgStrBind(el);
+}
+
+function _lgStrBind(el) {
+  if (el._lgLegato) return;
+  el._lgLegato = true;
+  el.addEventListener('click', (ev) => {
+    if (ev.target === el) { lgStrChiudi(); return; }
+    const b = ev.target.closest('[data-lgs]');
+    if (!b || !_lgStr) return;
+    const k = b.getAttribute('data-lgs');
+    const id = Number(b.getAttribute('data-id'));
+    if (k === 'chiudi') lgStrChiudi();
+    else if (k === 'nuova') _lgStrForm(null);
+    else if (k === 'cerca') {
+      // Tutti i cantieri della settimana mostrata in Logistica, i più frequenti prima
+      const voci = [];
+      ((_lg.modello && _lg.modello.comm) || []).forEach(b => b.squadre.forEach(s => s.membri.forEach(m => m.giorni.forEach(vv => vv.forEach(v => voci.push(v))))));
+      lgCercaApri({ voci, onScelta: _lgStr.onScelta ? (sid => { const cb = _lgStr && _lgStr.onScelta; lgStrChiudi(); if (cb) cb(sid); }) : null });
+    }
+    else if (k === 'modifica') _lgStrForm(lgStruttura(id));
+    else if (k === 'indietro') {
+      if (_lgStr.onScelta && !_lgStr.form.id && !(_lg.strutture || []).length) lgStrChiudi();
+      else { _lgStr.vista = 'lista'; _lgStrRender(); }
+    }
+    else if (k === 'salva') lgStrSalva();
+    else if (k === 'attiva') lgStrAttiva(id);
+    else if (k === 'elimina') lgStrElimina(id);
+    else if (k === 'scegli') { const cb = _lgStr.onScelta; lgStrChiudi(); if (cb) cb(id); }
+  });
+  el.addEventListener('input', (ev) => {
+    const c = ev.target.getAttribute && ev.target.getAttribute('data-lgs-campo');
+    if (!c || !_lgStr) return;
+    if (c === '__cerca') {
+      _lgStr.cerca = ev.target.value;
+      const pos = ev.target.selectionStart;
+      _lgStrRender();
+      const inp = el.querySelector('[data-lgs-campo="__cerca"]');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+    } else if (_lgStr.form) _lgStr.form[c] = ev.target.value;
+  });
+  el.addEventListener('change', (ev) => {
+    const c = ev.target.getAttribute && ev.target.getAttribute('data-lgs-campo');
+    if (c === 'tipo' && _lgStr && _lgStr.form) _lgStr.form.tipo = ev.target.value;
+  });
+}
+
+function lgStrChiudi() {
+  _lgStr = null;
+  _lgModalChiudi('lg-str-modal');
+}
+
+async function lgStrSalva() {
+  if (!_lgStr || !_lgStr.form || _lgStr.salvando) return;
+  if (!lgPuoScrivere()) { showAlertModal('Il tuo ruolo non può modificare le strutture.'); return; }
+  const f = _lgStr.form;
+  const t = k => String(f[k] == null ? '' : f[k]).trim();
+  if (!t('nome')) { _lgStr.errore = 'Il nome è obbligatorio.'; _lgStrRender(); return; }
+  if (!t('comune') && !t('coord')) { _lgStr.errore = 'Serve il comune (o le coordinate).'; _lgStrRender(); return; }
+  let lat = null, lng = null;
+  if (t('coord')) {
+    const c = pwMapParseCoords(t('coord'));
+    if (!c) { _lgStr.errore = 'Coordinate non valide: scrivi «lat, lng», per esempio 46.1699, 9.8711.'; _lgStrRender(); return; }
+    lat = c.lat; lng = c.lng;
+  }
+  _lgStr.salvando = true; _lgStr.errore = ''; _lgStrRender();
+  const prov = t('provincia').toUpperCase();
+  const vecchia = f.id ? lgStruttura(f.id) : null;
+  if (lat === null) {
+    const stessoComune = vecchia && vecchia.lat != null && _lgNorm(vecchia.comune) === _lgNorm(t('comune')) && (vecchia.provincia || '') === prov;
+    if (stessoComune) { lat = vecchia.lat; lng = vecchia.lng; }
+    else {
+      try {
+        const g = await geocodifica(t('comune') + (prov ? ' (' + prov + ')' : ''));
+        if (g && (g.lat || g.lng) && g.label !== '[non trovato]') { lat = g.lat; lng = g.lng; }
+      } catch (_) {}
+    }
+  }
+  const riga = {
+    nome: t('nome'), tipo: f.tipo || 'hotel', indirizzo: t('indirizzo') || null, comune: t('comune') || null,
+    provincia: prov || null, lat, lng, telefono: t('telefono') || null, email: t('email') || null,
+    referente: t('referente') || null, sito: t('sito') || null, note: t('note') || null,
+  };
+  try {
+    let id = f.id;
+    if (id) {
+      const { error } = await _sbClient.from(LG_T_STRUTTURA).update(riga).eq('id', id);
+      if (error) throw error;
+    } else {
+      const { data, error } = await _sbClient.from(LG_T_STRUTTURA).insert(riga).select('id').single();
+      if (error) throw error;
+      id = data.id;
+    }
+    sbLogActivity(f.id ? 'Logistica: struttura modificata' : 'Logistica: struttura creata', { id, nome: riga.nome });
+    await lgCaricaStrutture(true);
+    const cb = _lgStr && _lgStr.onScelta;
+    if (lat === null) undoToast('⚠ Comune non trovato: struttura salvata senza posizione');
+    if (cb && !f.id) { lgStrChiudi(); cb(id); }
+    else if (_lgStr) { _lgStr.salvando = false; _lgStr.vista = 'lista'; _lgStrRender(); }
+    lgRender();
+    if (_lgM) _lgMRender();
+  } catch (e) {
+    if (_lgStr) { _lgStr.salvando = false; _lgStr.errore = 'Errore nel salvataggio: ' + ((e && e.message) || String(e)); _lgStrRender(); }
+  }
+}
+
+async function lgStrAttiva(id) {
+  const s = lgStruttura(id);
+  if (!s || !lgPuoScrivere()) return;
+  try {
+    const { error } = await _sbClient.from(LG_T_STRUTTURA).update({ attiva: !s.attiva }).eq('id', id);
+    if (error) throw error;
+    await lgCaricaStrutture(true);
+    _lgStrRender();
+  } catch (e) { showAlertModal('Operazione non riuscita: ' + ((e && e.message) || String(e))); }
+}
+
+async function lgStrElimina(id) {
+  const s = lgStruttura(id);
+  if (!s || !lgPuoScrivere()) return;
+  if (!(await showConfirmAsync('Eliminare la struttura «' + s.nome + '»? Si può eliminare solo se non è mai stata usata; altrimenti disattivala.', 'Elimina'))) return;
+  try {
+    const { error } = await _sbClient.from(LG_T_STRUTTURA).delete().eq('id', id);
+    if (error) {
+      if (error.code === '23503') throw new Error('la struttura è usata in uno o più pernotti: disattivala invece di eliminarla.');
+      throw error;
+    }
+    sbLogActivity('Logistica: struttura eliminata', { id, nome: s.nome });
+    await lgCaricaStrutture(true);
+    _lgStrRender();
+  } catch (e) { showAlertModal('Impossibile eliminare: ' + ((e && e.message) || String(e))); }
+}
+
+/* ----- Rooming list ----- */
+
+function _lgRoomingDati() {
+  const righe = _lgRigheSettimana() || [];
+  const per = new Map();   // struttura_id -> { s, notti: Map(n -> righe[]) , persone: Set }
+  righe.forEach(r => {
+    const n = _lgIndiceNotte(r.notte);
+    if (n === null) return;
+    const e = per.get(r.struttura_id) || { s: lgStruttura(r.struttura_id), notti: new Map(), persone: new Set() };
+    if (!e.notti.has(n)) e.notti.set(n, []);
+    e.notti.get(n).push(r);
+    e.persone.add(r.operatore);
+    per.set(r.struttura_id, e);
+  });
+  return [...per.values()].sort((a, b) => ((a.s && a.s.nome) || '').localeCompare((b.s && b.s.nome) || ''));
+}
+
+function _lgRoomingTesto(e) {
+  const s = e.s;
+  const righe = [];
+  righe.push((s ? s.nome : 'Struttura') + (s && s.comune ? ' – ' + s.comune : ''));
+  righe.push('Settimana ' + _lg.week + ': ' + _lgDdMm(_lgDataNotte(0)) + ' – ' + _lgDdMm(_lgDataNotte(5)) + '/' + _lg.anno);
+  righe.push('');
+  [...e.notti.keys()].sort((a, b) => a - b).forEach(n => {
+    const rr = e.notti.get(n).slice().sort((a, b) => a.operatore.localeCompare(b.operatore));
+    righe.push('Notte ' + _lgLabelNotteLunga(n) + ' (' + rr.length + (rr.length === 1 ? ' persona' : ' persone') + '): ' +
+      rr.map(r => r.operatore + (r.stato !== 'confermata' ? ' [' + (LG_STATI[r.stato] || {}).label + ']' : '')).join(', '));
+  });
+  const codici = [...new Set([...e.notti.values()].flat().map(r => r.codice_prenotazione).filter(Boolean))];
+  if (codici.length) { righe.push(''); righe.push('Codice prenotazione: ' + codici.join(', ')); }
+  return righe.join('\n');
+}
+
+function lgApriRooming() {
+  const el = _lgModalEl('lg-rl-modal', 99960);
+  const dati = _lgRoomingDati();
+  const notti = lgNottiVisibili(_lgRigheSettimana());
+  let corpo = '';
+  if (!dati.length) corpo = '<div class="lg-m-vuoto">Nessun alloggio assegnato in questa settimana.</div>';
+  dati.forEach((e, i) => {
+    const s = e.s;
+    const persone = [...e.persone].sort((a, b) => a.localeCompare(b));
+    corpo += '<div class="lg-rl-card">' +
+      '<div class="lg-rl-head"><div><div class="lg-m-str-nome">' + esc(s ? s.nome : 'Struttura #?') + '</div>' + (s ? _lgStrSchedaHtml(s) : '') + '</div>' +
+        '<div class="lg-rl-azioni"><button class="prg-btn" data-lgrl="copia" data-i="' + i + '">📋 Copia testo</button>' +
+        (s && s.email ? '<button class="prg-btn" data-lgrl="mail" data-i="' + i + '">✉ Email</button>' : '') + '</div></div>' +
+      '<table class="lg-rl-tab"><thead><tr><th>Persona</th>' + notti.map(n => '<th>' + esc(_lgLabelNotte(n)) + '</th>').join('') + '</tr></thead><tbody>' +
+      persone.map(p => '<tr><td>' + esc(p) + '</td>' + notti.map(n => {
+        const r = (e.notti.get(n) || []).find(x => x.operatore === p);
+        return '<td class="lg-rl-c">' + (r ? '<span class="lg-st-dot lg-st-' + esc(r.stato) + '" title="' + esc((LG_STATI[r.stato] || {}).label || '') + '">' + (LG_STATI[r.stato] || {}).icona + '</span>' : '') + '</td>';
+      }).join('') + '</tr>').join('') +
+      '<tr class="lg-rl-tot"><td>Totale</td>' + notti.map(n => '<td class="lg-rl-c">' + ((e.notti.get(n) || []).length || '') + '</td>').join('') + '</tr>' +
+      '</tbody></table></div>';
+  });
+  el.innerHTML =
+    '<div class="lg-modal-box" style="max-width:880px;">' +
+      '<div class="lg-m-head"><div><div class="lg-m-tit">📋 Rooming list</div><div class="lg-m-sub">Settimana ' + _lg.week + ' · ' + _lgDdMm(_lgDataNotte(0)) + ' – ' + _lgDdMm(_lgDataNotte(5)) + '</div></div>' +
+        '<button class="lg-x" data-lgrl="chiudi" title="Chiudi">✕</button></div>' +
+      '<div class="lg-m-body" style="display:block;">' + corpo + '</div>' +
+    '</div>';
+  el._lgDati = dati;
+  if (!el._lgLegato) {
+    el._lgLegato = true;
+    el.addEventListener('click', async (ev) => {
+      if (ev.target === el) { _lgModalChiudi('lg-rl-modal'); return; }
+      const b = ev.target.closest('[data-lgrl]');
+      if (!b) return;
+      const k = b.getAttribute('data-lgrl');
+      if (k === 'chiudi') { _lgModalChiudi('lg-rl-modal'); return; }
+      const e = (el._lgDati || [])[Number(b.getAttribute('data-i'))];
+      if (!e) return;
+      const testo = _lgRoomingTesto(e);
+      if (k === 'copia') {
+        try { await navigator.clipboard.writeText(testo); undoToast('📋 Rooming list copiata'); }
+        catch (_) { showAlertModal(testo); }
+      } else if (k === 'mail' && e.s && e.s.email) {
+        const ogg = 'Prenotazione settimana ' + _lg.week + ' (' + _lgDdMm(_lgDataNotte(0)) + ' – ' + _lgDdMm(_lgDataNotte(5)) + ')';
+        window.location.href = 'mailto:' + encodeURIComponent(e.s.email) + '?subject=' + encodeURIComponent(ogg) + '&body=' + encodeURIComponent(testo);
+      }
+    });
+  }
+}
+
+/* Dopo una rilettura (realtime o ↻): ridisegna i modali aperti sui dati nuovi. */
+function lgModaliOnDataChanged() {
+  if (_lgM && !_lgM.salvando) _lgMRender();
+  if (_lgStr && _lgStr.vista === 'lista') _lgStrRender();
+  const rl = document.getElementById('lg-rl-modal');
+  if (rl && rl.style.display === 'flex') lgApriRooming();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const mr = document.getElementById('modal-root');
+  if (mr && mr.innerHTML) return;
+  if (typeof _lgC !== 'undefined' && _lgC) { lgCChiudi(); return; }
+  if (_lgStr) { lgStrChiudi(); return; }
+  const rl = document.getElementById('lg-rl-modal');
+  if (rl && rl.style.display === 'flex') { _lgModalChiudi('lg-rl-modal'); return; }
+  if (_lgM) lgMChiudi();
+});
+/* ==================== LOGISTICA: CERCA ALLOGGI VICINO AL CANTIERE ====================
+   Modal #lg-cerca-modal (z-index 99968: sopra «Assegna alloggio» 99960 e «Strutture» 99965,
+   da cui si apre). Prefisso lgC*.
+   - Nessuna ricerca dentro l'app: la cerca la fanno Google Maps e Booking.com, aperti in
+     una nuova scheda già centrati sul cantiere (Booking con date e persone impostate).
+     OpenStreetMap/Overpass è stato tolto (v18.338.0, scelta dell'utente): i server gratuiti
+     erano spesso sovraccarichi (502/timeout) e l'elenco era incompleto. Google Places
+     richiederebbe una chiave con fatturazione: scartato per ora.
+   - Booking.com NON si può incorporare (blocca gli iframe) e non ha un'API di ricerca libera:
+     i link usano parametri dell'URL non ufficiali (ss, checkin, checkout, group_adults,
+     no_rooms) — se Booking li cambia, va aggiornata solo lgBookingUrl.
+   - Elenco e mappa = strutture della nostra anagrafica (lg_struttura) entro il raggio, con
+     le notti già fatte; «＋ Nuova struttura» apre il modulo dell'anagrafica per inserire
+     quella trovata su Google Maps/Booking (coordinate incollabili da Google Maps). */
+
+const LG_C_RAGGI = [5, 10, 20, 30, 50];
+
+let _lgC = null;
+let _lgCMap = null, _lgCLayer = null;
+let _lgCUsi = null;            // struttura_id -> notti (tutte le settimane), letto all'apertura
+
+/* URL di ricerca Booking.com con date e persone. ss = testo libero (comune o nome struttura). */
+function lgBookingUrl(ss, c) {
+  const p = new URLSearchParams({
+    ss: ss, checkin: c.checkin, checkout: c.checkout,
+    group_adults: String(Math.max(1, c.adulti || 1)), no_rooms: String(Math.max(1, c.camere || 1)),
+    group_children: '0',
+  });
+  return 'https://www.booking.com/searchresults.it.html?' + p.toString();
+}
+/* Ricerca «hotel» su Google Maps centrata sul cantiere (stesso URL che genera Google Maps
+   quando si cerca su un punto della mappa); si apre in una nuova scheda, nessuna chiave. */
+function lgGoogleZonaUrl(p, cosa) {
+  return 'https://www.google.com/maps/search/' + encodeURIComponent(cosa || 'hotel') + '/@' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5) + ',13z';
+}
+/* Scheda della struttura su Google Maps: per nome + comune (apre la scheda con recensioni e
+   telefono); senza comune, il punto salvato. */
+function _lgCMapsUrl(s) {
+  const q = s.comune ? s.nome + ', ' + s.comune : (s.lat != null && s.lng != null ? s.lat + ',' + s.lng : s.nome + ', ' + _lgCPunto().nome);
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+
+/* ----- Apertura ----- */
+
+/* ctx: { voci: [{cantiere}], checkin, checkout, adulti, camere, onScelta } */
+function lgCercaApri(ctx) {
+  ctx = ctx || {};
+  // Punti = cantieri localizzati, più frequenti prima
+  const conta = new Map();
+  (ctx.voci || []).forEach(v => {
+    const k = _lgNorm(v.cantiere);
+    if (!k) return;
+    const e = conta.get(k) || { nome: v.cantiere, n: 0 };
+    e.n++;
+    conta.set(k, e);
+  });
+  const punti = [...conta.values()].sort((a, b) => b.n - a.n)
+    .map(e => { const g = _lgGeoCantiere(e.nome); return g ? { nome: e.nome, lat: g.lat, lng: g.lng } : null; })
+    .filter(Boolean);
+  const lun = _lgDataNotte(0), ven = _lgDataNotte(4);
+  _lgC = {
+    punti, puntoIdx: 0, raggio: 20, cerca: '',
+    checkin: ctx.checkin || lun, checkout: ctx.checkout || ven,
+    adulti: ctx.adulti || 2, camere: ctx.camere || ctx.adulti || 2,
+    onScelta: ctx.onScelta || null, sel: null,
+  };
+  _lgCScheletro();
+  if (!_lgCUsi && _sbClient && _sbUser) {
+    _sbClient.from(LG_T_PERNOTTO).select('struttura_id').range(0, 19999).then(({ data }) => {
+      _lgCUsi = {};
+      (data || []).forEach(r => { _lgCUsi[r.struttura_id] = (_lgCUsi[r.struttura_id] || 0) + 1; });
+      if (_lgC) _lgCRenderLista();
+    });
+  }
+  if (!_lg.strutture) lgCaricaStrutture(true).then(() => { if (_lgC) _lgCAggiorna(true); }).catch(() => {});
+}
+
+function _lgCPunto() { return (_lgC && _lgC.punti[_lgC.puntoIdx]) || { nome: '', lat: 0, lng: 0 }; }
+
+function lgCChiudi() {
+  _lgC = null;
+  if (_lgCMap) { try { _lgCMap.remove(); } catch (_) {} _lgCMap = null; _lgCLayer = null; }
+  _lgModalChiudi('lg-cerca-modal');
+}
+
+/* «＋ Nuova struttura»: chiude la ricerca e apre il modulo dell'anagrafica. Se la ricerca era
+   aperta da «Strutture» si torna lì (form), altrimenti si apre Strutture con la stessa
+   callback di scelta, così la struttura salvata finisce nell'assegnazione. */
+function lgCNuovaStruttura() {
+  if (!_lgC) return;
+  const cb = _lgC.onScelta;
+  lgCChiudi();
+  if (_lgStr) _lgStrForm(null);
+  else lgApriStrutture({ nuova: true, onScelta: cb });
+}
+
+/* ----- Risultati: anagrafica nel raggio ----- */
+
+function _lgCRisultati() {
+  const p = _lgCPunto();
+  const q = _lgNorm(_lgC.cerca);
+  return (_lg.strutture || [])
+    .filter(s => s.attiva && s.lat != null && s.lng != null)
+    .map(s => ({ s, km: haversineKm(p.lat, p.lng, s.lat, s.lng) }))
+    .filter(r => r.km <= _lgC.raggio)
+    .filter(r => !q || _lgNorm(r.s.nome + ' ' + (r.s.comune || '') + ' ' + (r.s.indirizzo || '')).indexOf(q) >= 0)
+    .sort((a, b) => a.km - b.km);
+}
+
+/* ----- Render ----- */
+
+function _lgCScheletro() {
+  const el = _lgModalEl('lg-cerca-modal', 99968);
+  const c = _lgC;
+  const puntiOpt = c.punti.map((p, i) => '<option value="' + i + '">' + esc(p.nome) + '</option>').join('');
+  el.innerHTML =
+    '<div class="lg-modal-box" style="max-width:1180px;height:calc(100vh - 32px);">' +
+      '<div class="lg-m-head"><div><div class="lg-m-tit">🔎 Cerca alloggi vicino al cantiere</div>' +
+        '<div class="lg-m-sub">La ricerca si fa su Google Maps e Booking.com, in una nuova scheda già centrata sul cantiere. Qui sotto le strutture della nostra anagrafica nel raggio.</div></div>' +
+        '<button class="lg-x" data-lgc="chiudi" title="Chiudi">✕</button></div>' +
+      (c.punti.length ? (
+      '<div class="lg-c-filtri">' +
+        '<label>Vicino a <select class="lg-input" data-lgc-campo="punto">' + puntiOpt + '</select></label>' +
+        '<button class="prg-btn prg-btn-pri" data-lgc="google-zona" title="Apre Google Maps in una nuova scheda con gli hotel intorno al cantiere">🗺 Hotel su Google Maps ↗</button>' +
+        '<button class="prg-btn" data-lgc="google-bnb" title="Apre Google Maps in una nuova scheda con B&B e affittacamere intorno al cantiere">🛏 B&B su Google Maps ↗</button>' +
+      '</div>' +
+      '<div class="lg-c-filtri lg-c-booking">' +
+        '<b>Booking.com</b>' +
+        '<label>Arrivo <input class="lg-input" type="date" data-lgc-campo="checkin" value="' + esc(c.checkin) + '"></label>' +
+        '<label>Partenza <input class="lg-input" type="date" data-lgc-campo="checkout" value="' + esc(c.checkout) + '"></label>' +
+        '<label>Persone <input class="lg-input" type="number" min="1" max="30" data-lgc-campo="adulti" value="' + c.adulti + '" style="width:60px;"></label>' +
+        '<label>Camere <input class="lg-input" type="number" min="1" max="30" data-lgc-campo="camere" value="' + c.camere + '" style="width:60px;"></label>' +
+        '<button class="prg-btn prg-btn-pri" data-lgc="booking-zona">🅱 Cerca su Booking nella zona ↗</button>' +
+      '</div>' +
+      '<div class="lg-c-filtri">' +
+        '<b>In anagrafica</b>' +
+        '<label>Raggio <select class="lg-input" data-lgc-campo="raggio">' + LG_C_RAGGI.map(r => '<option value="' + r + '"' + (r === c.raggio ? ' selected' : '') + '>' + r + ' km</option>').join('') + '</select></label>' +
+        '<input class="lg-input" type="search" data-lgc-campo="cerca" placeholder="Nome…" style="width:150px;">' +
+        (lgPuoScrivere() ? '<button class="prg-btn" data-lgc="nuova" title="Inserisci in anagrafica una struttura trovata su Google Maps o Booking (puoi incollare le coordinate da Google Maps)">＋ Nuova struttura</button>' : '') +
+      '</div>' +
+      '<div class="lg-c-body">' +
+        '<div class="lg-c-lista-wrap"><div id="lg-c-stato" class="lg-c-stato"></div><div id="lg-c-lista" class="lg-c-lista"></div></div>' +
+        '<div id="lg-c-mappa" class="lg-c-mappa"></div>' +
+      '</div>') :
+      '<div class="lg-m-vuoto" style="padding:40px;">Nessun cantiere localizzato per questa ricerca: i cantieri della squadra non sono ancora geocodificati (riprova fra poco, la Logistica li cerca in background) oppure non ci sono giorni pianificati in Griglia.</div>') +
+    '</div>';
+  _lgCBind(el);
+  if (c.punti.length) { _lgCRenderLista(); _lgCMappaCrea(); }
+}
+
+function _lgCBind(el) {
+  if (el._lgLegato) return;
+  el._lgLegato = true;
+  el.addEventListener('click', (ev) => {
+    if (ev.target === el) { lgCChiudi(); return; }
+    if (!_lgC) return;
+    const b = ev.target.closest('[data-lgc]');
+    if (b) {
+      const k = b.getAttribute('data-lgc');
+      if (k === 'chiudi') lgCChiudi();
+      else if (k === 'google-zona') window.open(lgGoogleZonaUrl(_lgCPunto(), 'hotel'), '_blank', 'noopener');
+      else if (k === 'google-bnb') window.open(lgGoogleZonaUrl(_lgCPunto(), 'b&b affittacamere'), '_blank', 'noopener');
+      else if (k === 'booking-zona') window.open(lgBookingUrl(_lgCPunto().nome + ', Italia', _lgC), '_blank', 'noopener');
+      else if (k === 'nuova') lgCNuovaStruttura();
+      else if (k === 'scegli') { const cb = _lgC.onScelta; const id = Number(b.getAttribute('data-id')); lgCChiudi(); if (cb) cb(id); }
+      return;
+    }
+    const it = ev.target.closest('[data-lgc-item]');
+    if (it && !ev.target.closest('a')) _lgCSeleziona(Number(it.getAttribute('data-lgc-item')), false);
+  });
+  el.addEventListener('change', (ev) => {
+    if (!_lgC) return;
+    const t = ev.target;
+    const c = t.getAttribute('data-lgc-campo');
+    if (c === 'punto') { _lgC.puntoIdx = Number(t.value); _lgC.sel = null; _lgCAggiorna(true); }
+    else if (c === 'raggio') { _lgC.raggio = Number(t.value); _lgC.sel = null; _lgCAggiorna(true); }
+    else if (c === 'checkin' || c === 'checkout') { _lgC[c] = t.value; _lgCRenderLista(); }
+    else if (c === 'adulti' || c === 'camere') { _lgC[c] = Math.max(1, Number(t.value) || 1); _lgCRenderLista(); }
+  });
+  el.addEventListener('input', (ev) => {
+    if (_lgC && ev.target.getAttribute('data-lgc-campo') === 'cerca') { _lgC.cerca = ev.target.value; _lgC.sel = null; _lgCAggiorna(); }
+  });
+}
+
+/* centra = ricentra la mappa sul cerchio (solo al cambio di cantiere o raggio). */
+function _lgCAggiorna(centra) {
+  if (!_lgC) return;
+  _lgCRenderLista();
+  _lgCMappaDisegna(!!centra);
+}
+
+function _lgCRenderLista() {
+  const lista = document.getElementById('lg-c-lista');
+  const stato = document.getElementById('lg-c-stato');
+  if (!lista || !_lgC) return;
+  const p = _lgCPunto();
+  if (!_lg.strutture) {
+    stato.innerHTML = '⏳ Carico l\'anagrafica strutture…';
+    lista.innerHTML = '';
+    return;
+  }
+  const ris = _lgCRisultati();
+  _lgC.ultimi = ris;
+  stato.innerHTML = '<b>' + ris.length + '</b> ' + (ris.length === 1 ? 'struttura' : 'strutture') + ' in anagrafica entro ' + _lgC.raggio + ' km da ' + esc(p.nome);
+  if (!ris.length) {
+    lista.innerHTML = '<div class="lg-m-vuoto">Nessuna struttura della nostra anagrafica in questo raggio. Cerca su Google Maps o Booking qui sopra e inserisci quella scelta con «＋ Nuova struttura».</div>';
+    return;
+  }
+  lista.innerHTML = ris.map((r, i) => {
+    const s = r.s;
+    const usi = _lgCUsi ? _lgCUsi[s.id] || 0 : 0;
+    const sito = s.sito ? '<a href="' + esc(/^https?:\/\//i.test(s.sito) ? s.sito : 'https://' + s.sito) + '" target="_blank" rel="noopener">🌐 Sito</a>' : '';
+    const tel = s.telefono ? '<a href="tel:' + esc(String(s.telefono).split(/[;,]/)[0].replace(/[^\d+]/g, '')) + '">☎ ' + esc(String(s.telefono).split(/[;,]/)[0]) + '</a>' : '';
+    const mail = s.email ? '<a href="mailto:' + esc(s.email) + '">✉ ' + esc(s.email) + '</a>' : '';
+    const azione = _lgC.onScelta ? '<button class="prg-btn prg-btn-pri" data-lgc="scegli" data-id="' + s.id + '">Scegli</button>' : '';
+    return '<div class="lg-c-item anag' + (_lgC.sel === i ? ' on' : '') + '" data-lgc-item="' + i + '" id="lg-c-item-' + i + '">' +
+      '<div class="lg-c-item-top"><div style="min-width:0;">' +
+        '<div class="lg-m-str-nome">' + esc(s.nome) + (usi ? ' <span class="lg-tag" title="Notti già assegnate a questa struttura, tutte le settimane">' + usi + ' notti</span>' : '') + '</div>' +
+        '<div class="lg-m-str-sub">' + esc(LG_TIPI[s.tipo] || '') + ' · <span class="lg-m-km' + (r.km > LG_KM_LONTANO ? ' lontano' : '') + '">📍 ' + r.km.toFixed(1).replace('.', ',') + ' km</span>' +
+          (s.indirizzo || s.comune ? ' · ' + esc([s.indirizzo, s.comune].filter(Boolean).join(', ')) : '') + '</div>' +
+      '</div><div class="lg-str-azioni">' + azione + '</div></div>' +
+      '<div class="lg-c-link">' + [tel, mail, sito,
+        '<a href="' + esc(lgBookingUrl(s.nome + ', ' + (s.comune || p.nome), _lgC)) + '" target="_blank" rel="noopener" title="Cerca questa struttura su Booking.com con le date e le persone impostate sopra">🅱 Booking ↗</a>',
+        '<a href="' + esc(_lgCMapsUrl(s)) + '" target="_blank" rel="noopener">🗺 Google Maps ↗</a>'].filter(Boolean).join(' ') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ----- Mappa ----- */
+
+function _lgCMappaCrea() {
+  const el = document.getElementById('lg-c-mappa');
+  if (!el || typeof L === 'undefined') return;
+  if (_lgCMap) { try { _lgCMap.remove(); } catch (_) {} }
+  const p = _lgCPunto();
+  _lgCMap = L.map(el, { zoomControl: true, attributionControl: true }).setView([p.lat, p.lng], 11);
+  const strada = mapStreetLayer();
+  strada.addTo(_lgCMap);
+  if (typeof mapAddSatelliteToggle === 'function') mapAddSatelliteToggle(_lgCMap, strada);
+  _lgCLayer = L.layerGroup().addTo(_lgCMap);
+  setTimeout(() => { if (_lgCMap) { _lgCMap.invalidateSize(); _lgCMappaDisegna(true); } }, 60);
+}
+
+function _lgCMappaDisegna(centra) {
+  if (!_lgCMap || !_lgCLayer || !_lgC) return;
+  _lgCLayer.clearLayers();
+  const p = _lgCPunto();
+  const cerchio = L.circle([p.lat, p.lng], { radius: _lgC.raggio * 1000, color: '#0d9488', weight: 1, fillOpacity: 0.04 }).addTo(_lgCLayer);
+  L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#dc2626', fillOpacity: 1 })
+    .bindTooltip('🏗 ' + esc(p.nome), { permanent: true, direction: 'top', offset: [0, -8] }).addTo(_lgCLayer);
+  (_lgC.ultimi || []).forEach((r, i) => {
+    const on = _lgC.sel === i;
+    const s = r.s;
+    const m = L.circleMarker([s.lat, s.lng], {
+      radius: on ? 9 : 7, color: on ? '#0f172a' : '#fff', weight: on ? 3 : 1.5,
+      fillColor: s.tipo === 'hotel' ? '#4f46e5' : s.tipo === 'bnb' ? '#d97706' : '#059669', fillOpacity: 0.95,
+    }).bindTooltip(esc(s.nome) + ' · ' + r.km.toFixed(1).replace('.', ',') + ' km').addTo(_lgCLayer);
+    m.on('click', () => _lgCSeleziona(i, true));
+  });
+  if (centra) {
+    try { _lgCMap.fitBounds(cerchio.getBounds(), { padding: [10, 10] }); } catch (_) {}
+  }
+}
+
+function _lgCSeleziona(i, daMappa) {
+  if (!_lgC) return;
+  _lgC.sel = i;
+  _lgCRenderLista();
+  _lgCMappaDisegna(false);
+  const r = (_lgC.ultimi || [])[i];
+  if (!r) return;
+  if (daMappa) {
+    // Scorre solo la colonna dell'elenco, mai il modal (vedi Ricerca squadre)
+    const lista = document.getElementById('lg-c-lista');
+    const it = document.getElementById('lg-c-item-' + i);
+    if (lista && it) lista.scrollTop = it.offsetTop - lista.offsetTop - 8;
+  } else if (_lgCMap) {
+    _lgCMap.panTo([r.s.lat, r.s.lng]);
+  }
+}
+
+Object.assign(HELP_TEXTS, {
+  'lg-cerca': 'Cerca alloggi intorno al cantiere. «🗺 Hotel / B&B su Google Maps» e «🅱 Cerca su Booking nella zona» aprono la ricerca in una nuova scheda già centrata sul cantiere (Booking con date e persone impostate): l\'app non cerca da sola. Sotto, elenco e mappa delle strutture già nella nostra anagrafica nel raggio scelto, con le notti fatte. «＋ Nuova struttura» apre il modulo dell\'anagrafica per inserire quella trovata (coordinate incollabili da Google Maps). Scrive solo se salvi una nuova struttura.',
+});
 /* ===================== ASSISTENTE AI (widget flottante) ===================== */
 // Widget di domande e risposte in sola lettura sui dati dell'app (operatori,
 // pipeline, pianificazione, ferie, produzione). Nessuna scrittura: la Edge
@@ -59226,7 +61146,7 @@ function aiNuovaChat() {
 const AI_TAB_NOMI = {
   griglia: 'Griglia settimanale', ferie: 'Ferie / Permessi', autoplan: 'Auto-pianifica',
   controllo: 'Controllo produzione', avanzamento: 'Avanzamento comuni', prestazioni: 'Prestazioni operatori',
-  'meteo-storico': 'Storico meteo', doppia: 'Doppia Week',
+  doppia: 'Doppia Week',
 };
 const AI_GIORNI = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 const AI_GIORNI_ESTESI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
@@ -59235,6 +61155,7 @@ const AI_FINESTRE = [
   ['rs-modal', 'Ricerca squadre'], ['cpa-modal', 'Controllo anomalie'], ['cptl-modal', 'Timeline worklog'],
   ['pw-spost-modal', 'Pianifica spostamenti'], ['chs-modal', 'Chiusura settimana'],
   ['pw-nv-modal', 'Lavagna Note/Variazioni'], ['cpbrd-modal', 'Importa da board QField'],
+  ['ms-modal', 'Storico meteo'],
 ];
 let _aiContestoOff = false;
 
@@ -59340,6 +61261,13 @@ function aiContesto() {
   AI_FINESTRE.forEach(([id, nome]) => {
     if (_aiVisibile(id)) { c.dettagli.push('finestra aperta: ' + nome); c.titolo = nome; }
   });
+  // Storico meteo: periodo proprio (Dal/Al), non la settimana della schermata sotto
+  if (_aiVisibile('ms-modal') && typeof _msFiltri !== 'undefined') {
+    if (_msFiltri.dal && _msFiltri.al) c.dettagli.push('periodo dello Storico meteo: dal ' + _msFiltri.dal + ' al ' + _msFiltri.al);
+    if (_msFiltri.q) c.dettagli.push('ricerca nello Storico meteo: «' + _msFiltri.q + '»');
+    const fc = typeof _msColFiltri !== 'undefined' && _msColFiltri.cantiere;
+    if (fc && fc.size) c.dettagli.push('cantieri filtrati nello Storico meteo: ' + _aiElenco(fc, 4));
+  }
   return c;
 }
 

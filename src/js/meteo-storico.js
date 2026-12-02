@@ -14,7 +14,7 @@
        serve riscaricare il topojson (~1 MB/giorno) ad ogni consultazione.
    Non essendo possibile recuperare "la previsione che si vedeva allora", per il passato
    si mostra sempre l'osservato. Il recupero parte da solo: priorità alla settimana/giorno
-   visibile (Griglia, Mappa, tab Storico meteo), poi in background tutta la pianificazione
+   visibile (Griglia, Mappa, finestra Storico meteo), poi in background tutta la pianificazione
    dal primo inserimento (msStartBackfill). Tutte le scritture sono upsert idempotenti:
    più utenti che recuperano lo stesso giorno in contemporanea non creano problemi. */
 
@@ -404,16 +404,53 @@ async function msStartBackfill(tentativo) {
   msUpdateStatus();
 }
 
-/* Dopo un recupero riuscito: aggiorna ciò che è aperto (badge Griglia, tab Storico). */
+/* Dopo un recupero riuscito: aggiorna ciò che è aperto (badge Griglia, finestra Storico). */
 function msOnStoricoChanged() {
+  if (msAperto()) msScheduleRender();
   const weeklyEl = document.getElementById('screen-weekly');
   if (!weeklyEl || weeklyEl.classList.contains('hidden')) return;
   if (_pwActiveTab === 'griglia') pwApplyMeteoBadgesToDom();
   else if (_pwActiveTab === 'controllo') cpApplyMeteoToDom();
-  else if (_pwActiveTab === 'meteo-storico') msScheduleRender();
 }
 
-/* ==================== TAB "STORICO METEO" (Pianificazione Settimanale) ==================== */
+/* ==================== FINESTRA "STORICO METEO" ====================
+   Fino al v18.338.0 era un tab della Pianificazione Settimanale; dal v18.339.0 è il modal
+   #ms-modal (src/head.html, fuori dalle schermate), perché il suo periodo non segue la
+   settimana in testata e serve a consultare, non a pianificare. Si apre da «🌦️ Storico
+   meteo» nella toolbar del Controllo Produzione, dal dettaglio della colonna Meteo, dal
+   pannello cantiere della Mappa e dalla ricerca Ctrl+K (msApri, msOpenStoricoCantiere,
+   msOpenStoricoGiorno). Chiave pagina e «🧩 Funzioni»: sempre 'weekly:meteo-storico'. */
+
+function msAperto() {
+  const m = document.getElementById('ms-modal');
+  return !!m && m.style.display !== 'none' && m.style.display !== '';
+}
+
+function msApri() {
+  if (typeof sbCanSeePage === 'function' && !sbCanSeePage('weekly:meteo-storico')) return;
+  const m = document.getElementById('ms-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  // In cattura: deve vedere il filtro di colonna ancora aperto prima che lo chiuda il
+  // listener di msInitUi (Esc chiude prima il filtro, poi la finestra).
+  document.addEventListener('keydown', _msEsc, true);
+  msRender();
+}
+
+function msChiudi() {
+  const m = document.getElementById('ms-modal');
+  if (m) m.style.display = 'none';
+  document.removeEventListener('keydown', _msEsc, true);
+  msClosePop();
+}
+
+function _msEsc(e) {
+  if (e.key !== 'Escape' || _msPop) return;
+  // Dettaglio di una riga, avvisi e conferme stanno in #modal-root, sopra: Esc è loro.
+  const mr = document.getElementById('modal-root');
+  if (mr && mr.querySelector('.modal-backdrop')) return;
+  msChiudi();
+}
 
 const METEO_DESCR = {
   0: 'Sereno', 1: 'Prevalentemente sereno', 2: 'Parzialmente nuvoloso', 3: 'Coperto',
@@ -444,7 +481,7 @@ let _msRenderTimer = null;
 
 function msScheduleRender() {
   clearTimeout(_msRenderTimer);
-  _msRenderTimer = setTimeout(() => { if (_pwActiveTab === 'meteo-storico') msRender(); }, 400);
+  _msRenderTimer = setTimeout(() => { if (msAperto()) msRender(); }, 400);
 }
 
 function msDefaultRange() {
@@ -503,6 +540,9 @@ function msInitUi() {
     });
     table.addEventListener('scroll', () => msClosePop());
   }
+  // Il filtro di colonna è position:fixed: scorrendo la finestra resterebbe staccato dalla colonna.
+  const corpo = document.querySelector('#ms-modal .ms-modal-body');
+  if (corpo) corpo.addEventListener('scroll', () => msClosePop());
   on('ms-kpi', 'click', e => { const t = e.target.closest('[data-ms-kpi]'); if (t) msKpiFilter(t.dataset.msKpi); });
   on('ms-chips', 'click', e => {
     const c = e.target.closest('[data-ms-chip]');
@@ -525,12 +565,12 @@ function msSetRange(kind) {
   msRender();
 }
 
-/* Aperto dal dettaglio cantiere della Mappa: tutto lo storico di quel cantiere. */
+/* Aperto dal dettaglio cantiere della Mappa: tutto lo storico di quel cantiere, in una
+   finestra sopra la Mappa (prima portava alla Pianificazione e si perdeva la Mappa). */
 function msOpenStoricoCantiere(cantiere) {
   _msFiltri = { dal: msPrimaData() || msDefaultRange().dal, al: msAddDays(meteoTodayISO(), -1), q: '' };
   _msColFiltri = cantiere ? { cantiere: new Set([cantiere]) } : {};
-  _pwActiveTab = 'meteo-storico';
-  switchScreen('weekly');
+  msApri();
 }
 
 function msUpdateStatus() {
@@ -629,8 +669,7 @@ function msKpiFilter(kind) {
 /* ----- Render ----- */
 
 async function msRender() {
-  const view = document.getElementById('pw-view-meteo-storico');
-  if (!view) return;
+  if (!msAperto()) return;
   msInitUi();
   if (!_msFiltri.dal || !_msFiltri.al) Object.assign(_msFiltri, msDefaultRange());
   if (_msFiltri.dal > _msFiltri.al) { const t = _msFiltri.dal; _msFiltri.dal = _msFiltri.al; _msFiltri.al = t; }
@@ -640,7 +679,7 @@ async function msRender() {
   setVal('ms-q', _msFiltri.q || '');
 
   await msLoadRange(_msFiltri.dal, _msFiltri.al, { hourly: false });
-  if (_pwActiveTab !== 'meteo-storico') return;
+  if (!msAperto()) return;
 
   const q = (_msFiltri.q || '').toLowerCase().trim();
   let rows = msBuildRows(_msFiltri.dal, _msFiltri.al);
@@ -661,7 +700,7 @@ async function msRender() {
     _msFillKey = fillKey;
     const pairs = msPairsOf(msBuildRows(_msFiltri.dal, _msFiltri.al));
     msRun(() => msEnsurePast(pairs)).then(changed => {
-      if (changed && _pwActiveTab === 'meteo-storico') msRender();
+      if (changed && msAperto()) msRender();
     });
   }
 }
@@ -977,7 +1016,7 @@ async function msOpenDettaglio(i) {
 
 /* Dettaglio di una riga (stessa forma di msBuildRows). opts.altri = altre righe dello stesso
    giorno fra cui passare (cantieri della stessa cella), opts.linkTab = mostra «Apri nello
-   Storico meteo» (aperto da fuori dalla tab, es. colonna Meteo del Controllo Produzione). */
+   Storico meteo» (aperto da fuori dalla finestra, es. colonna Meteo del Controllo Produzione). */
 async function msDettaglioRiga(r, opts) {
   opts = opts || {};
   if (r.pcInfo === undefined) r.pcInfo = typeof pcInfoFor === 'function' ? pcInfoFor(r.cantiere, r.dateISO) : null;
@@ -1038,7 +1077,7 @@ async function msDettaglioRiga(r, opts) {
     '</div>' +
   '</div></div>';
   const btn = document.getElementById('ms-dett-griglia');
-  if (btn) btn.onclick = () => { closeModal(); mlGoToGriglia(r.loc); };
+  if (btn) btn.onclick = () => { closeModal(); msChiudi(); mlGoToGriglia(r.loc); };
   const btnTab = document.getElementById('ms-dett-tab');
   if (btnTab) btnTab.onclick = () => { closeModal(); msOpenStoricoGiorno(r.cantiere, r.dateISO); };
   root.querySelectorAll('[data-ms-altro]').forEach(b => {
@@ -1071,11 +1110,11 @@ function msApriGiornoCantieri(cantieri, dateISO, commessa, squadra) {
   msDettaglioRiga(prima, { altri: scelte, linkTab: true });
 }
 
-/* Tab Storico meteo filtrata su un cantiere e un giorno. */
+/* Finestra Storico meteo filtrata su un cantiere e un giorno. */
 function msOpenStoricoGiorno(cantiere, dateISO) {
   _msFiltri = { dal: dateISO, al: dateISO, q: '' };
   _msColFiltri = cantiere ? { cantiere: new Set([cantiere]) } : {};
-  pwSwitchTab('meteo-storico');
+  msApri();
 }
 
 function msExportExcel() {

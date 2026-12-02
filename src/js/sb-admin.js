@@ -40,8 +40,9 @@ function sbGuardWrite() {
 // Chiavi pagina della Pianificazione Settimanale, stesso ordine/id dei tab in src/head.html
 // («spostamenti» tolto dal v18.331.0, «ricerca-squadre» dal v18.332.0 e «mappa» dal
 // v18.334.0: sono modal, aperti dalla Mappa e dalla toolbar della Griglia; le loro chiavi
-// restano solo in «🧩 Funzioni».)
-const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'meteo-storico', 'doppia'];
+// restano solo in «🧩 Funzioni». «meteo-storico» dal v18.339.0: modal #ms-modal, ma la sua
+// chiave resta assegnabile ai guest, vedi sbAllPageKeys.)
+const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento', 'prestazioni', 'doppia'];
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
 // 'weekly:mappa' = vista «🏠 Domicilio operatori» della Mappa (v18.334.0): comuni di
 // residenza, dato personale (scelta dell'utente: solo admin/responsabile).
@@ -55,24 +56,34 @@ function sbApplyPageVisibility() {
   const navWk = document.getElementById('nav-weekly');
   const navMl = document.getElementById('nav-mappa');
   const navPrg = document.getElementById('nav-programmazione');
+  const navLg = document.getElementById('nav-logistica');
   const canDash = sbCanSeePage('dashboard');
   const anyWeekly = PW_TAB_KEYS.some(k => sbCanSeePage('weekly:' + k));
   const canMappa = sbCanSeePage('mappa');
   const canPrg = sbCanSeePage('programmazione');
+  const canLg = sbCanSeePage('logistica');
   if (navDash) navDash.style.display = canDash ? '' : 'none';
   if (navWk) navWk.style.display = anyWeekly ? '' : 'none';
   if (navMl) navMl.style.display = canMappa ? '' : 'none';
   if (navPrg) navPrg.style.display = canPrg ? '' : 'none';
+  if (navLg) navLg.style.display = canLg ? '' : 'none';
   PW_TAB_KEYS.forEach(k => {
     const el = document.getElementById('pw-tab-' + k);
     if (el) el.style.display = sbCanSeePage('weekly:' + k) ? '' : 'none';
   });
+  // Storico meteo (modal dal v18.339.0): pulsante nel Controllo Produzione e finestra
+  const canMs = sbCanSeePage('weekly:meteo-storico');
+  const msBtn = document.getElementById('ms-btn');
+  if (msBtn) msBtn.style.display = canMs ? '' : 'none';
+  if (!canMs && typeof msAperto === 'function' && msAperto()) msChiudi();
   const weeklyEl = document.getElementById('screen-weekly');
   const mappaEl = document.getElementById('screen-mappa');
   const prgScr = document.getElementById('screen-programmazione');
   const onWeekly = weeklyEl && !weeklyEl.classList.contains('hidden');
   const onMappa = mappaEl && !mappaEl.classList.contains('hidden');
   const onPrg = prgScr && !prgScr.classList.contains('hidden');
+  const lgScr = document.getElementById('screen-logistica');
+  const onLg = lgScr && !lgScr.classList.contains('hidden');
   // Se lo screen aperto non è più visibile per il ruolo corrente, si ripiega sul
   // primo consentito nell'ordine Dashboard -> Pianificazione -> Mappa -> Programmazione.
   const ripiega = () => {
@@ -80,9 +91,10 @@ function sbApplyPageVisibility() {
     else if (anyWeekly) switchScreen('weekly');
     else if (canMappa) switchScreen('mappa');
     else if (canPrg) switchScreen('programmazione');
+    else if (canLg) switchScreen('logistica');
   };
-  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg)) ripiega();
-  else if (!onWeekly && !onMappa && !onPrg && !canDash) ripiega();
+  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg) || (onLg && !canLg)) ripiega();
+  else if (!onWeekly && !onMappa && !onPrg && !onLg && !canDash) ripiega();
   if (onWeekly && typeof _pwActiveTab !== 'undefined' && !sbCanSeePage('weekly:' + _pwActiveTab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed) pwSwitchTab(allowed);
@@ -92,7 +104,13 @@ function sbApplyPageVisibility() {
 // Banner "sola lettura" in header + badge ruolo accanto al nome utente
 function sbApplyReadOnlyBanner() {
   const banner = document.getElementById('readonly-banner');
-  if (banner) banner.style.display = sbCanWrite() ? 'none' : '';
+  if (banner) {
+    banner.style.display = sbCanWrite() ? 'none' : '';
+    // Guest della logistica: sola lettura ovunque tranne gli alloggi (lgPuoScrivere).
+    banner.textContent = (!sbCanWrite() && typeof lgPuoScrivere === 'function' && lgPuoScrivere())
+      ? '👁 Sola lettura sulla pianificazione — puoi modificare solo gli alloggi della Logistica.'
+      : '👁 Sei in sola lettura — le modifiche non vengono salvate.';
+  }
   document.body.classList.toggle('pw-readonly', !sbCanWrite());
   const badge = document.getElementById('sb-role-badge');
   if (badge) {
@@ -383,9 +401,10 @@ const SB_PAGE_LABELS = {
   'weekly:doppia': 'Doppia Week',
   'mappa': 'Mappa (vista d\'insieme)',
   'programmazione': 'Programmazione',
+  'logistica': 'Logistica (alloggi; un guest con questa pagina può modificare gli alloggi)',
 };
 function sbAllPageKeys() {
-  return ['dashboard', ...PW_TAB_KEYS.map(k => 'weekly:' + k).filter(k => !SB_PAGINE_RESPONSABILI.includes(k)), 'mappa', 'programmazione'];
+  return ['dashboard', ...PW_TAB_KEYS.map(k => 'weekly:' + k).filter(k => !SB_PAGINE_RESPONSABILI.includes(k)), 'weekly:meteo-storico', 'mappa', 'programmazione', 'logistica'];
 }
 function sbGuestPagesChecksHtml(checked) {
   return sbAllPageKeys().map(k =>
@@ -793,6 +812,7 @@ async function sbLogout() {
   }
   pwNvUnsubscribe();
   if (typeof prgUnsubscribe === 'function') prgUnsubscribe();
+  if (typeof lgUnsubscribe === 'function') lgUnsubscribe();
   pwJsubUnsubscribe();
   cpaIgnUnsubscribe();
   sbFnUnsubscribe();
@@ -964,6 +984,8 @@ async function sbPull() {
     // Lo screen Mappa legge pwData: va ridisegnato anche lui dopo un pull, altrimenti
     // resterebbe fermo alla pianificazione precedente finché non si cambia giorno.
     if ((cambioPw || cambioCore) && typeof mlOnDataChanged === 'function') mlOnDataChanged();
+    // La Logistica legge i giorni delle squadre da pwData (e gli operatori dal core).
+    if ((cambioPw || cambioCore) && typeof lgOnDataChanged === 'function') lgOnDataChanged();
     // Il modal Genera mail, se aperto, riporta nel nuovo pwData le note scritte nel frattempo.
     if (cambioPw && typeof pwMailOnDataChanged === 'function') pwMailOnDataChanged();
 

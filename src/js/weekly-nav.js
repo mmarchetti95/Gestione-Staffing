@@ -82,16 +82,19 @@ function switchScreen(screen) {
   if (screen === 'weekly' && !PW_TAB_KEYS.some(k => sbCanSeePage('weekly:' + k))) return;
   if (screen === 'mappa' && !sbCanSeePage('mappa')) return;
   if (screen === 'programmazione' && !sbCanSeePage('programmazione')) return;
+  if (screen === 'logistica' && !sbCanSeePage('logistica')) return;
   const _cpTorna = document.getElementById('cp-torna-btn');
   if (_cpTorna) _cpTorna.remove();
   const mainEl   = document.querySelector('main');
   const weeklyEl = document.getElementById('screen-weekly');
   const mappaEl  = document.getElementById('screen-mappa');
   const prgScr   = document.getElementById('screen-programmazione');
+  const lgScr    = document.getElementById('screen-logistica');
   const navDash  = document.getElementById('nav-dashboard');
   const navWk    = document.getElementById('nav-weekly');
   const navMl    = document.getElementById('nav-mappa');
   const navPrg   = document.getElementById('nav-programmazione');
+  const navLg    = document.getElementById('nav-logistica');
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
@@ -100,7 +103,8 @@ function switchScreen(screen) {
   weeklyEl.classList.add('hidden');
   if (mappaEl) mappaEl.classList.add('hidden');
   if (prgScr) prgScr.classList.add('hidden');
-  [navDash, navWk, navMl, navPrg].forEach(n => n && n.classList.remove('active'));
+  if (lgScr) lgScr.classList.add('hidden');
+  [navDash, navWk, navMl, navPrg, navLg].forEach(n => n && n.classList.remove('active'));
   // Pannello elemento e popover della Programmazione sono fuori dallo screen (position:fixed)
   if (screen !== 'programmazione' && typeof prgChiudiDrawer === 'function') { prgChiudiDrawer(); prgPopChiudi(); }
   // Il timer di refresh Jira della Mappa gira solo mentre la Mappa è aperta
@@ -121,6 +125,11 @@ function switchScreen(screen) {
     if (prgScr) prgScr.classList.remove('hidden');
     if (navPrg) navPrg.classList.add('active');
     prgEnter();
+  } else if (screen === 'logistica') {
+    if (lgScr) lgScr.classList.remove('hidden');
+    if (navLg) navLg.classList.add('active');
+    // Legge pwData (giorni delle squadre): come per la Mappa, prima pwLoad().
+    pwLoad().then(() => lgEnter());
   } else {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');
@@ -128,18 +137,25 @@ function switchScreen(screen) {
 }
 
 /* ==================== TAB GRIGLIA / FERIE / MAPPA ==================== */
-let _pwActiveTab = (function(){ try { return localStorage.getItem('pw_last_tab') || 'griglia'; } catch(_) { return 'griglia'; } })();
+let _pwActiveTab = (function(){
+  try {
+    const t = localStorage.getItem('pw_last_tab') || 'griglia';
+    return t === 'meteo-storico' ? 'controllo' : t;   // non più un tab dal v18.339.0 (modal #ms-modal)
+  } catch(_) { return 'griglia'; }
+})();
 // Ricorda la posizione di scroll di ciascun tab (Griglia/Ferie/Mappa = scroll pagina,
 // Controllo Produzione = scroll interno alla tabella) finché non si fa il refresh.
-let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, 'meteo-storico': 0, avanzamento: 0, prestazioni: 0 };
+let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
 function pwSwitchTab(tab) {
   // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa), «Ricerca Squadre»
   // (v18.332.0, modal dalla toolbar della Griglia) e «Mappa squadre» (tolta nel v18.334.0:
   // domicili nella vista «Domicilio operatori» della Mappa) non sono più tab: un
-  // pw_last_tab rimasto salvato riporta alla Griglia.
+  // pw_last_tab rimasto salvato riporta alla Griglia. Nemmeno «Storico meteo» (v18.339.0,
+  // modal #ms-modal aperto dal Controllo Produzione): riporta al Controllo Produzione.
   if (tab === 'spostamenti' || tab === 'ricerca-squadre' || tab === 'mappa') tab = 'griglia';
+  if (tab === 'meteo-storico') tab = 'controllo';
   if (!sbCanSeePage('weekly:' + tab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed && allowed !== tab) { pwSwitchTab(allowed); }
@@ -180,7 +196,6 @@ function pwSwitchTab(tab) {
   const tap = document.getElementById('pw-tab-autoplan');
   const tc = document.getElementById('pw-tab-controllo');
   const td = document.getElementById('pw-tab-doppia');
-  const tms = document.getElementById('pw-tab-meteo-storico');
   const tav = document.getElementById('pw-tab-avanzamento');
   const tpr = document.getElementById('pw-tab-prestazioni');
   const vg = document.getElementById('pw-view-griglia');
@@ -188,12 +203,11 @@ function pwSwitchTab(tab) {
   const vap = document.getElementById('pw-view-autoplan');
   const vc = document.getElementById('pw-view-controllo');
   const vd = document.getElementById('pw-view-doppia');
-  const vms = document.getElementById('pw-view-meteo-storico');
   const vav = document.getElementById('pw-view-avanzamento');
   const vpr = document.getElementById('pw-view-prestazioni');
 
-  [tg, tf, tap, tc, td, tms, tav, tpr].forEach(t => t && t.classList.remove('active'));
-  [vg, vf, vap, vc, vd, vms, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  [tg, tf, tap, tc, td, tav, tpr].forEach(t => t && t.classList.remove('active'));
+  [vg, vf, vap, vc, vd, vav, vpr].forEach(v => v && v.classList.add('hidden'));
 
   if (tab === 'autoplan') {
     // Lista e bozza sono per settimana: apInit() le ricarica se è cambiata la week.
@@ -221,12 +235,6 @@ function pwSwitchTab(tab) {
     vd.classList.remove('hidden');
     pwDoppiaWeekRender();
     window.scrollTo(0, _pwScrollY.doppia || 0);
-  } else if (tab === 'meteo-storico') {
-    // Periodo indipendente dalla settimana della Griglia (filtri propri Dal/Al).
-    tms.classList.add('active');
-    vms.classList.remove('hidden');
-    msRender();
-    window.scrollTo(0, _pwScrollY['meteo-storico'] || 0);
   } else if (tab === 'avanzamento') {
     // Commessa/comune propri, indipendenti dalla settimana della Griglia.
     tav.classList.add('active');

@@ -539,7 +539,6 @@
   #rs-risultati tr.rs-riga:hover { background: #eef2ff !important; }
   #rs-risultati tr.rs-riga-sel { background: #e0e7ff !important; box-shadow: inset 3px 0 0 #4f46e5; }
   #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
-  #pw-tab-meteo-storico    { --pwt-bg: #edf2f6; --pwt-bg-hover: #dae5ee; --pwt-ink: #3d6380; }
   #pw-tab-avanzamento      { --pwt-bg: #eef5f0; --pwt-bg-hover: #dcebe0; --pwt-ink: #2f6a46; }
   #pw-tab-prestazioni      { --pwt-bg: #f6f3e9; --pwt-bg-hover: #ece5cf; --pwt-ink: #74602a; }
   #pw-tab-doppia           { --pwt-bg: #f5eff0; --pwt-bg-hover: #eadcdf; --pwt-ink: #7a4852; }
@@ -1671,7 +1670,10 @@
   .ml-filtro-search:focus { border-color: var(--accent); }
   .ml-filtro-hint { font-size: 10.5px; color: #94a3b8; line-height: 1.35; }
 
-  /* ----- Tab Storico meteo (meteo-storico.js) ----- */
+  /* ----- Storico meteo (meteo-storico.js), modal #ms-modal dal v18.339.0 ----- */
+  .ms-modal-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px; display: flex; flex-direction: column; }
+  .ms-modal-tab { flex: 1; min-height: 260px; display: flex; flex-direction: column; }
+  #ms-modal .ms-table-wrap { flex: 1; min-height: 0; max-height: none; }
   .ms-kpi { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px;
     background: #fff; border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 8px; padding: 10px 14px;
     cursor: pointer; transition: box-shadow .15s, background .15s; }
@@ -1900,7 +1902,7 @@
   .ms-muted { color: #94a3b8; }
   .ms-empty { text-align: center; color: #94a3b8; padding: 40px 12px; font-size: 13px; }
   .ms-foot { font-size: 12px; color: #94a3b8; padding: 8px 12px; }
-  .ms-pop { position: fixed; z-index: 1000; width: 280px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  .ms-pop { position: fixed; z-index: 99975; width: 280px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
     box-shadow: 0 10px 30px rgba(15,23,42,.15); padding: 10px; font-size: 13px; color: #1e293b; }
   .ms-pop-h { font-weight: 600; margin-bottom: 6px; }
   .ms-pop-sort { display: flex; gap: 4px; margin-bottom: 8px; }
@@ -2789,6 +2791,142 @@
   .prg-app-tit { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
   .prg-app-prop-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 10px; margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .prg-app-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; vertical-align: middle; }
+
+  /* ===== Logistica (lg*, src/js/logistica*.js) ===== */
+  .lg-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+  .lg-tb-gruppo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lg-settimana { font-size: 14px; color: var(--text); min-width: 230px; text-align: center; }
+  .lg-input { padding: 5px 8px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: var(--text); }
+  .lg-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .lg-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #475569; cursor: pointer; white-space: nowrap; }
+  .lg-tag { display: inline-block; padding: 0 7px; border-radius: 9999px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; font-weight: 600; }
+  .lg-riepilogo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .lg-pill { padding: 2px 10px; border-radius: 9999px; font-size: 12px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .lg-pill-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .lg-pill-wait { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .lg-pill-ko { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .lg-vuoto { padding: 40px 12px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px; }
+  .lg-errore { color: #b91c1c; }
+  .lg-ro { font-size: 12.5px; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+  .lg-wrap { overflow: auto; max-height: calc(100vh - 220px); background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+  .lg-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; }
+  .lg-table th { position: sticky; top: 0; z-index: 3; background: #f8fafc; color: #475569; font-weight: 600; font-size: 12px; padding: 6px 6px !important; border-bottom: 1px solid var(--border); text-align: center; }
+  .lg-table th span { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .lg-table td { padding: 4px 6px !important; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .lg-table .lg-col-nome { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 190px; max-width: 240px; text-align: left; border-right: 1px solid var(--border); }
+  .lg-table th.lg-col-nome { z-index: 4; background: #f8fafc; }
+  .lg-th-notte { background: #eef2ff !important; color: #4338ca !important; min-width: 120px; }
+  .lg-th-giorno { min-width: 110px; }
+  .lg-comm td { background: #0f172a; color: #fff; font-weight: 700; font-size: 12.5px; padding: 6px 10px !important; position: sticky; left: 0; text-align: left; }
+  .lg-sq td { background: #f8fafc; border-top: 1px solid var(--border); }
+  .lg-sq .lg-col-nome { background: #f8fafc; }
+  .lg-sq-nome { font-weight: 700; color: var(--text); }
+  .lg-sq-n { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .lg-sq-btn { margin-top: 3px; font-size: 11px; padding: 1px 7px; border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; border-radius: 6px; cursor: pointer; }
+  .lg-sq-btn:hover { background: #e0e7ff; }
+  .lg-op-nome { padding-left: 16px !important; color: #334155; }
+  .lg-giorno { text-align: left; color: #334155; }
+  .lg-cant { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .lg-nulla { color: #cbd5e1; }
+  .lg-ferie { font-size: 11px; color: #9a3412; background: #ffedd5; border-radius: 4px; padding: 0 5px; }
+  .lg-notte { background: #f5f7ff; text-align: center; border-left: 1px dashed #c7d2fe; border-right: 1px dashed #c7d2fe; }
+  .lg-sq .lg-notte { background: #eef2ff; }
+  .lg-click { cursor: pointer; }
+  .lg-click:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+  .lg-piu { color: #a5b4fc; font-size: 15px; opacity: 0; }
+  .lg-click:hover .lg-piu { opacity: 1; }
+  .lg-manca { color: #b45309; font-weight: 600; font-size: 11.5px; background: repeating-linear-gradient(45deg, #fffbeb, #fffbeb 6px, #fef3c7 6px, #fef3c7 12px) !important; }
+  .lg-casa { color: #94a3b8; }
+  .lg-pn { display: flex; flex-direction: column; align-items: center; line-height: 1.2; border-radius: 6px; padding: 2px 5px; border: 1px solid transparent; }
+  .lg-pn-nome { font-weight: 600; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .lg-pn-com { font-size: 10.5px; opacity: .75; }
+  .lg-st-confermata { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+  .lg-st-richiesta { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+  .lg-st-da_prenotare { background: #fff; color: #9a3412; border-color: #fdba74; border-style: dashed; }
+  .lg-pn.lg-avv { box-shadow: 0 0 0 2px #f87171; }
+  .lg-sqn { font-size: 11px; }
+  .lg-sqn-str { font-weight: 600; color: #3730a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; margin: 0 auto; }
+  .lg-sqn-n { color: #475569; }
+  .lg-sqn-manca { color: #b45309; font-weight: 600; }
+  .lg-sqn-avv { color: #b91c1c; }
+  .lg-orfani { margin-top: 14px; background: #fff; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 12px; }
+  .lg-orfani-tit { font-weight: 600; color: #b91c1c; margin-bottom: 6px; font-size: 13px; }
+  .lg-orfani-tab { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+  .lg-orfani-tab th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 6px !important; }
+  .lg-orfani-tab td { padding: 4px 6px !important; border-top: 1px solid #f1f5f9; }
+  .lg-modal-back { position: fixed; inset: 0; background: var(--backdrop); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .lg-modal-box { background: #fff; border-radius: 12px; box-shadow: var(--shadow-lg); width: 100%; max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; }
+  .lg-m-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .lg-m-tit { font-weight: 700; font-size: 15px; color: var(--text); }
+  .lg-m-sub { font-size: 12px; color: var(--muted); }
+  .lg-x { border: none; background: none; font-size: 16px; color: #64748b; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+  .lg-x:hover { background: #f1f5f9; }
+  .lg-m-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 16px; overflow: auto; }
+  @media (max-width: 760px) { .lg-m-body { grid-template-columns: 1fr; } }
+  .lg-m-col { min-width: 0; }
+  .lg-m-sez { font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .03em; margin: 10px 0 5px; }
+  .lg-m-sez:first-child { margin-top: 0; }
+  .lg-m-link { text-transform: none; font-weight: 500; color: var(--accent); cursor: pointer; letter-spacing: 0; }
+  .lg-m-pers-lista { display: flex; flex-wrap: wrap; gap: 5px; }
+  .lg-m-pers, .lg-m-notte { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12.5px; cursor: pointer; background: #fff; }
+  .lg-m-pers.on, .lg-m-notte.on { border-color: var(--accent); background: #f0fdfa; }
+  .lg-m-notti { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+  .lg-m-data { color: var(--muted); font-size: 11.5px; }
+  .lg-m-gia { font-size: 11px; color: #4338ca; }
+  .lg-m-serve { font-size: 11px; color: #b45309; font-weight: 600; }
+  .lg-m-campi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lg-m-campi label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #475569; }
+  .lg-m-str-lista { max-height: 330px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .lg-m-str { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .lg-m-str:hover { background: #f8fafc; }
+  .lg-m-str.on { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .lg-m-str.off { opacity: .6; }
+  .lg-m-str-nome { font-weight: 600; font-size: 13px; color: var(--text); }
+  .lg-m-str-tipo { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  .lg-m-str-sub { font-size: 12px; color: #64748b; }
+  .lg-m-str-hint { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .lg-m-km { font-size: 11.5px; color: #047857; font-weight: 600; }
+  .lg-m-km.lontano { color: #b91c1c; }
+  .lg-m-vuoto { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .lg-m-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); background: #f8fafc; }
+  .lg-m-riep { flex: 1; font-size: 12.5px; color: #475569; }
+  .lg-m-warn { color: #b45309; }
+  .lg-m-err { color: #b91c1c; font-weight: 600; }
+  .lg-btn-del { color: #b91c1c; border-color: #fecaca; }
+  .lg-btn-del:hover:not(:disabled) { background: #fef2f2 !important; }
+  .lg-scheda { font-size: 12px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 9px; margin: 4px 0; display: flex; flex-direction: column; gap: 2px; }
+  .lg-scheda a { color: var(--accent-dark); text-decoration: underline; }
+  .lg-scheda-link { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lg-scheda-note { white-space: pre-line; color: #64748b; font-style: italic; }
+  .lg-str-lista { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow: auto; }
+  .lg-str-riga { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .lg-str-riga.off { opacity: .6; }
+  .lg-str-azioni { display: flex; gap: 4px; flex-shrink: 0; }
+  .lg-rl-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .lg-rl-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .lg-rl-azioni { display: flex; gap: 6px; flex-shrink: 0; }
+  .lg-rl-tab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  .lg-rl-tab th { font-weight: 600; color: #475569; padding: 4px 6px !important; border-bottom: 1px solid var(--border); text-align: center; }
+  .lg-rl-tab th:first-child, .lg-rl-tab td:first-child { text-align: left; }
+  .lg-rl-tab td { padding: 3px 6px !important; border-bottom: 1px solid #f1f5f9; }
+  .lg-rl-c { text-align: center; }
+  .lg-rl-tot td { font-weight: 700; color: #334155; }
+  .lg-c-filtri { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; font-size: 12.5px; color: #475569; }
+  .lg-c-filtri label { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-c-booking { background: #eff6ff; border-top: 1px solid #dbeafe; border-bottom: 1px solid #dbeafe; }
+  .lg-c-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 1fr) 1.2fr; }
+  @media (max-width: 860px) { .lg-c-body { grid-template-columns: 1fr; grid-template-rows: 1fr 300px; } }
+  .lg-c-lista-wrap { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); }
+  .lg-c-stato { padding: 8px 12px; font-size: 12.5px; color: #475569; border-bottom: 1px solid #f1f5f9; }
+  .lg-c-lista { flex: 1; overflow: auto; position: relative; }
+  .lg-c-mappa { min-height: 300px; }
+  .lg-c-item { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .lg-c-item:hover { background: #f8fafc; }
+  .lg-c-item.on { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .lg-c-item.anag .lg-m-str-nome { color: #047857; }
+  .lg-c-item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .lg-c-link { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: 12px; }
+  .lg-c-link a { color: var(--accent-dark); text-decoration: underline; }
 </style>
 </head>
 <body class="min-h-screen">
@@ -2812,12 +2950,13 @@
         <button id="nav-weekly" class="topnav-btn">📅 Pianificazione settimanale</button>
         <button id="nav-mappa" class="topnav-btn">🗺 Mappa</button>
         <button id="nav-programmazione" class="topnav-btn" data-help-key="prg-nav">📋 Programmazione</button>
+        <button id="nav-logistica" class="topnav-btn" data-help-key="lg-nav">🏨 Logistica</button>
       </div>
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.337.1</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.339.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3132,6 +3271,52 @@
           </div>
           <div id="rs-mappa-container"></div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Storico meteo (src/js/meteo-storico.js), dal v18.339.0 modal invece del tab di Pianificazione:
+     aperto da «🌦️ Storico meteo» nella toolbar del Controllo Produzione (msApri), dalla colonna
+     Meteo, dal pannello cantiere della Mappa e dalla ricerca Ctrl+K. Sta fuori dalle schermate
+     così si apre sopra qualunque schermata. z-index sotto .modal-backdrop (100050): il dettaglio
+     di una riga e gli avvisi vanno in #modal-root e compaiono sopra; il filtro di colonna
+     (.ms-pop) sta fra i due. -->
+<div id="ms-modal" class="no-print" style="display:none;position:fixed;inset:0;z-index:99970;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) msChiudi()">
+  <div style="background:#f8fafc;border-radius:var(--radius-lg);width:1400px;max-width:97vw;height:92vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;">
+    <div style="background:white;padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🌦️ Storico meteo cantieri</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">Meteo realmente osservato e bollettino Protezione Civile dei giorni passati, per ogni cantiere pianificato in Griglia. Il periodo è indipendente dalla settimana.</div>
+      </div>
+      <button id="ms-chiudi" onclick="msChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
+    </div>
+    <div class="ms-modal-body">
+      <div class="bg-white border border-slate-200 rounded-lg px-4 py-3 mb-3 flex items-center gap-3 flex-wrap">
+        <label class="text-xs text-slate-500 flex items-center gap-1">Dal
+          <input id="ms-dal" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
+        <label class="text-xs text-slate-500 flex items-center gap-1">Al
+          <input id="ms-al" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
+        <div class="flex gap-1">
+          <button data-ms-range="7" data-help-key="ms-range-7" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">7 gg</button>
+          <button data-ms-range="30" data-help-key="ms-range-30" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">30 gg</button>
+          <button data-ms-range="all" data-help-key="ms-range-all" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50" title="Dal primo giorno pianificato in Griglia">Tutto</button>
+        </div>
+        <div class="relative flex-1 min-w-[180px] max-w-sm">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
+          <input id="ms-q" type="text" placeholder="Cerca cantiere, squadra o operatore…"
+            class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-400 bg-slate-50">
+        </div>
+        <button id="ms-export" class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
+        <span id="ms-status" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="ms-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3"></div>
+      <div id="ms-chips" class="ms-chips"></div>
+      <div class="ms-modal-tab bg-white border border-slate-200 rounded-lg shadow-sm">
+        <div id="ms-table" class="ms-table-wrap">
+          <div class="text-center text-slate-400 py-10 text-sm">Caricamento…</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">Meteo realmente osservato (archivio Open-Meteo) e bollettino Protezione Civile del giorno, per ogni cantiere pianificato in Griglia nei giorni già passati. Lo storico viene recuperato e salvato in automatico, anche per le settimane pianificate in passato; gli ultimi 7 giorni sono provvisori e si consolidano da soli. Clicca una riga per il dettaglio orario.</p>
     </div>
   </div>
 </div>
@@ -3852,7 +4037,6 @@
     <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
     <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
     <button id="pw-tab-prestazioni" class="tab-btn text-sm py-3">⚡ Prestazioni</button>
-    <button id="pw-tab-meteo-storico" class="tab-btn text-sm py-3">🌦️ Storico meteo</button>
     <button id="pw-tab-doppia" class="tab-btn text-sm py-3">🔁 Doppia Week</button>
   </div>
 
@@ -3937,36 +4121,7 @@
     </div>
   </div>
 
-  <!-- Vista Storico meteo (meteo osservato nei giorni passati, per cantiere pianificato) -->
-  <div id="pw-view-meteo-storico" class="hidden">
-    <div class="bg-white border border-slate-200 rounded-lg px-4 py-3 mb-3 no-print flex items-center gap-3 flex-wrap">
-      <span class="text-xs font-semibold text-slate-600">🌦️ Storico meteo cantieri</span>
-      <label class="text-xs text-slate-500 flex items-center gap-1">Dal
-        <input id="ms-dal" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
-      <label class="text-xs text-slate-500 flex items-center gap-1">Al
-        <input id="ms-al" type="date" class="px-2 py-1 text-sm border border-slate-200 rounded"></label>
-      <div class="flex gap-1">
-        <button data-ms-range="7" data-help-key="ms-range-7" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">7 gg</button>
-        <button data-ms-range="30" data-help-key="ms-range-30" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50">30 gg</button>
-        <button data-ms-range="all" data-help-key="ms-range-all" class="px-2 py-1 text-xs border border-slate-300 rounded hover:bg-slate-50" title="Dal primo giorno pianificato in Griglia">Tutto</button>
-      </div>
-      <div class="relative flex-1 min-w-[180px] max-w-sm">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
-        <input id="ms-q" type="text" placeholder="Cerca cantiere, squadra o operatore…"
-          class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-400 bg-slate-50">
-      </div>
-      <button id="ms-export" class="px-3 py-1.5 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700">⬇ Esporta Excel</button>
-      <span id="ms-status" class="text-xs text-slate-400"></span>
-    </div>
-    <div id="ms-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3"></div>
-    <div id="ms-chips" class="ms-chips"></div>
-    <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
-      <div id="ms-table" class="ms-table-wrap">
-        <div class="text-center text-slate-400 py-10 text-sm">Caricamento…</div>
-      </div>
-    </div>
-    <p class="text-xs text-slate-400 mt-2">Meteo realmente osservato (archivio Open-Meteo) e bollettino Protezione Civile del giorno, per ogni cantiere pianificato in Griglia nei giorni già passati. Lo storico viene recuperato e salvato in automatico, anche per le settimane pianificate in passato; gli ultimi 7 giorni sono provvisori e si consolidano da soli. Clicca una riga per il dettaglio orario.</p>
-  </div>
+  <!-- Storico meteo: dal v18.339.0 non è più un tab ma il modal #ms-modal (con gli altri modal, fuori dalle schermate). -->
 
   <!-- Vista Avanzamento comuni (src/js/avanzamento-comuni.js) -->
   <div id="pw-view-avanzamento" class="hidden">
@@ -4142,6 +4297,7 @@
         <button id="cp-chs-btn" onclick="chsApri()" class="px-3 py-1.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 rounded-lg flex items-center gap-1.5 no-print hover:bg-slate-50" title="Passi guidati per chiudere la settimana mostrata — Click destro per la guida">🏁 Chiusura settimana</button>
         <button id="cpa-toggle" onclick="cpaToggle()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#b45309;" title="Confronta Griglia e ore Jira della settimana e propone correzioni (non scrive su Jira)">🔍 Controllo anomalie</button>
         <button id="cptl-toggle" onclick="cpTlApri()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#0f766e;" title="Barra oraria dei worklog Jira di ogni operatore: inizio, fine, pause e totale (click destro per la guida; click destro su una riga della tabella apre la timeline di quell'operatore e giorno)">🕘 Timeline worklog</button>
+        <button id="ms-btn" onclick="msApri()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#0369a1;" title="Meteo osservato dei giorni passati sui cantieri pianificati, con periodo, filtri ed export (click destro per la guida)">🌦️ Storico meteo</button>
         <button id="cpfw-toggle" onclick="cpFornWlApri()" class="px-3 py-1.5 text-sm font-medium text-white rounded-lg flex items-center gap-1.5 no-print" style="background:#4338ca;" title="Worklog dei dipendenti dei fornitori, copiati dal collega Eagle in squadra (click destro per la guida)">🏢 Worklog fornitori</button>
         <button id="cp-sync-jira" data-help-key="cp-sync-jira" onclick="pwControlloSyncJira()" class="px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-1.5 no-print pw-write-action" title="Click destro per la guida">
           🔄 Sincronizza da Jira
@@ -4331,6 +4487,15 @@
      bisogno nel body. -->
 <div id="screen-programmazione" class="hidden px-4 py-5">
   <div id="prg-root"></div>
+</div>
+
+<!-- ============ SCREEN "LOGISTICA" ============
+     Alloggi delle squadre in trasferta: giorni letti dalla Griglia (sola lettura), notti fra un
+     giorno e l'altro con l'alloggio assegnato. Logica in src/js/logistica*.js (prefisso lg*),
+     dati nelle tabelle Supabase lg_struttura / lg_pernotto. Contenuto generato da lgRender()
+     dentro #lg-root; i modali sono creati al bisogno nel body. -->
+<div id="screen-logistica" class="hidden px-4 py-5">
+  <div id="lg-root"></div>
 </div>
 
 <div id="modal-root"></div>

@@ -54,7 +54,7 @@ function aiNuovaChat() {
 const AI_TAB_NOMI = {
   griglia: 'Griglia settimanale', ferie: 'Ferie / Permessi', autoplan: 'Auto-pianifica',
   controllo: 'Controllo produzione', avanzamento: 'Avanzamento comuni', prestazioni: 'Prestazioni operatori',
-  'meteo-storico': 'Storico meteo', doppia: 'Doppia Week',
+  doppia: 'Doppia Week',
 };
 const AI_GIORNI = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 const AI_GIORNI_ESTESI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
@@ -63,6 +63,7 @@ const AI_FINESTRE = [
   ['rs-modal', 'Ricerca squadre'], ['cpa-modal', 'Controllo anomalie'], ['cptl-modal', 'Timeline worklog'],
   ['pw-spost-modal', 'Pianifica spostamenti'], ['chs-modal', 'Chiusura settimana'],
   ['pw-nv-modal', 'Lavagna Note/Variazioni'], ['cpbrd-modal', 'Importa da board QField'],
+  ['ms-modal', 'Storico meteo'],
 ];
 let _aiContestoOff = false;
 
@@ -168,6 +169,13 @@ function aiContesto() {
   AI_FINESTRE.forEach(([id, nome]) => {
     if (_aiVisibile(id)) { c.dettagli.push('finestra aperta: ' + nome); c.titolo = nome; }
   });
+  // Storico meteo: periodo proprio (Dal/Al), non la settimana della schermata sotto
+  if (_aiVisibile('ms-modal') && typeof _msFiltri !== 'undefined') {
+    if (_msFiltri.dal && _msFiltri.al) c.dettagli.push('periodo dello Storico meteo: dal ' + _msFiltri.dal + ' al ' + _msFiltri.al);
+    if (_msFiltri.q) c.dettagli.push('ricerca nello Storico meteo: «' + _msFiltri.q + '»');
+    const fc = typeof _msColFiltri !== 'undefined' && _msColFiltri.cantiere;
+    if (fc && fc.size) c.dettagli.push('cantieri filtrati nello Storico meteo: ' + _aiElenco(fc, 4));
+  }
   return c;
 }
 

@@ -8,9 +8,9 @@
 
 // ---- Barra della settimana, schede e strumenti in testata ----
 // ← Prec.
-HELP_TEXTS['#pw-prev'] = 'Passa alla settimana precedente (al cambio d\'anno va all\'ultima settimana dell\'anno prima) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week e Storico meteo hanno una navigazione propria e non dipendono da questa.';
+HELP_TEXTS['#pw-prev'] = 'Passa alla settimana precedente (al cambio d\'anno va all\'ultima settimana dell\'anno prima) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
 // Succ. →
-HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settimana dell\'anno va alla prima dell\'anno dopo) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week e Storico meteo hanno una navigazione propria e non dipendono da questa.';
+HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settimana dell\'anno va alla prima dell\'anno dopo) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
 // Oggi
 HELP_TEXTS['#pw-today'] = 'Torna alla settimana corrente, cioè quella che contiene la data di oggi, restando nella scheda aperta.\n\nSolo navigazione: non modifica nessun dato.';
 // 🖨 Stampa
@@ -75,7 +75,7 @@ HELP_TEXTS['av-export'] = 'Scarica un file Excel del comune con tre fogli: riepi
 HELP_TEXTS['av-week'] = 'Apre o chiude i giorni di questa settimana per questa attività: operatore, ticket Jira, ore e produzione. In giallo i giorni pianificati senza ore, in grigio quelli in programma.';
 HELP_TEXTS['av-cp'] = 'Apre questa settimana nel Controllo produzione, dove si possono sincronizzare le ore da Jira e correggere i Km/Cad.\n\nCambia la settimana selezionata in alto.';
 // 🌦️ Storico meteo
-HELP_TEXTS['#pw-tab-meteo-storico'] = 'Mostra, per ogni cantiere pianificato in Griglia, il meteo realmente osservato nei giorni già passati e il bollettino della Protezione Civile di quel giorno. Puoi filtrare per periodo e fare ricerche.\n\nIl periodo è indipendente dalla settimana selezionata in alto. Lo storico viene recuperato e salvato in automatico in un archivio comune. I dati degli ultimi 7 giorni sono provvisori e si consolidano da soli.';
+HELP_TEXTS['#ms-btn'] = 'Apre la finestra dello Storico meteo: per ogni cantiere pianificato in Griglia, il meteo realmente osservato nei giorni già passati e il bollettino della Protezione Civile di quel giorno. Puoi filtrare per periodo e per colonna, fare ricerche ed esportare in Excel. Si apre anche dalla ricerca (Ctrl+K), dalla colonna Meteo e dal pannello di un cantiere nella Mappa.\n\nIl periodo è indipendente dalla settimana selezionata in alto. Lo storico viene recuperato e salvato in automatico in un archivio comune. I dati degli ultimi 7 giorni sono provvisori e si consolidano da soli. Non modifica la Griglia.';
 // 🔁 Doppia Week
 HELP_TEXTS['#pw-tab-doppia'] = 'Apre il prospetto mensile Doppia Week, con le settimane del mese per ogni operatore attivo. Cliccando una cella assegni o rimuovi una doppia week: due settimane di fila, con rientro il giovedì e riposo compensativo il venerdì della seconda.\n\nLe assegnazioni sono condivise con i colleghi e richiedono il ruolo admin o responsabile. Non si possono assegnare a chi è in ferie in una delle due settimane. Il mese si sceglie con le frecce del prospetto, non con la settimana in alto.';
 // Meteo settimana
@@ -264,6 +264,8 @@ HELP_TEXTS['#pw-search-op-info'] = 'Apre l\'elenco dei risultati della ricerca, 
 // Risultati ricerca
 HELP_TEXTS['#cp-search-op-info'] = 'Porta alla prima riga del Controllo Produzione che corrisponde alla ricerca e la evidenzia per qualche secondo (anche Invio nel campo di ricerca fa lo stesso).\n\nSolo navigazione.';
 // ⬇ Esporta Excel
+HELP_TEXTS['#ms-chiudi'] = 'Chiude la finestra dello Storico meteo (anche con Esc o cliccando fuori). Periodo e filtri restano finché non ricarichi la pagina.\n\nNon modifica nulla.';
+
 HELP_TEXTS['#ms-export'] = 'Scarica un file Excel con le righe dello storico meteo che passano i filtri attuali, nell\'ordine mostrato. Ci sono tutte, anche oltre le 1500 visibili in tabella, con condizione, temperature, pioggia, maltempo e rischi del bollettino Protezione Civile.\n\nIl file resta solo sul tuo computer: non modifica dati.';
 // 7 gg
 HELP_TEXTS['ms-range-7'] = 'Imposta il periodo dello storico meteo sugli ultimi 7 giorni fino a ieri.\n\nIl meteo osservato che manca per i cantieri pianificati in quel periodo viene recuperato in automatico e salvato nello storico condiviso con i colleghi.';
@@ -489,7 +491,7 @@ HELP_TEXTS['#pw-jira-confirm-create'] = 'SCRIVE SU JIRA. Crea davvero i sottotas
 // Commessa
 HELP_TEXTS['cpToggleComm'] = 'Apre o chiude tutte le righe di questa commessa nel Controllo Produzione. Solo visualizzazione: vale per questa settimana finché non ricarichi la pagina e non modifica dati.';
 // Squadra
-HELP_TEXTS['cpMeteoApri'] = 'Apre il meteo osservato di quel giorno sul cantiere della riga (lo stesso dello Storico meteo): tempo e temperature, pioggia per fasce orarie e bollettino della Protezione Civile. Con più cantieri nella riga parte dal più piovoso e puoi passare agli altri. Da lì puoi aprire la tab Storico meteo filtrata su quel cantiere e giorno, o la cella in Griglia.\n\nSolo giorni già passati: per oggi e i giorni futuri c\'è la previsione in Griglia. Non modifica nulla.';
+HELP_TEXTS['cpMeteoApri'] = 'Apre il meteo osservato di quel giorno sul cantiere della riga (lo stesso dello Storico meteo): tempo e temperature, pioggia per fasce orarie e bollettino della Protezione Civile. Con più cantieri nella riga parte dal più piovoso e puoi passare agli altri. Da lì puoi aprire la finestra Storico meteo filtrata su quel cantiere e giorno, o la cella in Griglia.\n\nSolo giorni già passati: per oggi e i giorni futuri c\'è la previsione in Griglia. Non modifica nulla.';
 HELP_TEXTS['cpToggleSq'] = 'Apre o chiude le righe di questa squadra nel Controllo Produzione. Solo visualizzazione: non modifica dati.';
 // 🔄 Sincronizza squadra
 HELP_TEXTS['pwControlloSyncJira'] = 'Come «Sincronizza da Jira», ma solo per questa squadra in questa settimana. Legge da Jira i worklog degli operatori con email e SOVRASCRIVE «Ore Jira» e Ticket/Epic: un giorno senza worklog va a 0 e senza ticket. Per i ticket che qui non hanno ancora un Km/Cad, legge il valore da Jira e lo mette come «👁 da verificare».\n\nDopo una seconda conferma SCRIVE SU JIRA i Km/Cad verificati (da report o confermati a mano), ma solo la differenza rispetto all\'ultimo invio, nel campo scelto per la commessa. Su Actual Production la stessa differenza va anche sul Task padre, su KPI_Quantità lavorata solo sul sottotask. I valori «da verificare» non vengono inviati.\n\nTutto viene salvato nel Controllo Produzione condiviso. Gli operatori senza email vengono saltati. Riservato ad admin e responsabili.';

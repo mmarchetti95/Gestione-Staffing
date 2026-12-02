@@ -244,6 +244,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (_navMappa) _navMappa.onclick = () => switchScreen('mappa');
   const _navPrg = document.getElementById('nav-programmazione');
   if (_navPrg) _navPrg.onclick = () => switchScreen('programmazione');
+  const _navLg = document.getElementById('nav-logistica');
+  if (_navLg) _navLg.onclick = () => switchScreen('logistica');
   if (typeof prgBind === 'function') prgBind();
   // Toolbar/filtri dello screen Mappa: agganciati una volta sola qui, non ad ogni
   // ingresso nello screen, così non si accumulano handler duplicati.
@@ -259,7 +261,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (_spostClear) _spostClear.onclick = () => pwSpostClear();
   document.getElementById('pw-tab-controllo').onclick = () => pwSwitchTab('controllo');
   document.getElementById('pw-tab-doppia').onclick = () => pwSwitchTab('doppia');
-  document.getElementById('pw-tab-meteo-storico').onclick = () => pwSwitchTab('meteo-storico');
   document.getElementById('pw-tab-avanzamento').onclick = () => pwSwitchTab('avanzamento');
   document.getElementById('pw-tab-prestazioni').onclick = () => pwSwitchTab('prestazioni');
 
@@ -278,7 +279,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // che state/Supabase siano già pronti (loadState + sbInitAndCheck sopra).
   try {
     const _last = localStorage.getItem('last_screen');
-    if (_last === 'weekly' || _last === 'mappa' || _last === 'programmazione') switchScreen(_last);
+    if (_last === 'weekly' || _last === 'mappa' || _last === 'programmazione' || _last === 'logistica') switchScreen(_last);
   } catch (_) {}
 });
 
