@@ -97,6 +97,9 @@ function switchScreen(screen) {
   const navLg    = document.getElementById('nav-logistica');
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
+  // Schermata visibile prima del cambio: la nuova entra in dissolvenza solo se è un'altra (v18.357.0).
+  const _schermi = [mainEl, weeklyEl, mappaEl, prgScr, lgScr].filter(Boolean);
+  const _primaVisibile = _schermi.find(el => !el.classList.contains('hidden'));
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
   // schermate il vecchio if/else a due rami lasciava scoperte le combinazioni.
   mainEl.classList.add('hidden');
@@ -134,6 +137,8 @@ function switchScreen(screen) {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');
   }
+  const _oraVisibile = _schermi.find(el => !el.classList.contains('hidden'));
+  if (_primaVisibile && _oraVisibile && _oraVisibile !== _primaVisibile) snAnimaEntrata(_oraVisibile, 'sn-entra-schermo');
 }
 
 /* ==================== TAB GRIGLIA / FERIE / MAPPA ==================== */
@@ -266,6 +271,9 @@ function pwSwitchTab(tab) {
     pwRender();
     window.scrollTo(0, _pwScrollY.griglia || 0);
   }
+  // Solo su un cambio vero di sottosezione: pwSwitchTab è richiamata anche per cambio
+  // settimana, Indietro/Avanti e permessi, e lì la vista non deve «rientrare» (v18.357.0).
+  if (_leavingTab !== tab) snAnimaEntrata(document.querySelector('#screen-weekly [id^="pw-view-"]:not(.hidden)'));
 }
 
 // Ridisegno del tab aperto dopo un sync arrivato da un collega (sbPull). Prima si

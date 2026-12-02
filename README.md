@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.357.0
+- **Colori più netti e animazioni leggere.** Sfondo della pagina un po' più scuro, così le schede bianche si staccano; bordi più visibili; righe alterne in tutte le tabelle e nelle liste Commesse/Operatori; la riga sotto il mouse si colora di teal con un filo a sinistra. In Controllo produzione le righe di commessa (teal pieno), squadra (teal chiaro) e giorno (grigio) non sono più tre grigi quasi uguali.
+- **Pulsanti con un colore per significato.** Blu = scrive su Jira («Sincronizza da Jira», «Sincronizza squadra», «Sottotask Jira», «Strutture comuni»); la barra di Controllo produzione ha gli altri pulsanti bianchi invece di sette colori pieni diversi. Sulla fascia della commessa in Griglia «+ Squadra» e ▲▼ sono bianchi trasparenti (prima teal su teal).
+- **Animazioni (sotto 0,3 s)**: nel menu laterale l'evidenziazione scivola da una voce all'altra; cambiando schermata o sottosezione il contenuto entra in dissolvenza (non quando cambia la settimana o arriva un aggiornamento da un collega); il pannello laterale di Commesse/Operatori entra da destra; conferme e avvisi compaiono con un leggero ingrandimento; i pulsanti si schiacciano al clic. Spente per chi ha «riduci movimento» nel sistema operativo. Solo grafica, nessun cambio su Supabase.
+
 ## v18.356.0
 - **Niente più scroll dentro lo scroll nelle finestre.** Gli elenchi dentro le finestre che già scorrono non hanno più una loro barra: skill, attestati, DPI e documenti nelle schede commessa e operatore, nomi da collegare nel catalogo attività, anteprime di importazione (anagrafica, attestati, limitazioni, ferie), dettagli del caricamento MySond, solleciti e registro solleciti, elenco strutture, skill/strumenti/tappe di Ricerca squadre, elenchi nel pannello laterale della Mappa. Nell'inserimento guidato di Auto-pianifica domanda e ricerca restano ferme e scorre solo l'elenco; nella finestra Alloggio le due colonne scorrono ciascuna per conto suo e l'elenco strutture usa tutto lo spazio rimasto. Il pannello Filtri della Mappa non scorre più (restano le colonne di chip). Solo grafica, nessun cambio di dati.
 

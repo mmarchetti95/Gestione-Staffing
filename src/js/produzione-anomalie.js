@@ -1172,7 +1172,7 @@ function cpaRender() {
   const ign = _cpaIgnorate();
   const attive = r ? r.anomalie.filter(a => !_cpa.risolte.has(a.id)) : [];
   const nAperte = attive.filter(a => !ign[a.id]).length;
-  if (btn) btn.innerHTML = '🔍 Controllo anomalie' + (r && nAperte ? ' <span style="background:#fff;color:#b45309;border-radius:9px;padding:0 6px;font-weight:700;">' + nAperte + '</span>' : '');
+  if (btn) btn.innerHTML = '🔍 Controllo anomalie' + (r && nAperte ? ' <span style="background:#b45309;color:#fff;border-radius:9px;padding:0 6px;font-weight:700;">' + nAperte + '</span>' : '');
   if (!modal || !root) return;
   modal.style.display = _cpa.aperto ? 'flex' : 'none';
   if (!_cpa.aperto) return;

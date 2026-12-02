@@ -25,6 +25,7 @@ let _dbConf = (function () {
 
 function dbSwitchTab(tab) {
   if (!DB_TABS.includes(tab)) tab = 'panoramica';
+  const cambio = _dbTab !== tab;
   _dbTab = tab;
   try { localStorage.setItem('db_tab', tab); } catch (_) {}
   document.querySelectorAll('#db-subtabs .db-subtab').forEach(b => {
@@ -32,7 +33,10 @@ function dbSwitchTab(tab) {
     b.classList.toggle('on', on);
     b.setAttribute('aria-current', on ? 'page' : 'false');
   });
-  document.querySelectorAll('main .db-pane').forEach(p => p.classList.toggle('on', p.dataset.dbTab === tab));
+  document.querySelectorAll('main .db-pane').forEach(p => {
+    p.classList.toggle('on', p.dataset.dbTab === tab);
+    if (cambio && p.dataset.dbTab === tab) snAnimaEntrata(p);   // v18.357.0
+  });
   if (tab === 'conformita') dbConfMostra(_dbConf);
   if (tab === 'commesse' && typeof _cmScorriStaffing === 'function') _cmScorriStaffing();
 }
