@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.337.1
+- **Barra in alto più pulita.** Tolti i pulsanti «↶ Indietro» / «↷ Avanti» della Dashboard (annulla/ripristina restano su Ctrl+Z / Ctrl+Y fuori dai campi di testo) e il pulsante «📊 Modalità presentazione». La barra usa la stessa larghezza delle pagine e fra le sezioni e «🔍 Cerca» resta sempre uno spazio: una sezione in più non finisce attaccata al pulsante (se non c'è posto la navigazione va a capo).
+
 ## v18.337.0
 - **Ricerca unica (Ctrl+K).** Da qualunque schermata **Ctrl+K** (Cmd+K su Mac) o «🔍 Cerca» nella barra in alto apre una ricerca: scrivi un nome e vai dritto all'operatore (scheda nel tab Operatori, ex colleghi compresi), alla commessa attiva (suo pannello nel tab Commesse), a una commessa in partenza o chiusa (elenco filtrato), a un fornitore o a una sezione dell'app (tab della Dashboard e della Pianificazione, Mappa, Programmazione). Cerca anche per skill, email, cliente e codice Jira; frecce + Invio, Esc chiude. Solo navigazione, non modifica niente; le pagine che non puoi vedere non compaiono.
 

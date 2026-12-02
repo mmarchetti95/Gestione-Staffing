@@ -92,9 +92,6 @@ function switchScreen(screen) {
   const navWk    = document.getElementById('nav-weekly');
   const navMl    = document.getElementById('nav-mappa');
   const navPrg   = document.getElementById('nav-programmazione');
-  const btnPres  = document.getElementById('btn-presentation');
-  const dbUndoBar = document.getElementById('db-undo-bar');
-  if (dbUndoBar) dbUndoBar.style.display = screen === 'dashboard' ? '' : 'none';
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
@@ -113,24 +110,20 @@ function switchScreen(screen) {
   if (screen === 'weekly') {
     weeklyEl.classList.remove('hidden');
     if (navWk) navWk.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'hidden';
     pwLoad().then(() => pwSwitchTab(typeof _pwActiveTab !== 'undefined' ? _pwActiveTab : 'griglia'));
   } else if (screen === 'mappa') {
     if (mappaEl) mappaEl.classList.remove('hidden');
     if (navMl) navMl.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'hidden';
     // La Mappa legge pwData: senza pwLoad() la prima apertura diretta (ripristino
     // di last_screen) troverebbe la pianificazione vuota.
     pwLoad().then(() => mlEnter());
   } else if (screen === 'programmazione') {
     if (prgScr) prgScr.classList.remove('hidden');
     if (navPrg) navPrg.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'hidden';
     prgEnter();
   } else {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'visible';
   }
 }
 

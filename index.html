@@ -2795,30 +2795,29 @@
 
 <!-- Top bar -->
 <header id="app-header" class="no-print sticky top-0 z-30" style="background:var(--dark-bg);border-bottom:3px solid var(--accent);">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-lg text-white flex items-center justify-center" style="background:var(--accent);font-size:17px;font-weight:800;letter-spacing:-0.02em;box-shadow:0 2px 6px rgba(0,0,0,.4);">S</div>
-      <div>
+  <!-- Larghezza come <main> (max-w-screen-2xl). Fra navigazione e gruppo di destra c'è
+       sempre gap-6: una sezione aggiunta in fondo alla navigazione non finisce attaccata a
+       «Cerca»; se lo spazio non basta la navigazione va a capo (flex-wrap) invece di
+       schiacciare il gruppo di destra, che non si restringe (flex-shrink-0). -->
+  <div class="max-w-screen-2xl mx-auto px-4 py-3 flex items-center justify-between gap-6">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-lg text-white flex items-center justify-center flex-shrink-0" style="background:var(--accent);font-size:17px;font-weight:800;letter-spacing:-0.02em;box-shadow:0 2px 6px rgba(0,0,0,.4);">S</div>
+      <div class="flex-shrink-0">
         <h1 class="font-semibold text-white">Dashboard Staffing</h1>
         <p class="text-xs" style="color:var(--dark-text-muted);">Pipeline commerciale &middot; gap risorse &middot; raccomandazioni</p>
       </div>
       <!-- Navigazione schermata principale -->
-      <div class="flex ml-4 rounded-lg overflow-hidden" style="border:1px solid var(--dark-border-strong);">
+      <div class="flex flex-wrap ml-4 rounded-lg overflow-hidden" style="border:1px solid var(--dark-border-strong);">
         <button id="nav-dashboard" class="topnav-btn active">📊 Dashboard</button>
         <button id="nav-weekly" class="topnav-btn">📅 Pianificazione settimanale</button>
         <button id="nav-mappa" class="topnav-btn">🗺 Mappa</button>
         <button id="nav-programmazione" class="topnav-btn" data-help-key="prg-nav">📋 Programmazione</button>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <span id="db-undo-bar" class="flex items-center gap-1">
-        <button id="db-undo-btn" class="px-2.5 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Niente da annullare" disabled onclick="dbUndo()">↶ Indietro</button>
-        <button id="db-redo-btn" class="px-2.5 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Niente da ripristinare" disabled onclick="dbRedo()">↷ Avanti</button>
-      </span>
+    <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
-      <button id="btn-presentation" class="px-3 py-1.5 text-sm rounded hover:bg-white/10" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);visibility:visible;">📊 Modalità presentazione</button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.337.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.337.1</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -15743,11 +15742,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
   // btn-export-xlsx e btn-print (Esporta PDF via stampa browser) rimossi in v18.37.0
-  document.getElementById('btn-presentation').onclick = () => {
-    document.body.classList.toggle('present-mode');
-    const btn = document.getElementById('btn-presentation');
-    btn.textContent = document.body.classList.contains('present-mode') ? '↩ Esci modalità presentazione' : '📊 Modalità presentazione';
-  };
+  // btn-presentation (Modalità presentazione) e i pulsanti Indietro/Avanti della
+  // Dashboard rimossi in v18.337.1: la cronologia Dashboard resta su Ctrl+Z / Ctrl+Y.
 
   // ===== NAVIGAZIONE SCHERMATA =====
   const mainEl   = document.querySelector('main');
@@ -22890,9 +22886,6 @@ function switchScreen(screen) {
   const navWk    = document.getElementById('nav-weekly');
   const navMl    = document.getElementById('nav-mappa');
   const navPrg   = document.getElementById('nav-programmazione');
-  const btnPres  = document.getElementById('btn-presentation');
-  const dbUndoBar = document.getElementById('db-undo-bar');
-  if (dbUndoBar) dbUndoBar.style.display = screen === 'dashboard' ? '' : 'none';
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
@@ -22911,24 +22904,20 @@ function switchScreen(screen) {
   if (screen === 'weekly') {
     weeklyEl.classList.remove('hidden');
     if (navWk) navWk.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'hidden';
     pwLoad().then(() => pwSwitchTab(typeof _pwActiveTab !== 'undefined' ? _pwActiveTab : 'griglia'));
   } else if (screen === 'mappa') {
     if (mappaEl) mappaEl.classList.remove('hidden');
     if (navMl) navMl.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'hidden';
     // La Mappa legge pwData: senza pwLoad() la prima apertura diretta (ripristino
     // di last_screen) troverebbe la pianificazione vuota.
     pwLoad().then(() => mlEnter());
   } else if (screen === 'programmazione') {
     if (prgScr) prgScr.classList.remove('hidden');
     if (navPrg) navPrg.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'hidden';
     prgEnter();
   } else {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');
-    if (btnPres) btnPres.style.visibility = 'visible';
   }
 }
 

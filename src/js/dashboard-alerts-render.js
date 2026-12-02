@@ -230,11 +230,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
   // btn-export-xlsx e btn-print (Esporta PDF via stampa browser) rimossi in v18.37.0
-  document.getElementById('btn-presentation').onclick = () => {
-    document.body.classList.toggle('present-mode');
-    const btn = document.getElementById('btn-presentation');
-    btn.textContent = document.body.classList.contains('present-mode') ? '↩ Esci modalità presentazione' : '📊 Modalità presentazione';
-  };
+  // btn-presentation (Modalità presentazione) e i pulsanti Indietro/Avanti della
+  // Dashboard rimossi in v18.337.1: la cronologia Dashboard resta su Ctrl+Z / Ctrl+Y.
 
   // ===== NAVIGAZIONE SCHERMATA =====
   const mainEl   = document.querySelector('main');
