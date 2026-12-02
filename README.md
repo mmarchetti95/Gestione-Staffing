@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.346.0
+- **Menu laterale centrato in verticale.** In Dashboard, Pianificazione settimanale e Mappa il menu a sinistra sta sempre al centro dello spazio sotto la barra in alto, anche mentre si scorre la pagina: aggiungendo voci cresce dal centro verso l'alto e verso il basso, e se non ci sta più scorre al suo interno. Sotto i 1024 px resta la barra orizzontale in alto. Nessuna modifica a Supabase.
+
 ## v18.345.0
 - **Programmazione: menu «⋯» su ogni colonna, come in Monday.** Ogni intestazione ha i tre puntini, che aprono il menu della colonna. **Solo per chi lo usa, in questo browser** (tutti i ruoli): **Filtro** (apre il filtro con una regola già pronta su quella colonna), **Ordina** (crescente / decrescente / togli), **Comprimi** (la colonna diventa una striscia col titolo in verticale; clic per riaprirla), **Text wrap** (il testo va a capo invece di essere tagliato), **Raggruppa per** (solo colonne di stato; sulla colonna già usata «Togli raggruppamento»), **Nascondi colonna** (si rimostra da «👁 Colonne visibili»). **Per tutti, solo admin e responsabili**: **Impostazioni** (apre «⚙️ Colonne» evidenziando quella colonna), **Duplica colonna** (con o senza valori, subito a destra), **Aggiungi colonna a destra** (tipo e titolo), **Cambia tipo di colonna** (stesse conversioni e stesso avviso sui valori non convertibili dell'editor), **Rinomina**, **Elimina** (con conferma; i valori restano nello storico di ogni elemento). Le colonne calcolate dall'app (Griglia, Tipo attività, In Griglia, Avanzamento, Jira) hanno solo Filtro, Ordina, Comprimi, Text wrap e Nascondi; la prima colonna (Elemento) Filtro, Ordina, Text wrap e Rinomina. Il clic sul titolo continua a ordinare. Nessuna modifica a Supabase.
 
