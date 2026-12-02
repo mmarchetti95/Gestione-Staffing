@@ -336,39 +336,65 @@
   .sn-side { display: flex; flex-direction: column; gap: 12px; }
   .sn-periodo { display: flex; flex-direction: column; gap: 6px; }
   .sn-periodo-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+  /* Freccia «⌄» disegnata da noi per tutti i select del periodo: quella nativa cambia forma e
+     allineamento da un select all'altro (v18.352.0). */
+  .sn-periodo { --sn-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   .sn-select {
-    width: 100%; font-size: 14px; font-weight: 700; color: #0f172a; background: #f8fafc;
-    border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; cursor: pointer; outline: none;
+    box-sizing: border-box; width: 100%; height: 32px; font-size: 13.5px; font-weight: 600; color: #0f172a;
+    background: #fff var(--sn-chev) no-repeat right 10px center; -webkit-appearance: none; appearance: none;
+    border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 28px 0 10px; cursor: pointer; outline: none;
+    font-variant-numeric: tabular-nums;
   }
+  .sn-select:hover { border-color: #94a3b8; }
   .sn-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
-  /* Blocco settimana (Pianificazione settimanale, Mappa): ‹ Week NN › · anno · Oggi · date */
-  .sn-week { display: flex; align-items: center; gap: 4px; }
-  .sn-freccia {
-    flex: 0 0 30px; height: 34px; font-size: 18px; line-height: 1; color: #334155;
-    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer;
+  /* Blocco settimana (Pianificazione settimanale, Mappa): ‹ Week NN › · anno · Oggi · date.
+     Dalla v18.352.0 frecce e numero sono un unico controllo con divisori interni, e anno/Oggi
+     hanno la stessa altezza: prima erano cinque riquadri staccati e disallineati. */
+  .sn-week {
+    display: flex; align-items: stretch; height: 34px; box-sizing: border-box;
+    border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; overflow: hidden;
   }
+  .sn-week:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .sn-freccia {
+    flex: 0 0 32px; display: flex; align-items: center; justify-content: center; padding: 0 0 2px;
+    font-size: 24px; font-weight: 500; line-height: 1; color: #475569; background: #fff; border: 0; cursor: pointer;
+  }
+  .sn-freccia:first-child { border-right: 1px solid #e2e8f0; }
+  .sn-freccia:last-child { border-left: 1px solid #e2e8f0; }
   .sn-freccia:hover { background: #f1f5f9; color: #0f172a; }
   .sn-week-box {
-    flex: 1 1 auto; min-width: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 4px;
-    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 4px; cursor: pointer;
+    position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: #f8fafc; padding: 0 6px; cursor: pointer;
   }
-  .sn-week-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
-  .sn-week-pre { font-size: 11px; font-weight: 600; color: #64748b; }
-  .sn-week-sel { font-size: 15px; font-weight: 700; color: #0f172a; background: transparent; border: 0; outline: none; cursor: pointer; padding: 0; }
-  .sn-week-riga { display: flex; gap: 4px; }
-  .sn-anno-sel { flex: 1 1 auto; width: auto; min-width: 0; font-size: 13px; padding: 5px 6px; }
+  .sn-week-box:hover { background: #f1f5f9; }
+  .sn-week-pre { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #64748b; }
+  .sn-week-sel {
+    font-size: 16px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums;
+    background: transparent var(--sn-chev) no-repeat right 0 center; -webkit-appearance: none; appearance: none;
+    border: 0; outline: none; cursor: pointer; padding: 0 16px 0 0;
+  }
+  .sn-week-riga { display: flex; align-items: stretch; gap: 6px; }
+  .sn-anno-sel { flex: 1 1 auto; width: auto; min-width: 0; }
   .sn-oggi {
-    flex: 0 0 auto; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--accent-dark);
+    flex: 0 0 auto; box-sizing: border-box; height: 32px; padding: 0 14px; display: inline-flex; align-items: center;
+    font-size: 13px; font-weight: 600; color: var(--accent-dark);
     background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; cursor: pointer;
   }
-  .sn-oggi:hover { background: #ccfbf1; }
-  .sn-date { font-size: 12px; font-weight: 600; color: #334155; text-align: center; }
-  html.sn-ridotto .sn-week, html.sn-ridotto .sn-week-riga { flex-direction: column; align-items: stretch; }
-  html.sn-ridotto .sn-freccia { flex: 0 0 26px; height: 26px; }
+  .sn-oggi:hover { background: #ccfbf1; border-color: #5eead4; }
+  .sn-date {
+    margin-top: 2px; padding-top: 8px; border-top: 1px solid #f1f5f9;
+    font-size: 12px; font-weight: 600; color: #475569; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  .sn-date:empty { display: none; }
+  html.sn-ridotto .sn-week { flex-direction: column; height: auto; }
+  html.sn-ridotto .sn-week-riga { flex-direction: column; }
+  html.sn-ridotto .sn-freccia { flex: 0 0 26px; }
+  html.sn-ridotto .sn-freccia:first-child { border-right: 0; border-bottom: 1px solid #e2e8f0; }
+  html.sn-ridotto .sn-freccia:last-child { border-left: 0; border-top: 1px solid #e2e8f0; }
   html.sn-ridotto .sn-week-pre, html.sn-ridotto .sn-anno-sel, html.sn-ridotto .sn-date { display: none; }
   html.sn-ridotto .sn-week-box { padding: 0; height: 30px; }
-  html.sn-ridotto .sn-week-sel { font-size: 13px; -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; width: 100%; }
-  html.sn-ridotto .sn-oggi { padding: 4px 0; font-size: 11px; }
+  html.sn-ridotto .sn-week-sel { font-size: 13px; background-image: none; padding: 0; text-align: center; text-align-last: center; width: 100%; }
+  html.sn-ridotto .sn-oggi { height: 28px; padding: 0; justify-content: center; font-size: 11px; }
   .sn-nav { display: flex; flex-direction: column; gap: 2px; }
   .sn-item {
     display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
@@ -388,7 +414,7 @@
   html.sn-ridotto .sn-lbl, html.sn-ridotto .sn-periodo-lbl { display: none; }
   html.sn-ridotto .sn-item { justify-content: center; padding: 9px 0; gap: 0; }
   html.sn-ridotto .sn-periodo { padding: 10px 6px; }
-  html.sn-ridotto .sn-select { font-size: 12px; padding: 5px 0; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; }
+  html.sn-ridotto .sn-select { font-size: 12px; padding: 0; background-image: none; text-align: center; text-align-last: center; }
   html.sn-ridotto .sn-riduci { align-self: center; transform: scaleX(-1); }
   /* Titolo della sottocategoria, con i suoi contatori */
   .sn-tit { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
@@ -3153,7 +3179,7 @@
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.351.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.352.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>

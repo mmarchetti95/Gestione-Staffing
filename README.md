@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.352.0
+- **Selettore della settimana più ordinato** (Pianificazione settimanale e Mappa). Frecce ‹ › e numero della settimana sono ora un unico controllo con divisori interni; anno e «Oggi» hanno la stessa altezza e sono allineati; le frecce dei menu a tendina sono uguali ovunque (anche l'anno della Dashboard); le date della settimana sono separate da una linea sottile. Solo grafica, nessun cambio di dati.
+
 ## v18.351.0
 - **Mappa a finestra.** La Mappa sta tutta nella finestra senza scorrere la pagina: aprendo o chiudendo i filtri, la barra degli elementi scelti o il menu ridotto cambia solo l'altezza della mappa, che resta sempre in vista. Col menu ridotto, nelle viste Programmazione e Domicilio non resta più la scheda periodo vuota.
 - **Cerca cantiere sulla Mappa.** Nuovo campo «🔍 Cerca cantiere sulla mappa…» accanto a «Filtri» (viste Griglia e Jira e Programmazione): scrivendo il nome compaiono i pin corrispondenti, scegliendone uno la mappa si centra lì con uno zoom che lascia vedere i cantieri vicini e il pin lampeggia per qualche secondo. Non è un filtro: gli altri pin restano visibili (cerca fra i pin mostrati, quindi dopo i filtri attivi). Nessuna modifica a Supabase.
