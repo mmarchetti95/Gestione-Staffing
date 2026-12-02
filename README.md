@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.355.0
+- **Niente più scroll dentro lo scroll nelle pagine.** Controllo Produzione, Programmazione, Conformità, Operatori e Commesse, Logistica, Doppia week e Prestazioni ora stanno esattamente nella finestra: scorre solo la tabella (con le intestazioni ferme), non più anche la pagina di qualche decina di pixel. La tabella si allunga o si accorcia da sola quando si ridimensiona la finestra o si aprono filtri e barre; la colonna del menu laterale tiene conto della barra sotto l'header. «Da sistemare» della Panoramica non ha più un riquadro con la sua barra: scorre la pagina. Solo grafica, nessun cambio di dati.
+
 ## v18.354.0
 - **Barra utente in alto ridotta per chi non è admin.** Stato della sincronizzazione, «↺ Sincronizza», Log attività, Sessioni attive, Backup dati, Gestione utenti, Assistente AI, Storico Assistente AI e Funzioni sono visibili solo agli amministratori. Gli altri utenti vedono solo il proprio nome al centro e, a destra, «🔑 Cambia password» ed «Esci». La sincronizzazione automatica continua a funzionare per tutti. Nessun cambio a Supabase.
 
