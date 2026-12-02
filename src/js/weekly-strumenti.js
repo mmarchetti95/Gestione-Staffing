@@ -427,7 +427,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await pwSave(); pwRender();
   };
   document.getElementById('pw-gen-mail').onclick = () => pwGeneraMail();
-  document.getElementById('pw-print').onclick = () => window.print();
 
   // Ricerca operatore nella griglia
   const searchInput = document.getElementById('pw-search-op');

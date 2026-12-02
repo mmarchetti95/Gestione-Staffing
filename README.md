@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.343.0
+- **Pianificazione settimanale: sottocategorie nel menu laterale.** Griglia settimanale, Ferie / Permessi, Auto-pianifica, Controllo produzione, Avanzamento comuni, Prestazioni e Doppia Week sono nel menu verticale a sinistra, come nella Dashboard (fisso mentre si scorre, voce aperta evidenziata, riducibile alle sole icone). In cima al menu la **settimana** (‹ Week NN ›, anno, Oggi, date lunedì–sabato), sempre visibile nelle sottocategorie che la usano e **nascosta** in Avanzamento comuni, Prestazioni (periodo proprio) e Doppia Week (prospetto mensile con le sue frecce). Le card della settimana (pianificati, liberi, in ferie, su più commesse, doppia week) compaiono **solo nella Griglia**. Tolto il pulsante «🖨 Stampa». Il menu laterale è ora largo 228 px anche nella Dashboard, perché i nomi lunghi non vengano troncati. Nessuna modifica a Supabase.
+
 ## v18.342.0
 - **Dashboard: sottocategorie in un menu laterale.** Panoramica, Commesse, Operatori, Pianificazione mesi e Conformità non sono più una barra orizzontale ma un menu verticale a sinistra che resta fisso mentre si scorre, con la voce aperta evidenziata. In cima al menu l'**Anno pipeline**, sempre visibile e valido per tutte le sottocategorie. I contatori non sono più sulle voci: stanno nel titolo della sottocategoria aperta («Commesse · 24 commesse attive», «Operatori · 63 operatori attivi», «Conformità · 39 attestati scaduti nel pool operatori»). Il bottone ««» in fondo al menu lo riduce alle sole icone (nome della sezione al passaggio del mouse), ricordato in questo browser e valido per il menu di tutte le schermate. Sotto i 1024 px di larghezza il menu torna una barra orizzontale in alto. Primo passo del nuovo schema di navigazione: lo stesso menu arriverà in Pianificazione settimanale e Mappa. Nessuna modifica a Supabase.
 

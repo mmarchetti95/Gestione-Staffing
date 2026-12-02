@@ -307,7 +307,7 @@
      .sn-periodo (anno o settimana, vale per tutte le sottocategorie), sotto le voci .sn-item;
      quella aperta ha .on. «Riduci» (html.sn-ridotto, localStorage.sn_ridotto) lascia le sole
      icone. Sotto i 1024px il menu torna una barra orizzontale in alto. */
-  .sn-layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .sn-layout { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 20px; align-items: start; }
   html.sn-ridotto .sn-layout { grid-template-columns: 64px minmax(0, 1fr); }
   .sn-side {
     position: sticky; top: calc(var(--pw-toolbar-top) + 16px); z-index: 15;
@@ -323,6 +323,34 @@
     border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; cursor: pointer; outline: none;
   }
   .sn-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  /* Blocco settimana (Pianificazione settimanale, Mappa): ‹ Week NN › · anno · Oggi · date */
+  .sn-week { display: flex; align-items: center; gap: 4px; }
+  .sn-freccia {
+    flex: 0 0 30px; height: 34px; font-size: 18px; line-height: 1; color: #334155;
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer;
+  }
+  .sn-freccia:hover { background: #f1f5f9; color: #0f172a; }
+  .sn-week-box {
+    flex: 1 1 auto; min-width: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 4px; cursor: pointer;
+  }
+  .sn-week-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .sn-week-pre { font-size: 11px; font-weight: 600; color: #64748b; }
+  .sn-week-sel { font-size: 15px; font-weight: 700; color: #0f172a; background: transparent; border: 0; outline: none; cursor: pointer; padding: 0; }
+  .sn-week-riga { display: flex; gap: 4px; }
+  .sn-anno-sel { flex: 1 1 auto; width: auto; min-width: 0; font-size: 13px; padding: 5px 6px; }
+  .sn-oggi {
+    flex: 0 0 auto; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--accent-dark);
+    background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; cursor: pointer;
+  }
+  .sn-oggi:hover { background: #ccfbf1; }
+  .sn-date { font-size: 12px; font-weight: 600; color: #334155; text-align: center; }
+  html.sn-ridotto .sn-week, html.sn-ridotto .sn-week-riga { flex-direction: column; align-items: stretch; }
+  html.sn-ridotto .sn-freccia { flex: 0 0 26px; height: 26px; }
+  html.sn-ridotto .sn-week-pre, html.sn-ridotto .sn-anno-sel, html.sn-ridotto .sn-date { display: none; }
+  html.sn-ridotto .sn-week-box { padding: 0; height: 30px; }
+  html.sn-ridotto .sn-week-sel { font-size: 13px; -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; width: 100%; }
+  html.sn-ridotto .sn-oggi { padding: 4px 0; font-size: 11px; }
   .sn-nav { display: flex; flex-direction: column; gap: 2px; }
   .sn-item {
     display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
@@ -330,7 +358,7 @@
     background: none; color: #475569; font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
   }
   .sn-item:hover { background: #f1f5f9; color: #0f172a; }
-  .sn-item.on { background: var(--accent-ring); border-left-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+  .sn-item.on, .sn-item.active { background: var(--accent-ring); border-left-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
   .sn-ico { width: 20px; flex: 0 0 20px; text-align: center; font-size: 15px; line-height: 1; }
   .sn-lbl { overflow: hidden; text-overflow: ellipsis; }
   .sn-riduci {
@@ -356,6 +384,8 @@
     }
     .sn-periodo, html.sn-ridotto .sn-periodo { border-bottom: 0; border-right: 1px solid var(--border); padding: 0 12px 0 2px; }
     .sn-nav { flex-direction: row; flex-wrap: wrap; }
+    .sn-periodo { flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .sn-periodo-lbl { display: none; }
     .sn-item, html.sn-ridotto .sn-item { width: auto; border-left: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; padding: 8px 10px; gap: 6px; justify-content: flex-start; }
     .sn-item.on { border-bottom-color: var(--accent); }
     html.sn-ridotto .sn-lbl, html.sn-ridotto .sn-periodo-lbl { display: inline; }
@@ -525,21 +555,6 @@
   body:not(.present-mode) .db-conf-sez:not(.on) { display: none; }
   .db-conf-sez > details > summary { list-style: none; pointer-events: none; cursor: default; }
   .db-conf-sez > details > summary::-webkit-details-marker { display: none; }
-  /* Tab Pianificazione settimanale: ogni strumento ha una tinta neutra propria (--pwt-bg sfondo,
-     --pwt-ink testo/bordo attivo) per riconoscerlo a colpo d'occhio. */
-  .pw-tabbar { gap: 4px; padding-top: 6px; padding-bottom: 0; }
-  .pw-tabbar .tab-btn {
-    background: var(--pwt-bg); color: #475569; border-radius: 8px 8px 0 0;
-    border-bottom-color: transparent; flex: 1 1 0; min-width: 0;
-  }
-  .pw-tabbar .tab-btn:hover { background: var(--pwt-bg-hover); color: var(--pwt-ink); }
-  .pw-tabbar .tab-btn.active,
-  .pw-tabbar .tab-btn.active:hover {
-    background: var(--pwt-bg-hover); color: var(--pwt-ink); border-bottom-color: var(--pwt-ink);
-  }
-  #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
-  #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
-  #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
 
   /* Ricerca squadre (modal #rs-modal): mappa e classifica, v18.332.0 */
   .rs-layout {
@@ -586,10 +601,6 @@
   #rs-risultati tr.rs-riga { cursor: pointer; }
   #rs-risultati tr.rs-riga:hover { background: #eef2ff !important; }
   #rs-risultati tr.rs-riga-sel { background: #e0e7ff !important; box-shadow: inset 3px 0 0 #4f46e5; }
-  #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
-  #pw-tab-avanzamento      { --pwt-bg: #eef5f0; --pwt-bg-hover: #dcebe0; --pwt-ink: #2f6a46; }
-  #pw-tab-prestazioni      { --pwt-bg: #f6f3e9; --pwt-bg-hover: #ece5cf; --pwt-ink: #74602a; }
-  #pw-tab-doppia           { --pwt-bg: #f5eff0; --pwt-bg-hover: #eadcdf; --pwt-ink: #7a4852; }
   .commessa-card summary { outline: none; }
   .commessa-card summary::-webkit-details-marker { display: none; }
   .commessa-card summary::marker { display: none; content: ''; }
@@ -3006,7 +3017,7 @@
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.342.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.343.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4064,44 +4075,48 @@
 
 <!-- ===================== PIANIFICAZIONE SETTIMANALE ===================== -->
 <div id="screen-weekly" class="hidden max-w-screen-2xl mx-auto px-4 py-6">
+<div class="sn-layout">
 
-  <!-- Toolbar navigazione settimana -->
-  <div class="bg-white border border-slate-200 rounded-lg p-4 mb-4 flex items-center justify-between flex-wrap gap-3 no-print">
-    <div class="flex items-center gap-2">
-      <button id="pw-prev" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">← Prec.</button>
-      <div class="flex items-center gap-1 border border-slate-200 rounded px-3 py-1.5 bg-slate-50">
-        <span class="text-xs text-slate-500 font-medium">Anno</span>
-        <select id="pw-anno" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
+  <!-- Menu laterale della Pianificazione settimanale (v18.343.0, side-nav.js): in cima la
+       settimana mostrata (#pw-periodo, nascosta nelle sottocategorie che non la usano:
+       PW_TAB_SENZA_WEEK in weekly-nav.js), sotto le sottocategorie. Gli id #pw-tab-* restano
+       quelli di prima: li usano permessi (sbApplyPagePermissions), «🧩 Funzioni», Ctrl+K e le
+       guide col tasto destro. -->
+  <aside class="sn-side no-print" aria-label="Sezioni della Pianificazione settimanale">
+    <div id="pw-periodo" class="sn-periodo">
+      <div class="sn-periodo-lbl">Settimana</div>
+      <div class="sn-week">
+        <button id="pw-prev" class="sn-freccia" title="Settimana precedente" aria-label="Settimana precedente">‹</button>
+        <label class="sn-week-box"><span class="sn-week-pre">Week</span><select id="pw-week" class="sn-week-sel" aria-label="Settimana"></select></label>
+        <button id="pw-next" class="sn-freccia" title="Settimana successiva" aria-label="Settimana successiva">›</button>
+      </div>
+      <div class="sn-week-riga">
+        <select id="pw-anno" class="sn-select sn-anno-sel" aria-label="Anno">
           <option value="2025">2025</option>
           <option value="2026">2026</option>
           <option value="2027">2027</option>
           <option value="2028">2028</option>
         </select>
-        <span class="text-xs text-slate-500 font-medium ml-2">Week</span>
-        <select id="pw-week" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1 w-16"></select>
+        <button id="pw-today" class="sn-oggi" title="Torna alla settimana corrente">Oggi</button>
       </div>
-      <button id="pw-next" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Succ. →</button>
-      <button id="pw-today" class="px-3 py-1.5 text-sm bg-teal-50 text-teal-700 border border-teal-200 rounded hover:bg-teal-100">Oggi</button>
+      <div id="pw-header-dates" class="sn-date"></div>
     </div>
-    <div id="pw-header-dates" class="text-sm font-semibold text-slate-700"></div>
-    <div class="flex items-center gap-2">
-      <button id="pw-print" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50 no-print">🖨 Stampa</button>
-    </div>
-  </div>
+    <nav class="sn-nav" aria-label="Sezioni della Pianificazione settimanale">
+      <button id="pw-tab-griglia" class="sn-item active" title="Griglia settimanale"><span class="sn-ico">📋</span><span class="sn-lbl">Griglia settimanale</span></button>
+      <button id="pw-tab-ferie" class="sn-item" title="Ferie / Permessi"><span class="sn-ico">🏖</span><span class="sn-lbl">Ferie / Permessi</span></button>
+      <button id="pw-tab-autoplan" class="sn-item" title="Auto-pianifica"><span class="sn-ico">🤖</span><span class="sn-lbl">Auto-pianifica</span></button>
+      <button id="pw-tab-controllo" class="sn-item" title="Controllo produzione"><span class="sn-ico">📊</span><span class="sn-lbl">Controllo produzione</span></button>
+      <button id="pw-tab-avanzamento" class="sn-item" title="Avanzamento comuni"><span class="sn-ico">📍</span><span class="sn-lbl">Avanzamento comuni</span></button>
+      <button id="pw-tab-prestazioni" class="sn-item" title="Prestazioni"><span class="sn-ico">⚡</span><span class="sn-lbl">Prestazioni</span></button>
+      <button id="pw-tab-doppia" class="sn-item" title="Doppia Week"><span class="sn-ico">🔁</span><span class="sn-lbl">Doppia Week</span></button>
+    </nav>
+    <button type="button" class="sn-riduci" onclick="snRiduciToggle()" title="Riduci il menu alle sole icone">«</button>
+  </aside>
 
-  <!-- Banner statistiche settimana -->
+  <div class="sn-main">
+
+  <!-- Statistiche della settimana: solo nella Griglia (pwSwitchTab) -->
   <div id="pw-stats-banner" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 mb-4 no-print"></div>
-
-  <!-- Tab Griglia / Ferie / Mappa -->
-  <div class="pw-tabbar flex border-b border-slate-200 mb-4 no-print bg-white rounded-t-lg px-2">
-    <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
-    <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
-    <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
-    <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
-    <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
-    <button id="pw-tab-prestazioni" class="tab-btn text-sm py-3">⚡ Prestazioni</button>
-    <button id="pw-tab-doppia" class="tab-btn text-sm py-3">🔁 Doppia Week</button>
-  </div>
 
   <!-- Vista Griglia -->
   <div id="pw-view-griglia">
@@ -4384,6 +4399,8 @@
     </div>
   </div>
 
+  </div><!-- /.sn-main -->
+</div><!-- /.sn-layout -->
 </div>
 
 <!-- ============ SCREEN "MAPPA" ============
@@ -18682,7 +18699,7 @@ function pwRender() {
   if (headerEl) {
     const today = new Date();
     const todayStr = today.toISOString().slice(0, 10);
-    headerEl.textContent = `WEEK ${pwWeek} · ${formatDate(days[0])} — ${formatDate(days[5])} ${pwAnno}`;
+    headerEl.textContent = `${formatDate(days[0])} — ${formatDate(days[5])} ${pwAnno}`;   // il numero della week è nel selettore
   }
 
   const grid = document.getElementById('pw-grid');
@@ -19964,7 +19981,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await pwSave(); pwRender();
   };
   document.getElementById('pw-gen-mail').onclick = () => pwGeneraMail();
-  document.getElementById('pw-print').onclick = () => window.print();
 
   // Ricerca operatore nella griglia
   const searchInput = document.getElementById('pw-search-op');
@@ -23234,6 +23250,10 @@ let _pwActiveTab = (function(){
 let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
+// Sottocategorie che non usano la settimana del menu laterale (v18.343.0): Avanzamento comuni e
+// Prestazioni hanno un periodo proprio, Doppia Week un prospetto mensile con le sue frecce.
+const PW_TAB_SENZA_WEEK = ['avanzamento', 'prestazioni', 'doppia'];
+
 function pwSwitchTab(tab) {
   // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa), «Ricerca Squadre»
   // (v18.332.0, modal dalla toolbar della Griglia) e «Mappa squadre» (tolta nel v18.334.0:
@@ -23267,7 +23287,7 @@ function pwSwitchTab(tab) {
   if (headerDates) {
     const _mon = isoWeekToMonday(pwAnno, pwWeek);
     const _sat = new Date(_mon); _sat.setUTCDate(_mon.getUTCDate() + 5);
-    headerDates.textContent = `WEEK ${pwWeek} · ${formatDate(_mon)} — ${formatDate(_sat)} ${pwAnno}`;
+    headerDates.textContent = `${formatDate(_mon)} — ${formatDate(_sat)} ${pwAnno}`;   // il numero della week è nel selettore
   }
   const _annoSel = document.getElementById('pw-anno');
   if (_annoSel) _annoSel.value = String(pwAnno);
@@ -23294,6 +23314,13 @@ function pwSwitchTab(tab) {
 
   [tg, tf, tap, tc, td, tav, tpr].forEach(t => t && t.classList.remove('active'));
   [vg, vf, vap, vc, vd, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  // Menu laterale (v18.343.0): le card della settimana solo in Griglia; la settimana del menu
+  // nascosta dove non conta (sottocategorie con periodo o mese propri).
+  const _statsBanner = document.getElementById('pw-stats-banner');
+  if (_statsBanner) _statsBanner.style.display = tab === 'griglia' ? '' : 'none';
+  if (tab !== 'griglia') { const _pop = document.getElementById('pw-stat-popover'); if (_pop) _pop.remove(); }
+  const _periodo = document.getElementById('pw-periodo');
+  if (_periodo) _periodo.style.display = PW_TAB_SENZA_WEEK.includes(tab) ? 'none' : '';
 
   if (tab === 'autoplan') {
     // Lista e bozza sono per settimana: apInit() le ricarica se è cambiata la week.
@@ -47051,8 +47078,6 @@ HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settim
 HELP_TEXTS['snRiduciToggle'] = 'Riduce il menu laterale alle sole icone, per lasciare più spazio a tabelle e mappe; un altro clic lo riapre con i nomi delle sezioni. Con il menu ridotto, passando sopra un\'icona compare il nome della sezione.\n\nVale per il menu di tutte le schermate e viene ricordato solo da questo browser. Non modifica nessun dato.';
 // Oggi
 HELP_TEXTS['#pw-today'] = 'Torna alla settimana corrente, cioè quella che contiene la data di oggi, restando nella scheda aperta.\n\nSolo navigazione: non modifica nessun dato.';
-// 🖨 Stampa
-HELP_TEXTS['#pw-print'] = 'Apre la finestra di stampa del browser per la scheda visualizzata in questo momento, di solito la Griglia della settimana.\n\nBarre degli strumenti, schede e bottoni vengono esclusi dalla stampa. Non modifica nessun dato.';
 // 📋 Griglia settimanale
 HELP_TEXTS['#pw-tab-griglia'] = 'Mostra la Griglia della settimana selezionata: commesse, squadre e operatori, con cantiere e attività giorno per giorno (lunedì–sabato).\n\nLe modifiche fatte in Griglia vengono salvate e condivise con i colleghi in tempo reale. Per modificare serve il ruolo admin o responsabile; gli altri ruoli la consultano in sola lettura.';
 // 🏖 Ferie / Permessi
@@ -47069,7 +47094,7 @@ HELP_TEXTS['#pw-tab-autoplan'] = 'Apre Auto-pianifica. Da un elenco di cantieri 
 // 📊 Controllo produzione
 HELP_TEXTS['#pw-tab-controllo'] = 'Apre il Controllo produzione della settimana selezionata. Per ogni operatore e giorno pianificato in Griglia mostra insieme le ore registrate su Jira, le ore del report di produzione, le ore MySond e i Km/Cad.\n\nI dati sono condivisi con i colleghi. All\'apertura vengono letti i valori già salvati: per aggiornare le ore da Jira serve «Sincronizza da Jira».';
 // 📍 Avanzamento comuni
-HELP_TEXTS['#pw-tab-avanzamento'] = 'Apre l\'Avanzamento comuni: scegli una commessa e un comune e vedi a che punto è. L\'elenco ha una riga per comune e attività, filtrabile e ordinabile; il dettaglio di un comune ha un riquadro per attività con produzione, ore, progressivo settimana per settimana e percentuale: sulle commesse a KPI è la resa della KPI_Quantità lavorata sul KPI_Quantità target dei giorni lavorati, sulle altre l\'Actual Production sul Target Production del Task Jira.\n\nÈ indipendente dalla settimana selezionata in alto. È solo una vista: non modifica né la Griglia né Jira. I numeri sono quelli salvati in Controllo produzione, quindi una settimana mai sincronizzata da Jira non conta.';
+HELP_TEXTS['#pw-tab-avanzamento'] = 'Apre l\'Avanzamento comuni: scegli una commessa e un comune e vedi a che punto è. L\'elenco ha una riga per comune e attività, filtrabile e ordinabile; il dettaglio di un comune ha un riquadro per attività con produzione, ore, progressivo settimana per settimana e percentuale: sulle commesse a KPI è la resa della KPI_Quantità lavorata sul KPI_Quantità target dei giorni lavorati, sulle altre l\'Actual Production sul Target Production del Task Jira.\n\nÈ indipendente dalla settimana del menu a sinistra, che qui infatti non compare. È solo una vista: non modifica né la Griglia né Jira. I numeri sono quelli salvati in Controllo produzione, quindi una settimana mai sincronizzata da Jira non conta.';
 HELP_TEXTS['#av-commessa-btn'] = 'Apre la scelta della commessa di cui vedere i comuni. L\'elenco mostra tutti i comuni pianificati in Griglia per la commessa, in ogni settimana.\n\nLa scelta resta memorizzata solo in questo browser.';
 HELP_TEXTS['#av-periodo-btn'] = 'Sceglie il periodo a cui si riferiscono i numeri: tutto, ultimi 7 o 30 giorni, una settimana della commessa, oppure un intervallo di date.\n\nOre, produzione, giorni e resa contano solo i giorni del periodo. L\'avanzamento sul Target Production del Task è invece il totale fino alla fine del periodo (a che punto erano a quella data). La scelta resta solo in questo browser.';
 HELP_TEXTS['#av-per-prev'] = 'Passa alla settimana precedente (visibile solo quando il periodo è una settimana).';
@@ -47111,11 +47136,11 @@ HELP_TEXTS['#av-export-lista'] = 'Scarica un file Excel con le righe dell\'elenc
 HELP_TEXTS['av-back'] = 'Torna all\'elenco dei comuni, con i filtri e l\'ordinamento di prima.';
 HELP_TEXTS['av-export'] = 'Scarica un file Excel del comune con tre fogli: riepilogo per attività, progressivo per settimana di ogni attività e dettaglio per giorno/operatore/ticket.\n\nIl file resta sul tuo computer; non si modifica niente.';
 HELP_TEXTS['av-week'] = 'Apre o chiude i giorni di questa settimana per questa attività: operatore, ticket Jira, ore e produzione. In giallo i giorni pianificati senza ore, in grigio quelli in programma.';
-HELP_TEXTS['av-cp'] = 'Apre questa settimana nel Controllo produzione, dove si possono sincronizzare le ore da Jira e correggere i Km/Cad.\n\nCambia la settimana selezionata in alto.';
+HELP_TEXTS['av-cp'] = 'Apre questa settimana nel Controllo produzione, dove si possono sincronizzare le ore da Jira e correggere i Km/Cad.\n\nCambia la settimana selezionata nel menu a sinistra.';
 // 🌦️ Storico meteo
-HELP_TEXTS['#ms-btn'] = 'Apre la finestra dello Storico meteo: per ogni cantiere pianificato in Griglia, il meteo realmente osservato nei giorni già passati e il bollettino della Protezione Civile di quel giorno. Puoi filtrare per periodo e per colonna, fare ricerche ed esportare in Excel. Si apre anche dalla ricerca (Ctrl+K), dalla colonna Meteo e dal pannello di un cantiere nella Mappa.\n\nIl periodo è indipendente dalla settimana selezionata in alto. Lo storico viene recuperato e salvato in automatico in un archivio comune. I dati degli ultimi 7 giorni sono provvisori e si consolidano da soli. Non modifica la Griglia.';
+HELP_TEXTS['#ms-btn'] = 'Apre la finestra dello Storico meteo: per ogni cantiere pianificato in Griglia, il meteo realmente osservato nei giorni già passati e il bollettino della Protezione Civile di quel giorno. Puoi filtrare per periodo e per colonna, fare ricerche ed esportare in Excel. Si apre anche dalla ricerca (Ctrl+K), dalla colonna Meteo e dal pannello di un cantiere nella Mappa.\n\nIl periodo è indipendente dalla settimana del menu a sinistra, che qui infatti non compare. Lo storico viene recuperato e salvato in automatico in un archivio comune. I dati degli ultimi 7 giorni sono provvisori e si consolidano da soli. Non modifica la Griglia.';
 // 🔁 Doppia Week
-HELP_TEXTS['#pw-tab-doppia'] = 'Apre il prospetto mensile Doppia Week, con le settimane del mese per ogni operatore attivo. Cliccando una cella assegni o rimuovi una doppia week: due settimane di fila, con rientro il giovedì e riposo compensativo il venerdì della seconda.\n\nLe assegnazioni sono condivise con i colleghi e richiedono il ruolo admin o responsabile. Non si possono assegnare a chi è in ferie in una delle due settimane. Il mese si sceglie con le frecce del prospetto, non con la settimana in alto.';
+HELP_TEXTS['#pw-tab-doppia'] = 'Apre il prospetto mensile Doppia Week, con le settimane del mese per ogni operatore attivo. Cliccando una cella assegni o rimuovi una doppia week: due settimane di fila, con rientro il giovedì e riposo compensativo il venerdì della seconda.\n\nLe assegnazioni sono condivise con i colleghi e richiedono il ruolo admin o responsabile. Non si possono assegnare a chi è in ferie in una delle due settimane. Il mese si sceglie con le frecce del prospetto, non con la settimana del menu a sinistra, che qui infatti non compare.';
 // Meteo settimana
 HELP_TEXTS['#pw-weather-week-btn'] = 'Apre l\'elenco delle criticità meteo nei cantieri pianificati nella settimana selezionata, raggruppate per giorno e commessa. Cliccando una riga vai alla cella corrispondente in Griglia.\n\nPer i giorni a venire usa le previsioni meteo e, solo per oggi e domani, anche il bollettino ufficiale della Protezione Civile. Per i giorni già passati usa il meteo osservato. Il colore e il testo del bottone riassumono l\'esito (verde = nessuna criticità). È solo consultazione.';
 // 📝 Note/Variazioni
@@ -47131,7 +47156,7 @@ HELP_TEXTS['#pw-collapse-all'] = 'Chiude tutte le commesse e le squadre della Gr
 // ☑ Seleziona risultati
 HELP_TEXTS['#pw-ferie-search-sel'] = 'Aggiunge alla selezione per la modifica massiva tutti gli operatori trovati dalla ricerca nella vista Ferie. Chi era già selezionato resta selezionato.\n\nNon modifica ancora nessuna assenza: le azioni sugli operatori selezionati si scelgono poi dalla barra che compare sopra il prospetto.';
 // Mese precedente / successivo
-HELP_TEXTS['pwDwMonthNav'] = 'Passa al mese precedente (‹) o successivo (›) nel prospetto Doppia Week.\n\nSolo navigazione: non cambia la settimana selezionata in alto e non modifica dati.';
+HELP_TEXTS['pwDwMonthNav'] = 'Passa al mese precedente (‹) o successivo (›) nel prospetto Doppia Week.\n\nSolo navigazione: non cambia la settimana selezionata nel menu a sinistra e non modifica dati.';
 // 📄 Esporta PDF
 HELP_TEXTS['pwDoppiaWeekExportPDF'] = 'Scarica un PDF orizzontale, in una sola pagina, con il prospetto Doppia Week del mese mostrato. Usa gli stessi filtri di provenienza e lo stesso ordinamento della schermata.\n\nNel PDF compaiono solo gli operatori con almeno una doppia week nel mese. Non modifica nessun dato.';
 // Giorno della mappa

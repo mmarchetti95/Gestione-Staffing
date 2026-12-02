@@ -307,7 +307,7 @@
      .sn-periodo (anno o settimana, vale per tutte le sottocategorie), sotto le voci .sn-item;
      quella aperta ha .on. «Riduci» (html.sn-ridotto, localStorage.sn_ridotto) lascia le sole
      icone. Sotto i 1024px il menu torna una barra orizzontale in alto. */
-  .sn-layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .sn-layout { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 20px; align-items: start; }
   html.sn-ridotto .sn-layout { grid-template-columns: 64px minmax(0, 1fr); }
   .sn-side {
     position: sticky; top: calc(var(--pw-toolbar-top) + 16px); z-index: 15;
@@ -323,6 +323,34 @@
     border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; cursor: pointer; outline: none;
   }
   .sn-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  /* Blocco settimana (Pianificazione settimanale, Mappa): ‹ Week NN › · anno · Oggi · date */
+  .sn-week { display: flex; align-items: center; gap: 4px; }
+  .sn-freccia {
+    flex: 0 0 30px; height: 34px; font-size: 18px; line-height: 1; color: #334155;
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer;
+  }
+  .sn-freccia:hover { background: #f1f5f9; color: #0f172a; }
+  .sn-week-box {
+    flex: 1 1 auto; min-width: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 4px; cursor: pointer;
+  }
+  .sn-week-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .sn-week-pre { font-size: 11px; font-weight: 600; color: #64748b; }
+  .sn-week-sel { font-size: 15px; font-weight: 700; color: #0f172a; background: transparent; border: 0; outline: none; cursor: pointer; padding: 0; }
+  .sn-week-riga { display: flex; gap: 4px; }
+  .sn-anno-sel { flex: 1 1 auto; width: auto; min-width: 0; font-size: 13px; padding: 5px 6px; }
+  .sn-oggi {
+    flex: 0 0 auto; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--accent-dark);
+    background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; cursor: pointer;
+  }
+  .sn-oggi:hover { background: #ccfbf1; }
+  .sn-date { font-size: 12px; font-weight: 600; color: #334155; text-align: center; }
+  html.sn-ridotto .sn-week, html.sn-ridotto .sn-week-riga { flex-direction: column; align-items: stretch; }
+  html.sn-ridotto .sn-freccia { flex: 0 0 26px; height: 26px; }
+  html.sn-ridotto .sn-week-pre, html.sn-ridotto .sn-anno-sel, html.sn-ridotto .sn-date { display: none; }
+  html.sn-ridotto .sn-week-box { padding: 0; height: 30px; }
+  html.sn-ridotto .sn-week-sel { font-size: 13px; -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; width: 100%; }
+  html.sn-ridotto .sn-oggi { padding: 4px 0; font-size: 11px; }
   .sn-nav { display: flex; flex-direction: column; gap: 2px; }
   .sn-item {
     display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
@@ -330,7 +358,7 @@
     background: none; color: #475569; font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
   }
   .sn-item:hover { background: #f1f5f9; color: #0f172a; }
-  .sn-item.on { background: var(--accent-ring); border-left-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+  .sn-item.on, .sn-item.active { background: var(--accent-ring); border-left-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
   .sn-ico { width: 20px; flex: 0 0 20px; text-align: center; font-size: 15px; line-height: 1; }
   .sn-lbl { overflow: hidden; text-overflow: ellipsis; }
   .sn-riduci {
@@ -356,6 +384,8 @@
     }
     .sn-periodo, html.sn-ridotto .sn-periodo { border-bottom: 0; border-right: 1px solid var(--border); padding: 0 12px 0 2px; }
     .sn-nav { flex-direction: row; flex-wrap: wrap; }
+    .sn-periodo { flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .sn-periodo-lbl { display: none; }
     .sn-item, html.sn-ridotto .sn-item { width: auto; border-left: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; padding: 8px 10px; gap: 6px; justify-content: flex-start; }
     .sn-item.on { border-bottom-color: var(--accent); }
     html.sn-ridotto .sn-lbl, html.sn-ridotto .sn-periodo-lbl { display: inline; }
@@ -525,21 +555,6 @@
   body:not(.present-mode) .db-conf-sez:not(.on) { display: none; }
   .db-conf-sez > details > summary { list-style: none; pointer-events: none; cursor: default; }
   .db-conf-sez > details > summary::-webkit-details-marker { display: none; }
-  /* Tab Pianificazione settimanale: ogni strumento ha una tinta neutra propria (--pwt-bg sfondo,
-     --pwt-ink testo/bordo attivo) per riconoscerlo a colpo d'occhio. */
-  .pw-tabbar { gap: 4px; padding-top: 6px; padding-bottom: 0; }
-  .pw-tabbar .tab-btn {
-    background: var(--pwt-bg); color: #475569; border-radius: 8px 8px 0 0;
-    border-bottom-color: transparent; flex: 1 1 0; min-width: 0;
-  }
-  .pw-tabbar .tab-btn:hover { background: var(--pwt-bg-hover); color: var(--pwt-ink); }
-  .pw-tabbar .tab-btn.active,
-  .pw-tabbar .tab-btn.active:hover {
-    background: var(--pwt-bg-hover); color: var(--pwt-ink); border-bottom-color: var(--pwt-ink);
-  }
-  #pw-tab-griglia          { --pwt-bg: #eef2f7; --pwt-bg-hover: #dde5ef; --pwt-ink: #3b5577; }
-  #pw-tab-ferie            { --pwt-bg: #f5f0e6; --pwt-bg-hover: #ebe2cf; --pwt-ink: #7a6234; }
-  #pw-tab-autoplan         { --pwt-bg: #f3eef5; --pwt-bg-hover: #e6dceb; --pwt-ink: #6a4a7a; }
 
   /* Ricerca squadre (modal #rs-modal): mappa e classifica, v18.332.0 */
   .rs-layout {
@@ -586,10 +601,6 @@
   #rs-risultati tr.rs-riga { cursor: pointer; }
   #rs-risultati tr.rs-riga:hover { background: #eef2ff !important; }
   #rs-risultati tr.rs-riga-sel { background: #e0e7ff !important; box-shadow: inset 3px 0 0 #4f46e5; }
-  #pw-tab-controllo        { --pwt-bg: #ecf3f3; --pwt-bg-hover: #d8e8e8; --pwt-ink: #33696b; }
-  #pw-tab-avanzamento      { --pwt-bg: #eef5f0; --pwt-bg-hover: #dcebe0; --pwt-ink: #2f6a46; }
-  #pw-tab-prestazioni      { --pwt-bg: #f6f3e9; --pwt-bg-hover: #ece5cf; --pwt-ink: #74602a; }
-  #pw-tab-doppia           { --pwt-bg: #f5eff0; --pwt-bg-hover: #eadcdf; --pwt-ink: #7a4852; }
   .commessa-card summary { outline: none; }
   .commessa-card summary::-webkit-details-marker { display: none; }
   .commessa-card summary::marker { display: none; content: ''; }
@@ -3006,7 +3017,7 @@
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.342.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.343.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4064,44 +4075,48 @@
 
 <!-- ===================== PIANIFICAZIONE SETTIMANALE ===================== -->
 <div id="screen-weekly" class="hidden max-w-screen-2xl mx-auto px-4 py-6">
+<div class="sn-layout">
 
-  <!-- Toolbar navigazione settimana -->
-  <div class="bg-white border border-slate-200 rounded-lg p-4 mb-4 flex items-center justify-between flex-wrap gap-3 no-print">
-    <div class="flex items-center gap-2">
-      <button id="pw-prev" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">← Prec.</button>
-      <div class="flex items-center gap-1 border border-slate-200 rounded px-3 py-1.5 bg-slate-50">
-        <span class="text-xs text-slate-500 font-medium">Anno</span>
-        <select id="pw-anno" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1">
+  <!-- Menu laterale della Pianificazione settimanale (v18.343.0, side-nav.js): in cima la
+       settimana mostrata (#pw-periodo, nascosta nelle sottocategorie che non la usano:
+       PW_TAB_SENZA_WEEK in weekly-nav.js), sotto le sottocategorie. Gli id #pw-tab-* restano
+       quelli di prima: li usano permessi (sbApplyPagePermissions), «🧩 Funzioni», Ctrl+K e le
+       guide col tasto destro. -->
+  <aside class="sn-side no-print" aria-label="Sezioni della Pianificazione settimanale">
+    <div id="pw-periodo" class="sn-periodo">
+      <div class="sn-periodo-lbl">Settimana</div>
+      <div class="sn-week">
+        <button id="pw-prev" class="sn-freccia" title="Settimana precedente" aria-label="Settimana precedente">‹</button>
+        <label class="sn-week-box"><span class="sn-week-pre">Week</span><select id="pw-week" class="sn-week-sel" aria-label="Settimana"></select></label>
+        <button id="pw-next" class="sn-freccia" title="Settimana successiva" aria-label="Settimana successiva">›</button>
+      </div>
+      <div class="sn-week-riga">
+        <select id="pw-anno" class="sn-select sn-anno-sel" aria-label="Anno">
           <option value="2025">2025</option>
           <option value="2026">2026</option>
           <option value="2027">2027</option>
           <option value="2028">2028</option>
         </select>
-        <span class="text-xs text-slate-500 font-medium ml-2">Week</span>
-        <select id="pw-week" class="text-sm border-none bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer ml-1 w-16"></select>
+        <button id="pw-today" class="sn-oggi" title="Torna alla settimana corrente">Oggi</button>
       </div>
-      <button id="pw-next" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50">Succ. →</button>
-      <button id="pw-today" class="px-3 py-1.5 text-sm bg-teal-50 text-teal-700 border border-teal-200 rounded hover:bg-teal-100">Oggi</button>
+      <div id="pw-header-dates" class="sn-date"></div>
     </div>
-    <div id="pw-header-dates" class="text-sm font-semibold text-slate-700"></div>
-    <div class="flex items-center gap-2">
-      <button id="pw-print" class="px-3 py-1.5 text-sm border border-slate-300 rounded hover:bg-slate-50 no-print">🖨 Stampa</button>
-    </div>
-  </div>
+    <nav class="sn-nav" aria-label="Sezioni della Pianificazione settimanale">
+      <button id="pw-tab-griglia" class="sn-item active" title="Griglia settimanale"><span class="sn-ico">📋</span><span class="sn-lbl">Griglia settimanale</span></button>
+      <button id="pw-tab-ferie" class="sn-item" title="Ferie / Permessi"><span class="sn-ico">🏖</span><span class="sn-lbl">Ferie / Permessi</span></button>
+      <button id="pw-tab-autoplan" class="sn-item" title="Auto-pianifica"><span class="sn-ico">🤖</span><span class="sn-lbl">Auto-pianifica</span></button>
+      <button id="pw-tab-controllo" class="sn-item" title="Controllo produzione"><span class="sn-ico">📊</span><span class="sn-lbl">Controllo produzione</span></button>
+      <button id="pw-tab-avanzamento" class="sn-item" title="Avanzamento comuni"><span class="sn-ico">📍</span><span class="sn-lbl">Avanzamento comuni</span></button>
+      <button id="pw-tab-prestazioni" class="sn-item" title="Prestazioni"><span class="sn-ico">⚡</span><span class="sn-lbl">Prestazioni</span></button>
+      <button id="pw-tab-doppia" class="sn-item" title="Doppia Week"><span class="sn-ico">🔁</span><span class="sn-lbl">Doppia Week</span></button>
+    </nav>
+    <button type="button" class="sn-riduci" onclick="snRiduciToggle()" title="Riduci il menu alle sole icone">«</button>
+  </aside>
 
-  <!-- Banner statistiche settimana -->
+  <div class="sn-main">
+
+  <!-- Statistiche della settimana: solo nella Griglia (pwSwitchTab) -->
   <div id="pw-stats-banner" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 mb-4 no-print"></div>
-
-  <!-- Tab Griglia / Ferie / Mappa -->
-  <div class="pw-tabbar flex border-b border-slate-200 mb-4 no-print bg-white rounded-t-lg px-2">
-    <button id="pw-tab-griglia" class="tab-btn active text-sm py-3">📋 Griglia settimanale</button>
-    <button id="pw-tab-ferie" class="tab-btn text-sm py-3">🏖 Ferie / Permessi</button>
-    <button id="pw-tab-autoplan" class="tab-btn text-sm py-3">🤖 Auto-pianifica</button>
-    <button id="pw-tab-controllo" class="tab-btn text-sm py-3">📊 Controllo produzione</button>
-    <button id="pw-tab-avanzamento" class="tab-btn text-sm py-3">📍 Avanzamento comuni</button>
-    <button id="pw-tab-prestazioni" class="tab-btn text-sm py-3">⚡ Prestazioni</button>
-    <button id="pw-tab-doppia" class="tab-btn text-sm py-3">🔁 Doppia Week</button>
-  </div>
 
   <!-- Vista Griglia -->
   <div id="pw-view-griglia">
@@ -4384,6 +4399,8 @@
     </div>
   </div>
 
+  </div><!-- /.sn-main -->
+</div><!-- /.sn-layout -->
 </div>
 
 <!-- ============ SCREEN "MAPPA" ============

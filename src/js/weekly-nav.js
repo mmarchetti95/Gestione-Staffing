@@ -148,6 +148,10 @@ let _pwActiveTab = (function(){
 let _pwScrollY = { griglia: 0, ferie: 0, autoplan: 0, controllo: 0, doppia: 0, avanzamento: 0, prestazioni: 0 };
 let _cpTableScrollTop = 0;
 
+// Sottocategorie che non usano la settimana del menu laterale (v18.343.0): Avanzamento comuni e
+// Prestazioni hanno un periodo proprio, Doppia Week un prospetto mensile con le sue frecce.
+const PW_TAB_SENZA_WEEK = ['avanzamento', 'prestazioni', 'doppia'];
+
 function pwSwitchTab(tab) {
   // «Pianifica spostamenti» (v18.331.0, modal aperto dalla Mappa), «Ricerca Squadre»
   // (v18.332.0, modal dalla toolbar della Griglia) e «Mappa squadre» (tolta nel v18.334.0:
@@ -181,7 +185,7 @@ function pwSwitchTab(tab) {
   if (headerDates) {
     const _mon = isoWeekToMonday(pwAnno, pwWeek);
     const _sat = new Date(_mon); _sat.setUTCDate(_mon.getUTCDate() + 5);
-    headerDates.textContent = `WEEK ${pwWeek} · ${formatDate(_mon)} — ${formatDate(_sat)} ${pwAnno}`;
+    headerDates.textContent = `${formatDate(_mon)} — ${formatDate(_sat)} ${pwAnno}`;   // il numero della week è nel selettore
   }
   const _annoSel = document.getElementById('pw-anno');
   if (_annoSel) _annoSel.value = String(pwAnno);
@@ -208,6 +212,13 @@ function pwSwitchTab(tab) {
 
   [tg, tf, tap, tc, td, tav, tpr].forEach(t => t && t.classList.remove('active'));
   [vg, vf, vap, vc, vd, vav, vpr].forEach(v => v && v.classList.add('hidden'));
+  // Menu laterale (v18.343.0): le card della settimana solo in Griglia; la settimana del menu
+  // nascosta dove non conta (sottocategorie con periodo o mese propri).
+  const _statsBanner = document.getElementById('pw-stats-banner');
+  if (_statsBanner) _statsBanner.style.display = tab === 'griglia' ? '' : 'none';
+  if (tab !== 'griglia') { const _pop = document.getElementById('pw-stat-popover'); if (_pop) _pop.remove(); }
+  const _periodo = document.getElementById('pw-periodo');
+  if (_periodo) _periodo.style.display = PW_TAB_SENZA_WEEK.includes(tab) ? 'none' : '';
 
   if (tab === 'autoplan') {
     // Lista e bozza sono per settimana: apInit() le ricarica se è cambiata la week.

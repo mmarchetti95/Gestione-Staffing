@@ -580,7 +580,7 @@ function pwRender() {
   if (headerEl) {
     const today = new Date();
     const todayStr = today.toISOString().slice(0, 10);
-    headerEl.textContent = `WEEK ${pwWeek} · ${formatDate(days[0])} — ${formatDate(days[5])} ${pwAnno}`;
+    headerEl.textContent = `${formatDate(days[0])} — ${formatDate(days[5])} ${pwAnno}`;   // il numero della week è nel selettore
   }
 
   const grid = document.getElementById('pw-grid');
