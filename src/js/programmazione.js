@@ -364,14 +364,20 @@ function prgRenderTabella() {
   const rs = id => '<span class="prg-rs" data-prg-rs="' + prgEsc(id) + '" title="Trascina per cambiare la larghezza · doppio clic: torna automatica"></span>';
   // Intestazione delle colonne ripetuta in ogni gruppo (come Monday), appiccicata in alto mentre
   // si scorre il gruppo: quella del gruppo successivo la copre quando arriva.
+  // Ogni intestazione ha il menu «⋯» (programmazione-menu-colonna.js); una colonna compressa
+  // è una striscia: il clic la riapre invece di ordinare.
+  const th = c => prgMcCompressa(pb, c.id)
+    ? '<th class="prg-th-compressa" data-prg-espandi="' + prgEsc(c.id) + '" title="' + prgEsc(c.titolo + ' · compressa: clic per riaprirla') + '">'
+      + '<span class="prg-th-v">' + prgEsc(c.titolo) + '</span></th>'
+    : '<th data-prg-sort="' + prgEsc(c.id) + '" title="' + prgEsc(c.titolo + ' · ' + prgEtichettaTipo(c.tipo) + ' · clic per ordinare') + '">'
+      + '<span class="prg-th-t">' + prgEsc(c.titolo) + freccia(c.id) + '</span>' + prgMcBtnHtml(c.id) + rs(c.id) + '</th>';
   const intestazione = (gid, els) => '<tr class="prg-grp-cols"><th class="prg-sticky" data-prg-sort="__nome">'
     // Selezione per tutti (v18.323.0): «🗺️ Visualizza in mappa» è in sola lettura; le azioni
     // che scrivono restano ai soli ruoli con scrittura (prgAppBarraHtml).
     + ('<input type="checkbox" class="prg-selc" data-prg-selg="' + prgEsc(gid) + '" title="Seleziona tutto il gruppo" data-help-key="prg-sel"'
       + (els.length && els.every(e => _prg.sel.has(e.id)) ? ' checked' : '') + '>')
-    + '<span class="prg-th-t">' + prgEsc(titoloNome) + freccia('__nome') + '</span>' + rs('__nome') + '</th>'
-    + cols.map(c => '<th data-prg-sort="' + prgEsc(c.id) + '" title="' + prgEsc(c.titolo + ' · ' + prgEtichettaTipo(c.tipo) + ' · clic per ordinare') + '">'
-      + '<span class="prg-th-t">' + prgEsc(c.titolo) + freccia(c.id) + '</span>' + rs(c.id) + '</th>').join('')
+    + '<span class="prg-th-t">' + prgEsc(titoloNome) + freccia('__nome') + '</span>' + prgMcBtnHtml('__nome') + rs('__nome') + '</th>'
+    + cols.map(th).join('')
     + '</tr>';
   let h = '<div id="prg-scroll" class="prg-scroll"><table class="prg-table" style="width:' + totW + 'px">'
     + '<colgroup><col data-col="__nome" style="width:' + larg.__nome + 'px">'
@@ -398,7 +404,7 @@ function prgRenderTabella() {
         h += '<tr class="prg-add"><td class="prg-sticky"><input class="prg-add-inp" placeholder="＋ Aggiungi elemento" data-prg-add="' + prgEsc(g.id) + '">'
           + '</td><td colspan="' + cols.length + '"></td></tr>';
       }
-      if (els.length) h += prgRiepilogoHtml(cols, els);
+      if (els.length) h += prgRiepilogoHtml(cols, els, pb);
     }
     h += '</tbody>';
   });
@@ -445,7 +451,7 @@ function _prgLargIntestazione(titolo) {
   const tot = prgMisuraTesto(t, '600', 12);
   const parola = t.split(/\s+/).reduce((m, p) => Math.max(m, prgMisuraTesto(p, '600', 12)), 0);
   const unaRiga = tot <= 150;   // titoli corti restano su una riga
-  return Math.ceil((unaRiga ? tot : Math.max(parola, tot / 2 + 14)) + 32);  // padding + freccia + maniglia
+  return Math.ceil((unaRiga ? tot : Math.max(parola, tot / 2 + 14)) + 48);  // padding + freccia + menu «⋯» + maniglia
 }
 
 /* Larghezza automatica di una colonna: il valore più lungo fra tutti gli elementi della board
@@ -505,7 +511,10 @@ function prgLarghezze(b, cols) {
   const els = prgEls(b.id);
   const out = {};
   out.__nome = Number(pb.larg.__nome) || prgLarghezzaNomeAuto(b, els);
-  cols.forEach(c => { out[c.id] = Number(pb.larg[c.id]) || Number(c.larghezza) || prgLarghezzaAuto(c, els); });
+  cols.forEach(c => {
+    out[c.id] = prgMcCompressa(pb, c.id) ? PRG_LARG_COMPRESSA   // «Comprimi» dal menu ⋯
+      : Number(pb.larg[c.id]) || Number(c.larghezza) || prgLarghezzaAuto(c, els);
+  });
   return out;
 }
 
@@ -542,19 +551,22 @@ function prgRidimensiona(h, ev) {
 
 function prgRigaHtml(b, cols, el, colore, w) {
   const nCom = prgNumCommenti(b.id, el.id);
+  const pb = prgPrefB(b.id);
   let h = '<tr class="prg-row" data-id="' + el.id + '">'
-    + '<td class="prg-sticky prg-nome" style="--g:' + prgEsc(colore) + '" data-prg-apri="' + el.id + '" title="Apri l\'elemento">'
+    + '<td class="prg-sticky prg-nome' + (prgMcAcapo(pb, '__nome') ? ' prg-acapo' : '') + '" style="--g:' + prgEsc(colore) + '" data-prg-apri="' + el.id + '" title="Apri l\'elemento">'
     + '<input type="checkbox" class="prg-selc" data-prg-sel="' + el.id + '"' + (_prg.sel.has(el.id) ? ' checked' : '') + ' data-help-key="prg-sel">'
     + '<span class="prg-nome-t">' + (el.nome ? prgEsc(el.nome) : '<i class="text-slate-400">senza nome</i>') + '</span>'
     + '<span class="prg-com' + (nCom ? ' on' : '') + '" title="' + (nCom ? nCom + ' aggiornamenti' : 'Nessun aggiornamento') + '">💬' + (nCom ? ' ' + nCom : '') + '</span>'
     + '</td>';
   cols.forEach(c => {
+    if (prgMcCompressa(pb, c.id)) { h += '<td class="prg-compressa"></td>'; return; }
+    const ac = prgMcAcapo(pb, c.id) ? ' prg-acapo' : '';
     if (c.tipo === 'app') {
-      h += '<td class="prg-c prg-c-app" data-prg-apri="' + el.id + '" data-prg-tab="dashboard" title="Apri i dati della dashboard">' + prgAppValore(b, c, el).html + '</td>';
+      h += '<td class="prg-c prg-c-app' + ac + '" data-prg-apri="' + el.id + '" data-prg-tab="dashboard" title="Apri i dati della dashboard">' + prgAppValore(b, c, el).html + '</td>';
       return;
     }
     const v = el.valori ? el.valori[c.id] : undefined;
-    h += '<td class="prg-c prg-c-' + c.tipo + (w && c.tipo !== 'settimane' ? ' prg-ed' : '') + '" data-col="' + prgEsc(c.id) + '">' + prgCellaHtml(c, v, el) + '</td>';
+    h += '<td class="prg-c prg-c-' + c.tipo + ac + (w && c.tipo !== 'settimane' ? ' prg-ed' : '') + '" data-col="' + prgEsc(c.id) + '">' + prgCellaHtml(c, v, el) + '</td>';
   });
   return h + '</tr>';
 }
@@ -637,9 +649,10 @@ function prgTesto(c, v, el) {
   }
 }
 
-function prgRiepilogoHtml(cols, els) {
+function prgRiepilogoHtml(cols, els, pb) {
   let h = '<tr class="prg-sum"><td class="prg-sticky"></td>';
   cols.forEach(c => {
+    if (pb && prgMcCompressa(pb, c.id)) { h += '<td class="prg-compressa"></td>'; return; }
     let x = '';
     if (c.tipo === 'numero' && (c.riepilogo || 'somma') !== 'nessuno') {
       const nums = els.map(e => e.valori && e.valori[c.id]).filter(v => typeof v === 'number');
@@ -1404,6 +1417,13 @@ function prgBind() {
       const b = prgBoard(); if (!b) return;
       const pb = prgPrefB(b.id), id = x.dataset.prgGrp;
       pb.chiusi = pb.chiusi.includes(id) ? pb.chiusi.filter(g => g !== id) : pb.chiusi.concat(id);
+      prgSalvaPref(); prgRenderTabella(); return;
+    }
+    if ((x = t.closest('[data-prg-mc]'))) { prgMcApri(x); return; }
+    if ((x = t.closest('[data-prg-espandi]'))) {
+      const b = prgBoard(); if (!b) return;
+      const pb = prgPrefB(b.id);
+      pb.compresse = (pb.compresse || []).filter(id => id !== x.dataset.prgEspandi);
       prgSalvaPref(); prgRenderTabella(); return;
     }
     if ((x = t.closest('[data-prg-sort]'))) {

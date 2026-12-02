@@ -2675,12 +2675,46 @@
   .prg-scroll { overflow: auto; max-height: calc(100vh - 210px); border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
   .prg-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
   .prg-table th { position: sticky; top: 0; z-index: 3; background: #fff; color: #323338; font-weight: 400; font-size: 13px; text-align: center;
-    padding: 4px 12px 4px 8px; border-top: 1px solid #d0d4e4; border-bottom: 1px solid #d0d4e4; border-right: 1px solid #e6e9ef; line-height: 1.25; height: 40px; overflow: hidden; cursor: pointer; user-select: none; }
+    padding: 4px 26px 4px 8px; border-top: 1px solid #d0d4e4; border-bottom: 1px solid #d0d4e4; border-right: 1px solid #e6e9ef; line-height: 1.25; height: 40px; overflow: hidden; cursor: pointer; user-select: none; }
   .prg-th-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }
   .prg-rs { position: absolute; top: 0; right: 0; width: 7px; height: 100%; cursor: col-resize; z-index: 1; }
   .prg-rs:hover { background: rgba(37, 99, 235, .35); }
   body.prg-ridim, body.prg-ridim * { cursor: col-resize !important; user-select: none !important; }
   .prg-table th:hover { background: #f5f6f8; }
+  /* Menu «⋯» delle colonne (v18.345.0, programmazione-menu-colonna.js) */
+  .prg-mc-btn {
+    position: absolute; top: 50%; right: 8px; transform: translateY(-50%); z-index: 2;
+    width: 20px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent;
+    color: #676879; font-size: 15px; line-height: 1; cursor: pointer; opacity: .4;
+  }
+  .prg-table th:hover .prg-mc-btn, .prg-mc-btn.on { opacity: 1; }
+  .prg-mc-btn:hover, .prg-mc-btn.on { background: #dcdfec; color: #323338; }
+  .prg-table th.prg-th-compressa { padding: 3px 0 !important; background: #f5f6f8; }
+  .prg-th-v { display: block; margin: 0 auto; max-height: 34px; overflow: hidden; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 11px; color: #676879; }
+  .prg-table td.prg-compressa { padding: 0 !important; background: #f8f9fb; }
+  .prg-table td.prg-acapo { white-space: normal; text-overflow: clip; height: auto; padding-top: 6px !important; padding-bottom: 6px !important; }
+  .prg-table td.prg-acapo .prg-trunc, .prg-table td.prg-acapo .prg-nome-t { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+  .prg-mc { width: 252px; }
+  .prg-mc-tit { padding: 3px 8px 6px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prg-mc-voce { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 6px; background: none; font-size: 13px; color: #323338; text-align: left; cursor: pointer; }
+  .prg-mc-voce:hover { background: #f1f5f9; }
+  .prg-mc-voce.dis { color: #b6bac4; cursor: default; }
+  .prg-mc-voce.dis:hover { background: none; }
+  .prg-mc-voce.del { color: #b91c1c; }
+  .prg-mc-voce.del:hover { background: #fef2f2; }
+  .prg-mc-ico { width: 18px; flex: none; text-align: center; }
+  .prg-mc-t { flex: 1; min-width: 0; }
+  .prg-mc-sub { flex: none; color: #94a3b8; font-size: 15px; line-height: 1; }
+  .prg-mc-on { flex: none; color: var(--accent); font-weight: 700; }
+  .prg-mc-sep { height: 1px; margin: 5px 4px; background: #e2e8f0; }
+  .prg-mc-head { display: flex; align-items: center; gap: 6px; padding: 0 4px 6px; margin-bottom: 4px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #0f172a; }
+  .prg-mc-back { width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: #475569; font-size: 18px; line-height: 1; cursor: pointer; }
+  .prg-mc-back:hover { background: #f1f5f9; }
+  .prg-mc-form { display: flex; gap: 6px; padding: 6px 4px; }
+  .prg-mc-form input { flex: 1; min-width: 0; }
+  .prg-mc-nota { padding: 2px 8px 6px; font-size: 11.5px; line-height: 1.35; color: #64748b; }
+  .prg-mc-lista { max-height: 300px; overflow-y: auto; }
+  .prg-ce-evid { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
   .prg-table td { border-bottom: 1px solid #e6e9ef; border-right: 1px solid #e6e9ef; padding: 0 8px !important; height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; color: #1e293b; }
   .prg-table .prg-sticky { position: sticky; left: 0; z-index: 2; background: #fff; text-align: left; }
   .prg-table th.prg-sticky { z-index: 4; background: #fff; text-align: left; padding-left: 14px; }
@@ -3052,7 +3086,7 @@
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.344.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.345.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -54372,14 +54406,20 @@ function prgRenderTabella() {
   const rs = id => '<span class="prg-rs" data-prg-rs="' + prgEsc(id) + '" title="Trascina per cambiare la larghezza · doppio clic: torna automatica"></span>';
   // Intestazione delle colonne ripetuta in ogni gruppo (come Monday), appiccicata in alto mentre
   // si scorre il gruppo: quella del gruppo successivo la copre quando arriva.
+  // Ogni intestazione ha il menu «⋯» (programmazione-menu-colonna.js); una colonna compressa
+  // è una striscia: il clic la riapre invece di ordinare.
+  const th = c => prgMcCompressa(pb, c.id)
+    ? '<th class="prg-th-compressa" data-prg-espandi="' + prgEsc(c.id) + '" title="' + prgEsc(c.titolo + ' · compressa: clic per riaprirla') + '">'
+      + '<span class="prg-th-v">' + prgEsc(c.titolo) + '</span></th>'
+    : '<th data-prg-sort="' + prgEsc(c.id) + '" title="' + prgEsc(c.titolo + ' · ' + prgEtichettaTipo(c.tipo) + ' · clic per ordinare') + '">'
+      + '<span class="prg-th-t">' + prgEsc(c.titolo) + freccia(c.id) + '</span>' + prgMcBtnHtml(c.id) + rs(c.id) + '</th>';
   const intestazione = (gid, els) => '<tr class="prg-grp-cols"><th class="prg-sticky" data-prg-sort="__nome">'
     // Selezione per tutti (v18.323.0): «🗺️ Visualizza in mappa» è in sola lettura; le azioni
     // che scrivono restano ai soli ruoli con scrittura (prgAppBarraHtml).
     + ('<input type="checkbox" class="prg-selc" data-prg-selg="' + prgEsc(gid) + '" title="Seleziona tutto il gruppo" data-help-key="prg-sel"'
       + (els.length && els.every(e => _prg.sel.has(e.id)) ? ' checked' : '') + '>')
-    + '<span class="prg-th-t">' + prgEsc(titoloNome) + freccia('__nome') + '</span>' + rs('__nome') + '</th>'
-    + cols.map(c => '<th data-prg-sort="' + prgEsc(c.id) + '" title="' + prgEsc(c.titolo + ' · ' + prgEtichettaTipo(c.tipo) + ' · clic per ordinare') + '">'
-      + '<span class="prg-th-t">' + prgEsc(c.titolo) + freccia(c.id) + '</span>' + rs(c.id) + '</th>').join('')
+    + '<span class="prg-th-t">' + prgEsc(titoloNome) + freccia('__nome') + '</span>' + prgMcBtnHtml('__nome') + rs('__nome') + '</th>'
+    + cols.map(th).join('')
     + '</tr>';
   let h = '<div id="prg-scroll" class="prg-scroll"><table class="prg-table" style="width:' + totW + 'px">'
     + '<colgroup><col data-col="__nome" style="width:' + larg.__nome + 'px">'
@@ -54406,7 +54446,7 @@ function prgRenderTabella() {
         h += '<tr class="prg-add"><td class="prg-sticky"><input class="prg-add-inp" placeholder="＋ Aggiungi elemento" data-prg-add="' + prgEsc(g.id) + '">'
           + '</td><td colspan="' + cols.length + '"></td></tr>';
       }
-      if (els.length) h += prgRiepilogoHtml(cols, els);
+      if (els.length) h += prgRiepilogoHtml(cols, els, pb);
     }
     h += '</tbody>';
   });
@@ -54453,7 +54493,7 @@ function _prgLargIntestazione(titolo) {
   const tot = prgMisuraTesto(t, '600', 12);
   const parola = t.split(/\s+/).reduce((m, p) => Math.max(m, prgMisuraTesto(p, '600', 12)), 0);
   const unaRiga = tot <= 150;   // titoli corti restano su una riga
-  return Math.ceil((unaRiga ? tot : Math.max(parola, tot / 2 + 14)) + 32);  // padding + freccia + maniglia
+  return Math.ceil((unaRiga ? tot : Math.max(parola, tot / 2 + 14)) + 48);  // padding + freccia + menu «⋯» + maniglia
 }
 
 /* Larghezza automatica di una colonna: il valore più lungo fra tutti gli elementi della board
@@ -54513,7 +54553,10 @@ function prgLarghezze(b, cols) {
   const els = prgEls(b.id);
   const out = {};
   out.__nome = Number(pb.larg.__nome) || prgLarghezzaNomeAuto(b, els);
-  cols.forEach(c => { out[c.id] = Number(pb.larg[c.id]) || Number(c.larghezza) || prgLarghezzaAuto(c, els); });
+  cols.forEach(c => {
+    out[c.id] = prgMcCompressa(pb, c.id) ? PRG_LARG_COMPRESSA   // «Comprimi» dal menu ⋯
+      : Number(pb.larg[c.id]) || Number(c.larghezza) || prgLarghezzaAuto(c, els);
+  });
   return out;
 }
 
@@ -54550,19 +54593,22 @@ function prgRidimensiona(h, ev) {
 
 function prgRigaHtml(b, cols, el, colore, w) {
   const nCom = prgNumCommenti(b.id, el.id);
+  const pb = prgPrefB(b.id);
   let h = '<tr class="prg-row" data-id="' + el.id + '">'
-    + '<td class="prg-sticky prg-nome" style="--g:' + prgEsc(colore) + '" data-prg-apri="' + el.id + '" title="Apri l\'elemento">'
+    + '<td class="prg-sticky prg-nome' + (prgMcAcapo(pb, '__nome') ? ' prg-acapo' : '') + '" style="--g:' + prgEsc(colore) + '" data-prg-apri="' + el.id + '" title="Apri l\'elemento">'
     + '<input type="checkbox" class="prg-selc" data-prg-sel="' + el.id + '"' + (_prg.sel.has(el.id) ? ' checked' : '') + ' data-help-key="prg-sel">'
     + '<span class="prg-nome-t">' + (el.nome ? prgEsc(el.nome) : '<i class="text-slate-400">senza nome</i>') + '</span>'
     + '<span class="prg-com' + (nCom ? ' on' : '') + '" title="' + (nCom ? nCom + ' aggiornamenti' : 'Nessun aggiornamento') + '">💬' + (nCom ? ' ' + nCom : '') + '</span>'
     + '</td>';
   cols.forEach(c => {
+    if (prgMcCompressa(pb, c.id)) { h += '<td class="prg-compressa"></td>'; return; }
+    const ac = prgMcAcapo(pb, c.id) ? ' prg-acapo' : '';
     if (c.tipo === 'app') {
-      h += '<td class="prg-c prg-c-app" data-prg-apri="' + el.id + '" data-prg-tab="dashboard" title="Apri i dati della dashboard">' + prgAppValore(b, c, el).html + '</td>';
+      h += '<td class="prg-c prg-c-app' + ac + '" data-prg-apri="' + el.id + '" data-prg-tab="dashboard" title="Apri i dati della dashboard">' + prgAppValore(b, c, el).html + '</td>';
       return;
     }
     const v = el.valori ? el.valori[c.id] : undefined;
-    h += '<td class="prg-c prg-c-' + c.tipo + (w && c.tipo !== 'settimane' ? ' prg-ed' : '') + '" data-col="' + prgEsc(c.id) + '">' + prgCellaHtml(c, v, el) + '</td>';
+    h += '<td class="prg-c prg-c-' + c.tipo + ac + (w && c.tipo !== 'settimane' ? ' prg-ed' : '') + '" data-col="' + prgEsc(c.id) + '">' + prgCellaHtml(c, v, el) + '</td>';
   });
   return h + '</tr>';
 }
@@ -54645,9 +54691,10 @@ function prgTesto(c, v, el) {
   }
 }
 
-function prgRiepilogoHtml(cols, els) {
+function prgRiepilogoHtml(cols, els, pb) {
   let h = '<tr class="prg-sum"><td class="prg-sticky"></td>';
   cols.forEach(c => {
+    if (pb && prgMcCompressa(pb, c.id)) { h += '<td class="prg-compressa"></td>'; return; }
     let x = '';
     if (c.tipo === 'numero' && (c.riepilogo || 'somma') !== 'nessuno') {
       const nums = els.map(e => e.valori && e.valori[c.id]).filter(v => typeof v === 'number');
@@ -55414,6 +55461,13 @@ function prgBind() {
       pb.chiusi = pb.chiusi.includes(id) ? pb.chiusi.filter(g => g !== id) : pb.chiusi.concat(id);
       prgSalvaPref(); prgRenderTabella(); return;
     }
+    if ((x = t.closest('[data-prg-mc]'))) { prgMcApri(x); return; }
+    if ((x = t.closest('[data-prg-espandi]'))) {
+      const b = prgBoard(); if (!b) return;
+      const pb = prgPrefB(b.id);
+      pb.compresse = (pb.compresse || []).filter(id => id !== x.dataset.prgEspandi);
+      prgSalvaPref(); prgRenderTabella(); return;
+    }
     if ((x = t.closest('[data-prg-sort]'))) {
       const b = prgBoard(); if (!b) return;
       const pb = prgPrefB(b.id), col = x.dataset.prgSort;
@@ -55869,8 +55923,24 @@ function prgCeChange(e) {
 async function prgColonneSalva() {
   const b = _prg.boards.find(x => x.id === _prgCe.boardId);
   if (!b || !sbGuardWrite()) return;
-  const nuove = _prgCe.colonne;
-  if (nuove.some(c => !String(c.titolo || '').trim())) { showAlertModal('Ogni colonna deve avere un titolo.'); return; }
+  const btn = document.getElementById('prg-ce-salva');
+  await prgColonneScrivi(b, _prgCe.colonne, _prgCe.gruppo, {
+    prima: () => { if (btn) { btn.disabled = true; btn.textContent = 'Salvataggio…'; } },
+    errore: () => { if (btn) { btn.disabled = false; btn.textContent = 'Salva colonne'; } },
+    fatto: () => prgModalChiudi(),
+  });
+}
+
+/* Scrive la nuova definizione delle colonne di una board (per tutti), convertendo o svuotando i
+   valori come l'editor «⚙️ Colonne»; usata anche dal menu «⋯» delle intestazioni
+   (programmazione-menu-colonna.js). `gruppoId` = colonna di stato che raggruppa (null = nessuna).
+   opts: extra = Map elemento -> { campo: valore } da scrivere in più (es. «Duplica con valori»),
+   senzaConferma = l'avviso sui valori persi l'ha già chiesto il chiamante, log = testo per
+   activity_log, prima/errore/fatto = callback dell'interfaccia. Restituisce true se salvato. */
+async function prgColonneScrivi(b, nuove, gruppoId, opts) {
+  const o = opts || {};
+  if (!b || !sbGuardWrite()) return false;
+  if (nuove.some(c => !String(c.titolo || '').trim())) { showAlertModal('Ogni colonna deve avere un titolo.'); return false; }
   nuove.forEach(c => {
     c.titolo = c.titolo.trim();
     if (c.opzioni) c.opzioni = c.opzioni.filter(o => String(o.label || '').trim()).map(o => Object.assign(o, { label: o.label.trim() }));
@@ -55902,23 +55972,25 @@ async function prgColonneSalva() {
       }
     }
   });
-  if (avvisi.length && !(await showConfirmAsync('Attenzione:\n• ' + avvisi.join('\n• ') + '\n\nI valori di prima restano nello storico di ogni elemento. Procedere?', 'Salva colonne'))) return;
-  const btn = document.getElementById('prg-ce-salva');
-  if (btn) { btn.disabled = true; btn.textContent = 'Salvataggio…'; }
+  if (avvisi.length && !o.senzaConferma && !(await showConfirmAsync('Attenzione:\n• ' + avvisi.join('\n• ') + '\n\nI valori di prima restano nello storico di ogni elemento. Procedere?', 'Salva colonne'))) return false;
+  if (o.extra) o.extra.forEach((campi, el) => Object.keys(campi).forEach(k => imposta(el, k, campi[k])));
+  if (o.prima) o.prima();
   try {
-    const gruppo = nuove.some(c => c.id === _prgCe.gruppo && c.tipo === 'stato') ? _prgCe.gruppo : null;
+    const gruppo = nuove.some(c => c.id === gruppoId && c.tipo === 'stato') ? gruppoId : null;
     const config = Object.assign({}, b.config, { gruppo });
     const { data, error } = await _sbClient.from(PRG_T.board).update({ colonne: nuove, config }).eq('id', b.id).select().single();
     if (error) throw error;
     _prgUpsertBoard(data);
     const errori = await prgApplicaValori(modifiche);
-    sbLogActivity('Programmazione: colonne modificate', { board: b.nome, valori_convertiti: modifiche.size });
-    prgModalChiudi();
+    sbLogActivity(o.log || 'Programmazione: colonne modificate', { board: b.nome, valori_convertiti: modifiche.size });
+    if (o.fatto) o.fatto();
     prgRender();
     if (errori) showAlertModal('Colonne salvate, ma ' + errori + ' elementi non sono stati aggiornati: riprova a salvare o correggili a mano.');
+    return true;
   } catch (e) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Salva colonne'; }
+    if (o.errore) o.errore();
     showAlertModal('Colonne non salvate: ' + (e.message || String(e)));
+    return false;
   }
 }
 
@@ -58570,6 +58642,307 @@ HELP_TEXTS['prg-viste'] = 'Viste salvate da te in questo browser: ognuna ricorda
 HELP_TEXTS['prg-vista-salva'] = 'Salva filtri, ricerca, ordinamento, raggruppamento e colonne visibili come vista con un nome, in questo browser. Con un nome già usato aggiorna quella vista.';
 HELP_TEXTS['prg-vista-aggiorna'] = 'Sovrascrive la vista attiva con filtri, ricerca, ordinamento, raggruppamento e colonne visibili di adesso. Solo in questo browser.';
 HELP_TEXTS['prg-vista-elimina'] = 'Elimina la vista attiva da questo browser. I filtri che stai usando restano.';
+/* ================ PROGRAMMAZIONE · MENU «⋯» DELLE COLONNE (v18.345.0) ================
+   Ogni intestazione della tabella ha i tre puntini (prgMcBtnHtml) che aprono, nel popover
+   condiviso #prg-pop, un menu come quello di Monday. Le voci sono di due specie:
+   - solo per questo browser, per tutti i ruoli (preferenze in localStorage.prg_pref_v1, per
+     board): Filtro, Ordina, Comprimi (pb.compresse), Text wrap (pb.acapo), Raggruppa per
+     (pb.gruppo, solo colonne di stato), Nascondi (pb.nascoste);
+   - per tutti, solo admin/responsabile: Impostazioni (apre «⚙️ Colonne» su quella colonna),
+     Duplica, Aggiungi colonna a destra, Cambia tipo, Rinomina, Elimina. Passano tutte da
+     prgColonneScrivi (programmazione-colonne.js): stesse conversioni dei valori, stessi avvisi
+     e stesso storico dell'editor.
+   Colonne calcolate dall'app (tipo 'app'): solo Filtro, Ordina, Comprimi, Text wrap, Nascondi.
+   Colonna «Elemento» (__nome): Filtro, Ordina, Text wrap e Rinomina (config.titoloNome).
+   Le voci con sotto-scelte (Ordina, Duplica, Aggiungi, Cambia tipo, Rinomina) cambiano il
+   contenuto del popover, con «‹» per tornare al menu. */
+
+const _prgMc = { col: null, vista: 'menu', chiusoTs: 0, chiusoCol: null, tipoNuovo: null };
+const PRG_LARG_COMPRESSA = 40;
+
+function prgMcBtnHtml(colId) {
+  return '<button type="button" class="prg-mc-btn" data-prg-mc="' + prgEsc(colId) + '" data-help-key="prg-mc" title="Menu della colonna">⋯</button>';
+}
+
+/* Colonna del menu: { id, titolo, tipo, nome?, app?, c? (definizione della board) } */
+function _prgMcCol(b, id) {
+  if (id === '__nome') return { id, titolo: (b.config && b.config.titoloNome) || 'Elemento', tipo: 'nome', nome: true };
+  const c = prgColsTutte(b).find(x => x.id === id);
+  if (!c) return null;
+  return { id, titolo: c.titolo, tipo: c.tipo, app: c.tipo === 'app', c };
+}
+
+function prgMcApri(btn) {
+  const b = prgBoard();
+  if (!b) return;
+  const id = btn.dataset.prgMc;
+  // Il mousedown su questo stesso pulsante ha appena chiuso il menu: il clic non lo riapre.
+  if (_prgMc.chiusoCol === id && Date.now() - _prgMc.chiusoTs < 300) return;
+  const k = _prgMcCol(b, id);
+  if (!k) return;
+  _prgMc.col = id;
+  _prgMc.vista = 'menu';
+  _prgMc.tipoNuovo = null;
+  btn.classList.add('on');
+  // Il contenuto va passato subito: prgPopApri misura il popover per non farlo uscire dallo schermo.
+  const pop = prgPopApri(btn, '<div class="prg-mc">' + prgMcHtml(b, k) + '</div>', () => {
+    _prgMc.chiusoTs = Date.now();
+    _prgMc.chiusoCol = id;
+    document.querySelectorAll('.prg-mc-btn.on').forEach(x => x.classList.remove('on'));
+  });
+  pop._prgMc = true;
+  pop.addEventListener('click', prgMcClick);
+  pop.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.matches('[data-mc-inp]')) return;
+    e.preventDefault();
+    const ok = pop.querySelector('[data-mc-ok]');
+    if (ok) ok.click();
+  });
+}
+
+function prgMcRender() {
+  const pop = document.getElementById('prg-pop');
+  const b = prgBoard();
+  if (!pop || !pop._prgMc || !b) return;
+  const k = _prgMcCol(b, _prgMc.col);
+  if (!k) { prgPopChiudi(); return; }
+  pop.innerHTML = '<div class="prg-mc">' + prgMcHtml(b, k) + '</div>';
+  const inp = pop.querySelector('[data-mc-inp]');
+  if (inp) { inp.focus(); inp.select(); }
+}
+
+function _prgMcVoce(az, ico, testo, opz) {
+  const o = opz || {};
+  return '<button type="button" class="prg-mc-voce' + (o.dis ? ' dis' : '') + (o.del ? ' del' : '') + '" data-mc="' + az + '"'
+    + (o.dis ? ' disabled' : '') + ' data-help-key="prg-mc-' + az + '"' + (o.tit ? ' title="' + prgEsc(o.tit) + '"' : '') + '>'
+    + '<span class="prg-mc-ico">' + ico + '</span><span class="prg-mc-t">' + testo + '</span>'
+    + (o.sub ? '<span class="prg-mc-sub">›</span>' : '') + (o.on ? '<span class="prg-mc-on">✓</span>' : '') + '</button>';
+}
+
+function prgMcHtml(b, k) {
+  const pb = prgPrefB(b.id);
+  const w = sbCanWrite();
+  const dellaBoard = !k.nome && !k.app;
+  const testa = t => '<div class="prg-mc-head"><button type="button" class="prg-mc-back" data-mc="indietro" title="Torna al menu">‹</button><b>' + t + '</b></div>';
+  const tit = '<div class="prg-mc-tit" title="' + prgEsc(k.titolo) + '">' + prgEsc(k.titolo) + '</div>';
+  const sep = '<div class="prg-mc-sep"></div>';
+
+  if (_prgMc.vista === 'ordina') {
+    const o = pb.ord && pb.ord.col === k.id ? pb.ord.dir : '';
+    return testa('Ordina')
+      + _prgMcVoce('ord-asc', '↑', 'Crescente (A → Z, 1 → 9)', { on: o === 'asc' })
+      + _prgMcVoce('ord-desc', '↓', 'Decrescente (Z → A, 9 → 1)', { on: o === 'desc' })
+      + _prgMcVoce('ord-via', '✕', 'Togli ordinamento', { dis: !o });
+  }
+  if (_prgMc.vista === 'duplica') {
+    return testa('Duplica colonna')
+      + _prgMcVoce('dup-valori', '⧉', 'Con i valori')
+      + _prgMcVoce('dup-vuota', '▭', 'Senza valori (colonna vuota)');
+  }
+  if (_prgMc.vista === 'aggiungi' || _prgMc.vista === 'tipo') {
+    const agg = _prgMc.vista === 'aggiungi';
+    if (agg && _prgMc.tipoNuovo) {
+      return testa('Nuova colonna · ' + prgEsc(prgEtichettaTipo(_prgMc.tipoNuovo)))
+        + '<div class="prg-mc-form"><input class="prg-f-inp" data-mc-inp maxlength="80" placeholder="Titolo della colonna" value="' + prgEsc(prgEtichettaTipo(_prgMc.tipoNuovo)) + '">'
+        + '<button type="button" class="prg-btn prg-btn-pri" data-mc="agg-crea" data-mc-ok>Crea</button></div>'
+        + '<div class="prg-mc-nota">La colonna si aggiunge a destra di «' + prgEsc(k.titolo) + '», per tutti.</div>';
+    }
+    const tipi = Object.keys(PRG_TIPI);
+    return testa(agg ? 'Aggiungi colonna a destra' : 'Cambia tipo di colonna')
+      + (agg ? '' : '<div class="prg-mc-nota">I valori già inseriti vengono convertiti; quelli non convertibili si svuotano dopo conferma e restano nello storico.</div>')
+      + '<div class="prg-mc-lista">' + tipi.map(t => _prgMcVoce((agg ? 'agg-tipo:' : 'tipo:') + t, '', prgEsc(PRG_TIPI[t].label), { on: !agg && t === k.tipo, dis: !agg && t === k.tipo })).join('') + '</div>';
+  }
+  if (_prgMc.vista === 'rinomina') {
+    return testa('Rinomina')
+      + '<div class="prg-mc-form"><input class="prg-f-inp" data-mc-inp maxlength="80" value="' + prgEsc(k.titolo) + '">'
+      + '<button type="button" class="prg-btn prg-btn-pri" data-mc="rin-ok" data-mc-ok>Salva</button></div>'
+      + '<div class="prg-mc-nota">Il nuovo titolo vale per tutti.</div>';
+  }
+
+  // Menu principale
+  const ordAtt = pb.ord && pb.ord.col === k.id;
+  const compressa = (pb.compresse || []).includes(k.id);
+  const acapo = (pb.acapo || []).includes(k.id);
+  const gc = prgColonnaGruppo(b);
+  const raggr = !!gc && gc.id === k.id;
+  let h = tit;
+  if (w && dellaBoard) h += _prgMcVoce('impostazioni', '⚙️', 'Impostazioni', { tit: 'Apre «⚙️ Colonne» su questa colonna: larghezza, etichette, unità…' }) + sep;
+  h += _prgMcVoce('filtro', '▽', 'Filtro', { tit: 'Apre il filtro con una regola già pronta su questa colonna' })
+    + _prgMcVoce('ordina', '⇅', 'Ordina', { sub: true, on: ordAtt })
+    + (k.nome ? '' : _prgMcVoce('comprimi', compressa ? '⇔' : '⇥', compressa ? 'Espandi' : 'Comprimi'))
+    + _prgMcVoce('acapo', '↵', 'Text wrap', { on: acapo, tit: 'Il testo va a capo invece di essere tagliato' })
+    + (k.tipo === 'stato'
+      ? _prgMcVoce('raggruppa', '▤', raggr ? 'Togli raggruppamento' : 'Raggruppa per questa colonna', { on: raggr })
+      : _prgMcVoce('raggruppa', '▤', 'Raggruppa per', { dis: true, tit: 'Si può raggruppare solo per una colonna di stato' }));
+  if (w && dellaBoard) {
+    h += sep
+      + _prgMcVoce('duplica', '⧉', 'Duplica colonna', { sub: true })
+      + _prgMcVoce('aggiungi', '＋', 'Aggiungi colonna a destra', { sub: true })
+      + _prgMcVoce('tipo', '⇄', 'Cambia tipo di colonna', { sub: true });
+  }
+  const rin = w && !k.app;
+  if (rin || !k.nome) h += sep;
+  if (rin) h += _prgMcVoce('rinomina', '✎', 'Rinomina', { sub: true });
+  if (!k.nome) h += _prgMcVoce('nascondi', '👁', 'Nascondi colonna', { tit: 'Solo per te, in questo browser: si rimostra da «👁 Colonne visibili»' });
+  if (w && dellaBoard) h += _prgMcVoce('elimina', '🗑', 'Elimina', { del: true });
+  return h;
+}
+
+async function prgMcClick(e) {
+  const x = e.target.closest('[data-mc]');
+  if (!x || x.disabled) return;
+  const b = prgBoard();
+  if (!b) return;
+  const k = _prgMcCol(b, _prgMc.col);
+  if (!k) { prgPopChiudi(); return; }
+  const pb = prgPrefB(b.id);
+  const az = x.dataset.mc;
+  const vista = v => { _prgMc.vista = v; prgMcRender(); };
+  const locale = () => { prgSalvaPref(); prgPopChiudi(); prgRenderTesta(); prgRenderTabella(); };
+  const toggle = (lista, id) => { pb[lista] = (pb[lista] || []).includes(id) ? pb[lista].filter(z => z !== id) : (pb[lista] || []).concat(id); };
+
+  if (az === 'indietro') { _prgMc.tipoNuovo = null; vista('menu'); return; }
+  if (az === 'ordina' || az === 'duplica' || az === 'aggiungi' || az === 'tipo' || az === 'rinomina') { vista(az); return; }
+  if (az === 'ord-asc' || az === 'ord-desc') { pb.ord = { col: k.id, dir: az === 'ord-asc' ? 'asc' : 'desc' }; locale(); return; }
+  if (az === 'ord-via') { pb.ord = null; locale(); return; }
+  if (az === 'comprimi') { toggle('compresse', k.id); locale(); return; }
+  if (az === 'acapo') { toggle('acapo', k.id); locale(); return; }
+  if (az === 'nascondi') { pb.nascoste = (pb.nascoste || []).filter(z => z !== k.id).concat(k.id); locale(); return; }
+  if (az === 'raggruppa') {
+    const gc = prgColonnaGruppo(b);
+    const def = prgColonnaGruppoBoard(b);
+    pb.gruppo = gc && gc.id === k.id ? '__nessuno' : (def && def.id === k.id ? null : k.id);
+    locale(); return;
+  }
+  if (az === 'filtro') {
+    pb.filtroModo = 'avanzati';
+    const f = prgFFiltro(pb);
+    const fc = prgFCol(b, k.id);
+    if (fc && !f.regole.some(r => !r.gruppo && r.col === k.id && !prgFRegolaCompleta(b, r))) {
+      f.regole.push({ id: prgNuovoId('f'), col: k.id, cond: prgFCondizioni(fc)[0] || '', val: null });
+    }
+    prgSalvaPref();
+    prgPopChiudi();
+    prgRenderTesta();
+    prgFiltroApri();
+    return;
+  }
+  if (az === 'impostazioni') {
+    prgPopChiudi();
+    prgColonneApri();
+    const i = prgCols(b).findIndex(c => c.id === k.id);
+    const box = document.querySelector('#prg-modal-body .prg-ce-col[data-i="' + i + '"]');
+    if (box) {
+      box.scrollIntoView({ block: 'center' });
+      box.classList.add('prg-ce-evid');
+      const t = box.querySelector('.prg-ce-tit');
+      if (t) t.focus();
+    }
+    return;
+  }
+
+  // ---- da qui in poi: cambiano la board per tutti ----
+  if (!sbGuardWrite()) return;
+  if (az === 'rin-ok') {
+    const inp = document.querySelector('#prg-pop [data-mc-inp]');
+    const nuovo = inp ? inp.value.trim() : '';
+    if (!nuovo || nuovo === k.titolo) { prgPopChiudi(); return; }
+    prgPopChiudi();
+    if (k.nome) { await _prgMcTitoloNome(b, nuovo); return; }
+    const cols = _prgMcCopia(b);
+    const c = cols.find(z => z.id === k.id);
+    if (!c) return;
+    c.titolo = nuovo;
+    await prgColonneScrivi(b, cols, _prgMcGruppo(b), { log: 'Programmazione: colonna rinominata' });
+    return;
+  }
+  if (az === 'dup-valori' || az === 'dup-vuota') {
+    prgPopChiudi();
+    const cols = _prgMcCopia(b);
+    const i = cols.findIndex(z => z.id === k.id);
+    if (i < 0) return;
+    const nuova = JSON.parse(JSON.stringify(cols[i]));
+    nuova.id = prgNuovoId('c');
+    nuova.titolo = cols[i].titolo + ' (copia)';
+    cols.splice(i + 1, 0, nuova);
+    let extra = null;
+    if (az === 'dup-valori') {
+      extra = new Map();
+      prgEls(b.id).forEach(el => {
+        const v = el.valori && el.valori[k.id];
+        if (v !== undefined && v !== null && v !== '') extra.set(el, { [nuova.id]: JSON.parse(JSON.stringify(v)) });
+      });
+    }
+    await prgColonneScrivi(b, cols, _prgMcGruppo(b), { extra, log: 'Programmazione: colonna duplicata' });
+    return;
+  }
+  if (az.indexOf('agg-tipo:') === 0) { _prgMc.tipoNuovo = az.slice(9); prgMcRender(); return; }
+  if (az === 'agg-crea') {
+    const inp = document.querySelector('#prg-pop [data-mc-inp]');
+    const titolo = inp ? inp.value.trim() : '';
+    if (!titolo) { if (inp) inp.focus(); return; }
+    const tipo = _prgMc.tipoNuovo;
+    prgPopChiudi();
+    const cols = _prgMcCopia(b);
+    const i = cols.findIndex(z => z.id === k.id);
+    const nuova = { id: prgNuovoId('c'), titolo, tipo };
+    if (tipo === 'stato') nuova.opzioni = [];
+    if (tipo === 'settimane') { const tl = cols.find(z => z.tipo === 'timeline'); nuova.da = tl ? tl.id : ''; }
+    cols.splice(i < 0 ? cols.length : i + 1, 0, nuova);
+    await prgColonneScrivi(b, cols, _prgMcGruppo(b), { log: 'Programmazione: colonna aggiunta' });
+    return;
+  }
+  if (az.indexOf('tipo:') === 0) {
+    const tipo = az.slice(5);
+    prgPopChiudi();
+    const cols = _prgMcCopia(b);
+    const c = cols.find(z => z.id === k.id);
+    if (!c || c.tipo === tipo) return;
+    c.tipo = tipo;
+    delete c.larghezza;
+    if (tipo === 'stato' && !(c.opzioni && c.opzioni.length)) c.opzioni = [];
+    if (tipo === 'settimane') { const tl = cols.find(z => z.tipo === 'timeline'); c.da = tl ? tl.id : ''; }
+    await prgColonneScrivi(b, cols, _prgMcGruppo(b), { log: 'Programmazione: tipo di colonna cambiato' });
+    return;
+  }
+  if (az === 'elimina') {
+    prgPopChiudi();
+    const usati = prgEls(b.id).filter(el => el.valori && el.valori[k.id] !== undefined && el.valori[k.id] !== null && el.valori[k.id] !== '').length;
+    const msg = 'Eliminare la colonna «' + k.titolo + '» dalla board «' + b.nome + '» per tutti?'
+      + (usati ? '\n\n' + usati + (usati === 1 ? ' elemento ha' : ' elementi hanno') + ' un valore in questa colonna: i valori restano solo nello storico di ogni elemento.' : '');
+    if (!(await showConfirmAsync(msg, 'Elimina colonna'))) return;
+    const cols = _prgMcCopia(b).filter(z => z.id !== k.id);
+    await prgColonneScrivi(b, cols, _prgMcGruppo(b), { senzaConferma: true, log: 'Programmazione: colonna eliminata' });
+  }
+}
+
+function _prgMcCopia(b) { return JSON.parse(JSON.stringify(prgCols(b))); }
+function _prgMcGruppo(b) { return (b.config && b.config.gruppo) || null; }
+
+/* Rinomina della prima colonna: è config.titoloNome della board, come in «✎ Board». */
+async function _prgMcTitoloNome(b, nuovo) {
+  try {
+    const config = Object.assign({}, b.config, { titoloNome: nuovo });
+    const { data, error } = await _sbClient.from(PRG_T.board).update({ config }).eq('id', b.id).select().single();
+    if (error) throw error;
+    _prgUpsertBoard(data);
+    sbLogActivity('Programmazione: colonna rinominata', { board: b.nome, colonna: '__nome', titolo: nuovo });
+    prgRender();
+  } catch (e) {
+    showAlertModal('Titolo non salvato: ' + (e.message || String(e)));
+  }
+}
+
+/* Colonne compresse / con testo a capo della board mostrata (preferenze di questo browser). */
+function prgMcCompressa(pb, id) { return id !== '__nome' && (pb.compresse || []).includes(id); }
+function prgMcAcapo(pb, id) { return (pb.acapo || []).includes(id); }
+
+HELP_TEXTS['prg-mc'] = 'Apre il menu della colonna: filtro, ordinamento, comprimi, testo a capo, raggruppa, nascondi e, per admin e responsabili, impostazioni, duplica, aggiungi a destra, cambia tipo, rinomina ed elimina.\n\nFiltro, ordinamento, comprimi, testo a capo, raggruppa e nascondi valgono solo per te, in questo browser. Le altre voci cambiano la board per tutti.';
+HELP_TEXTS['prg-mc-comprimi'] = 'Restringe la colonna a una striscia sottile, per fare spazio alle altre; clic sulla striscia (o di nuovo qui) per riaprirla.\n\nSolo per te, in questo browser. Non modifica nessun dato.';
+HELP_TEXTS['prg-mc-acapo'] = 'Manda a capo il testo delle celle di questa colonna invece di tagliarlo con i puntini; le righe diventano più alte quanto serve.\n\nSolo per te, in questo browser. Non modifica nessun dato.';
+HELP_TEXTS['prg-mc-duplica'] = 'Crea una copia della colonna subito a destra, con o senza i valori già inseriti.\n\nVale per tutti (admin e responsabili). La copia si può eliminare dal suo menu.';
+HELP_TEXTS['prg-mc-tipo'] = 'Cambia il tipo della colonna (testo, stato, numero, data…). I valori già inseriti vengono convertiti; quelli non convertibili si svuotano, dopo conferma, e restano nello storico di ogni elemento.\n\nVale per tutti (admin e responsabili).';
+HELP_TEXTS['prg-mc-elimina'] = 'Elimina la colonna dalla board, per tutti, dopo conferma. I valori che conteneva restano solo nello storico di ogni elemento.\n\nSolo admin e responsabili.';
 
 /* ==================== MAPPA · VISTA PROGRAMMAZIONE ====================
    Seconda fonte della Mappa (switch «🎫 Griglia e Jira | 📋 Programmazione» in toolbar,

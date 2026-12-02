@@ -281,8 +281,24 @@ function prgCeChange(e) {
 async function prgColonneSalva() {
   const b = _prg.boards.find(x => x.id === _prgCe.boardId);
   if (!b || !sbGuardWrite()) return;
-  const nuove = _prgCe.colonne;
-  if (nuove.some(c => !String(c.titolo || '').trim())) { showAlertModal('Ogni colonna deve avere un titolo.'); return; }
+  const btn = document.getElementById('prg-ce-salva');
+  await prgColonneScrivi(b, _prgCe.colonne, _prgCe.gruppo, {
+    prima: () => { if (btn) { btn.disabled = true; btn.textContent = 'Salvataggio…'; } },
+    errore: () => { if (btn) { btn.disabled = false; btn.textContent = 'Salva colonne'; } },
+    fatto: () => prgModalChiudi(),
+  });
+}
+
+/* Scrive la nuova definizione delle colonne di una board (per tutti), convertendo o svuotando i
+   valori come l'editor «⚙️ Colonne»; usata anche dal menu «⋯» delle intestazioni
+   (programmazione-menu-colonna.js). `gruppoId` = colonna di stato che raggruppa (null = nessuna).
+   opts: extra = Map elemento -> { campo: valore } da scrivere in più (es. «Duplica con valori»),
+   senzaConferma = l'avviso sui valori persi l'ha già chiesto il chiamante, log = testo per
+   activity_log, prima/errore/fatto = callback dell'interfaccia. Restituisce true se salvato. */
+async function prgColonneScrivi(b, nuove, gruppoId, opts) {
+  const o = opts || {};
+  if (!b || !sbGuardWrite()) return false;
+  if (nuove.some(c => !String(c.titolo || '').trim())) { showAlertModal('Ogni colonna deve avere un titolo.'); return false; }
   nuove.forEach(c => {
     c.titolo = c.titolo.trim();
     if (c.opzioni) c.opzioni = c.opzioni.filter(o => String(o.label || '').trim()).map(o => Object.assign(o, { label: o.label.trim() }));
@@ -314,23 +330,25 @@ async function prgColonneSalva() {
       }
     }
   });
-  if (avvisi.length && !(await showConfirmAsync('Attenzione:\n• ' + avvisi.join('\n• ') + '\n\nI valori di prima restano nello storico di ogni elemento. Procedere?', 'Salva colonne'))) return;
-  const btn = document.getElementById('prg-ce-salva');
-  if (btn) { btn.disabled = true; btn.textContent = 'Salvataggio…'; }
+  if (avvisi.length && !o.senzaConferma && !(await showConfirmAsync('Attenzione:\n• ' + avvisi.join('\n• ') + '\n\nI valori di prima restano nello storico di ogni elemento. Procedere?', 'Salva colonne'))) return false;
+  if (o.extra) o.extra.forEach((campi, el) => Object.keys(campi).forEach(k => imposta(el, k, campi[k])));
+  if (o.prima) o.prima();
   try {
-    const gruppo = nuove.some(c => c.id === _prgCe.gruppo && c.tipo === 'stato') ? _prgCe.gruppo : null;
+    const gruppo = nuove.some(c => c.id === gruppoId && c.tipo === 'stato') ? gruppoId : null;
     const config = Object.assign({}, b.config, { gruppo });
     const { data, error } = await _sbClient.from(PRG_T.board).update({ colonne: nuove, config }).eq('id', b.id).select().single();
     if (error) throw error;
     _prgUpsertBoard(data);
     const errori = await prgApplicaValori(modifiche);
-    sbLogActivity('Programmazione: colonne modificate', { board: b.nome, valori_convertiti: modifiche.size });
-    prgModalChiudi();
+    sbLogActivity(o.log || 'Programmazione: colonne modificate', { board: b.nome, valori_convertiti: modifiche.size });
+    if (o.fatto) o.fatto();
     prgRender();
     if (errori) showAlertModal('Colonne salvate, ma ' + errori + ' elementi non sono stati aggiornati: riprova a salvare o correggili a mano.');
+    return true;
   } catch (e) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Salva colonne'; }
+    if (o.errore) o.errore();
     showAlertModal('Colonne non salvate: ' + (e.message || String(e)));
+    return false;
   }
 }
 

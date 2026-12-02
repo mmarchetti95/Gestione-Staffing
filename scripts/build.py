@@ -106,6 +106,7 @@ JS_FILES = [
     'programmazione-import.js',
     'programmazione-dashboard.js',
     'programmazione-filtri.js',
+    'programmazione-menu-colonna.js',
     'mappa-programmazione.js',
     'mappa-domicili.js',
     'mappa-percorso.js',
