@@ -42,6 +42,7 @@ JS_FILES = [
     'dashboard-dpi-admin.js',
     'dashboard-staffing-celle.js',
     'dashboard-dettaglio-mese.js',
+    'side-nav.js',
     'dashboard-schede.js',
     'cerca-globale.js',
     'dashboard-alerts-render.js',

@@ -11,6 +11,8 @@
 HELP_TEXTS['#pw-prev'] = 'Passa alla settimana precedente (al cambio d\'anno va all\'ultima settimana dell\'anno prima) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
 // Succ. →
 HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settimana dell\'anno va alla prima dell\'anno dopo) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
+// « Riduci (menu laterale delle sottocategorie, side-nav.js)
+HELP_TEXTS['snRiduciToggle'] = 'Riduce il menu laterale alle sole icone, per lasciare più spazio a tabelle e mappe; un altro clic lo riapre con i nomi delle sezioni. Con il menu ridotto, passando sopra un\'icona compare il nome della sezione.\n\nVale per il menu di tutte le schermate e viene ricordato solo da questo browser. Non modifica nessun dato.';
 // Oggi
 HELP_TEXTS['#pw-today'] = 'Torna alla settimana corrente, cioè quella che contiene la data di oggi, restando nella scheda aperta.\n\nSolo navigazione: non modifica nessun dato.';
 // 🖨 Stampa

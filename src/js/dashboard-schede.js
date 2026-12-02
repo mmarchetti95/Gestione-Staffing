@@ -5,6 +5,8 @@
    (localStorage.db_tab). I pannelli sono div .db-pane[data-db-tab] in src/head.html; il
    CSS nasconde quelli senza .on, tranne in modalità presentazione, dove restano visibili
    tutte le parti non .no-present (KPI, avvisi, Vista mensile, Gap) come prima.
+   Dalla v18.342.0 le voci sono nel menu laterale (.sn-side, side-nav.js) con l'anno
+   pipeline in cima; i contatori stanno nel titolo .sn-tit di ogni sottocategoria.
 
    Conformità mostra uno dei tre registri alla volta (Attestati / Limitazioni / DPI,
    localStorage.db_conf): la sezione scelta viene aperta da sola, così il suo
@@ -83,19 +85,22 @@ function dbAggiornaContatori() {
     el.textContent = testo;
     el.classList.toggle('warn', !!warn);
   };
-  set('db-subtab-n-commesse', String(getNomiCommesseAttive().length));
-  set('db-subtab-n-operatori', String(getOperatoriAttivi().length));
+  // Dalla v18.342.0 i contatori non sono più sulle voci del menu laterale ma nel titolo
+  // della sottocategoria, scritti per esteso.
+  const nCm = getNomiCommesseAttive().length;
+  const nOp = getOperatoriAttivi().length;
+  set('db-subtab-n-commesse', nCm + (nCm === 1 ? ' commessa attiva' : ' commesse attive'));
+  set('db-subtab-n-operatori', nOp + (nOp === 1 ? ' operatore attivo' : ' operatori attivi'));
   const att = attScadenzeOperatori();
   const nScad = att.filter(s => s.stato === 'scaduto').length;
-  set('db-subtab-n-conformita', nScad ? String(nScad) : '', nScad > 0);
-  const tit = document.querySelector('#db-subtabs [data-db-tab="conformita"]');
-  if (tit) tit.title = nScad ? nScad + ' attestati scaduti nel pool operatori' : '';
+  set('db-subtab-n-conformita', nScad ? nScad + (nScad === 1 ? ' attestato scaduto' : ' attestati scaduti') + ' nel pool operatori' : 'nessun attestato scaduto', nScad > 0);
 }
 
 function dbTabInit() {
   document.querySelectorAll('#db-subtabs .db-subtab').forEach(b => { b.onclick = () => dbSwitchTab(b.dataset.dbTab); });
   document.querySelectorAll('#db-conf-seg .db-seg-btn').forEach(b => { b.onclick = () => dbConfMostra(b.dataset.conf); });
   dbSwitchTab(_dbTab);
+  snAggiornaRiduci();
 }
 
 /* ---------------------------------------------------------------- Panoramica: carico */

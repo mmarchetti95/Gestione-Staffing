@@ -301,23 +301,71 @@
   .tab-btn.active { color: var(--accent); border-color: var(--accent); font-weight: 700; }
   .tab-btn.active:hover { color: var(--accent); background: none; cursor: pointer !important; }
 
-  /* ---- Dashboard a sotto-tab (v18.335.x, dashboard-schede.js) ---- */
-  .db-subtabs {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px;
+  /* ---- Menu laterale delle sottocategorie (v18.342.0, side-nav.js) ----
+     .sn-layout = menu a sinistra (.sn-side) + contenuto (.sn-main). Il menu resta fisso sotto
+     l'header mentre si scorre (--pw-toolbar-top = altezza reale dell'header). In cima
+     .sn-periodo (anno o settimana, vale per tutte le sottocategorie), sotto le voci .sn-item;
+     quella aperta ha .on. «Riduci» (html.sn-ridotto, localStorage.sn_ridotto) lascia le sole
+     icone. Sotto i 1024px il menu torna una barra orizzontale in alto. */
+  .sn-layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 20px; align-items: start; }
+  html.sn-ridotto .sn-layout { grid-template-columns: 64px minmax(0, 1fr); }
+  .sn-side {
+    position: sticky; top: calc(var(--pw-toolbar-top) + 16px); z-index: 15;
+    max-height: calc(100vh - var(--pw-toolbar-top) - 32px); overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
     background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
-    padding: 0 16px; box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-sm); padding: 12px 10px;
   }
-  .db-subtab {
-    background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 2px 10px;
-    font-size: 13.5px; font-weight: 500; color: #475569; cursor: pointer; white-space: nowrap;
+  .sn-periodo { padding: 2px 4px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .sn-periodo-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+  .sn-select {
+    width: 100%; font-size: 14px; font-weight: 700; color: #0f172a; background: #f8fafc;
+    border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; cursor: pointer; outline: none;
   }
-  .db-subtab:hover { color: #0f172a; }
-  .db-subtab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: 700; }
-  .db-subtab-n { font-size: 11px; font-weight: 600; color: #64748b; margin-left: 2px; }
-  .db-subtab-n.warn { color: #fff; background: #dc2626; border-radius: 999px; padding: 0 6px; }
-  .db-subtabs-anno { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  .sn-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .sn-nav { display: flex; flex-direction: column; gap: 2px; }
+  .sn-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 9px 10px; border: 0; border-left: 3px solid transparent; border-radius: 8px;
+    background: none; color: #475569; font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .sn-item:hover { background: #f1f5f9; color: #0f172a; }
+  .sn-item.on { background: var(--accent-ring); border-left-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+  .sn-ico { width: 20px; flex: 0 0 20px; text-align: center; font-size: 15px; line-height: 1; }
+  .sn-lbl { overflow: hidden; text-overflow: ellipsis; }
+  .sn-riduci {
+    align-self: flex-end; margin-top: auto; padding: 3px 9px; font-size: 14px; line-height: 1;
+    color: #64748b; background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+  }
+  .sn-riduci:hover { background: #f1f5f9; color: #0f172a; }
+  html.sn-ridotto .sn-side { padding: 12px 6px; }
+  html.sn-ridotto .sn-lbl, html.sn-ridotto .sn-periodo-lbl { display: none; }
+  html.sn-ridotto .sn-item { justify-content: center; padding: 9px 0; gap: 0; }
+  html.sn-ridotto .sn-periodo { padding: 2px 0 10px; }
+  html.sn-ridotto .sn-select { font-size: 12px; padding: 5px 0; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; }
+  html.sn-ridotto .sn-riduci { align-self: center; transform: scaleX(-1); }
+  /* Titolo della sottocategoria, con i suoi contatori */
+  .sn-tit { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  .sn-tit h2 { margin: 0; font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -.01em; }
+  .sn-tit-n { font-size: 13px; color: #64748b; }
+  .sn-tit-n.warn { color: #b91c1c; font-weight: 600; }
+  @media (max-width: 1024px) {
+    .sn-layout, html.sn-ridotto .sn-layout { grid-template-columns: minmax(0, 1fr); }
+    .sn-side, html.sn-ridotto .sn-side {
+      position: static; max-height: none; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 8px 10px;
+    }
+    .sn-periodo, html.sn-ridotto .sn-periodo { border-bottom: 0; border-right: 1px solid var(--border); padding: 0 12px 0 2px; }
+    .sn-nav { flex-direction: row; flex-wrap: wrap; }
+    .sn-item, html.sn-ridotto .sn-item { width: auto; border-left: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; padding: 8px 10px; gap: 6px; justify-content: flex-start; }
+    .sn-item.on { border-bottom-color: var(--accent); }
+    html.sn-ridotto .sn-lbl, html.sn-ridotto .sn-periodo-lbl { display: inline; }
+    .sn-riduci { display: none; }
+  }
+  @media print { .sn-side { display: none !important; } .sn-layout { display: block; } }
+
+  /* ---- Dashboard a sotto-tab (v18.335.x, dashboard-schede.js) ---- */
   body:not(.present-mode) .db-pane:not(.on) { display: none; }
-  body.present-mode #db-subtabs { display: none; }
+  body.present-mode .sn-side { display: none; }
 
   .db-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm); }
   .db-panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
@@ -2958,7 +3006,7 @@
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.341.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.342.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3643,25 +3691,32 @@
   </div>
 </div>
 
-<main class="max-w-screen-2xl mx-auto px-4 py-5 space-y-5">
+<main class="max-w-screen-2xl mx-auto px-4 py-5">
+<div class="sn-layout">
 
-  <!-- Sotto-tab della Dashboard (v18.335.x): una sezione alla volta, l'ultima aperta
-       resta in localStorage.db_tab. In modalità presentazione si vedono tutte le parti
-       non .no-present (KPI, avvisi, Vista mensile, Gap). Vedi dashboard-schede.js. -->
-  <nav id="db-subtabs" class="db-subtabs" aria-label="Sezioni della Dashboard">
-    <button type="button" class="db-subtab" data-db-tab="panoramica">Panoramica</button>
-    <button type="button" class="db-subtab" data-db-tab="commesse">Commesse <span id="db-subtab-n-commesse" class="db-subtab-n"></span></button>
-    <button type="button" class="db-subtab" data-db-tab="operatori">Operatori <span id="db-subtab-n-operatori" class="db-subtab-n"></span></button>
-    <button type="button" class="db-subtab" data-db-tab="mesi">Pianificazione mesi</button>
-    <button type="button" class="db-subtab" data-db-tab="conformita">Conformità <span id="db-subtab-n-conformita" class="db-subtab-n"></span></button>
-    <div class="db-subtabs-anno">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Anno pipeline</span>
-      <select id="anno-selector" class="text-sm border border-slate-300 rounded px-2 py-0.5 font-semibold text-slate-700 focus:outline-none focus:border-teal-400 cursor-pointer bg-slate-50"></select>
+  <!-- Menu laterale della Dashboard (v18.342.0, side-nav.js): in cima l'anno pipeline, che vale
+       per tutte le sottocategorie, sotto le sottocategorie (una alla volta, l'ultima aperta resta
+       in localStorage.db_tab, vedi dashboard-schede.js). Resta fisso mentre si scorre. -->
+  <aside class="sn-side" aria-label="Sezioni della Dashboard">
+    <div class="sn-periodo">
+      <div class="sn-periodo-lbl">Anno pipeline</div>
+      <select id="anno-selector" class="sn-select" title="Anno pipeline: vale per tutte le sezioni della Dashboard"></select>
     </div>
-  </nav>
+    <nav id="db-subtabs" class="sn-nav" aria-label="Sezioni della Dashboard">
+      <button type="button" class="sn-item db-subtab" data-db-tab="panoramica" title="Panoramica"><span class="sn-ico">📊</span><span class="sn-lbl">Panoramica</span></button>
+      <button type="button" class="sn-item db-subtab" data-db-tab="commesse" title="Commesse"><span class="sn-ico">📁</span><span class="sn-lbl">Commesse</span></button>
+      <button type="button" class="sn-item db-subtab" data-db-tab="operatori" title="Operatori"><span class="sn-ico">👷</span><span class="sn-lbl">Operatori</span></button>
+      <button type="button" class="sn-item db-subtab" data-db-tab="mesi" title="Pianificazione mesi"><span class="sn-ico">🗓️</span><span class="sn-lbl">Pianificazione mesi</span></button>
+      <button type="button" class="sn-item db-subtab" data-db-tab="conformita" title="Conformità"><span class="sn-ico">🛡️</span><span class="sn-lbl">Conformità</span></button>
+    </nav>
+    <button type="button" class="sn-riduci" onclick="snRiduciToggle()" title="Riduci il menu alle sole icone">«</button>
+  </aside>
+
+  <div class="sn-main space-y-5">
 
   <!-- ===== PANORAMICA ===== -->
   <div class="db-pane space-y-5" data-db-tab="panoramica">
+    <div class="sn-tit"><h2>Panoramica</h2></div>
     <section id="section-kpi">
       <div id="kpi-grid" class="db-kpi-gruppi"></div>
     </section>
@@ -3672,7 +3727,8 @@
   </div>
 
   <!-- ===== COMMESSE ===== -->
-  <div class="db-pane no-present" data-db-tab="commesse">
+  <div class="db-pane no-present space-y-4" data-db-tab="commesse">
+    <div class="sn-tit"><h2>Commesse</h2><span id="db-subtab-n-commesse" class="sn-tit-n"></span></div>
     <div id="commesse-panel" class="db-panel">
       <div class="db-panel-head">
         <div class="db-seg" role="tablist" aria-label="Stato commesse">
@@ -3692,7 +3748,8 @@
   </div>
 
   <!-- ===== OPERATORI ===== -->
-  <div class="db-pane no-present" data-db-tab="operatori">
+  <div class="db-pane no-present space-y-4" data-db-tab="operatori">
+    <div class="sn-tit"><h2>Operatori</h2><span id="db-subtab-n-operatori" class="sn-tit-n"></span></div>
     <div id="op-panel" class="db-panel">
       <div class="flex border-b border-slate-200 px-4">
         <button id="op-tab-pool" class="tab-btn active text-sm">Pool operatori <span id="op-count" class="text-slate-400 text-xs font-normal"></span></button>
@@ -3804,6 +3861,7 @@
 
   <!-- ===== PIANIFICAZIONE MESI ===== -->
   <div class="db-pane space-y-5" data-db-tab="mesi">
+    <div class="sn-tit"><h2>Pianificazione mesi</h2></div>
   <!-- Vista mensile commesse -->
   <section id="section-gantt" class="bg-white rounded-lg border border-slate-200 p-5">
     <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -3836,6 +3894,7 @@
 
   <!-- ===== CONFORMITÀ ===== -->
   <div class="db-pane no-present space-y-4" data-db-tab="conformita">
+    <div class="sn-tit"><h2>Conformità</h2><span id="db-subtab-n-conformita" class="sn-tit-n"></span></div>
     <div class="db-seg" id="db-conf-seg" role="tablist" aria-label="Registro">
       <button type="button" class="db-seg-btn" data-conf="attestati">🎓 Attestati</button>
       <button type="button" class="db-seg-btn" data-conf="limitazioni">⚠️ Limitazioni</button>
@@ -3999,6 +4058,8 @@
   </section>
   </div>
 
+  </div><!-- /.sn-main -->
+</div><!-- /.sn-layout -->
 </main>
 
 <!-- ===================== PIANIFICAZIONE SETTIMANALE ===================== -->
@@ -15344,6 +15405,35 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
     </div>`;
 }
 
+/* ===================== MENU LATERALE DELLE SOTTOCATEGORIE ===================== */
+/* Dalla v18.342.0 le sottocategorie di una schermata stanno in un menu verticale a
+   sinistra (.sn-side dentro .sn-layout, stili in src/head.html) invece che in una barra
+   orizzontale: in cima il periodo (anno o settimana), che vale per tutte le
+   sottocategorie, sotto le voci .sn-item (quella aperta ha .on). Ogni schermata tiene la
+   propria logica di cambio sottocategoria (Dashboard: dbSwitchTab); qui c'è solo ciò che è
+   comune, cioè «Riduci»: il menu con le sole icone, uguale per tutte le schermate e
+   ricordato da questo browser (localStorage.sn_ridotto, classe html.sn-ridotto). */
+
+(function () {
+  try { if (localStorage.getItem('sn_ridotto') === '1') document.documentElement.classList.add('sn-ridotto'); } catch (_) {}
+})();
+
+function snRiduciToggle() {
+  const rid = document.documentElement.classList.toggle('sn-ridotto');
+  try { localStorage.setItem('sn_ridotto', rid ? '1' : '0'); } catch (_) {}
+  snAggiornaRiduci();
+  // Mappe e tabelle che misurano la propria larghezza devono accorgersi del nuovo spazio.
+  window.dispatchEvent(new Event('resize'));
+}
+
+/* Testo d'aiuto del bottone «Riduci» secondo lo stato attuale (anche all'avvio). */
+function snAggiornaRiduci() {
+  const rid = document.documentElement.classList.contains('sn-ridotto');
+  document.querySelectorAll('.sn-riduci').forEach(b => {
+    b.title = rid ? 'Mostra il menu con i nomi delle sezioni' : 'Riduci il menu alle sole icone';
+    b.setAttribute('aria-label', b.title);
+  });
+}
 /* ===================== DASHBOARD: SOTTO-TAB, PANORAMICA ===================== */
 /* Dalla v18.336.0 la Dashboard non è più una pagina unica con tutte le sezioni in fila:
    cinque sotto-tab (Panoramica · Commesse · Operatori · Pianificazione mesi · Conformità),
@@ -15351,6 +15441,8 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
    (localStorage.db_tab). I pannelli sono div .db-pane[data-db-tab] in src/head.html; il
    CSS nasconde quelli senza .on, tranne in modalità presentazione, dove restano visibili
    tutte le parti non .no-present (KPI, avvisi, Vista mensile, Gap) come prima.
+   Dalla v18.342.0 le voci sono nel menu laterale (.sn-side, side-nav.js) con l'anno
+   pipeline in cima; i contatori stanno nel titolo .sn-tit di ogni sottocategoria.
 
    Conformità mostra uno dei tre registri alla volta (Attestati / Limitazioni / DPI,
    localStorage.db_conf): la sezione scelta viene aperta da sola, così il suo
@@ -15429,19 +15521,22 @@ function dbAggiornaContatori() {
     el.textContent = testo;
     el.classList.toggle('warn', !!warn);
   };
-  set('db-subtab-n-commesse', String(getNomiCommesseAttive().length));
-  set('db-subtab-n-operatori', String(getOperatoriAttivi().length));
+  // Dalla v18.342.0 i contatori non sono più sulle voci del menu laterale ma nel titolo
+  // della sottocategoria, scritti per esteso.
+  const nCm = getNomiCommesseAttive().length;
+  const nOp = getOperatoriAttivi().length;
+  set('db-subtab-n-commesse', nCm + (nCm === 1 ? ' commessa attiva' : ' commesse attive'));
+  set('db-subtab-n-operatori', nOp + (nOp === 1 ? ' operatore attivo' : ' operatori attivi'));
   const att = attScadenzeOperatori();
   const nScad = att.filter(s => s.stato === 'scaduto').length;
-  set('db-subtab-n-conformita', nScad ? String(nScad) : '', nScad > 0);
-  const tit = document.querySelector('#db-subtabs [data-db-tab="conformita"]');
-  if (tit) tit.title = nScad ? nScad + ' attestati scaduti nel pool operatori' : '';
+  set('db-subtab-n-conformita', nScad ? nScad + (nScad === 1 ? ' attestato scaduto' : ' attestati scaduti') + ' nel pool operatori' : 'nessun attestato scaduto', nScad > 0);
 }
 
 function dbTabInit() {
   document.querySelectorAll('#db-subtabs .db-subtab').forEach(b => { b.onclick = () => dbSwitchTab(b.dataset.dbTab); });
   document.querySelectorAll('#db-conf-seg .db-seg-btn').forEach(b => { b.onclick = () => dbConfMostra(b.dataset.conf); });
   dbSwitchTab(_dbTab);
+  snAggiornaRiduci();
 }
 
 /* ---------------------------------------------------------------- Panoramica: carico */
@@ -46952,6 +47047,8 @@ function pwRedo() { return _pwUndo.redo(); }
 HELP_TEXTS['#pw-prev'] = 'Passa alla settimana precedente (al cambio d\'anno va all\'ultima settimana dell\'anno prima) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
 // Succ. →
 HELP_TEXTS['#pw-next'] = 'Passa alla settimana successiva (dopo l\'ultima settimana dell\'anno va alla prima dell\'anno dopo) e ricarica la scheda aperta su quella settimana.\n\nSolo navigazione: non modifica nessun dato. La settimana scelta viene ricordata da questo browser alla prossima apertura. Doppia Week ha una navigazione propria e non dipende da questa (come lo Storico meteo, che ha un periodo suo).';
+// « Riduci (menu laterale delle sottocategorie, side-nav.js)
+HELP_TEXTS['snRiduciToggle'] = 'Riduce il menu laterale alle sole icone, per lasciare più spazio a tabelle e mappe; un altro clic lo riapre con i nomi delle sezioni. Con il menu ridotto, passando sopra un\'icona compare il nome della sezione.\n\nVale per il menu di tutte le schermate e viene ricordato solo da questo browser. Non modifica nessun dato.';
 // Oggi
 HELP_TEXTS['#pw-today'] = 'Torna alla settimana corrente, cioè quella che contiene la data di oggi, restando nella scheda aperta.\n\nSolo navigazione: non modifica nessun dato.';
 // 🖨 Stampa

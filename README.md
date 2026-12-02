@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.342.0
+- **Dashboard: sottocategorie in un menu laterale.** Panoramica, Commesse, Operatori, Pianificazione mesi e Conformità non sono più una barra orizzontale ma un menu verticale a sinistra che resta fisso mentre si scorre, con la voce aperta evidenziata. In cima al menu l'**Anno pipeline**, sempre visibile e valido per tutte le sottocategorie. I contatori non sono più sulle voci: stanno nel titolo della sottocategoria aperta («Commesse · 24 commesse attive», «Operatori · 63 operatori attivi», «Conformità · 39 attestati scaduti nel pool operatori»). Il bottone ««» in fondo al menu lo riduce alle sole icone (nome della sezione al passaggio del mouse), ricordato in questo browser e valido per il menu di tutte le schermate. Sotto i 1024 px di larghezza il menu torna una barra orizzontale in alto. Primo passo del nuovo schema di navigazione: lo stesso menu arriverà in Pianificazione settimanale e Mappa. Nessuna modifica a Supabase.
+
 ## v18.341.0
 - **Logistica → «🔎 Cerca vicino»: Booking già sulle più vicine e prezzo massimo.** In alto una sola riga con cantiere, arrivo, partenza, persone, camere e il nuovo **Max €/camera/notte** (facoltativo, ricordato in questo browser); sotto, i tre bottoni affiancati «🅱 Booking ↗», «🗺 Hotel su Google Maps ↗», «🛏 B&B su Google Maps ↗». Booking ora si apre con la ricerca **intorno al cantiere** (coordinate, non più solo il nome del comune), **ordinata per distanza** e col budget a notte (Booking filtra sul totale della prenotazione, quindi il massimo viene moltiplicato per le camere). Google Maps si apre un po' più vicino al cantiere (zoom 14); date e prezzo non si possono passare dal link di Google, si impostano lì. Restano nuove schede: Booking non si può aprire dentro l'app, Google sì ma si è scelto di non farlo. Nessuna modifica Supabase.
 
