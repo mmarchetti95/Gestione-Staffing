@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.364.2
+
+- **Diario: scelta di operatore e cantiere in una finestra.** Tolto il menu laterale della v18.364.1 (il Diario torna com'era). Al posto dell'elenco a discesa del browser, il campo 👷 operatore / 📍 cantiere apre una finestra come «Seleziona operatore» della Griglia: ricerca, filtro per commessa, ordine (nome, più recenti, più giornate), voci raggruppate (operatori: pool, dipendenti fornitori, ex colleghi; cantieri: in Griglia da questa settimana, solo passati) con provincia, ultimo giorno in Griglia, giornate-persona. Invio sceglie il primo. Si apre da sola quando il Diario non ha ancora nessuno scelto. Nessuna modifica Supabase.
+
 ## v18.364.1
 
 - **Diario: menu a sinistra come la Pianificazione settimanale.** La scelta 👷 Operatore / 📍 Cantiere non è più un interruttore in alto ma un menu laterale con le stesse voci e lo stesso stile della Pianificazione; sopra il menu, in una scheda «Periodo», le date Dal/Al, i periodi rapidi (30 gg, 3 mesi, 12 mesi, Tutto) e il periodo mostrato in chiaro. Nessuna modifica Supabase.

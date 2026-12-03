@@ -484,14 +484,6 @@ function _dioCantieriDiPresenza(r) {
 }
 
 /* ----------------------------- filtri ----------------------------- */
-function _dioPeriodoTesto() {
-  const f = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
-  if (!_dio.dal && !_dio.al) return 'Tutto lo storico';
-  if (!_dio.al) return 'Dal ' + f(_dio.dal) + ' a oggi';
-  if (!_dio.dal) return 'Fino al ' + f(_dio.al);
-  return f(_dio.dal) + ' – ' + f(_dio.al);
-}
-
 function _dioNelPeriodo(iso) {
   return (!_dio.dal || iso >= _dio.dal) && (!_dio.al || iso <= _dio.al);
 }
@@ -552,37 +544,23 @@ function _dioModal() {
     '<div class="dio-box">' +
       '<div class="dio-head">' +
         '<div class="dio-head-tit"><div class="dio-tit">📜 Diario</div><div class="dio-sub" id="dio-sub"></div></div>' +
+        '<div class="dio-seg" role="tablist">' +
+          '<button type="button" data-dio-modo="op" data-help-key="dio-modo-op">👷 Operatore</button>' +
+          '<button type="button" data-dio-modo="cant" data-help-key="dio-modo-cant">📍 Cantiere</button>' +
+        '</div>' +
         '<button type="button" class="dio-chiudi" data-dio-chiudi="1">Chiudi</button>' +
       '</div>' +
-      // v18.364.1: menu laterale come la Pianificazione settimanale (periodo in alto, voci centrate)
-      '<div class="dio-corpo">' +
-      '<div class="dio-col">' +
-        '<div class="sn-periodo dio-periodo">' +
-          '<div class="sn-periodo-lbl">Periodo</div>' +
-          '<div class="dio-range">' +
-            '<label class="sn-range-r"><span>Dal</span><input id="dio-dal" type="date"></label>' +
-            '<label class="sn-range-r"><span>Al</span><input id="dio-al" type="date"></label>' +
-          '</div>' +
-          '<div class="dio-rng">' +
-            '<button type="button" class="sn-seg-btn" data-dio-range="30">30 gg</button>' +
-            '<button type="button" class="sn-seg-btn" data-dio-range="90">3 mesi</button>' +
-            '<button type="button" class="sn-seg-btn" data-dio-range="365">12 mesi</button>' +
-            '<button type="button" class="sn-seg-btn" data-dio-range="tutto">Tutto</button>' +
-          '</div>' +
-          '<div id="dio-per-date" class="sn-date"></div>' +
-        '</div>' +
-        '<aside class="sn-side dio-side" aria-label="Diario">' +
-          '<nav class="sn-nav" role="tablist" aria-label="Diario">' +
-            '<button type="button" class="sn-item" data-dio-modo="op" data-help-key="dio-modo-op" title="Diario operatore"><span class="sn-ico">👷</span><span class="sn-lbl">Operatore</span></button>' +
-            '<button type="button" class="sn-item" data-dio-modo="cant" data-help-key="dio-modo-cant" title="Diario cantiere"><span class="sn-ico">📍</span><span class="sn-lbl">Cantiere</span></button>' +
-          '</nav>' +
-        '</aside>' +
-      '</div>' +
-      '<div class="dio-dx">' +
       '<div class="dio-bar">' +
-        '<label class="dio-pick" id="dio-pick-op"><span>👷</span><input id="dio-op" list="dio-op-list" autocomplete="off" spellcheck="false" placeholder="Operatore…"></label>' +
-        '<label class="dio-pick" id="dio-pick-cant"><span>📍</span><input id="dio-cant" list="dio-cant-list" autocomplete="off" spellcheck="false" placeholder="Cantiere / comune…"></label>' +
-        '<datalist id="dio-op-list"></datalist><datalist id="dio-cant-list"></datalist>' +
+        '<button type="button" class="dio-pick" id="dio-pick-op" data-dio-scegli="op" data-help-key="dio-scegli-op"><span>👷</span><span class="dio-pick-v" id="dio-op"></span><span class="dio-pick-ch">▾</span></button>' +
+        '<button type="button" class="dio-pick" id="dio-pick-cant" data-dio-scegli="cant" data-help-key="dio-scegli-cant"><span>📍</span><span class="dio-pick-v" id="dio-cant"></span><span class="dio-pick-ch">▾</span></button>' +
+        '<label class="dio-lab">Dal <input id="dio-dal" type="date"></label>' +
+        '<label class="dio-lab">Al <input id="dio-al" type="date"></label>' +
+        '<span class="dio-rng">' +
+          '<button type="button" data-dio-range="30">30 gg</button>' +
+          '<button type="button" data-dio-range="90">3 mesi</button>' +
+          '<button type="button" data-dio-range="365">12 mesi</button>' +
+          '<button type="button" data-dio-range="tutto">Tutto</button>' +
+        '</span>' +
         '<select id="dio-commessa" aria-label="Commessa"></select>' +
         '<select id="dio-stato" aria-label="Giorni"></select>' +
         '<input id="dio-cerca" type="text" class="dio-cerca" placeholder="Filtra: cantiere, attività, ticket, collega…" autocomplete="off">' +
@@ -593,26 +571,11 @@ function _dioModal() {
       '<div id="dio-kpi" class="dio-kpi"></div>' +
       '<div id="dio-cal" class="dio-cal"></div>' +
       '<div class="dio-main"><div id="dio-lista" class="dio-lista"></div><div id="dio-dett" class="dio-dett"></div></div>' +
-      '</div>' +
-      '</div>' +
     '</div>';
   document.body.appendChild(m);
-  if (typeof snIndicatoreInit === 'function') snIndicatoreInit();   // evidenziazione che scivola fra le voci
   m.addEventListener('mousedown', e => { if (e.target === m) dioChiudi(); });
   m.addEventListener('click', _dioClick);
   const q = id => m.querySelector('#' + id);
-  q('dio-op').addEventListener('change', () => {
-    const n = _dioTrovaOperatore(q('dio-op').value);
-    if (!n) { _dio.msg = q('dio-op').value.trim() ? '⚠ Nessun operatore unico per «' + q('dio-op').value.trim() + '»: scegli dall\'elenco.' : ''; dioRender(); return; }
-    _dioImpostaOperatore(n);
-  });
-  q('dio-op').addEventListener('keydown', e => { if (e.key === 'Enter') q('dio-op').dispatchEvent(new Event('change')); });
-  q('dio-cant').addEventListener('change', () => {
-    const k = _dioTrovaCantiere(q('dio-cant').value);
-    if (!k) { _dio.msg = q('dio-cant').value.trim() ? '⚠ Nessun cantiere unico per «' + q('dio-cant').value.trim() + '» in Griglia: scegli dall\'elenco.' : ''; dioRender(); return; }
-    _dioImpostaCantiere(k);
-  });
-  q('dio-cant').addEventListener('keydown', e => { if (e.key === 'Enter') q('dio-cant').dispatchEvent(new Event('change')); });
   q('dio-dal').addEventListener('change', () => { _dio.dal = q('dio-dal').value || ''; dioRender(); });
   q('dio-al').addEventListener('change', () => { _dio.al = q('dio-al').value || ''; dioRender(); });
   q('dio-commessa').addEventListener('change', () => { _dio.commessa = q('dio-commessa').value; dioRender(); });
@@ -642,16 +605,15 @@ function dioApri(opts) {
   _dio.msg = '';
   m.style.display = 'flex';
   _dioRiempiElenchi();
-  m.querySelector('#dio-op').value = _dio.op || '';
-  m.querySelector('#dio-cant').value = _dio.cant ? (_dio.idx.nomeCant[_dio.cant] || _dio.cant) : '';
+  _dioPickTesti(m);
   m.querySelector('#dio-dal').value = _dio.dal;
   m.querySelector('#dio-al').value = _dio.al;
   m.querySelector('#dio-cerca').value = _dio.cerca;
   if (_dio.modo === 'op' && _dio.op) _dioCaricaOperatore(_dio.op);
   if (_dio.modo === 'cant' && _dio.cant) _dioCaricaCantiere(_dio.cant);
   dioRender();
-  const focus = _dio.modo === 'op' ? (_dio.op ? null : '#dio-op') : (_dio.cant ? null : '#dio-cant');
-  if (focus) setTimeout(() => { const el = m.querySelector(focus); if (el) el.focus(); }, 0);
+  // Nessuno scelto: si apre subito la finestra di scelta
+  if (_dio.modo === 'op' ? !_dio.op : !_dio.cant) setTimeout(() => dioScegliApri(_dio.modo), 0);
 }
 
 function dioApriOperatore(nome, iso) { dioApri({ op: nome, iso: iso || null }); }
@@ -660,6 +622,7 @@ function dioApriCantiere(nome, iso) { dioApri({ cant: nome, iso: iso || null });
 function dioChiudi() {
   const m = document.getElementById('dio-modal');
   if (m) m.style.display = 'none';
+  dioScegliChiudi();
 }
 
 function dioAggiorna() {
@@ -677,8 +640,7 @@ function _dioImpostaOperatore(nome, iso) {
   _dio.op = nome;
   _dio.sel = iso || null;
   _dio.msg = '';
-  const m = _dioModal();
-  m.querySelector('#dio-op').value = nome;
+  _dioPickTesti(_dioModal());
   _dioCaricaOperatore(nome);
   dioRender();
 }
@@ -688,36 +650,189 @@ function _dioImpostaCantiere(key, iso) {
   _dio.cant = key;
   _dio.sel = iso || null;
   _dio.msg = '';
-  const m = _dioModal();
-  m.querySelector('#dio-cant').value = _dioIndice().nomeCant[key] || key;
+  _dioPickTesti(_dioModal());
   _dioCaricaCantiere(key);
   dioRender();
 }
 
-function _dioRiempiElenchi() {
-  const m = document.getElementById('dio-modal');
+/* Testo dei due campi (operatore / cantiere scelto, o l'invito a sceglierlo). */
+function _dioPickTesti(m) {
   if (!m) return;
+  const op = m.querySelector('#dio-op'), ca = m.querySelector('#dio-cant');
+  op.textContent = _dio.op || 'Scegli operatore…';
+  op.classList.toggle('vuoto', !_dio.op);
+  ca.textContent = _dio.cant ? (_dioIndice().nomeCant[_dio.cant] || _dio.cant) : 'Scegli cantiere…';
+  ca.classList.toggle('vuoto', !_dio.cant);
+}
+
+/* L'elenco è costruito all'apertura della finestra di scelta (dioScegliApri): qui solo il testo dei campi. */
+function _dioRiempiElenchi() {
+  _dioPickTesti(document.getElementById('dio-modal'));
+}
+
+/* ----------------------------- finestra di scelta -----------------------------
+   Come «Seleziona operatore» della Griglia (stesse classi .op-modal-*), ma serve solo a
+   scegliere il nome: niente disponibilità della settimana. Sopra il Diario (z-index 99964). */
+const _dioSc = { modo: 'op', cerca: '', commessa: '', ord: 'nome', voci: [] };
+
+function _dioScVociOperatori() {
   const idx = _dioIndice();
-  m.querySelector('#dio-op-list').innerHTML = _dioNomiOperatori().map(n => '<option value="' + _dioE(n) + '"></option>').join('');
-  m.querySelector('#dio-cant-list').innerHTML = Object.keys(idx.perCant)
-    .map(k => [idx.nomeCant[k], idx.perCant[k].length])
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(x => '<option value="' + _dioE(x[0]) + '">' + x[1] + ' giornate-persona</option>').join('');
+  const attivi = new Set((typeof getOperatoriAttivi === 'function' ? getOperatoriAttivi() : (state.operatori || []))
+    .map(o => o.nome_esteso || o.nome_breve || o.nome).filter(Boolean));
+  const opDi = {};
+  (state.operatori || []).forEach(o => { const n = o.nome_esteso || o.nome_breve || o.nome; if (n) opDi[n] = o; });
+  const fornDi = {};
+  (state.fornitori || []).forEach(f => (f.dipendenti || []).forEach(d => { if (d.nome_esteso && !opDi[d.nome_esteso]) fornDi[d.nome_esteso] = f.nome || 'Fornitore'; }));
+  return _dioNomiOperatori().map(nome => {
+    const righe = idx.perOp[nome] || [];
+    let ultimo = '', comm = '';
+    const commesse = new Set();
+    righe.forEach(r => { commesse.add(r.commessa); if (r.iso > ultimo) { ultimo = r.iso; comm = r.commessa; } });
+    const op = opDi[nome];
+    const gruppo = fornDi[nome] ? 'forn' : attivi.has(nome) ? 'pool' : 'ex';
+    const meta = [];
+    if (fornDi[nome]) meta.push('🏢 ' + fornDi[nome]);
+    else if (gruppo === 'ex') meta.push(op ? 'ex collega' : 'non in anagrafica');
+    if (op && (op.provincia || op.regione)) meta.push('📍 ' + [op.provincia, op.regione].filter(Boolean).join(', '));
+    if (ultimo) meta.push('ultimo giorno in Griglia ' + _dioData(ultimo) + (comm ? ' · ' + comm : ''));
+    else meta.push('mai in Griglia');
+    return { chiave: nome, nome, gruppo, meta, giorni: righe.length, ultimo, commesse, testo: caNorm(nome + ' ' + (fornDi[nome] || '')) };
+  });
+}
+
+function _dioScVociCantieri() {
+  const idx = _dioIndice();
+  return Object.keys(idx.perCant).map(k => {
+    const voci = idx.perCant[k];
+    let ultimo = '', primo = '';
+    const commesse = new Set(), persone = new Set();
+    voci.forEach(x => {
+      commesse.add(x.r.commessa); persone.add(x.r.operatore);
+      if (x.r.iso > ultimo) ultimo = x.r.iso;
+      if (!primo || x.r.iso < primo) primo = x.r.iso;
+    });
+    const nome = idx.nomeCant[k] || k;
+    const meta = [
+      [...commesse].filter(Boolean).join(', '),
+      voci.length + ' giornate-persona · ' + persone.size + (persone.size === 1 ? ' persona' : ' persone'),
+      primo === ultimo ? _dioData(ultimo) : _dioData(primo) + ' → ' + _dioData(ultimo),
+    ].filter(Boolean);
+    return { chiave: k, nome, gruppo: ultimo >= _dioAddGiorni(_dioOggi(), -_dioSettimanaDi(_dioOggi()).g) ? 'ora' : 'prima', meta, giorni: voci.length, ultimo, commesse, testo: caNorm(nome + ' ' + [...commesse].join(' ')) };
+  });
+}
+
+const DIO_SC_GRUPPI = {
+  op: [['pool', 'Pool operatori', 'libero'], ['forn', 'Dipendenti fornitori', 'ferie_parziale'], ['ex', 'Ex colleghi e altri nomi trovati in Griglia', 'nessuno']],
+  cant: [['ora', 'In Griglia da questa settimana in poi', 'libero'], ['prima', 'Solo nelle settimane passate', 'nessuno']],
+};
+const DIO_SC_MAX = 400;
+
+function dioScegliApri(modo) {
+  dioScegliChiudi();
+  _dioSc.modo = modo === 'cant' ? 'cant' : 'op';
+  _dioSc.cerca = '';
+  _dioSc.voci = _dioSc.modo === 'op' ? _dioScVociOperatori() : _dioScVociCantieri();
+  const commesse = _dioIndice().commesse;
+  const bg = document.createElement('div');
+  bg.className = 'op-modal-backdrop';
+  bg.id = 'dio-scegli';
+  bg.style.zIndex = '99964';
+  bg.innerHTML =
+    '<div class="op-modal dio-sc" role="dialog" aria-modal="true">' +
+      '<div class="op-modal-header"><span>' + (_dioSc.modo === 'op' ? '👷 Scegli operatore' : '📍 Scegli cantiere') + '</span>' +
+        '<button type="button" class="op-modal-close" data-dio-sc-chiudi="1" aria-label="Chiudi">×</button></div>' +
+      '<div class="op-modal-filtri">' +
+        '<select class="op-modal-select" id="dio-sc-comm" title="' + (_dioSc.modo === 'op' ? 'Solo chi ha lavorato su questa commessa' : 'Solo i cantieri di questa commessa') + '">' +
+          '<option value="">Tutte le commesse</option>' +
+          commesse.map(c => '<option value="' + _dioE(c) + '"' + (c === _dioSc.commessa ? ' selected' : '') + '>' + _dioE(c) + '</option>').join('') +
+        '</select>' +
+        '<select class="op-modal-select" id="dio-sc-ord" title="Ordine">' +
+          '<option value="nome"' + (_dioSc.ord === 'nome' ? ' selected' : '') + '>Ordina per nome</option>' +
+          '<option value="recenti"' + (_dioSc.ord === 'recenti' ? ' selected' : '') + '>Più recenti in Griglia</option>' +
+          '<option value="giorni"' + (_dioSc.ord === 'giorni' ? ' selected' : '') + '>Più giornate in Griglia</option>' +
+        '</select>' +
+      '</div>' +
+      '<input type="text" class="op-modal-search" id="dio-sc-cerca" autocomplete="off" spellcheck="false" placeholder="' +
+        (_dioSc.modo === 'op' ? '🔍 Cerca per nome o fornitore…' : '🔍 Cerca cantiere / comune o commessa…') + '">' +
+      '<div class="op-modal-list" id="dio-sc-lista"></div>' +
+      '<div class="op-modal-legend" id="dio-sc-piede"></div>' +
+    '</div>';
+  document.body.appendChild(bg);
+  bg.addEventListener('mousedown', e => { if (e.target === bg) dioScegliChiudi(); });
+  bg.addEventListener('click', e => {
+    if (e.target.closest('[data-dio-sc-chiudi]')) { dioScegliChiudi(); return; }
+    const it = e.target.closest('[data-dio-sc]');
+    if (it) _dioScScegli(it.dataset.dioSc);
+  });
+  const cerca = bg.querySelector('#dio-sc-cerca');
+  cerca.addEventListener('input', () => { _dioSc.cerca = cerca.value; _dioScRender(); });
+  cerca.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); dioScegliChiudi(); }
+    if (e.key === 'Enter') { const p = bg.querySelector('[data-dio-sc]'); if (p) _dioScScegli(p.dataset.dioSc); }
+  });
+  bg.querySelector('#dio-sc-comm').addEventListener('change', e => { _dioSc.commessa = e.target.value; _dioScRender(); });
+  bg.querySelector('#dio-sc-ord').addEventListener('change', e => { _dioSc.ord = e.target.value; _dioScRender(); });
+  _dioScRender();
+  setTimeout(() => cerca.focus(), 30);
+}
+
+function dioScegliChiudi() {
+  const bg = document.getElementById('dio-scegli');
+  if (bg) bg.remove();
+}
+
+function _dioScScegli(chiave) {
+  dioScegliChiudi();
+  if (_dioSc.modo === 'op') _dioImpostaOperatore(chiave);
+  else _dioImpostaCantiere(chiave);
+}
+
+function _dioScRender() {
+  const bg = document.getElementById('dio-scegli');
+  if (!bg) return;
+  const parole = caNorm(_dioSc.cerca).split(' ').filter(Boolean);
+  const scelto = _dioSc.modo === 'op' ? _dio.op : _dio.cant;
+  let voci = _dioSc.voci.filter(v => (!_dioSc.commessa || v.commesse.has(_dioSc.commessa)) && parole.every(p => v.testo.includes(p)));
+  const perNome = (a, b) => a.nome.localeCompare(b.nome);
+  if (_dioSc.ord === 'recenti') voci.sort((a, b) => (b.ultimo || '').localeCompare(a.ultimo || '') || perNome(a, b));
+  else if (_dioSc.ord === 'giorni') voci.sort((a, b) => b.giorni - a.giorni || perNome(a, b));
+  else voci.sort(perNome);
+  const tot = voci.length;
+  const troppi = tot > DIO_SC_MAX;
+  if (troppi) voci = voci.slice(0, DIO_SC_MAX);
+  let html = '';
+  DIO_SC_GRUPPI[_dioSc.modo].forEach(g => {
+    const qui = voci.filter(v => v.gruppo === g[0]);
+    if (!qui.length) return;
+    html += '<div class="dio-sc-grp">' + _dioE(g[1]) + ' <span>' + qui.length + '</span></div>';
+    html += qui.map(v =>
+      '<div class="op-modal-item stato-' + g[2] + (v.chiave === scelto ? ' is-selected' : '') + '" data-dio-sc="' + _dioE(v.chiave) + '">' +
+        '<div class="op-modal-dot stato-' + g[2] + '"></div>' +
+        '<div class="op-modal-item-body"><div class="op-modal-item-nome">' + _dioE(v.nome) + '</div>' +
+        '<div class="op-modal-item-meta">' + v.meta.map(x => '<span>' + _dioE(x) + '</span>').join('') + '</div></div>' +
+        (v.chiave === scelto ? '<span class="op-modal-tag stato-libero">APERTO</span>' : '') +
+      '</div>').join('');
+  });
+  if (!tot) html = '<div class="op-modal-item stato-nessuno">' + (_dioSc.modo === 'op' ? 'Nessun operatore' : 'Nessun cantiere in Griglia') + ' con questi filtri.</div>';
+  bg.querySelector('#dio-sc-lista').innerHTML = html;
+  bg.querySelector('#dio-sc-piede').textContent = troppi
+    ? 'Mostrati i primi ' + DIO_SC_MAX + ' su ' + tot + ': scrivi per restringere. Invio = sceglie il primo.'
+    : tot + (_dioSc.modo === 'op' ? (tot === 1 ? ' operatore' : ' operatori') : (tot === 1 ? ' cantiere' : ' cantieri')) + ' · Invio = sceglie il primo · Esc = chiude';
 }
 
 function _dioClick(e) {
-  const el = e.target.closest('[data-dio-chiudi],[data-dio-modo],[data-dio-range],[data-dio-giorno],[data-dio-griglia],[data-dio-vai-op],[data-dio-vai-cant],[data-dio-rileggi],[data-dio-storico]');
+  const el = e.target.closest('[data-dio-chiudi],[data-dio-scegli],[data-dio-modo],[data-dio-range],[data-dio-giorno],[data-dio-griglia],[data-dio-vai-op],[data-dio-vai-cant],[data-dio-rileggi],[data-dio-storico]');
   if (!el) return;
   const ds = el.dataset;
   if (ds.dioChiudi) { dioChiudi(); return; }
+  if (ds.dioScegli) { dioScegliApri(ds.dioScegli); return; }
   if (ds.dioModo) {
     _dio.modo = ds.dioModo;
     _dio.sel = null; _dio.msg = '';
     if (_dio.modo === 'op' && _dio.op) _dioCaricaOperatore(_dio.op);
     if (_dio.modo === 'cant' && _dio.cant) _dioCaricaCantiere(_dio.cant);
     dioRender();
-    const inp = document.getElementById(_dio.modo === 'op' ? 'dio-op' : 'dio-cant');
-    if (inp && !inp.value) inp.focus();
+    if (_dio.modo === 'op' ? !_dio.op : !_dio.cant) dioScegliApri(_dio.modo);
     return;
   }
   if (ds.dioRange) {
@@ -764,9 +879,8 @@ function dioRender() {
   m.querySelectorAll('[data-dio-range]').forEach(b => {
     const v = b.dataset.dioRange;
     const on = v === 'tutto' ? (!_dio.dal && !_dio.al) : (!_dio.al && _dio.dal === _dioAddGiorni(_dioOggi(), -Number(v)));
-    b.classList.toggle('active', on);
+    b.classList.toggle('on', on);
   });
-  m.querySelector('#dio-per-date').textContent = _dioPeriodoTesto();
 
   if (_dio.modo === 'op') _dioRenderOp(m); else _dioRenderCant(m);
 }
@@ -1180,6 +1294,8 @@ HELP_TEXTS['dio-btn'] = 'Apre il Diario: scegli un operatore per vedere giorno p
 HELP_TEXTS['dio-modo-op'] = 'Diario di un operatore: tutti i giorni in cui compare in Griglia, in Ferie, nel Controllo Produzione, in MySond o in Logistica, con un controllo di coerenza fra le fonti.';
 HELP_TEXTS['dio-modo-cant'] = 'Ricerca al contrario: scegli un cantiere o comune e vedi chi c\'era ogni giorno, con le ore Jira registrate sui sottotask di quel cantiere e la produzione.';
 HELP_TEXTS['dio-rileggi'] = 'Rilegge da Jira i worklog della settimana di questo giorno, solo per questo operatore. Il risultato vale solo in questa finestra: non viene salvato e non cambia il Controllo Produzione (per quello usa «🔄 Sincronizza da Jira»).\n\nServe anche a scoprire ore registrate su Jira in giorni senza Griglia.';
+HELP_TEXTS['dio-scegli-op'] = 'Apre l\'elenco degli operatori (pool, dipendenti dei fornitori, ex colleghi e altri nomi trovati in Griglia) con ricerca, filtro per commessa e ordine; un clic apre il suo diario.';
+HELP_TEXTS['dio-scegli-cant'] = 'Apre l\'elenco dei cantieri presenti in Griglia con ricerca, filtro per commessa e ordine; un clic apre il diario del cantiere.';
 HELP_TEXTS['dio-export'] = 'Scarica in Excel i giorni mostrati, con i filtri applicati. Solo un file sul tuo computer.';
 HELP_TEXTS['dio-aggiorna'] = 'Rilegge da Supabase Controllo Produzione, MySond, alloggi e note, e ricostruisce l\'indice dalla Griglia. Non legge Jira.';
 HELP_TEXTS['dio-griglia'] = 'Chiude il Diario e apre la Griglia su quella settimana, evidenziando la cella dell\'operatore.';
