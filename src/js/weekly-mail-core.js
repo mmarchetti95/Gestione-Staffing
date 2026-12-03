@@ -967,6 +967,8 @@ async function pwFerieSave() {
   _sbDirty.ferie = true;
   try { await sset('pw_ferie', pwFerie); } catch(e) { console.warn('pwFerieSave error', e); }
   try { await sset('pw_ferie_dettagli', pwFerieDettagli); } catch(e) { console.warn('pwFerieSave dettagli error', e); }
+  // Ferie → ORE NON LAVORATE nello staffing (staffing-ferie.js): parte con lo stesso push
+  await stfFerieDopoSalvataggio();
   // Push immediato su Supabase con debounce breve (500ms) per evitare perdita dati al refresh
   if (typeof _sbUser !== 'undefined' && _sbUser) {
     clearTimeout(_sbPwPushTimer);

@@ -319,8 +319,9 @@ function _cmRenderDrawer() {
         const inputCls = val > gl
           ? 'border-red-400 text-red-700 font-bold'
           : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
-        const title = isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili';
-        return '<td class="p-0.5 ' + bgCls + '" title="' + title + '">' +
+        const ferieTit = stfFerieCellaTitolo(state.staffing[a._idx], i);
+        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + ferieTit;
+        return '<td class="p-0.5 ' + bgCls + '" title="' + esc(title) + '"' + (ferieTit ? ' style="box-shadow:inset 0 -2px 0 #38bdf8;"' : '') + '>' +
           '<input type="number" min="0" max="99" step="0.5" class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ' + inputCls + (isPast ? ' opacity-50' : '') + '"' +
           ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + (val || '') + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
         '</td>';

@@ -52,6 +52,9 @@ async function loadState() {
   state.fornitori = Array.isArray(forn) ? forn : (INITIAL_DATA.fornitori || []);
   // Tipi di WO per la seniority per tipo (v18.256.0): mai salvati = elenco di partenza.
   state.wo_tipi = Array.isArray(wot) ? wot : JSON.parse(JSON.stringify(WO_TIPI_DEFAULT));
+  // Ferie → ORE NON LAVORATE (staffing-ferie.js), solo in memoria. Prima del primo pull le
+  // ferie non sono ancora caricate: il calcolo riporterebbe tutti i giorni sulle commesse.
+  if (typeof _sbPrimoPullFatto !== 'undefined' && _sbPrimoPullFatto) stfFerieAllinea();
   ricalcolaAllocOperatori();
 
   // Seed email operatori una-tantum (solo su quelli ancora senza email).

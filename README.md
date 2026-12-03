@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.361.0
+
+- **Ferie della Pianificazione su «ORE NON LAVORATE».** Le giornate di **ferie** (non «non disponibile», non i festivi) segnate in Ferie vengono staffate in automatico sulla commessa ORE NON LAVORATE dell'operatore e tolte dalle commesse su cui era staffato nello stesso mese: 21 gg su una commessa + 2 giorni di ferie → 19 sulla commessa e 2 su ORE NON LAVORATE. Si toglie sempre, anche se l'operatore non è staffato pieno; prima dalla commessa su cui è in Griglia nella settimana delle ferie (poi quella prima/dopo), altrimenti da quella con più giorni nel mese. I permessi a ore contano come frazione di giornata (ore / 8). Solo lun–ven dell'anno in corso, festivi esclusi. Un valore già scritto a mano su ORE NON LAVORATE in quel mese conta come ferie già tolte: si sposta solo l'eccedenza. Il calcolo è reversibile: ogni riga ricorda quanti giorni le ha tolto/aggiunto, e se le ferie cambiano o vengono cancellate i giorni tornano sulla commessa. Nel dettaglio commessa le celle toccate hanno una riga azzurra in basso e il motivo nel tooltip. Nessuna modifica Supabase.
+
 ## v18.360.0
 
 - **Stile «Eagleprojects» scelto dall'admin.** Nuovo pulsante admin **🎨 Stile** nella barra in alto: «Attuale» (header scuro, teal) oppure «Eagleprojects» (colori e caratteri del sito aziendale: header blu #003C97 con filo ciano del logo, accento blu al posto del teal ovunque, pulsanti «scrive su Jira» in ciano, titoli in Figtree, pulsanti a pillola). La scelta vale **per tutti gli utenti** e cambia subito anche a chi ha l'app aperta; verde/rosso/giallo restano com'erano perché hanno un significato. Lo stile attuale non cambia di un pixel.

@@ -23,6 +23,7 @@ JS_FILES = [
     'sb-funzioni.js',
     'sb-tema.js',
     'storage-utils.js',
+    'staffing-ferie.js',
     'undo-history.js',
     'dashboard-undo.js',
     'dashboard-kpi.js',

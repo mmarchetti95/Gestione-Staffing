@@ -949,6 +949,12 @@ async function sbPull() {
     // Festivi di default sulle ferie appena scaricate (weekly-festivi.js), prima del rebase.
     if (typeof pwFestiviApplica === 'function') pwFestiviApplica();
     await pwUndoRebase();
+    // Ferie → ORE NON LAVORATE (staffing-ferie.js): in memoria, salvato solo da chi ha
+    // salvato le ferie (pwFerieSave), così due colleghi non spingono lo stesso ricalcolo.
+    if ((cambioPw || cambioCore || !_sbPrimoPullFatto) && stfFerieAllinea()) {
+      await dbUndoRebase();
+      renderAll();
+    }
 
     // Aggiorna timestamp per dominio
     [SB_ROW_CORE, SB_ROW_PLANNING, SB_ROW_FERIE, SB_ROW_DW].forEach(id => {
