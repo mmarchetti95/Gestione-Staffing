@@ -157,3 +157,120 @@ function renderDbCarico() {
     '<div class="db-dett-tit" style="margin-top:18px;">Più cariche a ' + esc(MESI_LONG[mc].toLowerCase()) + '</div>' + topHtml;
   box.querySelectorAll('.db-top-c').forEach(b => { b.onclick = () => dbApriCommessa(decodeURIComponent(b.dataset.cm)); });
 }
+
+/* ===== Pannelli ingranditi e «Torna a …» (Commesse / Operatori) =====
+   «⤢ Espandi» sposta il pannello laterale (#cm-drawer / #op-drawer) in una finestra grande
+   (#db-esp) e lo rimette al suo posto alla chiusura: stessi id e gestori, così modifiche
+   inline e refresh mirati continuano a funzionare. La finestra sta dentro il pane della
+   scheda, quindi sparisce con lui se si cambia scheda o schermata. Uno alla volta. */
+const DB_ESPANDI = {
+  'cm-drawer': { split: 'cm-split', render: () => { _cmRenderDrawer(); _cmBind(document.getElementById('cm-drawer')); } },
+  'op-drawer': { split: 'op-split', render: () => _opRenderDrawer() },
+};
+let _dbEspanso = null;  // id del pannello ingrandito
+
+function dbEspanso(id) { return _dbEspanso === id; }
+
+function dbEspandi(id, on) {
+  const cfg = DB_ESPANDI[id];
+  const drawer = document.getElementById(id);
+  const split = cfg && document.getElementById(cfg.split);
+  if (!drawer || !split) return;
+  on = !!on;
+  if (on && _dbEspanso && _dbEspanso !== id) dbEspandi(_dbEspanso, false);
+  // una casella in modifica salva prima di essere spostata/ridisegnata
+  if (document.activeElement && drawer.contains(document.activeElement)) document.activeElement.blur();
+  let modal = document.getElementById('db-esp');
+  if (on) {
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'db-esp';
+    modal.className = 'db-esp';
+    modal.innerHTML = '<div class="db-esp-box" role="dialog" aria-modal="true"></div>';
+    modal.addEventListener('mousedown', e => { if (e.target === modal) dbEspandi(id, false); });
+    (split.closest('.db-pane') || document.body).appendChild(modal);
+    modal.firstChild.appendChild(drawer);
+  } else {
+    if (drawer.parentNode !== split) split.appendChild(drawer);
+    if (modal) modal.remove();
+  }
+  _dbEspanso = on ? id : (_dbEspanso === id ? null : _dbEspanso);
+  drawer.classList.toggle('db-espanso', on);
+  cfg.render();
+  drawer.scrollTop = 0;
+}
+
+// Pulsante del titolo del pannello («⤢ Espandi» / «✕ Chiudi»).
+function dbEspandiBtnHtml(id) {
+  const on = dbEspanso(id);
+  return '<button type="button" class="db-btn db-esp-btn" data-db-espandi="' + id + '" title="' +
+    (on ? 'Torna al pannello laterale (Esc)' : 'Apri il dettaglio in una finestra grande') + '">' + (on ? '✕ Chiudi' : '⤢ Espandi') + '</button>';
+}
+
+/* Pulsante flottante «⬅ Torna a …» per tornare dalla scheda operatore alla commessa da
+   cui la si è aperta (e viceversa), come «⬅ Torna al Controllo Produzione». Sta dentro
+   <main>, quindi sparisce fuori dalla Dashboard; si toglie cliccandolo. */
+function dbTornaMostra(testo, vai) {
+  let btn = document.getElementById('db-torna-btn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'db-torna-btn';
+    btn.type = 'button';
+    btn.className = 'no-print';
+    (document.querySelector('main') || document.body).appendChild(btn);
+  }
+  btn.textContent = '⬅ ' + testo;
+  btn.onclick = () => { btn.remove(); vai(); };
+}
+
+function _dbApriOperatoreScheda(op) {
+  const ex = !!(op.licenziato || isOperatoreScaduto(op));
+  if (ex) { dbVai('operatori', 'ex'); opSeleziona(op.id, true); }
+  else dbApriOperatore(op.id);
+}
+
+// Dalla tabella dello staffing di una commessa alla scheda dell'operatore.
+function dbVaiOperatoreDaCommessa(opId) {
+  const op = (state.operatori || []).find(o => o.id === opId);
+  if (!op) return;
+  const commessa = _cmSel;
+  const esp = dbEspanso('cm-drawer');
+  if (esp) dbEspandi('cm-drawer', false);
+  _dbApriOperatoreScheda(op);
+  if (commessa) dbTornaMostra('Torna alla commessa ' + commessa, () => {
+    dbApriCommessa(commessa);
+    if (esp) dbEspandi('cm-drawer', true);
+  });
+}
+
+// Dagli «Impegni» della scheda operatore alla commessa.
+function dbVaiCommessaDaOperatore(nome) {
+  const op = (state.operatori || []).find(o => o.id === _vistaOpId);
+  const esp = dbEspanso('op-drawer');
+  if (esp) dbEspandi('op-drawer', false);
+  dbApriCommessa(nome);
+  if (op) dbTornaMostra('Torna a ' + op.nome_esteso, () => {
+    _dbApriOperatoreScheda(op);
+    if (esp) dbEspandi('op-drawer', true);
+  });
+}
+
+// Gestori delegati: valgono anche per i pannelli ridisegnati o spostati nella finestra grande.
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target : null;
+  if (!t) return;
+  const esp = t.closest('[data-db-espandi]');
+  if (esp) { e.preventDefault(); e.stopPropagation(); dbEspandi(esp.dataset.dbEspandi, !dbEspanso(esp.dataset.dbEspandi)); return; }
+  const aOp = t.closest('[data-db-apri-op]');
+  if (aOp) { e.preventDefault(); e.stopPropagation(); dbVaiOperatoreDaCommessa(aOp.dataset.dbApriOp); return; }
+  const aCm = t.closest('[data-db-apri-cm]');
+  if (aCm) { e.preventDefault(); e.stopPropagation(); dbVaiCommessaDaOperatore(decodeURIComponent(aCm.dataset.dbApriCm)); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !_dbEspanso) return;
+  const mr = document.getElementById('modal-root');
+  if (mr && mr.children.length) return;  // prima si chiude il modal aperto sopra
+  if (e.target && e.target.classList && e.target.classList.contains('inline-cell-input')) return;  // Esc = annulla la casella
+  dbEspandi(_dbEspanso, false);
+});

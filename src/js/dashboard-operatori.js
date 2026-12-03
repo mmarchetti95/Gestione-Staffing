@@ -372,6 +372,7 @@ function _opRenderDrawer() {
   if (!drawer) return;
   const op = _vistaOpId ? state.operatori.find(o => o.id === _vistaOpId) : null;
   if (!op) {
+    if (dbEspanso('op-drawer')) { dbEspandi('op-drawer', false); return; }
     drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessun operatore aperto</div>Clicca un operatore nell\'elenco per vederne impegni, skill, attestati, limitazioni e DPI.</div>';
     return;
   }
@@ -398,7 +399,10 @@ function _opRenderDrawer() {
   if (!tabs.some(t => t[0] === _opDTab)) _opDTab = 'impegni';
   drawer.innerHTML =
     '<div class="db-drawer-head">' +
-      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isEx ? 'Ex collega' : 'Operatore') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isEx ? 'Ex collega' : 'Operatore') + '</div>' +
+        dbEspandiBtnHtml('op-drawer') +
+      '</div>' +
       '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(op.nome_esteso) + '</h2>' +
       (dove ? '<div class="db-sub" style="white-space:normal;">📍 ' + esc(dove) + '</div>' : '') +
       '<div class="db-sub" style="white-space:normal;">' + esc(contratto) + ' · carico 3 mesi <b>' + Math.round(sat3 * 100) + '%</b></div>' +
@@ -537,6 +541,7 @@ function switchOpTab(tab) {
   mostra('op-fornitori-container', tab === 'fornitori');
   const banner = document.getElementById('op-coerenza-banner');
   if (banner && tab !== 'pool') banner.classList.add('hidden');
+  if (tab !== 'pool' && dbEspanso('op-drawer')) dbEspandi('op-drawer', false);
   if (tab === 'email') renderEmailOperatori();
   if (tab === 'pool') checkCoerenzaOperatori();
 }
@@ -702,6 +707,7 @@ function renderVistaOperatore(opId, containerEl) {
     commesseAttiveOp.push({ nome, righe, totGG, mesiAttivi });
   });
 
+  const nomiAttive = new Set(getNomiCommesseAttive());
   const commesseAttiveHtml = commesseAttiveOp.length === 0
     ? '<div class="text-[11px] text-slate-400 italic px-1">Nessuna commessa attiva.</div>'
     : commesseAttiveOp.map(ca => {
@@ -710,13 +716,13 @@ function renderVistaOperatore(opId, containerEl) {
           const gg = ca.righe.reduce((s,r) => s+(Number(r.mesi[i])||0), 0);
           const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
           const isPast = i < mc;
-          return `<td class="p-0" title="${m}: ${gg} gg">
+          return `<td class="p-0" title="${m}: ${ggFmt(gg) || 0} gg">
             <input type="number" min="0" max="99" step="0.5"
               class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5
                 ${gg > gl ? 'border-red-400 text-red-700 font-bold' : gg > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400'}
                 ${isPast ? 'opacity-50 bg-slate-50' : 'bg-white'}"
               data-risorsa="${op.nome_esteso}" data-commessa="${ca.nome.replace(/"/g,'&quot;')}" data-mese="${i}" data-gl="${gl}"
-              value="${gg || ''}" placeholder="·"
+              value="${ggInputVal(gg)}" placeholder="·"
               onchange="aggiornaGgOpVistaCommessa(this)">
           </td>`;
         }).join('');
@@ -734,8 +740,10 @@ function renderVistaOperatore(opId, containerEl) {
         }).join('');
         return `<div class="border border-slate-200 rounded p-2 mb-2">
           <div class="flex items-center justify-between mb-1">
-            <div class="font-medium text-xs text-slate-800">${esc(ca.nome)}</div>
-            <div class="text-[10px] text-slate-500">${ca.totGG} gg-uomo${meta.cliente?' · '+esc(meta.cliente):''}</div>
+            ${nomiAttive.has(ca.nome)
+              ? '<button type="button" class="cm-op-link font-medium text-xs" data-db-apri-cm="' + encodeURIComponent(ca.nome) + '" title="Apri la commessa">' + esc(ca.nome) + '</button>'
+              : '<div class="font-medium text-xs text-slate-800">' + esc(ca.nome) + '</div>'}
+            <div class="text-[10px] text-slate-500">${ggFmt(ca.totGG) || 0} gg-uomo${meta.cliente?' · '+esc(meta.cliente):''}</div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-[9px]">

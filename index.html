@@ -548,19 +548,24 @@
   .db-drawer-vuoto { padding: 48px 24px; text-align: center; color: #64748b; font-size: 13px; }
   .db-drawer-head { padding: 16px 18px 0; }
   .db-drawer-body { padding: 14px 18px 20px; }
-  /* Commesse: pannello ingrandito («⤢ Espandi», cmEspandi). Lo stesso #cm-drawer viene
-     spostato qui; resta sotto .modal-backdrop (100050) per conferme e modali che apre. */
-  .cm-esp-btn { margin-left: auto; padding: 3px 10px; font-size: 12px; }
-  .cm-esp { position: fixed; inset: 0; z-index: 99940; background: var(--backdrop); display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; }
-  .cm-esp-box { width: min(1500px, 100%); height: 100%; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(15,23,42,.3); display: flex; flex-direction: column; overflow: hidden; }
-  .cm-esp-box > .db-drawer { flex: 1 1 auto; min-height: 0; border-left: 0; background: #fff; }
-  .db-drawer.cm-espanso .db-drawer-head { padding: 20px 26px 0; }
-  .db-drawer.cm-espanso .db-drawer-body { padding: 16px 26px 26px; }
-  .db-drawer.cm-espanso .cm-staff-table { font-size: 12px; }
-  .db-drawer.cm-espanso .cm-staff-table th { font-size: 12px !important; padding: 6px 4px; }
-  .db-drawer.cm-espanso .cm-staff-table td:first-child { font-size: 13px; padding: 6px 10px; }
-  .db-drawer.cm-espanso .inline-cell-input { width: 3.4rem; font-size: 13px; padding: 4px 0; }
-  .db-drawer.cm-espanso .confronto-box, .db-drawer.cm-espanso .confronto-box * { font-size: 12.5px; }
+  /* Commesse / Operatori: pannello ingrandito («⤢ Espandi», dbEspandi). Lo stesso pannello
+     viene spostato qui; resta sotto .modal-backdrop (100050) per conferme e modali che apre. */
+  .db-esp-btn { margin-left: auto; padding: 3px 10px; font-size: 12px; }
+  .db-esp { position: fixed; inset: 0; z-index: 99940; background: var(--backdrop); display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; }
+  .db-esp-box { width: min(1500px, 100%); height: 100%; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(15,23,42,.3); display: flex; flex-direction: column; overflow: hidden; }
+  .db-esp-box > .db-drawer { flex: 1 1 auto; min-height: 0; border-left: 0; background: #fff; }
+  .db-drawer.db-espanso .db-drawer-head { padding: 20px 26px 0; }
+  .db-drawer.db-espanso .db-drawer-body { padding: 16px 26px 26px; }
+  .db-drawer.db-espanso table { font-size: 12px; }
+  .db-drawer.db-espanso th { font-size: 12px !important; padding: 6px 4px; }
+  .db-drawer.db-espanso .cm-staff-table td:first-child { font-size: 13px; padding: 6px 10px; }
+  .db-drawer.db-espanso .inline-cell-input { width: 3.4rem; font-size: 13px; padding: 4px 0; }
+  .db-drawer.db-espanso .confronto-box, .db-drawer.db-espanso .confronto-box * { font-size: 12.5px; }
+  /* Nome cliccabile: operatore nello staffing della commessa, commessa negli Impegni. */
+  .cm-op-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .cm-op-link:hover { color: var(--accent-dark); text-decoration: underline; }
+  #db-torna-btn { position: fixed; left: 20px; bottom: 20px; z-index: 4400; background: var(--accent-dark); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #db-torna-btn:hover { filter: brightness(1.1); }
   /* Staffing della commessa: separatore della sezione «Ex colleghi». */
   .cm-staff-sep td { background: #fef2f2; border-top: 1px solid #fecaca; border-bottom: 1px solid #fecaca; padding: 4px 0; }
   .cm-staff-sep span { position: sticky; left: 0; display: inline-block; padding: 0 8px; font-size: 11px; font-weight: 700; color: #b91c1c; text-transform: uppercase; letter-spacing: .04em; }
@@ -3710,7 +3715,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.365.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.366.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -8202,6 +8207,7 @@ function _opRenderDrawer() {
   if (!drawer) return;
   const op = _vistaOpId ? state.operatori.find(o => o.id === _vistaOpId) : null;
   if (!op) {
+    if (dbEspanso('op-drawer')) { dbEspandi('op-drawer', false); return; }
     drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessun operatore aperto</div>Clicca un operatore nell\'elenco per vederne impegni, skill, attestati, limitazioni e DPI.</div>';
     return;
   }
@@ -8228,7 +8234,10 @@ function _opRenderDrawer() {
   if (!tabs.some(t => t[0] === _opDTab)) _opDTab = 'impegni';
   drawer.innerHTML =
     '<div class="db-drawer-head">' +
-      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isEx ? 'Ex collega' : 'Operatore') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isEx ? 'Ex collega' : 'Operatore') + '</div>' +
+        dbEspandiBtnHtml('op-drawer') +
+      '</div>' +
       '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(op.nome_esteso) + '</h2>' +
       (dove ? '<div class="db-sub" style="white-space:normal;">📍 ' + esc(dove) + '</div>' : '') +
       '<div class="db-sub" style="white-space:normal;">' + esc(contratto) + ' · carico 3 mesi <b>' + Math.round(sat3 * 100) + '%</b></div>' +
@@ -8367,6 +8376,7 @@ function switchOpTab(tab) {
   mostra('op-fornitori-container', tab === 'fornitori');
   const banner = document.getElementById('op-coerenza-banner');
   if (banner && tab !== 'pool') banner.classList.add('hidden');
+  if (tab !== 'pool' && dbEspanso('op-drawer')) dbEspandi('op-drawer', false);
   if (tab === 'email') renderEmailOperatori();
   if (tab === 'pool') checkCoerenzaOperatori();
 }
@@ -8532,6 +8542,7 @@ function renderVistaOperatore(opId, containerEl) {
     commesseAttiveOp.push({ nome, righe, totGG, mesiAttivi });
   });
 
+  const nomiAttive = new Set(getNomiCommesseAttive());
   const commesseAttiveHtml = commesseAttiveOp.length === 0
     ? '<div class="text-[11px] text-slate-400 italic px-1">Nessuna commessa attiva.</div>'
     : commesseAttiveOp.map(ca => {
@@ -8540,13 +8551,13 @@ function renderVistaOperatore(opId, containerEl) {
           const gg = ca.righe.reduce((s,r) => s+(Number(r.mesi[i])||0), 0);
           const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
           const isPast = i < mc;
-          return `<td class="p-0" title="${m}: ${gg} gg">
+          return `<td class="p-0" title="${m}: ${ggFmt(gg) || 0} gg">
             <input type="number" min="0" max="99" step="0.5"
               class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5
                 ${gg > gl ? 'border-red-400 text-red-700 font-bold' : gg > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400'}
                 ${isPast ? 'opacity-50 bg-slate-50' : 'bg-white'}"
               data-risorsa="${op.nome_esteso}" data-commessa="${ca.nome.replace(/"/g,'&quot;')}" data-mese="${i}" data-gl="${gl}"
-              value="${gg || ''}" placeholder="·"
+              value="${ggInputVal(gg)}" placeholder="·"
               onchange="aggiornaGgOpVistaCommessa(this)">
           </td>`;
         }).join('');
@@ -8564,8 +8575,10 @@ function renderVistaOperatore(opId, containerEl) {
         }).join('');
         return `<div class="border border-slate-200 rounded p-2 mb-2">
           <div class="flex items-center justify-between mb-1">
-            <div class="font-medium text-xs text-slate-800">${esc(ca.nome)}</div>
-            <div class="text-[10px] text-slate-500">${ca.totGG} gg-uomo${meta.cliente?' · '+esc(meta.cliente):''}</div>
+            ${nomiAttive.has(ca.nome)
+              ? '<button type="button" class="cm-op-link font-medium text-xs" data-db-apri-cm="' + encodeURIComponent(ca.nome) + '" title="Apri la commessa">' + esc(ca.nome) + '</button>'
+              : '<div class="font-medium text-xs text-slate-800">' + esc(ca.nome) + '</div>'}
+            <div class="text-[10px] text-slate-500">${ggFmt(ca.totGG) || 0} gg-uomo${meta.cliente?' · '+esc(meta.cliente):''}</div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-[9px]">
@@ -10263,49 +10276,6 @@ function ggInputVal(n) {
   return v ? String(v) : '';
 }
 
-/* Pannello della commessa ingrandito («⤢ Espandi»): lo stesso #cm-drawer viene spostato
-   in una finestra grande (stessi id e gestori, così le modifiche inline e i refresh
-   mirati continuano a funzionare) e rimesso al suo posto alla chiusura. La finestra sta
-   dentro il pane Commesse, quindi sparisce con lui se si cambia scheda o schermata. */
-let _cmEspanso = false;
-
-function cmEspandi(on) {
-  on = !!on;
-  const drawer = document.getElementById('cm-drawer');
-  const split = document.getElementById('cm-split');
-  if (!drawer || !split) return;
-  // una casella in modifica salva prima di essere spostata/ridisegnata
-  if (document.activeElement && drawer.contains(document.activeElement)) document.activeElement.blur();
-  let modal = document.getElementById('cm-esp');
-  if (on) {
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'cm-esp';
-      modal.className = 'cm-esp';
-      modal.innerHTML = '<div class="cm-esp-box" role="dialog" aria-modal="true" aria-label="Dettaglio commessa"></div>';
-      modal.addEventListener('mousedown', e => { if (e.target === modal) cmEspandi(false); });
-      (split.closest('.db-pane') || document.body).appendChild(modal);
-    }
-    modal.firstChild.appendChild(drawer);
-  } else {
-    if (drawer.parentNode !== split) split.appendChild(drawer);
-    if (modal) modal.remove();
-  }
-  _cmEspanso = on;
-  drawer.classList.toggle('cm-espanso', on);
-  _cmRenderDrawer();
-  _cmBind(drawer);
-  drawer.scrollTop = 0;
-}
-
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !_cmEspanso) return;
-  const mr = document.getElementById('modal-root');
-  if (mr && mr.children.length) return;  // prima si chiude il modal aperto sopra
-  if (e.target && e.target.classList && e.target.classList.contains('inline-cell-input')) return;  // Esc = annulla la casella
-  cmEspandi(false);
-});
-
 /* Righe staffing per commessa (con _idx = indice in state.staffing) per tutte le
    commesse attive visibili: staffing + promosse senza righe + solo meta, meno le chiuse. */
 function _cmRaggruppa() {
@@ -10380,7 +10350,7 @@ function renderCommesse() {
   const drawer = document.getElementById('cm-drawer');
   const chips = document.getElementById('cm-chips');
   const tab = ['attive', 'pipeline', 'chiuse'].includes(state.activeTab) ? state.activeTab : 'attive';
-  if (tab !== 'attive' && _cmEspanso) cmEspandi(false);
+  if (tab !== 'attive' && dbEspanso('cm-drawer')) dbEspandi('cm-drawer', false);
 
   document.getElementById('count-pipeline').textContent = state.pipeline.length;
   document.getElementById('count-attive').textContent = getNomiCommesseAttive().length;
@@ -10543,7 +10513,7 @@ function _cmRenderDrawer() {
   const k = _cmSel;
   const grouped = _cmRaggruppa();
   if (!k || !grouped[k]) {
-    if (_cmEspanso) { _cmEspanso = false; cmEspandi(false); return; }
+    if (dbEspanso('cm-drawer')) { dbEspandi('cm-drawer', false); return; }
     drawer.dataset.commessa = '';
     drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessuna commessa aperta</div>Clicca una commessa nell\'elenco per vederne lo staffing mese per mese, il fabbisogno e il confronto con la Griglia.</div>';
     return;
@@ -10581,6 +10551,12 @@ function _cmRenderDrawer() {
       String(a.sotto_progetto || '').localeCompare(String(b.sotto_progetto || '')) || (a._idx - b._idx);
     const attivi = ass.filter(a => !isOperatoreLicenziato(a.risorsa)).sort(perNome);
     const exCol = ass.filter(a => isOperatoreLicenziato(a.risorsa)).sort(perNome);
+    // Clic sul nome = scheda dell'operatore (con «⬅ Torna alla commessa»).
+    const opDi = {};
+    (state.operatori || []).forEach(o => { const n = o.nome_esteso || o.nome; if (n && !opDi[n]) opDi[n] = o; });
+    const nomeHtml = n => opDi[n]
+      ? '<button type="button" class="cm-op-link" data-db-apri-op="' + esc(opDi[n].id) + '" title="Apri la scheda di ' + esc(n) + '">' + esc(n) + '</button>'
+      : esc(n);
     const riga = a => {
       const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
       const mesiHtml = a.mesi.map((v, i) => {
@@ -10600,7 +10576,7 @@ function _cmRenderDrawer() {
         '</td>';
       }).join('');
       return '<tr class="border-b border-slate-100 staffing-row" data-idx="' + a._idx + '">' +
-        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + esc(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
         mesiHtml +
         '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggFmt(ggTot) || '—') + '</td>' +
         '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
@@ -10624,7 +10600,7 @@ function _cmRenderDrawer() {
     '<div class="db-drawer-head">' +
       '<div style="display:flex;align-items:center;gap:8px;">' +
         '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isONL ? 'Ore non lavorate' : 'Commessa attiva') + '</div>' +
-        '<button type="button" class="db-btn cm-esp-btn" data-cm-espandi="1" title="' + (_cmEspanso ? 'Torna al pannello laterale (Esc)' : 'Apri il dettaglio in una finestra grande, con tutti i mesi in vista') + '">' + (_cmEspanso ? '✕ Chiudi' : '⤢ Espandi') + '</button>' +
+        dbEspandiBtnHtml('cm-drawer') +
       '</div>' +
       '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(k) + '</h2>' +
       (sub ? '<div class="db-sub" style="white-space:normal;">' + sub + '</div>' : '') +
@@ -10636,9 +10612,9 @@ function _cmRenderDrawer() {
       '<div class="cm-fabb-slot">' + _cmFabbisognoHtml(k) + '</div>' +
       (requisiti.length ? '<div class="db-dett-tit">Requisiti</div><div class="flex flex-wrap gap-1">' + requisiti.join('') + '</div>' : '') +
       '<div class="db-dett-tit">Staffing ' + ANNO + ' (gg-uomo)</div>' + staffing +
-      (isONL ? '' : (_cmEspanso ? renderConfrontoBox(k, meseSel).replace('<details ', '<details open ') : renderConfrontoBox(k, meseSel))) +
+      (isONL ? '' : (dbEspanso('cm-drawer') ? renderConfrontoBox(k, meseSel).replace('<details ', '<details open ') : renderConfrontoBox(k, meseSel))) +
     '</div>';
-  if (!_cmEspanso) _cmScorriStaffing();
+  if (!dbEspanso('cm-drawer')) _cmScorriStaffing();
 }
 
 /* Porta la tabella dello staffing (12 mesi, più larga del pannello) al mese scorso, così
@@ -10764,10 +10740,6 @@ function _cmBind(root) {
   root.querySelectorAll('.edit-attiva').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     openCommessaAttivaModal(decodeURIComponent(b.dataset.commessa));
-  });
-  root.querySelectorAll('[data-cm-espandi]').forEach(b => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();
-    cmEspandi(!_cmEspanso);
   });
   root.querySelectorAll('.close-commessa').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -16391,6 +16363,123 @@ function renderDbCarico() {
     '<div class="db-dett-tit" style="margin-top:18px;">Più cariche a ' + esc(MESI_LONG[mc].toLowerCase()) + '</div>' + topHtml;
   box.querySelectorAll('.db-top-c').forEach(b => { b.onclick = () => dbApriCommessa(decodeURIComponent(b.dataset.cm)); });
 }
+
+/* ===== Pannelli ingranditi e «Torna a …» (Commesse / Operatori) =====
+   «⤢ Espandi» sposta il pannello laterale (#cm-drawer / #op-drawer) in una finestra grande
+   (#db-esp) e lo rimette al suo posto alla chiusura: stessi id e gestori, così modifiche
+   inline e refresh mirati continuano a funzionare. La finestra sta dentro il pane della
+   scheda, quindi sparisce con lui se si cambia scheda o schermata. Uno alla volta. */
+const DB_ESPANDI = {
+  'cm-drawer': { split: 'cm-split', render: () => { _cmRenderDrawer(); _cmBind(document.getElementById('cm-drawer')); } },
+  'op-drawer': { split: 'op-split', render: () => _opRenderDrawer() },
+};
+let _dbEspanso = null;  // id del pannello ingrandito
+
+function dbEspanso(id) { return _dbEspanso === id; }
+
+function dbEspandi(id, on) {
+  const cfg = DB_ESPANDI[id];
+  const drawer = document.getElementById(id);
+  const split = cfg && document.getElementById(cfg.split);
+  if (!drawer || !split) return;
+  on = !!on;
+  if (on && _dbEspanso && _dbEspanso !== id) dbEspandi(_dbEspanso, false);
+  // una casella in modifica salva prima di essere spostata/ridisegnata
+  if (document.activeElement && drawer.contains(document.activeElement)) document.activeElement.blur();
+  let modal = document.getElementById('db-esp');
+  if (on) {
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'db-esp';
+    modal.className = 'db-esp';
+    modal.innerHTML = '<div class="db-esp-box" role="dialog" aria-modal="true"></div>';
+    modal.addEventListener('mousedown', e => { if (e.target === modal) dbEspandi(id, false); });
+    (split.closest('.db-pane') || document.body).appendChild(modal);
+    modal.firstChild.appendChild(drawer);
+  } else {
+    if (drawer.parentNode !== split) split.appendChild(drawer);
+    if (modal) modal.remove();
+  }
+  _dbEspanso = on ? id : (_dbEspanso === id ? null : _dbEspanso);
+  drawer.classList.toggle('db-espanso', on);
+  cfg.render();
+  drawer.scrollTop = 0;
+}
+
+// Pulsante del titolo del pannello («⤢ Espandi» / «✕ Chiudi»).
+function dbEspandiBtnHtml(id) {
+  const on = dbEspanso(id);
+  return '<button type="button" class="db-btn db-esp-btn" data-db-espandi="' + id + '" title="' +
+    (on ? 'Torna al pannello laterale (Esc)' : 'Apri il dettaglio in una finestra grande') + '">' + (on ? '✕ Chiudi' : '⤢ Espandi') + '</button>';
+}
+
+/* Pulsante flottante «⬅ Torna a …» per tornare dalla scheda operatore alla commessa da
+   cui la si è aperta (e viceversa), come «⬅ Torna al Controllo Produzione». Sta dentro
+   <main>, quindi sparisce fuori dalla Dashboard; si toglie cliccandolo. */
+function dbTornaMostra(testo, vai) {
+  let btn = document.getElementById('db-torna-btn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'db-torna-btn';
+    btn.type = 'button';
+    btn.className = 'no-print';
+    (document.querySelector('main') || document.body).appendChild(btn);
+  }
+  btn.textContent = '⬅ ' + testo;
+  btn.onclick = () => { btn.remove(); vai(); };
+}
+
+function _dbApriOperatoreScheda(op) {
+  const ex = !!(op.licenziato || isOperatoreScaduto(op));
+  if (ex) { dbVai('operatori', 'ex'); opSeleziona(op.id, true); }
+  else dbApriOperatore(op.id);
+}
+
+// Dalla tabella dello staffing di una commessa alla scheda dell'operatore.
+function dbVaiOperatoreDaCommessa(opId) {
+  const op = (state.operatori || []).find(o => o.id === opId);
+  if (!op) return;
+  const commessa = _cmSel;
+  const esp = dbEspanso('cm-drawer');
+  if (esp) dbEspandi('cm-drawer', false);
+  _dbApriOperatoreScheda(op);
+  if (commessa) dbTornaMostra('Torna alla commessa ' + commessa, () => {
+    dbApriCommessa(commessa);
+    if (esp) dbEspandi('cm-drawer', true);
+  });
+}
+
+// Dagli «Impegni» della scheda operatore alla commessa.
+function dbVaiCommessaDaOperatore(nome) {
+  const op = (state.operatori || []).find(o => o.id === _vistaOpId);
+  const esp = dbEspanso('op-drawer');
+  if (esp) dbEspandi('op-drawer', false);
+  dbApriCommessa(nome);
+  if (op) dbTornaMostra('Torna a ' + op.nome_esteso, () => {
+    _dbApriOperatoreScheda(op);
+    if (esp) dbEspandi('op-drawer', true);
+  });
+}
+
+// Gestori delegati: valgono anche per i pannelli ridisegnati o spostati nella finestra grande.
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target : null;
+  if (!t) return;
+  const esp = t.closest('[data-db-espandi]');
+  if (esp) { e.preventDefault(); e.stopPropagation(); dbEspandi(esp.dataset.dbEspandi, !dbEspanso(esp.dataset.dbEspandi)); return; }
+  const aOp = t.closest('[data-db-apri-op]');
+  if (aOp) { e.preventDefault(); e.stopPropagation(); dbVaiOperatoreDaCommessa(aOp.dataset.dbApriOp); return; }
+  const aCm = t.closest('[data-db-apri-cm]');
+  if (aCm) { e.preventDefault(); e.stopPropagation(); dbVaiCommessaDaOperatore(decodeURIComponent(aCm.dataset.dbApriCm)); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !_dbEspanso) return;
+  const mr = document.getElementById('modal-root');
+  if (mr && mr.children.length) return;  // prima si chiude il modal aperto sopra
+  if (e.target && e.target.classList && e.target.classList.contains('inline-cell-input')) return;  // Esc = annulla la casella
+  dbEspandi(_dbEspanso, false);
+});
 /* ===================== RICERCA GLOBALE (Ctrl+K) ===================== */
 /* Dalla v18.337.0: da qualunque schermata Ctrl+K (Cmd+K su Mac) o «🔍 Cerca» nella barra
    in alto apre una ricerca unica. Si scrive un nome e si va dritti a:

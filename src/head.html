@@ -548,19 +548,24 @@
   .db-drawer-vuoto { padding: 48px 24px; text-align: center; color: #64748b; font-size: 13px; }
   .db-drawer-head { padding: 16px 18px 0; }
   .db-drawer-body { padding: 14px 18px 20px; }
-  /* Commesse: pannello ingrandito («⤢ Espandi», cmEspandi). Lo stesso #cm-drawer viene
-     spostato qui; resta sotto .modal-backdrop (100050) per conferme e modali che apre. */
-  .cm-esp-btn { margin-left: auto; padding: 3px 10px; font-size: 12px; }
-  .cm-esp { position: fixed; inset: 0; z-index: 99940; background: var(--backdrop); display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; }
-  .cm-esp-box { width: min(1500px, 100%); height: 100%; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(15,23,42,.3); display: flex; flex-direction: column; overflow: hidden; }
-  .cm-esp-box > .db-drawer { flex: 1 1 auto; min-height: 0; border-left: 0; background: #fff; }
-  .db-drawer.cm-espanso .db-drawer-head { padding: 20px 26px 0; }
-  .db-drawer.cm-espanso .db-drawer-body { padding: 16px 26px 26px; }
-  .db-drawer.cm-espanso .cm-staff-table { font-size: 12px; }
-  .db-drawer.cm-espanso .cm-staff-table th { font-size: 12px !important; padding: 6px 4px; }
-  .db-drawer.cm-espanso .cm-staff-table td:first-child { font-size: 13px; padding: 6px 10px; }
-  .db-drawer.cm-espanso .inline-cell-input { width: 3.4rem; font-size: 13px; padding: 4px 0; }
-  .db-drawer.cm-espanso .confronto-box, .db-drawer.cm-espanso .confronto-box * { font-size: 12.5px; }
+  /* Commesse / Operatori: pannello ingrandito («⤢ Espandi», dbEspandi). Lo stesso pannello
+     viene spostato qui; resta sotto .modal-backdrop (100050) per conferme e modali che apre. */
+  .db-esp-btn { margin-left: auto; padding: 3px 10px; font-size: 12px; }
+  .db-esp { position: fixed; inset: 0; z-index: 99940; background: var(--backdrop); display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; }
+  .db-esp-box { width: min(1500px, 100%); height: 100%; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(15,23,42,.3); display: flex; flex-direction: column; overflow: hidden; }
+  .db-esp-box > .db-drawer { flex: 1 1 auto; min-height: 0; border-left: 0; background: #fff; }
+  .db-drawer.db-espanso .db-drawer-head { padding: 20px 26px 0; }
+  .db-drawer.db-espanso .db-drawer-body { padding: 16px 26px 26px; }
+  .db-drawer.db-espanso table { font-size: 12px; }
+  .db-drawer.db-espanso th { font-size: 12px !important; padding: 6px 4px; }
+  .db-drawer.db-espanso .cm-staff-table td:first-child { font-size: 13px; padding: 6px 10px; }
+  .db-drawer.db-espanso .inline-cell-input { width: 3.4rem; font-size: 13px; padding: 4px 0; }
+  .db-drawer.db-espanso .confronto-box, .db-drawer.db-espanso .confronto-box * { font-size: 12.5px; }
+  /* Nome cliccabile: operatore nello staffing della commessa, commessa negli Impegni. */
+  .cm-op-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .cm-op-link:hover { color: var(--accent-dark); text-decoration: underline; }
+  #db-torna-btn { position: fixed; left: 20px; bottom: 20px; z-index: 4400; background: var(--accent-dark); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #db-torna-btn:hover { filter: brightness(1.1); }
   /* Staffing della commessa: separatore della sezione «Ex colleghi». */
   .cm-staff-sep td { background: #fef2f2; border-top: 1px solid #fecaca; border-bottom: 1px solid #fecaca; padding: 4px 0; }
   .cm-staff-sep span { position: sticky; left: 0; display: inline-block; padding: 0 8px; font-size: 11px; font-weight: 700; color: #b91c1c; text-transform: uppercase; letter-spacing: .04em; }
@@ -3710,7 +3715,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.365.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.366.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>

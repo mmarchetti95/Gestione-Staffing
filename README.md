@@ -116,6 +116,12 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.366.0
+
+- **Operatori (Dashboard): «⤢ Espandi» anche sulla scheda operatore**, come per le commesse: finestra grande, si chiude con «✕ Chiudi», Esc o clic fuori.
+- **Dalla commessa all'operatore e ritorno.** Nello staffing di una commessa il nome dell'operatore si clicca e apre la sua scheda; in basso a sinistra compare «⬅ Torna alla commessa …» che riporta alla commessa (di nuovo ingrandita, se lo era). Al contrario, negli «Impegni» della scheda operatore il nome di una commessa attiva apre la commessa con «⬅ Torna a <operatore>». Gli ex colleghi si aprono nella vista «Ex colleghi».
+- Negli «Impegni» della scheda operatore i giorni-uomo sono arrotondati a un decimale come in Commesse. Nessuna modifica Supabase.
+
 ## v18.365.0
 
 - **Commesse (Dashboard): «⤢ Espandi» sul pannello di destra.** Apre il dettaglio della commessa in una finestra grande (tutti i 12 mesi in vista, caselle e testi più grandi, Confronto Preventivo/Effettivo già aperto); si modifica come nel pannello. Si chiude con «✕ Chiudi», Esc o clic fuori.
