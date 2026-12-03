@@ -17,8 +17,18 @@ async function _commitInlineCell(inp) {
     inp.classList.add('over-limit');
     // Mostriamo alert non bloccante usando un div temporaneo
     _showInlineAlert(inp, `Valore non valido — inserisci un numero ≥ 0.`);
-    inp.value = Number(state.staffing[staffingIdx]?.mesi[meseIdx]) || '';
+    inp.value = ggInputVal(state.staffing[staffingIdx]?.mesi[meseIdx]);
     inp.classList.remove('over-limit');
+    return;
+  }
+
+  // Nessuna modifica reale. La casella mostra il valore arrotondato a 1 decimale
+  // (ggInputVal: le ferie a ore lasciano frazioni come 20.19): se il testo è ancora
+  // quello mostrato si tiene il valore esatto. Prima del controllo sui giorni
+  // lavorativi, così un mese già oltre il limite non chiede conferma ad ogni uscita.
+  const vecchio = Number(state.staffing[staffingIdx]?.mesi[meseIdx]) || 0;
+  if (nuovoValore === vecchio || rawVal === ggInputVal(vecchio)) {
+    inp.classList.remove('modified');
     return;
   }
 
@@ -29,17 +39,10 @@ async function _commitInlineCell(inp) {
     );
     if (!conferma) {
       // ripristina il valore precedente
-      inp.value = Number(state.staffing[staffingIdx]?.mesi[meseIdx]) || '';
+      inp.value = ggInputVal(state.staffing[staffingIdx]?.mesi[meseIdx]);
       inp.classList.remove('over-limit', 'modified');
       return;
     }
-  }
-
-  // Nessuna modifica reale
-  const vecchio = Number(state.staffing[staffingIdx]?.mesi[meseIdx]) || 0;
-  if (nuovoValore === vecchio) {
-    inp.classList.remove('modified');
-    return;
   }
 
   // Applico la modifica allo stato
@@ -59,7 +62,7 @@ async function _commitInlineCell(inp) {
     } else {
       // Ripristina l'ultimo valore diverso da zero
       r.mesi[meseIdx] = vecchio;
-      inp.value = vecchio || '';
+      inp.value = ggInputVal(vecchio);
       inp.classList.remove('modified');
       return;
     }
@@ -85,7 +88,7 @@ async function _commitInlineCell(inp) {
   const totCell = document.querySelector(`.row-total[data-idx="${staffingIdx}"]`);
   if (totCell) {
     const newTot = r.mesi.reduce((s,v)=>s+(Number(v)||0),0);
-    totCell.textContent = newTot || '—';
+    totCell.textContent = ggFmt(newTot) || '—';
   }
   // Aggiorna il box fabbisogno (delicato: rigeneriamo solo quella parte)
   // Identifichiamo la commessa dalla riga e aggiorniamo il parent card

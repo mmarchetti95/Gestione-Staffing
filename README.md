@@ -116,6 +116,12 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.365.0
+
+- **Commesse (Dashboard): «⤢ Espandi» sul pannello di destra.** Apre il dettaglio della commessa in una finestra grande (tutti i 12 mesi in vista, caselle e testi più grandi, Confronto Preventivo/Effettivo già aperto); si modifica come nel pannello. Si chiude con «✕ Chiudi», Esc o clic fuori.
+- **Staffing della commessa: ex colleghi a parte.** Le risorse sono in ordine alfabetico; quelle segnate come ex colleghi (licenziate o con contratto scaduto) stanno in una sezione «Ex colleghi» in fondo, anch'essa alfabetica.
+- **Numeri strani nei giorni-uomo.** Dalla v18.361.0 i permessi a ore diventano frazioni di giornata (1 h = 0,13 gg) e le somme mostravano valori come 20.19 o 11.379999999999999. Ora caselle, totali, «gg mese/anno», fabbisogno e confronto mostrano al massimo un decimale con la virgola (il valore esatto resta nel dato e compare nel suggerimento della casella); uscire da una casella senza cambiarla non riscrive il valore arrotondato e non chiede più conferma per i mesi già oltre i giorni lavorativi. Nessuna modifica Supabase.
+
 ## v18.364.2
 
 - **Diario: scelta di operatore e cantiere in una finestra.** Tolto il menu laterale della v18.364.1 (il Diario torna com'era). Al posto dell'elenco a discesa del browser, il campo 👷 operatore / 📍 cantiere apre una finestra come «Seleziona operatore» della Griglia: ricerca, filtro per commessa, ordine (nome, più recenti, più giornate), voci raggruppate (operatori: pool, dipendenti fornitori, ex colleghi; cantieri: in Griglia da questa settimana, solo passati) con provincia, ultimo giorno in Griglia, giornate-persona. Invio sceglie il primo. Si apre da sola quando il Diario non ha ancora nessuno scelto. Nessuna modifica Supabase.

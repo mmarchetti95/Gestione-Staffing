@@ -530,6 +530,9 @@ const _CONFRONTO_STATO_BADGE = {
 // Tabella Risorsa|Prev|Eff|Δ|Stato a partire da un confronto giÃ  calcolato
 // (calcolaConfrontoCommessa). Condivisa tra il box nelle card "Attive" e il
 // popup di dettaglio mese della Vista mensile (Gantt), per un rendering coerente.
+// Δ arrotondato come lo si mostra (−0,04 non è «in meno»).
+function _cfrDelta(d) { return Math.round((Number(d) || 0) * 10) / 10; }
+
 function _confrontoTableHtml(confronto) {
   if (confronto.righe.length === 0) {
     return confronto.datiGrigliaAssenti
@@ -542,9 +545,9 @@ function _confrontoTableHtml(confronto) {
   const rows = confronto.righe.map(r => `
     <tr class="border-b border-slate-100">
       <td class="p-1 text-[11px] text-slate-800">${esc(r.nome)}</td>
-      <td class="text-center text-[11px] text-slate-600">${r.prev || '—'}</td>
+      <td class="text-center text-[11px] text-slate-600">${ggFmt(r.prev) || '—'}</td>
       <td class="text-center text-[11px] text-slate-600">${r.eff || '—'}</td>
-      <td class="text-center text-[11px] font-medium ${r.delta<0?'text-red-600':(r.delta>0?'text-blue-600':'text-slate-400')}">${r.delta>0?'+':''}${r.delta}</td>
+      <td class="text-center text-[11px] font-medium ${_cfrDelta(r.delta)<0?'text-red-600':(_cfrDelta(r.delta)>0?'text-blue-600':'text-slate-400')}">${_cfrDelta(r.delta)>0?'+':''}${ggFmt(r.delta) || '0'}</td>
       <td class="text-center p-1">${_CONFRONTO_STATO_BADGE[r.stato]}</td>
     </tr>`).join('');
   return notaGriglia + `<table class="w-full text-[10px]">

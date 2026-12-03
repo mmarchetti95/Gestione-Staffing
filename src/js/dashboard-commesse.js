@@ -44,6 +44,63 @@ function cmImpostaTab(tab) {
 
 function _cmFmt1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace('.', ','); }
 
+/* Giorni-uomo da mostrare. Dalla v18.361.0 i permessi a ore diventano frazioni di
+   giornata (1 h = 0,125 → 0.13) e le somme davano numeri come 11.379999999999999:
+   al massimo 1 decimale, virgola italiana, '' per zero (il chiamante mette «—»).
+   Il dato resta esatto: si arrotonda solo la vista. */
+function ggFmt(n) {
+  const v = Math.round((Number(n) || 0) * 10) / 10;
+  return v ? String(v).replace('.', ',') : '';
+}
+// Stesso arrotondamento per le caselle <input type="number"> (punto decimale).
+function ggInputVal(n) {
+  const v = Math.round((Number(n) || 0) * 10) / 10;
+  return v ? String(v) : '';
+}
+
+/* Pannello della commessa ingrandito («⤢ Espandi»): lo stesso #cm-drawer viene spostato
+   in una finestra grande (stessi id e gestori, così le modifiche inline e i refresh
+   mirati continuano a funzionare) e rimesso al suo posto alla chiusura. La finestra sta
+   dentro il pane Commesse, quindi sparisce con lui se si cambia scheda o schermata. */
+let _cmEspanso = false;
+
+function cmEspandi(on) {
+  on = !!on;
+  const drawer = document.getElementById('cm-drawer');
+  const split = document.getElementById('cm-split');
+  if (!drawer || !split) return;
+  // una casella in modifica salva prima di essere spostata/ridisegnata
+  if (document.activeElement && drawer.contains(document.activeElement)) document.activeElement.blur();
+  let modal = document.getElementById('cm-esp');
+  if (on) {
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'cm-esp';
+      modal.className = 'cm-esp';
+      modal.innerHTML = '<div class="cm-esp-box" role="dialog" aria-modal="true" aria-label="Dettaglio commessa"></div>';
+      modal.addEventListener('mousedown', e => { if (e.target === modal) cmEspandi(false); });
+      (split.closest('.db-pane') || document.body).appendChild(modal);
+    }
+    modal.firstChild.appendChild(drawer);
+  } else {
+    if (drawer.parentNode !== split) split.appendChild(drawer);
+    if (modal) modal.remove();
+  }
+  _cmEspanso = on;
+  drawer.classList.toggle('cm-espanso', on);
+  _cmRenderDrawer();
+  _cmBind(drawer);
+  drawer.scrollTop = 0;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !_cmEspanso) return;
+  const mr = document.getElementById('modal-root');
+  if (mr && mr.children.length) return;  // prima si chiude il modal aperto sopra
+  if (e.target && e.target.classList && e.target.classList.contains('inline-cell-input')) return;  // Esc = annulla la casella
+  cmEspandi(false);
+});
+
 /* Righe staffing per commessa (con _idx = indice in state.staffing) per tutte le
    commesse attive visibili: staffing + promosse senza righe + solo meta, meno le chiuse. */
 function _cmRaggruppa() {
@@ -118,6 +175,7 @@ function renderCommesse() {
   const drawer = document.getElementById('cm-drawer');
   const chips = document.getElementById('cm-chips');
   const tab = ['attive', 'pipeline', 'chiuse'].includes(state.activeTab) ? state.activeTab : 'attive';
+  if (tab !== 'attive' && _cmEspanso) cmEspandi(false);
 
   document.getElementById('count-pipeline').textContent = state.pipeline.length;
   document.getElementById('count-attive').textContent = getNomiCommesseAttive().length;
@@ -162,6 +220,8 @@ function renderCommesse() {
     _cmRenderDrawer();
   }
   _cmBind(panel);
+  // pannello ingrandito: è fuori da #commesse-panel, va legato a parte
+  if (drawer && !panel.contains(drawer)) _cmBind(drawer);
 }
 
 /* Solo l'elenco delle Attive (filtri, ordinamento, righe): rigenerato anche dopo una
@@ -202,8 +262,8 @@ function _cmRenderLista() {
     return '<button type="button" class="db-row cm-cols cm-row' + (i.k === _cmSel ? ' sel' : '') + (i.isONL ? ' muted' : '') + '" data-cm="' + encodeURIComponent(i.k) + '">' +
       '<div style="min-width:0;"><div class="db-nome">' + esc(i.k) + '</div><div class="db-sub">' + esc(sub || (i.isONL ? 'assenze e ore non produttive' : '—')) + '</div></div>' +
       '<div class="db-num">' + i.risorse + '</div>' +
-      '<div class="db-num" style="font-weight:600;">' + (i.ggMese || '—') + '</div>' +
-      '<div class="db-num">' + (i.ggAnno || '—') + '</div>' +
+      '<div class="db-num" style="font-weight:600;">' + (ggFmt(i.ggMese) || '—') + '</div>' +
+      '<div class="db-num">' + (ggFmt(i.ggAnno) || '—') + '</div>' +
       '<div>' + (i.isONL ? '' : '<span class="db-pill ' + i.fabb.cls + '">' + esc(i.fabb.txt) + '</span>') + '</div>' +
       '<div class="db-avvs">' + (i.isONL ? '' : _cmAvvisiHtml(i.avvisi)) + '</div>' +
       _CM_CHEVRON +
@@ -261,7 +321,7 @@ function _cmFabbisognoHtml(k) {
   const fteLabel = f.risDichiarate !== null
     ? '<b>' + (f.fteMesePeggiore || 0).toFixed(2) + ' FTE</b> nel mese più scoperto' + (meseRif ? ' <b>(' + meseRif + ')</b>' : '') + ' su <b>' + f.nNecessari + '</b> richiesti ' + fabbSrc
     : f.fteNec + ' FTE stimati (picco ' + f.ftePicco.toFixed(2) + ' a ' + (f.mesePicco >= 0 ? MESI_LONG[f.mesePicco] : '—') + ') ' + fabbSrc;
-  return '<div class="fabbisogno-box my-2 p-2 rounded border ' + sCls + '"><div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[11px]"><span class="font-semibold">Fabbisogno:</span> ' + fteLabel + ' · ' + f.totGGFuturo + ' gg-uomo' + storico + '</div><span class="text-[10px] font-bold px-2 py-0.5 rounded ' + sCls.replace('-100', '-200') + '">' + sIcon + ' ' + sLabel + '</span></div>' +
+  return '<div class="fabbisogno-box my-2 p-2 rounded border ' + sCls + '"><div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[11px]"><span class="font-semibold">Fabbisogno:</span> ' + fteLabel + ' · ' + (ggFmt(f.totGGFuturo) || '0') + ' gg-uomo' + storico + '</div><span class="text-[10px] font-bold px-2 py-0.5 rounded ' + sCls.replace('-100', '-200') + '">' + sIcon + ' ' + sLabel + '</span></div>' +
     (sr > 0.05 ? '<div class="text-[10px] mt-1 text-amber-700">Surplus FTE in <b>' + (meseRif || 'alcuni mesi') + '</b>. Clicca il mese ▲ per dettagli.</div>' : '') +
     (sr < -0.05 ? '<div class="text-[10px] mt-1 text-red-700">Mancano FTE in <b>' + (meseRif || 'alcuni mesi') + '</b>. Clicca il mese ▼ per suggerimenti.</div>' : '') + '</div>';
 }
@@ -269,7 +329,7 @@ function _cmFabbisognoHtml(k) {
 function _cmDrawerKpiHtml(info) {
   const mc = meseCorrente();
   const cella = (lbl, val) => '<div style="background:#f1f5f9;border-radius:8px;padding:8px 10px;"><div style="font-size:11px;color:#475569;">' + lbl + '</div><div style="font-size:18px;font-weight:700;margin-top:1px;">' + val + '</div></div>';
-  return cella('Risorse', info.risorse) + cella('gg ' + MESI[mc], info.ggMese || '—') + cella('gg ' + ANNO, info.ggAnno || '—');
+  return cella('Risorse', info.risorse) + cella('gg ' + MESI[mc], ggFmt(info.ggMese) || '—') + cella('gg ' + ANNO, ggFmt(info.ggAnno) || '—');
 }
 
 function _cmRenderDrawer() {
@@ -278,6 +338,7 @@ function _cmRenderDrawer() {
   const k = _cmSel;
   const grouped = _cmRaggruppa();
   if (!k || !grouped[k]) {
+    if (_cmEspanso) { _cmEspanso = false; cmEspandi(false); return; }
     drawer.dataset.commessa = '';
     drawer.innerHTML = '<div class="db-drawer-vuoto"><div style="font-size:15px;font-weight:600;color:#334155;margin-bottom:4px;">Nessuna commessa aperta</div>Clicca una commessa nell\'elenco per vederne lo staffing mese per mese, il fabbisogno e il confronto con la Griglia.</div>';
     return;
@@ -309,7 +370,13 @@ function _cmRenderDrawer() {
   if (!ass.length) {
     staffing = '<div class="db-vuoto" style="padding:20px 8px;">Nessuna risorsa allocata.<br>Usa «+ Aggiungi risorsa» per iniziare.</div>';
   } else {
-    const rows = ass.map(a => {
+    // In ordine alfabetico; gli ex colleghi (licenziati o con contratto scaduto) in una
+    // sezione a parte in fondo, anch'essa alfabetica.
+    const perNome = (a, b) => String(a.risorsa || '').localeCompare(String(b.risorsa || ''), 'it', { sensitivity: 'base' }) ||
+      String(a.sotto_progetto || '').localeCompare(String(b.sotto_progetto || '')) || (a._idx - b._idx);
+    const attivi = ass.filter(a => !isOperatoreLicenziato(a.risorsa)).sort(perNome);
+    const exCol = ass.filter(a => isOperatoreLicenziato(a.risorsa)).sort(perNome);
+    const riga = a => {
       const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
       const mesiHtml = a.mesi.map((v, i) => {
         const val = Number(v) || 0;
@@ -320,19 +387,24 @@ function _cmRenderDrawer() {
           ? 'border-red-400 text-red-700 font-bold'
           : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
         const ferieTit = stfFerieCellaTitolo(state.staffing[a._idx], i);
-        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + ferieTit;
+        const esatto = val && ggInputVal(val) !== String(val) ? ' · valore esatto ' + String(val).replace('.', ',') + ' gg' : '';
+        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + esatto + ferieTit;
         return '<td class="p-0.5 ' + bgCls + '" title="' + esc(title) + '"' + (ferieTit ? ' style="box-shadow:inset 0 -2px 0 #38bdf8;"' : '') + '>' +
           '<input type="number" min="0" max="99" step="0.5" class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ' + inputCls + (isPast ? ' opacity-50' : '') + '"' +
-          ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + (val || '') + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
+          ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + ggInputVal(val) + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
         '</td>';
       }).join('');
       return '<tr class="border-b border-slate-100 staffing-row" data-idx="' + a._idx + '">' +
         '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + esc(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
         mesiHtml +
-        '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggTot || '—') + '</td>' +
+        '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggFmt(ggTot) || '—') + '</td>' +
         '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
       '</tr>';
-    }).join('');
+    };
+    const rows = attivi.map(riga).join('') +
+      (exCol.length
+        ? '<tr class="cm-staff-sep"><td colspan="15"><span>Ex colleghi · ' + exCol.length + '</span></td></tr>' + exCol.map(riga).join('')
+        : '');
     staffing = '<div class="cm-staff-wrap overflow-x-auto border border-slate-200 rounded"><table class="cm-staff-table w-full text-[10px]">' +
       '<thead class="bg-slate-50"><tr>' +
         '<th class="text-left text-xs font-semibold text-slate-600 p-1 sticky left-0 bg-slate-50" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">Risorsa</th>' +
@@ -345,7 +417,10 @@ function _cmRenderDrawer() {
 
   drawer.innerHTML =
     '<div class="db-drawer-head">' +
-      '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isONL ? 'Ore non lavorate' : 'Commessa attiva') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">' + (isONL ? 'Ore non lavorate' : 'Commessa attiva') + '</div>' +
+        '<button type="button" class="db-btn cm-esp-btn" data-cm-espandi="1" title="' + (_cmEspanso ? 'Torna al pannello laterale (Esc)' : 'Apri il dettaglio in una finestra grande, con tutti i mesi in vista') + '">' + (_cmEspanso ? '✕ Chiudi' : '⤢ Espandi') + '</button>' +
+      '</div>' +
       '<h2 style="margin:3px 0 2px;font-size:19px;font-weight:700;color:#0f172a;">' + esc(k) + '</h2>' +
       (sub ? '<div class="db-sub" style="white-space:normal;">' + sub + '</div>' : '') +
       referente +
@@ -356,9 +431,9 @@ function _cmRenderDrawer() {
       '<div class="cm-fabb-slot">' + _cmFabbisognoHtml(k) + '</div>' +
       (requisiti.length ? '<div class="db-dett-tit">Requisiti</div><div class="flex flex-wrap gap-1">' + requisiti.join('') + '</div>' : '') +
       '<div class="db-dett-tit">Staffing ' + ANNO + ' (gg-uomo)</div>' + staffing +
-      (isONL ? '' : renderConfrontoBox(k, meseSel)) +
+      (isONL ? '' : (_cmEspanso ? renderConfrontoBox(k, meseSel).replace('<details ', '<details open ') : renderConfrontoBox(k, meseSel))) +
     '</div>';
-  _cmScorriStaffing();
+  if (!_cmEspanso) _cmScorriStaffing();
 }
 
 /* Porta la tabella dello staffing (12 mesi, più larga del pannello) al mese scorso, così
@@ -485,6 +560,10 @@ function _cmBind(root) {
     e.preventDefault(); e.stopPropagation();
     openCommessaAttivaModal(decodeURIComponent(b.dataset.commessa));
   });
+  root.querySelectorAll('[data-cm-espandi]').forEach(b => b.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    cmEspandi(!_cmEspanso);
+  });
   root.querySelectorAll('.close-commessa').forEach(b => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
     chiudiCommessa(decodeURIComponent(b.dataset.commessa));
@@ -538,14 +617,14 @@ function renderCommessaPipelineCard(c) {
         const val = Number(v) || 0;
         if (val === 0) return `<td class="text-center text-slate-300 px-0.5">·</td>`;
         return `<td class="text-center p-0.5">
-          <button class="edit-cell-staffing font-medium text-slate-700 hover:text-teal-700 hover:underline" data-idx="${r._idx}" data-mese="${i}" title="${MESI_LONG[i]}: ${val} gg · click per modificare">${val}</button>
+          <button class="edit-cell-staffing font-medium text-slate-700 hover:text-teal-700 hover:underline" data-idx="${r._idx}" data-mese="${i}" title="${MESI_LONG[i]}: ${String(val).replace('.', ',')} gg · click per modificare">${ggFmt(val) || '0'}</button>
         </td>`;
       }).join('');
       return `
         <tr class="border-b border-slate-100 hover:bg-slate-50">
           <td class="p-0.5 text-[10px]">${esc(r.risorsa)}${isOperatoreLicenziato(r.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-400 rounded px-1 ml-1">ex</span>' : ''}</td>
           ${mesiHtml}
-          <td class="text-center text-[10px] font-medium text-slate-600 px-0.5">${ggTot}</td>
+          <td class="text-center text-[10px] font-medium text-slate-600 px-0.5">${ggFmt(ggTot) || '—'}</td>
           <td class="p-0.5 text-right">
             <button class="del-staffing text-[10px] text-slate-400 hover:text-red-600" data-idx="${r._idx}" title="Rimuovi">🗑</button>
           </td>
