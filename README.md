@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.372.0
+
+- **Parco auto attivo.** Applicata la migrazione `20261203_parco_auto.sql` (tabelle `lg_mezzo` / `lg_mezzo_settimana`): in Logistica compare «🚗 Parco auto». Corretto il conteggio dei giorni negli avvisi di scadenza dei mezzi: nella settimana in corso si conta da oggi e non dal lunedì («Revisione 05/12 (fra 5 gg)» il 4/12).
+
 ## v18.371.0
 
 - **Dashboard → Pianificazione mesi: Gap e raccomandazioni a richiesta.** Sotto la Vista mensile resta solo un riepilogo (commesse con gap, di cui senza copertura interna; raccomandazioni con persone da assumere e attestati da formare); un clic apre una finestra dedicata con due schede, «Gap per commessa» e «Raccomandazioni» (Esc o clic fuori per chiudere). Stessi calcoli di prima.

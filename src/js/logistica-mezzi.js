@@ -237,13 +237,22 @@ function _lgMzScadBadge(s) {
   return '<span class="lg-mz-sc ' + s.livello + '">' + esc(lgMzScadTesto(s)) + '</span>';
 }
 
+/* Scadenze che cadono entro la domenica della settimana mostrata in Logistica. I giorni si
+   contano da oggi se la settimana è quella in corso (dal lunedì «fra 5 gg» diceva un giorno
+   che era già domani), altrimenti dal lunedì. */
+function _lgMzScadSettimana(m) {
+  const lun = _lgDataNotte(0), dom = _lgDataNotte(6), oggi = _lgMzOggi();
+  const rif = oggi > lun && oggi <= dom ? oggi : lun;
+  return lgMzScadenze(m, rif, _lgMzGiorni(dom, rif));
+}
+
 /* Avvisi di un mezzo per la settimana della Logistica (scadenze entro la domenica). */
 function _lgMzAvvisiMezzo(m) {
   const out = [];
   if (!m) return out;
   if (m.stato === 'officina') out.push('in officina');
   else if (m.stato === 'fuori_servizio') out.push('fuori servizio');
-  lgMzScadenze(m, _lgDataNotte(0), 6).forEach(s => out.push(lgMzScadTesto(s)));
+  _lgMzScadSettimana(m).forEach(s => out.push(lgMzScadTesto(s)));
   if (m.gomme_invernali === false && (_lgMzInverno(_lgDataNotte(0)) || _lgMzInverno(_lgDataNotte(5)))) out.push('senza gomme invernali (periodo 15/11–15/4)');
   return out;
 }
@@ -429,7 +438,7 @@ function _lgMzAVoceHtml(it) {
   if (it.altrove) sub.push('<span class="lg-m-warn">ora con ' + esc(it.altrove.squadra + ' · ' + it.altrove.commessa) + '</span>');
   if (m.stato !== 'disponibile') sub.push('<span class="lg-m-err">' + esc(LG_MZ_STATI[m.stato]) + '</span>');
   if (m.posti && m.posti < a.membri.length) sub.push('<span class="lg-m-warn">' + _lgMzPosti(m.posti) + ' per ' + a.membri.length + '</span>');
-  const sc = lgMzScadenze(m, _lgDataNotte(0), 6);
+  const sc = _lgMzScadSettimana(m);
   if (sc.length) sub.push('<span class="lg-m-err">⚠ ' + esc(sc.map(lgMzScadTesto).join(' · ')) + '</span>');
   if (m.sede) sub.push(esc('📍 ' + m.sede));
   return '<div class="lg-m-str' + (on ? ' on' : '') + (m.attivo ? '' : ' off') + '" data-lgz-mz="' + m.id + '">' +
