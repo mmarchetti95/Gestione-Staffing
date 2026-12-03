@@ -49,7 +49,9 @@ function fitAdatta() {
     if (conMenu) {
       const lr = lay.getBoundingClientRect();
       limite = window.innerHeight - (sr.bottom - lr.bottom);   // spazio sotto il layout (padding)
-      _fitImposta(scr, '--sn-col-alto', Math.max(FIT_MIN, limite - (lr.top + sy)));
+      const colAlto = Math.max(FIT_MIN, limite - (lr.top + sy));
+      _fitImposta(scr, '--sn-col-alto', colAlto);
+      _fitColonnaLibera(lay.querySelector('.sn-col'), colAlto);
     }
     let box = null;
     for (const s of FIT_RIQUADRI) {
@@ -63,6 +65,20 @@ function fitAdatta() {
     const alto = box.getBoundingClientRect().height + (limite - fondo);
     _fitImposta(scr, '--fit-alto', Math.max(FIT_MIN, alto));
   });
+}
+
+/* v18.371.0: la colonna del menu (.sn-col) è fissa e alta quanto lo spazio sotto l'header; se
+   periodo + menu non ci stanno, prima scorreva per conto suo accanto alla pagina (due barre).
+   Ora in quel caso diventa una colonna normale che scorre con la pagina (.sn-col-libera).
+   L'altezza necessaria si misura dai figli, che non cambiano fra i due modi: niente oscillazioni. */
+function _fitColonnaLibera(col, alto) {
+  if (!col) return;
+  let serve = 0, n = 0;
+  [...col.children].forEach(c => { if (_fitVisibile(c)) { serve += c.getBoundingClientRect().height; n++; } });
+  const gap = parseFloat(getComputedStyle(col).rowGap) || 0;
+  serve += gap * Math.max(0, n - 1);
+  const libera = serve > alto + 1;
+  if (col.classList.contains('sn-col-libera') !== libera) col.classList.toggle('sn-col-libera', libera);
 }
 
 function fitRichiedi() {
@@ -88,6 +104,8 @@ function fitAggancia() {
     if (!scr) return;
     _fitObs.observe(scr);
     scr.querySelectorAll('.sn-main').forEach(m => _fitObs.observe(m));
+    // periodo e menu: se cambiano altezza la colonna può smettere/tornare a starci (v18.371.0)
+    scr.querySelectorAll('.sn-col > *').forEach(c => _fitObs.observe(c));
   });
 }
 

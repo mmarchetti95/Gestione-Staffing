@@ -1,8 +1,13 @@
 /* ===================== GAP & RACCOMANDAZIONI ===================== */
+/* v18.371.0: la scheda «Pianificazione mesi» mostra solo un riepilogo (#gap-riepilogo); il
+   dettaglio per commessa e le raccomandazioni si aprono a richiesta in una finestra dedicata
+   (gapApri). renderGap calcola tutto e tiene l'HTML in _gapDati per la finestra. */
+let _gapDati = null;
+let _gapVista = 'gap';
+
 function renderGap() {
   const today = new Date();
-  const gapDetailDiv = document.getElementById('gap-detail');
-  const recsDiv = document.getElementById('hire-recs');
+  let nScoperte = 0;
 
   const detailItems = [];
   // aggregato per assunzione: skill -> { count, commesse, prioritaAlta }
@@ -52,6 +57,7 @@ function renderGap() {
     const skillReqHtml = c.skills.map(s => `<span class="skill-badge req">${s}</span>`).join(' ') || '<i>—</i>';
     const attReqHtml = attReq.length > 0 ? `<div class="mt-1">Attestati: ${attReq.map(a => `<span class="att-badge req">${a}</span>`).join(' ')}</div>` : '';
 
+    if (disponibili.length < gap) nScoperte++;
     detailItems.push(`
       <div class="border border-slate-200 rounded p-3">
         <div class="flex items-start gap-2">
@@ -97,7 +103,7 @@ function renderGap() {
     });
   });
 
-  gapDetailDiv.innerHTML = detailItems.join('') || '<div class="text-sm text-emerald-700">✓ Tutte le commesse pipeline hanno il fabbisogno coperto o sono coperte da risorse disponibili.</div>';
+  const detailHtml = detailItems.join('') || '<div class="text-sm text-emerald-700">✓ Tutte le commesse pipeline hanno il fabbisogno coperto o sono coperte da risorse disponibili.</div>';
 
   // raccomandazioni assunzione
   const recs = Object.entries(skillDemand).map(([sk, info]) => ({
@@ -123,7 +129,7 @@ function renderGap() {
     (b.priorita==='ALTA'?1:0) - (a.priorita==='ALTA'?1:0) || b.impatto - a.impatto
   );
 
-  recsDiv.innerHTML = allRecs.map(r => {
+  const recsHtml = allRecs.map(r => {
     if (r.tipo === 'formazione') {
       return `
         <div class="border border-purple-300 bg-purple-50 rounded p-3">
@@ -148,7 +154,76 @@ function renderGap() {
         </div>
       </div>`;
   }).join('') || '<div class="text-sm text-emerald-700">Nessun gap di assunzione o formazione necessario con la copertura attuale.</div>';
+
+  _gapDati = {
+    detailHtml, recsHtml,
+    nGap: detailItems.length, nScoperte,
+    nAssumi: recs.length, persone: recs.reduce((s, r) => s + r.persone, 0),
+    nForma: recsForm.length, nRecs: allRecs.length,
+  };
+  _gapRiepilogo();
+  if (document.getElementById('db-gap-modal')) _gapModalRender();
 }
+
+function _gapRiepilogo() {
+  const box = document.getElementById('gap-riepilogo');
+  if (!box || !_gapDati) return;
+  const d = _gapDati;
+  const ROSSO = '#dc2626', AMBRA = '#d97706', VERDE = '#059669';
+  const btn = (vista, n, colore, testo, sotto, title) =>
+    '<button type="button" class="db-gap-btn" data-gap-apri="' + vista + '" title="' + esc(title) + '">' +
+      '<span class="db-gap-btn-n" style="color:' + colore + ';">' + n + '</span>' +
+      '<span class="db-gap-btn-l">' + testo + '<small>' + sotto + '</small></span>' +
+    '</button>';
+  box.innerHTML =
+    btn('gap', d.nGap, d.nScoperte ? ROSSO : (d.nGap ? AMBRA : VERDE),
+      d.nGap === 1 ? 'commessa con gap' : 'commesse con gap',
+      d.nGap ? (d.nScoperte + ' senza copertura interna · Apri ›') : 'fabbisogno coperto · Apri ›',
+      'Apri il dettaglio per commessa in partenza') +
+    btn('recs', d.nRecs, d.nRecs ? AMBRA : VERDE,
+      d.nRecs === 1 ? 'raccomandazione' : 'raccomandazioni',
+      d.nRecs ? (d.nAssumi ? '+' + d.persone + ' da assumere' : '') + (d.nAssumi && d.nForma ? ' · ' : '') + (d.nForma ? d.nForma + ' attestati da formare' : '') + ' · Apri ›' : 'nessuna necessaria · Apri ›',
+      'Apri le raccomandazioni di assunzione e formazione');
+  box.querySelectorAll('[data-gap-apri]').forEach(b => { b.onclick = () => gapApri(b.dataset.gapApri); });
+}
+
+/* Finestra dedicata (in #modal-root: closeModal la chiude). vista = 'gap' | 'recs'. */
+function gapApri(vista) {
+  _gapVista = vista === 'recs' ? 'recs' : 'gap';
+  if (!_gapDati) renderGap();
+  _gapModalRender();
+}
+
+function _gapModalRender() {
+  const root = document.getElementById('modal-root');
+  if (!root || !_gapDati) return;
+  const d = _gapDati;
+  const seg = (v, lbl, n) => '<button type="button" class="db-seg-btn' + (_gapVista === v ? ' on' : '') + '" data-gap-vista="' + v + '">' + lbl + ' <span class="db-seg-n">' + n + '</span></button>';
+  const intro = _gapVista === 'gap'
+    ? 'Per ogni commessa in partenza confronta il fabbisogno con gli operatori interni disponibili (skill e attestati richiesti, saturazione &lt; 85% nel periodo).'
+    : 'Assunzioni aggregate per skill mancante e formazione aggregata per attestato mancante, in ordine di priorità.';
+  root.innerHTML =
+    '<div class="modal-backdrop" data-gap-sfondo="1">' +
+      '<div id="db-gap-modal" class="db-gap-modal" role="dialog" aria-label="Gap risorse e raccomandazioni">' +
+        '<div class="db-gap-modal-head">' +
+          '<h3 class="font-semibold text-slate-900" style="margin:0;font-size:16px;">Gap risorse &amp; raccomandazioni</h3>' +
+          '<div class="db-seg" role="tablist">' + seg('gap', 'Gap per commessa', d.nGap) + seg('recs', 'Raccomandazioni', d.nRecs) + '</div>' +
+          '<button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none" style="margin-left:auto;" title="Chiudi (Esc)">×</button>' +
+        '</div>' +
+        '<div class="db-gap-modal-body">' +
+          '<p class="text-xs text-slate-500" style="margin:0 0 12px;">' + intro + '</p>' +
+          '<div class="space-y-2">' + (_gapVista === 'gap' ? d.detailHtml : d.recsHtml) + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  root.querySelectorAll('[data-gap-vista]').forEach(b => { b.onclick = () => { _gapVista = b.dataset.gapVista; _gapModalRender(); }; });
+  const sf = root.querySelector('[data-gap-sfondo]');
+  if (sf) sf.onclick = e => { if (e.target === sf) closeModal(); };
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('db-gap-modal')) closeModal();
+});
 
 /* ===================== RICONCILIAZIONE ===================== */
 function renderRiconciliazione() {

@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.371.0
+
+- **Dashboard → Pianificazione mesi: Gap e raccomandazioni a richiesta.** Sotto la Vista mensile resta solo un riepilogo (commesse con gap, di cui senza copertura interna; raccomandazioni con persone da assumere e attestati da formare); un clic apre una finestra dedicata con due schede, «Gap per commessa» e «Raccomandazioni» (Esc o clic fuori per chiudere). Stessi calcoli di prima.
+- **Niente scroll annidati in Panoramica e Pianificazione mesi.** La colonna del menu laterale, se periodo + voci non stanno nell'altezza della finestra (finestre basse, zoom alto), non scorre più per conto suo accanto alla pagina: diventa una colonna normale che scorre con la pagina (vale per tutte le schermate con il menu laterale). La Vista mensile ha un solo contenitore a scorrimento orizzontale (erano due annidati, che potevano mostrare anche una barra verticale).
+
 ## v18.370.0
 
 - **Logistica: squadre a blocchi.** Ogni squadra è un blocco a sé con un suo colore (fascia a sinistra su tutte le righe, intestazione colorata) e uno stacco dalle squadre vicine; tolte le righe alterne, che mescolavano squadre diverse. L'intestazione dice «👥 N persone» e la riga della commessa quante squadre e persone ha. Ogni squadra si richiude con ▾ (resta la riga di riepilogo delle notti, con i nomi in breve) e «⊟ Comprimi squadre» le richiude/riapre tutte; con una ricerca attiva le persone si vedono sempre. Chi è in più squadre mostra in quale altra («↔ anche in …»).

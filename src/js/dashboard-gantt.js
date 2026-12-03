@@ -177,7 +177,9 @@ function renderGantt() {
     ? '<tr><td colspan="14" style="padding:4px 8px;background:#faf5ff;font-size:10px;font-weight:600;color:#7c3aed;letter-spacing:.05em;border-top:1px solid #e9d5ff">PIPELINE IN ATTESA</td></tr>'
     : '';
 
-  el.innerHTML = '<div style="overflow-x:auto">'
+  // Unica zona che scorre, solo in orizzontale: overflow-x:auto da solo rende «auto» anche
+  // l'asse verticale e con gli arrotondamenti compariva una seconda barra (v18.371.0).
+  el.innerHTML = '<div style="overflow-x:auto;overflow-y:hidden">'
     + '<table style="width:100%;border-collapse:collapse;font-family:inherit">'
     + '<thead><tr>' + headHtml + '</tr></thead>'
     + '<tbody>'
