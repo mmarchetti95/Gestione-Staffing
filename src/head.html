@@ -1171,6 +1171,16 @@
   .pw-ferie-cell.non-disponibile .pw-ferie-cb {
     accent-color: #7c3aed;
   }
+  /* Festivo nazionale (weekly-festivi.js): oro, nome della festa in testata. Toglierlo =
+     "lavora nel festivo" (cella bianca con bordo oro tratteggiato e 💼). */
+  .pw-ferie-day-header.festivo { background: #fef3c7; color: #92400e; }
+  .pw-festivo-nome { font-size: 9px; font-weight: 700; color: #b45309; line-height: 1.15; margin-top: 1px; }
+  .pw-ferie-cell.assente.festivo,
+  .pw-ferie-cell.assente.festivo.sabato { background: #fde68a; }
+  .pw-ferie-cell.festivo .pw-ferie-cb { accent-color: #d97706; }
+  .pw-ferie-cell.festivo-lavora { box-shadow: inset 0 0 0 1px #fbbf24; background: #fffbeb; }
+  .pw-festivo-chip { font-size: 11px; line-height: 1; }
+  .pw-festivo-chip.lavora { opacity: .8; }
   /* Origine "importata da Excel" (weekly-ferie-import.js): barra colorata sempre visibile,
      indipendente dal tipo, per distinguere a colpo d'occhio le assenze importate da quelle
      inserite a mano (che non hanno questa barra). */
@@ -1229,7 +1239,7 @@
     letter-spacing: .3px;
   }
   .op-stato-badge.ferie    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-  .op-stato-badge.ferie_parziale { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .op-stato-badge.ferie_parziale { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
   .op-stato-badge.non_disponibile { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
   .op-stato-badge.assegnato{ background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
   .op-stato-badge.libero   { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -1349,7 +1359,7 @@
   .op-modal-item.stato-libero    { background: #f0fdf4; color: #166534; }
   .op-modal-item.stato-assegnato { background: #fefce8; color: #854d0e; }
   .op-modal-item.stato-ferie     { background: #fff1f2; color: #991b1b; }
-  .op-modal-item.stato-ferie_parziale { background: #fff7ed; color: #9a3412; }
+  .op-modal-item.stato-ferie_parziale { background: #f0f9ff; color: #075985; }
   .op-modal-item.stato-non_disponibile { background: #f5f3ff; color: #5b21b6; }
   .op-modal-item.stato-nessuno   { background: #f8fafc; color: #64748b; font-style: italic; }
   .op-modal-dot {
@@ -1358,7 +1368,7 @@
   .op-modal-dot.stato-libero    { background: #22c55e; }
   .op-modal-dot.stato-assegnato { background: #eab308; }
   .op-modal-dot.stato-ferie     { background: #ef4444; }
-  .op-modal-dot.stato-ferie_parziale { background: #f97316; }
+  .op-modal-dot.stato-ferie_parziale { background: #0ea5e9; }
   .op-modal-dot.stato-non_disponibile { background: #7c3aed; }
   .op-modal-dot.stato-nessuno   { background: #cbd5e1; }
   .op-modal-tag {
@@ -1369,7 +1379,7 @@
   .op-modal-tag.stato-libero    { background: #dcfce7; color: #166534; }
   .op-modal-tag.stato-assegnato { background: #fef9c3; color: #854d0e; }
   .op-modal-tag.stato-ferie     { background: #fee2e2; color: #991b1b; }
-  .op-modal-tag.stato-ferie_parziale { background: #ffedd5; color: #9a3412; }
+  .op-modal-tag.stato-ferie_parziale { background: #e0f2fe; color: #075985; }
   .op-modal-tag.stato-non_disponibile { background: #ede9fe; color: #5b21b6; }
   .op-modal-legend {
     display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 16px;
@@ -1392,7 +1402,7 @@
   .op-trigger-btn.stato-libero    { background: #dcfce7; color: #166534; border-color: #86efac; }
   .op-trigger-btn.stato-assegnato { background: #fef9c3; color: #854d0e; border-color: #fde047; }
   .op-trigger-btn.stato-ferie     { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-  .op-trigger-btn.stato-ferie_parziale { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+  .op-trigger-btn.stato-ferie_parziale { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
   .op-trigger-btn.stato-non_disponibile { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
   .op-trigger-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .op-trigger-geo { font-size: 9px; opacity: .6; margin-left: 4px; white-space: nowrap; flex-shrink: 0; }
@@ -1600,6 +1610,11 @@
   .cp-saving { color:#ca8a04; font-size:10px; margin-left:6px; }
 
   /* ===== CELLE FERIE NELLA GRIGLIA ===== */
+  .pw-day-cell.in-ferie.festivo { background: #fef3c7 !important; }
+  .pw-day-cell.in-ferie.festivo::after { content: '🎉'; }
+  .pw-day-cell.in-ferie.festivo .pw-cantiere-input,
+  .pw-day-cell.in-ferie.festivo .pw-attivita-input { background: #fffbeb; color: #92400e; }
+  .pw-day-cell.in-ferie.festivo .pw-cantiere-input::placeholder { color: #d97706; }
   .pw-day-cell.in-ferie {
     background: #fff1f2 !important;
     position: relative;
@@ -3334,7 +3349,7 @@
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.357.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.358.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4493,6 +4508,7 @@
       <div class="px-4 py-2 bg-rose-50 border-b border-rose-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 no-print">
         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#fee2e2;border:1px solid #fca5a5;"></span>Ferie</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#ede9fe;border:1px solid #c4b5fd;"></span>Non disponibile</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#fde68a;border:1px solid #f59e0b;"></span>Festivo (messo in automatico, togli la spunta se lavora)</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#fff;border:1px solid #e2e8f0;box-shadow:inset 3px 0 0 #0891b2;"></span>Importato da Excel</span>
         <span class="text-slate-400">·</span>
         <span>Click sul checkbox = Ferie · <b>click destro</b> sulla cella = scegli il tipo o rimuovi l'assenza · spunta i nomi per la <b>modifica massiva</b> (Maiusc+click = intervallo)</span>

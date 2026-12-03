@@ -942,6 +942,8 @@ async function sbPull() {
       pwDoppiaWeek = rows[SB_ROW_DW].payload.pw_doppia_week;
       sbSetLocal('pw_doppia_week', pwDoppiaWeek);
     }
+    // Festivi di default sulle ferie appena scaricate (weekly-festivi.js), prima del rebase.
+    if (typeof pwFestiviApplica === 'function') pwFestiviApplica();
     await pwUndoRebase();
 
     // Aggiorna timestamp per dominio

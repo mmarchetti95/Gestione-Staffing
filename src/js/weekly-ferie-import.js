@@ -253,7 +253,8 @@ async function pwFerieImportFile(file) {
     if (!pwFerie[anno]) pwFerie[anno] = {};
     if (!pwFerie[anno][week]) pwFerie[anno][week] = {};
     if (!pwFerie[anno][week][nome]) pwFerie[anno][week][nome] = {};
-    pwFerie[anno][week][nome][day] = 'ferie'; // il tipo "Non disponibile" è una scelta solo manuale (click destro)
+    // il tipo "Non disponibile" è una scelta solo manuale (click destro); un festivo resta festivo
+    if (!pwFerieIsFestivo(pwFerie[anno][week][nome][day])) pwFerie[anno][week][nome][day] = 'ferie';
 
     if (!pwFerieDettagli[anno]) pwFerieDettagli[anno] = {};
     if (!pwFerieDettagli[anno][week]) pwFerieDettagli[anno][week] = {};

@@ -50,6 +50,7 @@ JS_FILES = [
     'weekly-mail-core.js',
     'weekly-ferie-import.js',
     'weekly-ferie-massiva.js',
+    'weekly-festivi.js',
     'weekly-operatore-modal.js',
     'weekly-popover-stats.js',
     'weekly-clipboard-cantiere.js',

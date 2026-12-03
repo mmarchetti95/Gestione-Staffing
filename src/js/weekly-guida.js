@@ -211,6 +211,7 @@ HELP_TEXTS['pw-ctx-ferie'] = 'Imposta Ferie su questo operatore e giorno nella s
 HELP_TEXTS['pw-ctx-non-disp'] = 'Segna questo operatore come Non disponibile in quel giorno (es. malattia o indisponibilità alla trasferta), invece che in ferie. In Griglia appare come non disponibile e finisce in fondo all\'elenco di scelta operatori.\n\nSi salva nelle Ferie condivise con i colleghi. Serve il ruolo admin o responsabile.';
 // ✕ Rimuovi assenza
 HELP_TEXTS['pw-ctx-rimuovi-assenza'] = 'Toglie l\'assenza (ferie o non disponibile) da questo operatore e giorno e scarta le ore/descrizioni importate dal gestionale per quel giorno.\n\nNon chiede conferma. Si salva nelle Ferie condivise con i colleghi. Serve il ruolo admin o responsabile.';
+HELP_TEXTS['pw-ctx-festivo'] = 'Rimette il festivo (es. Natale, Immacolata) su questo operatore e giorno.\n\nI festivi nazionali sono messi in automatico su tutti dalla settimana corrente in avanti: si toglie la spunta solo a chi lavora quel giorno («💼 Lavora nel festivo»), e da allora non viene più rimesso da solo. Si salva nelle Ferie condivise con i colleghi. Serve il ruolo admin o responsabile.';
 // 📋 Copia cantiere/attività
 HELP_TEXTS['pw-ctx-copia-cella'] = 'Memorizza cantieri e attività di questa cella (operatore e giorno) per incollarli su un\'altra cella con «📥 Incolla qui».\n\nNon modifica nulla. La copia resta solo in questa pagina del browser.';
 // 📥 Incolla qui

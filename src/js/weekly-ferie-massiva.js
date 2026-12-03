@@ -48,7 +48,7 @@ function pwFerieCognomeNome(op) {
 
 function _pwFerieHaAssenze(fw, nome) {
   const r = fw[nome] || {};
-  return [0, 1, 2, 3, 4, 5].some(i => !!pwFerieTipo(r[i]));
+  return [0, 1, 2, 3, 4, 5].some(i => !!pwFerieTipo(r[i]) && !pwFerieIsFestivo(r[i]));
 }
 
 // Dipendenti dei fornitori (state.fornitori, dashboard-fornitori.js) da mostrare nella

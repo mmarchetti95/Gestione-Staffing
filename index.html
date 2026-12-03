@@ -1171,6 +1171,16 @@
   .pw-ferie-cell.non-disponibile .pw-ferie-cb {
     accent-color: #7c3aed;
   }
+  /* Festivo nazionale (weekly-festivi.js): oro, nome della festa in testata. Toglierlo =
+     "lavora nel festivo" (cella bianca con bordo oro tratteggiato e 💼). */
+  .pw-ferie-day-header.festivo { background: #fef3c7; color: #92400e; }
+  .pw-festivo-nome { font-size: 9px; font-weight: 700; color: #b45309; line-height: 1.15; margin-top: 1px; }
+  .pw-ferie-cell.assente.festivo,
+  .pw-ferie-cell.assente.festivo.sabato { background: #fde68a; }
+  .pw-ferie-cell.festivo .pw-ferie-cb { accent-color: #d97706; }
+  .pw-ferie-cell.festivo-lavora { box-shadow: inset 0 0 0 1px #fbbf24; background: #fffbeb; }
+  .pw-festivo-chip { font-size: 11px; line-height: 1; }
+  .pw-festivo-chip.lavora { opacity: .8; }
   /* Origine "importata da Excel" (weekly-ferie-import.js): barra colorata sempre visibile,
      indipendente dal tipo, per distinguere a colpo d'occhio le assenze importate da quelle
      inserite a mano (che non hanno questa barra). */
@@ -1229,7 +1239,7 @@
     letter-spacing: .3px;
   }
   .op-stato-badge.ferie    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-  .op-stato-badge.ferie_parziale { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .op-stato-badge.ferie_parziale { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
   .op-stato-badge.non_disponibile { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
   .op-stato-badge.assegnato{ background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
   .op-stato-badge.libero   { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -1349,7 +1359,7 @@
   .op-modal-item.stato-libero    { background: #f0fdf4; color: #166534; }
   .op-modal-item.stato-assegnato { background: #fefce8; color: #854d0e; }
   .op-modal-item.stato-ferie     { background: #fff1f2; color: #991b1b; }
-  .op-modal-item.stato-ferie_parziale { background: #fff7ed; color: #9a3412; }
+  .op-modal-item.stato-ferie_parziale { background: #f0f9ff; color: #075985; }
   .op-modal-item.stato-non_disponibile { background: #f5f3ff; color: #5b21b6; }
   .op-modal-item.stato-nessuno   { background: #f8fafc; color: #64748b; font-style: italic; }
   .op-modal-dot {
@@ -1358,7 +1368,7 @@
   .op-modal-dot.stato-libero    { background: #22c55e; }
   .op-modal-dot.stato-assegnato { background: #eab308; }
   .op-modal-dot.stato-ferie     { background: #ef4444; }
-  .op-modal-dot.stato-ferie_parziale { background: #f97316; }
+  .op-modal-dot.stato-ferie_parziale { background: #0ea5e9; }
   .op-modal-dot.stato-non_disponibile { background: #7c3aed; }
   .op-modal-dot.stato-nessuno   { background: #cbd5e1; }
   .op-modal-tag {
@@ -1369,7 +1379,7 @@
   .op-modal-tag.stato-libero    { background: #dcfce7; color: #166534; }
   .op-modal-tag.stato-assegnato { background: #fef9c3; color: #854d0e; }
   .op-modal-tag.stato-ferie     { background: #fee2e2; color: #991b1b; }
-  .op-modal-tag.stato-ferie_parziale { background: #ffedd5; color: #9a3412; }
+  .op-modal-tag.stato-ferie_parziale { background: #e0f2fe; color: #075985; }
   .op-modal-tag.stato-non_disponibile { background: #ede9fe; color: #5b21b6; }
   .op-modal-legend {
     display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 16px;
@@ -1392,7 +1402,7 @@
   .op-trigger-btn.stato-libero    { background: #dcfce7; color: #166534; border-color: #86efac; }
   .op-trigger-btn.stato-assegnato { background: #fef9c3; color: #854d0e; border-color: #fde047; }
   .op-trigger-btn.stato-ferie     { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-  .op-trigger-btn.stato-ferie_parziale { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+  .op-trigger-btn.stato-ferie_parziale { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
   .op-trigger-btn.stato-non_disponibile { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
   .op-trigger-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .op-trigger-geo { font-size: 9px; opacity: .6; margin-left: 4px; white-space: nowrap; flex-shrink: 0; }
@@ -1600,6 +1610,11 @@
   .cp-saving { color:#ca8a04; font-size:10px; margin-left:6px; }
 
   /* ===== CELLE FERIE NELLA GRIGLIA ===== */
+  .pw-day-cell.in-ferie.festivo { background: #fef3c7 !important; }
+  .pw-day-cell.in-ferie.festivo::after { content: '🎉'; }
+  .pw-day-cell.in-ferie.festivo .pw-cantiere-input,
+  .pw-day-cell.in-ferie.festivo .pw-attivita-input { background: #fffbeb; color: #92400e; }
+  .pw-day-cell.in-ferie.festivo .pw-cantiere-input::placeholder { color: #d97706; }
   .pw-day-cell.in-ferie {
     background: #fff1f2 !important;
     position: relative;
@@ -3334,7 +3349,7 @@
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.357.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.358.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4493,6 +4508,7 @@
       <div class="px-4 py-2 bg-rose-50 border-b border-rose-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 no-print">
         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#fee2e2;border:1px solid #fca5a5;"></span>Ferie</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#ede9fe;border:1px solid #c4b5fd;"></span>Non disponibile</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#fde68a;border:1px solid #f59e0b;"></span>Festivo (messo in automatico, togli la spunta se lavora)</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded" style="background:#fff;border:1px solid #e2e8f0;box-shadow:inset 3px 0 0 #0891b2;"></span>Importato da Excel</span>
         <span class="text-slate-400">·</span>
         <span>Click sul checkbox = Ferie · <b>click destro</b> sulla cella = scegli il tipo o rimuovi l'assenza · spunta i nomi per la <b>modifica massiva</b> (Maiusc+click = intervallo)</span>
@@ -6241,6 +6257,8 @@ async function sbPull() {
       pwDoppiaWeek = rows[SB_ROW_DW].payload.pw_doppia_week;
       sbSetLocal('pw_doppia_week', pwDoppiaWeek);
     }
+    // Festivi di default sulle ferie appena scaricate (weekly-festivi.js), prima del rebase.
+    if (typeof pwFestiviApplica === 'function') pwFestiviApplica();
     await pwUndoRebase();
 
     // Aggiorna timestamp per dominio
@@ -16948,7 +16966,7 @@ function pwGeneraMail() {
     const righeF = [];
     Object.entries(fw).forEach(([nome, giorni]) => {
       const giorniFerie = Object.entries(giorni)
-        .filter(([, v]) => pwFerieTipo(v) === 'ferie')
+        .filter(([, v]) => pwFerieTipo(v) === 'ferie' && !pwFerieIsFestivo(v))
         .map(([di]) => parseInt(di));
       if (giorniFerie.length === 0) return;
       if (giorniFerie.length === 6) {
@@ -16962,6 +16980,19 @@ function pwGeneraMail() {
         righeF.push(`• ${nome} → ${etichette.join(', ')}`);
       }
     });
+
+    // Festivi della settimana: una riga per giorno, non ripetuti su ogni operatore.
+    const festiviMail = pwFestiviSettimana(pwAnno, pwWeek).map(({ g, nome }) => {
+      const d = new Date(monday);
+      d.setUTCDate(monday.getUTCDate() + g);
+      return `• ${DAY_NAMES_FERIE[g]} ${formatDate(d)} → ${nome}`;
+    });
+    if (festiviMail.length > 0) {
+      testo += `\n${sep}\n`;
+      testo += `🎉 FESTIVI\n`;
+      testo += `${sep}\n`;
+      testo += festiviMail.join('\n') + '\n';
+    }
 
     if (righeF.length > 0) {
       testo += `\n${sep}\n`;
@@ -17179,7 +17210,7 @@ function pwGeneraMail() {
     // Operatori in ferie/permesso questa settimana: inclusi tra i destinatari. I Non
     // disponibili senza giorni lavorativi no (pwMailEscludiNonDisp).
     Object.entries(pwGetFerieWeek()).forEach(([nome, giorni]) => {
-      if (nome && nome.trim() && Object.values(giorni).some(v => pwFerieTipo(v)) && !pwMailEscludiNonDisp(nome)) nomiSettimana.add(nome.trim());
+      if (nome && nome.trim() && Object.values(giorni).some(v => pwFerieTipo(v) && !pwFerieIsFestivo(v)) && !pwMailEscludiNonDisp(nome)) nomiSettimana.add(nome.trim());
     });
     const senzaEmail = [];
     const nonAttivi = [];
@@ -17409,8 +17440,10 @@ let pwFerie = {};
 
 // Normalizza il valore di una cella pwFerie in un tipo canonico, gestendo la retrocompatibilità
 // col vecchio formato booleano. Ritorna null se il giorno non è segnato come assente.
+// 'festivo' (festività nazionale messa di default, weekly-festivi.js) vale come 'ferie' per
+// la disponibilità del giorno; i lettori di settimana lo saltano con pwFerieIsFestivo().
 function pwFerieTipo(v) {
-  if (v === true || v === 'ferie') return 'ferie';
+  if (v === true || v === 'ferie' || v === 'festivo') return 'ferie';
   if (v === 'non_disponibile') return 'non_disponibile';
   return null;
 }
@@ -17437,7 +17470,8 @@ function pwWeekAdd(anno, week, delta) {
 function pwHasFeriaWeek(anno, week, nome) {
   const wk = pwFerie[anno] && pwFerie[anno][week] ? pwFerie[anno][week][nome] : null;
   if (!wk) return false;
-  for (let i = 0; i < 6; i++) if (wk[i]) return true;
+  // Il festivo è di tutti: non rende "in ferie" la settimana (Doppia week resta assegnabile).
+  for (let i = 0; i < 6; i++) if (wk[i] && !pwFerieIsFestivo(wk[i])) return true;
   return false;
 }
 
@@ -17470,7 +17504,7 @@ function pwIsDwEffettiva(anno, week, nome) {
 function pwMailEscludiNonDisp(nome) {
   const n = (nome || '').trim();
   const giorni = (pwFerie[pwAnno] && pwFerie[pwAnno][pwWeek] && pwFerie[pwAnno][pwWeek][n]) || {};
-  const tipi = Object.values(giorni).map(pwFerieTipo);
+  const tipi = Object.values(giorni).filter(v => !pwFerieIsFestivo(v)).map(pwFerieTipo);
   if (!tipi.includes('non_disponibile') || tipi.includes('ferie')) return false;
   return !pwOperatoreImpiegato(pwAnno, pwWeek, n);
 }
@@ -17580,7 +17614,7 @@ function pwIsInFerie(nomeOp) {
   const fw = pwGetFerieWeek();
   const days = fw[nomeOp];
   if (!days) return false;
-  return Object.values(days).some(v => !!pwFerieTipo(v));
+  return Object.values(days).some(v => !!pwFerieTipo(v) && !pwFerieIsFestivo(v));
 }
 
 /* Restituisce true se l'operatore è già assegnato in qualsiasi commessa/squadra/cella
@@ -17617,6 +17651,7 @@ function pwFerieTipoWeek(nomeOp) {
   if (!days) return null;
   let hasFerie = false;
   for (const v of Object.values(days)) {
+    if (pwFerieIsFestivo(v)) continue; // festivo di tutti: non è una ferie della persona
     const t = pwFerieTipo(v);
     if (t === 'non_disponibile') return 'non_disponibile';
     if (t === 'ferie') hasFerie = true;
@@ -17624,6 +17659,7 @@ function pwFerieTipoWeek(nomeOp) {
   if (!hasFerie) return null;
   // Ferie su tutti i giorni lavorativi (lun-ven) = 'ferie'; solo alcuni giorni =
   // 'ferie_parziale', colore diverso in Griglia per non sembrare indisponibile tutta la week.
+  // Un festivo conta come giorno coperto (ferie lun-gio + venerdì festivo = tutta la week).
   for (let d = 0; d < 5; d++) if (pwFerieTipo(days[d]) !== 'ferie') return 'ferie_parziale';
   return 'ferie';
 }
@@ -17632,7 +17668,7 @@ function pwFerieTipoWeek(nomeOp) {
 function pwFerieGiorniLabel(nomeOp) {
   const days = pwGetFerieWeek()[nomeOp] || {};
   const NOMI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-  return NOMI.filter((_, d) => pwFerieTipo(days[d]) === 'ferie').join(', ');
+  return NOMI.filter((_, d) => pwFerieTipo(days[d]) === 'ferie' && !pwFerieIsFestivo(days[d])).join(', ');
 }
 
 /* Calcola stato operatore: 'ferie' | 'ferie_parziale' | 'non_disponibile' | 'assegnato' | 'libero'
@@ -17647,6 +17683,8 @@ function pwStatoOperatore(nomeOp, excludeCidx, excludeSidx, excludeOidx) {
 
 /* ----- Render griglia ferie ----- */
 function pwFerieRender() {
+  // Festivi di default sulla settimana mostrata (operatori nuovi compresi): weekly-festivi.js
+  pwFestiviApplicaSettimana(pwAnno, pwWeek);
   const fw = pwGetFerieWeek();
   const monday = isoWeekToMonday(pwAnno, pwWeek);
   const days = [];
@@ -17657,6 +17695,8 @@ function pwFerieRender() {
   }
   const DAY_NAMES = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
   const today = new Date().toISOString().slice(0, 10);
+  const festivi = [0, 1, 2, 3, 4, 5].map(i => pwFestivoDi(pwAnno, pwWeek, i));
+  const festiviAuto = _pwFestivoDaApplicare(pwAnno, pwWeek); // nel passato non si mettono
 
   // Label settimana
   const labelEl = document.getElementById('pw-ferie-week-label');
@@ -17680,8 +17720,9 @@ function pwFerieRender() {
       const ds = d.toISOString().slice(0, 10);
       const isSab = i === 5;
       const isTod = ds === today;
-      return `<div class="pw-ferie-day-header ${isSab ? 'sabato' : ''} ${isTod ? 'today' : ''}">
-        ${DAY_NAMES[i]}<div class="pw-date">${formatDate(d)}</div>
+      const fest = festivi[i];
+      return `<div class="pw-ferie-day-header ${isSab ? 'sabato' : ''} ${isTod ? 'today' : ''} ${fest ? 'festivo' : ''}">
+        ${DAY_NAMES[i]}<div class="pw-date">${formatDate(d)}</div>${fest ? '<div class="pw-festivo-nome">🎉 ' + esc(fest) + '</div>' : ''}
       </div>`;
     }).join('')}
     <div class="pw-ferie-day-header text-[10px] text-rose-700 uppercase font-bold">Settimana</div>
@@ -17705,15 +17746,21 @@ function pwFerieRender() {
         const dett = checked ? dettRow[i] : null;
         const importata = !!(dett && dett.length > 0);
         const badge = importata ? pwFerieDettaglioBadge(nome, i, dett) : '';
+        const festivo = pwFerieIsFestivo(row[i]);
+        const lavoraFestivo = festiviAuto && !!festivi[i] && !checked; // festivo tolto: lavora
         const cls = ['pw-ferie-cell', isSab ? 'sabato' : '', checked ? 'assente' : '',
-          tipo === 'non_disponibile' ? 'non-disponibile' : '', importata ? 'importata' : ''].filter(Boolean).join(' ');
+          tipo === 'non_disponibile' ? 'non-disponibile' : '', festivo ? 'festivo' : '',
+          lavoraFestivo ? 'festivo-lavora' : '', importata ? 'importata' : ''].filter(Boolean).join(' ');
+        const titolo = festivo ? festivi[i] + ' (festivo) — togli la spunta se lavora'
+          : lavoraFestivo ? festivi[i] + ': lavora — click destro per rimettere il festivo'
+          : importata ? '' : (tipo ? 'Click destro per cambiare tipo assenza' : '');
         return `<div class="${cls}" oncontextmenu="return pwFerieCellCtxMenu(event, '${jsAttr(nome)}', ${i})"
-            title="${importata ? '' : (tipo ? 'Click destro per cambiare tipo assenza' : '')}">
+            title="${esc(titolo)}">
           <input type="checkbox" class="pw-ferie-cb pw-write-action"
             data-op="${nome.replace(/"/g, '&quot;')}" data-day="${i}"
             ${checked ? 'checked' : ''}
             onchange="pwToggleFeria(this)">
-          ${badge}
+          ${festivo ? '<span class="pw-festivo-chip">🎉</span>' : lavoraFestivo ? '<span class="pw-festivo-chip lavora">💼</span>' : ''}${badge}
         </div>`;
       }).join('')}
       <div class="pw-ferie-cell" style="padding:2px 6px;">
@@ -17765,10 +17812,12 @@ function pwFerieSummaryRender(days, DAY_NAMES, today) {
     const isTod = ds === today;
     const inFerie = allOps.filter(nome => pwFerieTipo((fw[nome] || {})[i]));
     const disponibili = allOps.length - inFerie.length;
-    const borderColor = isTod ? '#f59e0b' : isSab ? '#fb923c' : '#e2e8f0';
-    html += `<div style="border:1px solid ${borderColor};border-radius:8px;padding:10px 8px;text-align:center;background:${isTod ? '#fef9c7' : isSab ? '#fff7ed' : '#f8fafc'}">
+    const fest = pwFestivoDi(pwAnno, pwWeek, i);
+    const borderColor = isTod ? '#f59e0b' : fest ? '#d97706' : isSab ? '#fb923c' : '#e2e8f0';
+    html += `<div style="border:1px solid ${borderColor};border-radius:8px;padding:10px 8px;text-align:center;background:${isTod ? '#fef9c7' : fest ? '#fef3c7' : isSab ? '#fff7ed' : '#f8fafc'}">
       <div style="font-size:11px;font-weight:700;color:#475569;">${DAY_NAMES[i]}</div>
-      <div style="font-size:9px;color:#94a3b8;margin-bottom:6px;">${formatDate(d)}</div>
+      <div style="font-size:9px;color:#94a3b8;margin-bottom:${fest ? 2 : 6}px;">${formatDate(d)}</div>
+      ${fest ? '<div style="font-size:9px;font-weight:700;color:#92400e;margin-bottom:4px;">🎉 ' + esc(fest) + '</div>' : ''}
       <div style="font-size:22px;font-weight:800;color:${disponibili === 0 ? '#ef4444' : '#10b981'};">${disponibili}</div>
       <div style="font-size:9px;color:#64748b;">disponibili</div>
       ${inFerie.length > 0 ? `<div style="font-size:9px;color:#be123c;margin-top:4px;border-top:1px solid #fecdd3;padding-top:4px;">${inFerie.length} assente/i</div>` : ''}
@@ -17793,13 +17842,25 @@ async function pwToggleFeria(cb) {
   if (!sbGuardWrite()) return;
   const nome = cb.dataset.op;
   const day = parseInt(cb.dataset.day);
+  const fw = pwGetFerieWeek();
+  // Giorno festivo: la spunta rimette il festivo, toglierla = "lavora nel festivo".
+  const fest = pwFestivoDi(pwAnno, pwWeek, day);
   if (!cb.checked) {
-    const ok = await showConfirmAsync(`Rimuovere l'assenza di ${nome}?`, 'Rimuovi');
+    const ok = pwFerieIsFestivo((fw[nome] || {})[day])
+      ? await showConfirmAsync(`${nome} lavora il giorno di ${fest}? Il festivo viene tolto solo a lui e diventa assegnabile in Griglia.`, 'Lavora')
+      : await showConfirmAsync(`Rimuovere l'assenza di ${nome}?`, 'Rimuovi');
     if (!ok) { cb.checked = true; return; }
   }
-  const fw = pwGetFerieWeek();
   if (!fw[nome]) fw[nome] = {};
-  fw[nome][day] = cb.checked ? 'ferie' : false;
+  fw[nome][day] = cb.checked ? (fest ? PW_FESTIVO : 'ferie') : false;
+  if (fest) {
+    // Il festivo cambia colore/etichetta della cella: ridisegno completo (caso raro).
+    const dwF = pwGetFerieDettagliWeek();
+    if (!cb.checked && dwF[nome]) delete dwF[nome][day];
+    await pwFerieSave();
+    pwFerieRender();
+    return;
+  }
   // Se l'assenza viene tolta a mano, il dettaglio ore/descrizione importato da Excel
   // (se presente) non ha più senso: lo scarto per non mostrare un badge "fantasma".
   const dw = pwGetFerieDettagliWeek();
@@ -17830,7 +17891,13 @@ async function pwFerieToggleWeek(nome) {
   const fw = pwGetFerieWeek();
   if (!fw[nome]) fw[nome] = {};
   const allSet = [0,1,2,3,4,5].every(i => !!fw[nome][i]);
-  for (let i = 0; i < 6; i++) fw[nome][i] = allSet ? false : 'ferie'; // se tutta piena -> svuota, altrimenti riempi di 'ferie'
+  // Se tutta piena -> svuota, altrimenti riempi di 'ferie'. I giorni festivi restano (o
+  // tornano) 'festivo': svuotare la settimana non vuol dire lavorare a Natale.
+  for (let i = 0; i < 6; i++) {
+    const fest = pwFestivoDi(pwAnno, pwWeek, i);
+    if (fest && (allSet || !fw[nome][i] || pwFerieIsFestivo(fw[nome][i]))) fw[nome][i] = PW_FESTIVO;
+    else fw[nome][i] = allSet ? false : 'ferie';
+  }
   // Come pwToggleFeria: svuotando la settimana si scartano anche i dettagli importati.
   if (allSet) {
     const dw = pwGetFerieDettagliWeek();
@@ -17848,12 +17915,16 @@ function pwFerieCellCtxMenu(ev, nome, day) {
   if (helpGuidaSuBottone(ev)) return true;
   ev.preventDefault();
   const fw = pwGetFerieWeek();
-  const tipoAttuale = pwFerieTipo((fw[nome] || {})[day]);
-  _pwShowCtxMenu(ev.clientX, ev.clientY, [
-    { label: (tipoAttuale === 'ferie' ? '✓ ' : '') + '🏖 Ferie', helpKey: 'pw-ctx-ferie', disabled: !sbCanWrite(), onClick: () => pwSetFeriaTipo(nome, day, 'ferie') },
+  const valore = (fw[nome] || {})[day];
+  const tipoAttuale = pwFerieTipo(valore);
+  const fest = pwFestivoDi(pwAnno, pwWeek, day);
+  const voceFestivo = fest ? [{ label: (pwFerieIsFestivo(valore) ? '✓ ' : '') + '🎉 Festivo (' + fest + ')', helpKey: 'pw-ctx-festivo',
+    disabled: !sbCanWrite(), onClick: () => pwSetFeriaTipo(nome, day, PW_FESTIVO) }] : [];
+  _pwShowCtxMenu(ev.clientX, ev.clientY, voceFestivo.concat([
+    { label: (tipoAttuale === 'ferie' && !pwFerieIsFestivo(valore) ? '✓ ' : '') + '🏖 Ferie', helpKey: 'pw-ctx-ferie', disabled: !sbCanWrite(), onClick: () => pwSetFeriaTipo(nome, day, 'ferie') },
     { label: (tipoAttuale === 'non_disponibile' ? '✓ ' : '') + '🚫 Non disponibile', helpKey: 'pw-ctx-non-disp', disabled: !sbCanWrite(), onClick: () => pwSetFeriaTipo(nome, day, 'non_disponibile') },
-    { label: '✕ Rimuovi assenza', helpKey: 'pw-ctx-rimuovi-assenza', disabled: !tipoAttuale || !sbCanWrite(), onClick: () => pwSetFeriaTipo(nome, day, null) },
-  ]);
+    { label: pwFerieIsFestivo(valore) ? '💼 Lavora nel festivo' : '✕ Rimuovi assenza', helpKey: 'pw-ctx-rimuovi-assenza', disabled: !tipoAttuale || !sbCanWrite(), onClick: () => pwSetFeriaTipo(nome, day, null) },
+  ]));
   return false;
 }
 
@@ -17878,6 +17949,7 @@ async function pwLoad() {
   } catch(e) { pwData = {}; }
   await pwFerieLoad();
   await pwDwLoad();
+  pwFestiviApplica();   // festivi di default (solo in memoria), prima del rebase: non è un passo
   await pwUndoRebase();
 }
 
@@ -18221,7 +18293,8 @@ async function pwFerieImportFile(file) {
     if (!pwFerie[anno]) pwFerie[anno] = {};
     if (!pwFerie[anno][week]) pwFerie[anno][week] = {};
     if (!pwFerie[anno][week][nome]) pwFerie[anno][week][nome] = {};
-    pwFerie[anno][week][nome][day] = 'ferie'; // il tipo "Non disponibile" è una scelta solo manuale (click destro)
+    // il tipo "Non disponibile" è una scelta solo manuale (click destro); un festivo resta festivo
+    if (!pwFerieIsFestivo(pwFerie[anno][week][nome][day])) pwFerie[anno][week][nome][day] = 'ferie';
 
     if (!pwFerieDettagli[anno]) pwFerieDettagli[anno] = {};
     if (!pwFerieDettagli[anno][week]) pwFerieDettagli[anno][week] = {};
@@ -18348,7 +18421,7 @@ function pwFerieCognomeNome(op) {
 
 function _pwFerieHaAssenze(fw, nome) {
   const r = fw[nome] || {};
-  return [0, 1, 2, 3, 4, 5].some(i => !!pwFerieTipo(r[i]));
+  return [0, 1, 2, 3, 4, 5].some(i => !!pwFerieTipo(r[i]) && !pwFerieIsFestivo(r[i]));
 }
 
 // Dipendenti dei fornitori (state.fornitori, dashboard-fornitori.js) da mostrare nella
@@ -18591,6 +18664,119 @@ function pwFerieSearchApply(scroll) {
   }
   if (selBtn) selBtn.classList.toggle('hidden', !matches.length);
   if (scroll && curRow) curRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+/* ===== Festivi nazionali nella vista Ferie ===== */
+// I festivi del calendario italiano compaiono di default come assenza di tipo 'festivo' in
+// pwFerie (colore proprio, nome della festa in testata). pwFerieTipo('festivo') = 'ferie',
+// quindi ogni lettore giornaliero (Griglia, Auto-pianifica, Ricerca squadre, Logistica,
+// Controllo Produzione) tratta il giorno come non lavorato senza altre modifiche. I lettori
+// "di settimana" (badge Ferie in Griglia, Doppia week, mail, banner statistiche) lo saltano:
+// il festivo vale per tutti e non è una ferie della persona.
+// Chi lavora nel festivo: si toglie la spunta → il valore diventa false e non viene più
+// rimesso (si aggiunge 'festivo' solo dove la cella non ha mai avuto un valore). Non si
+// aggiunge nemmeno a chi in Griglia ha già un cantiere quel giorno.
+// Le aggiunte sono solo in memoria (deterministiche, ogni client le calcola uguali) e
+// finiscono su Supabase col primo salvataggio Ferie di chiunque.
+const PW_FESTIVO = 'festivo';
+const PW_FESTIVI_SETTIMANE = 60; // dalla settimana corrente in avanti
+
+function pwFerieIsFestivo(v) { return v === PW_FESTIVO; }
+
+// Domenica di Pasqua (algoritmo di Meeus/Jones/Butcher, calendario gregoriano).
+function pwPasqua(anno) {
+  const a = anno % 19, b = Math.floor(anno / 100), c = anno % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(anno, mese - 1, giorno));
+}
+
+const _pwFestiviCache = {};
+// { 'AAAA-MM-GG': nome } dei festivi nazionali dell'anno.
+function pwFestiviAnno(anno) {
+  if (_pwFestiviCache[anno]) return _pwFestiviCache[anno];
+  const out = {};
+  const fissa = (m, g, nome) => { out[anno + '-' + String(m).padStart(2, '0') + '-' + String(g).padStart(2, '0')] = nome; };
+  fissa(1, 1, 'Capodanno');
+  fissa(1, 6, 'Epifania');
+  const pasquetta = pwPasqua(anno);
+  pasquetta.setUTCDate(pasquetta.getUTCDate() + 1);
+  out[pasquetta.toISOString().slice(0, 10)] = 'Pasquetta';
+  fissa(4, 25, 'Festa della Liberazione');
+  fissa(5, 1, 'Festa dei Lavoratori');
+  fissa(6, 2, 'Festa della Repubblica');
+  fissa(8, 15, 'Ferragosto (Assunzione)');
+  // San Francesco d'Assisi: di nuovo festa nazionale dal 2026 (legge approvata il 1/10/2025)
+  if (anno >= 2026) fissa(10, 4, 'San Francesco');
+  fissa(11, 1, 'Ognissanti');
+  fissa(12, 8, 'Immacolata Concezione');
+  fissa(12, 25, 'Natale');
+  fissa(12, 26, 'Santo Stefano');
+  _pwFestiviCache[anno] = out;
+  return out;
+}
+
+// Nome del festivo del giorno g (0 = lunedì … 5 = sabato) della settimana ISO, o null.
+function pwFestivoDi(anno, week, g) {
+  const d = isoWeekToMonday(anno, week);
+  d.setUTCDate(d.getUTCDate() + g);
+  return pwFestiviAnno(d.getUTCFullYear())[d.toISOString().slice(0, 10)] || null;
+}
+
+// [{ g, nome }] dei festivi della settimana (lun-sab).
+function pwFestiviSettimana(anno, week) {
+  const out = [];
+  for (let g = 0; g < 6; g++) { const nome = pwFestivoDi(anno, week, g); if (nome) out.push({ g, nome }); }
+  return out;
+}
+
+// True se l'operatore ha almeno un cantiere in Griglia quel giorno (= è pianificato per lavorare).
+function _pwFestivoPianificato(anno, week, nome, g) {
+  const wk = (pwData[anno] && pwData[anno][week]) || [];
+  return Array.isArray(wk) && wk.some(bc => (bc.squadre || []).some(sq => (sq.operatori || []).some(op =>
+    (op.nome || '').trim() === nome && pwCellCantieri((op.giorni || {})[g]).length)));
+}
+
+// Settimana ≥ quella corrente? I festivi si mettono solo da qui in avanti: il passato resta com'è.
+function _pwFestivoDaApplicare(anno, week) {
+  const oggi = isoWeekYear(new Date());
+  return anno > oggi.year || (anno === oggi.year && week >= oggi.week);
+}
+
+// Mette 'festivo' sui giorni festivi della settimana dove la cella non ha mai avuto un valore.
+function pwFestiviApplicaSettimana(anno, week) {
+  if (!_pwFestivoDaApplicare(anno, week)) return false;
+  const festivi = pwFestiviSettimana(anno, week);
+  if (!festivi.length) return false;
+  const nomi = new Set(getOperatoriAttiviSettimana(anno, week).map(o => o.nome_esteso || o.nome).filter(Boolean));
+  if (typeof pwFerieDipendentiFornitori === 'function') pwFerieDipendentiFornitori().forEach(o => nomi.add(o.nome));
+  let cambiato = false;
+  nomi.forEach(nome => {
+    festivi.forEach(({ g }) => {
+      const row = pwFerie[anno] && pwFerie[anno][week] && pwFerie[anno][week][nome];
+      if (row && Object.prototype.hasOwnProperty.call(row, g)) return; // già deciso (anche "lavora" = false)
+      if (_pwFestivoPianificato(anno, week, nome, g)) return;
+      if (!pwFerie[anno]) pwFerie[anno] = {};
+      if (!pwFerie[anno][week]) pwFerie[anno][week] = {};
+      if (!pwFerie[anno][week][nome]) pwFerie[anno][week][nome] = {};
+      pwFerie[anno][week][nome][g] = PW_FESTIVO;
+      cambiato = true;
+    });
+  });
+  return cambiato;
+}
+
+// Tutte le settimane dalla corrente per PW_FESTIVI_SETTIMANE. Chiamata da pwLoad e sbPull
+// prima di pwUndoRebase, così le aggiunte non diventano un passo di Indietro.
+function pwFestiviApplica() {
+  if (typeof pwFerie !== 'object' || !pwFerie) return;
+  const oggi = isoWeekYear(new Date());
+  for (let i = 0; i < PW_FESTIVI_SETTIMANE; i++) {
+    const w = pwWeekAdd(oggi.year, oggi.week, i);
+    pwFestiviApplicaSettimana(w.anno, w.week);
+  }
 }
 /* ===== MODAL SELEZIONE OPERATORE ===== */
 
@@ -19244,8 +19430,9 @@ function pwRender() {
           const isSab    = di === 5;
           const tipoGiorno = pwFerieTipo(opFerie[di]);
           const isInFerie = !!tipoGiorno;
-          const ferieClass = tipoGiorno === 'non_disponibile' ? ' non-disponibile' : tipoGiorno === 'ferie' ? ' in-ferie' : '';
-          const cantierePlaceholder = tipoGiorno === 'non_disponibile' ? '🚫 non disponibile' : tipoGiorno === 'ferie' ? '🏖 ferie' : 'cantiere…';
+          const isFestivo = pwFerieIsFestivo(opFerie[di]);
+          const ferieClass = tipoGiorno === 'non_disponibile' ? ' non-disponibile' : isFestivo ? ' in-ferie festivo' : tipoGiorno === 'ferie' ? ' in-ferie' : '';
+          const cantierePlaceholder = tipoGiorno === 'non_disponibile' ? '🚫 non disponibile' : isFestivo ? '🎉 ' + (pwFestivoDi(pwAnno, pwWeek, di) || 'festivo').toLowerCase() : tipoGiorno === 'ferie' ? '🏖 ferie' : 'cantiere…';
           const attivitaPlaceholder = isInFerie ? '' : 'attività (facolt.)';
           const cantiereRowsHtml = cantiereList.map((c, ci) => `
             <div class="pw-cantiere-row">
@@ -19433,6 +19620,7 @@ function pwRenderStats() {
   const ferieGiorni = {};
   Object.entries(fw).forEach(([nome, giorni]) => {
     const gg = Object.entries(giorni)
+      .filter(([, v]) => !pwFerieIsFestivo(v))   // il festivo è di tutti, non conta come ferie
       .map(([k, v]) => ({ k, tipo: pwFerieTipo(v) }))
       .filter(g => g.tipo)
       .map(g => ({ label: DAY_ABBR[parseInt(g.k)] || g.k, tipo: g.tipo }));
@@ -47757,6 +47945,7 @@ HELP_TEXTS['pw-ctx-ferie'] = 'Imposta Ferie su questo operatore e giorno nella s
 HELP_TEXTS['pw-ctx-non-disp'] = 'Segna questo operatore come Non disponibile in quel giorno (es. malattia o indisponibilità alla trasferta), invece che in ferie. In Griglia appare come non disponibile e finisce in fondo all\'elenco di scelta operatori.\n\nSi salva nelle Ferie condivise con i colleghi. Serve il ruolo admin o responsabile.';
 // ✕ Rimuovi assenza
 HELP_TEXTS['pw-ctx-rimuovi-assenza'] = 'Toglie l\'assenza (ferie o non disponibile) da questo operatore e giorno e scarta le ore/descrizioni importate dal gestionale per quel giorno.\n\nNon chiede conferma. Si salva nelle Ferie condivise con i colleghi. Serve il ruolo admin o responsabile.';
+HELP_TEXTS['pw-ctx-festivo'] = 'Rimette il festivo (es. Natale, Immacolata) su questo operatore e giorno.\n\nI festivi nazionali sono messi in automatico su tutti dalla settimana corrente in avanti: si toglie la spunta solo a chi lavora quel giorno («💼 Lavora nel festivo»), e da allora non viene più rimesso da solo. Si salva nelle Ferie condivise con i colleghi. Serve il ruolo admin o responsabile.';
 // 📋 Copia cantiere/attività
 HELP_TEXTS['pw-ctx-copia-cella'] = 'Memorizza cantieri e attività di questa cella (operatore e giorno) per incollarli su un\'altra cella con «📥 Incolla qui».\n\nNon modifica nulla. La copia resta solo in questa pagina del browser.';
 // 📥 Incolla qui

@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.358.0
+- **Festivi nazionali in Ferie.** Dalla settimana corrente in avanti i festivi del calendario (Capodanno, Epifania, Pasquetta, 25 aprile, 1° maggio, 2 giugno, Ferragosto, San Francesco dal 2026, Ognissanti, Immacolata, Natale, Santo Stefano) sono messi in automatico come assenza su tutti gli operatori, in color oro, con il nome della festa in testata e nel riepilogo. Chi lavora: si toglie la spunta (o click destro → «💼 Lavora nel festivo») e il festivo non viene più rimesso; la cella resta bianca con bordo oro e 💼. Click destro → «🎉 Festivo» lo rimette. Non si mette a chi ha già un cantiere in Griglia quel giorno. In Griglia il giorno festivo è oro con 🎉 e blocca l'assegnazione come le ferie; non conta come ferie della persona (badge «Ferie», Doppia week, banner statistiche); la mail settimanale ha una sezione «🎉 FESTIVI» invece di elencare tutti in ferie. Nessuna modifica Supabase: il valore `festivo` vive in `pw_ferie`.
+- **«Ferie alcuni giorni» in azzurro** (badge, scelta operatore, legenda): l'arancio di prima era troppo simile al rosso delle ferie.
+
 ## v18.357.0
 - **Colori più netti e animazioni leggere.** Sfondo della pagina un po' più scuro, così le schede bianche si staccano; bordi più visibili; righe alterne in tutte le tabelle e nelle liste Commesse/Operatori; la riga sotto il mouse si colora di teal con un filo a sinistra. In Controllo produzione le righe di commessa (teal pieno), squadra (teal chiaro) e giorno (grigio) non sono più tre grigi quasi uguali.
 - **Pulsanti con un colore per significato.** Blu = scrive su Jira («Sincronizza da Jira», «Sincronizza squadra», «Sottotask Jira», «Strutture comuni»); la barra di Controllo produzione ha gli altri pulsanti bianchi invece di sette colori pieni diversi. Sulla fascia della commessa in Griglia «+ Squadra» e ▲▼ sono bianchi trasparenti (prima teal su teal).

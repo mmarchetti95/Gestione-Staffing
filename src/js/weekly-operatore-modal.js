@@ -650,8 +650,9 @@ function pwRender() {
           const isSab    = di === 5;
           const tipoGiorno = pwFerieTipo(opFerie[di]);
           const isInFerie = !!tipoGiorno;
-          const ferieClass = tipoGiorno === 'non_disponibile' ? ' non-disponibile' : tipoGiorno === 'ferie' ? ' in-ferie' : '';
-          const cantierePlaceholder = tipoGiorno === 'non_disponibile' ? '🚫 non disponibile' : tipoGiorno === 'ferie' ? '🏖 ferie' : 'cantiere…';
+          const isFestivo = pwFerieIsFestivo(opFerie[di]);
+          const ferieClass = tipoGiorno === 'non_disponibile' ? ' non-disponibile' : isFestivo ? ' in-ferie festivo' : tipoGiorno === 'ferie' ? ' in-ferie' : '';
+          const cantierePlaceholder = tipoGiorno === 'non_disponibile' ? '🚫 non disponibile' : isFestivo ? '🎉 ' + (pwFestivoDi(pwAnno, pwWeek, di) || 'festivo').toLowerCase() : tipoGiorno === 'ferie' ? '🏖 ferie' : 'cantiere…';
           const attivitaPlaceholder = isInFerie ? '' : 'attività (facolt.)';
           const cantiereRowsHtml = cantiereList.map((c, ci) => `
             <div class="pw-cantiere-row">
@@ -839,6 +840,7 @@ function pwRenderStats() {
   const ferieGiorni = {};
   Object.entries(fw).forEach(([nome, giorni]) => {
     const gg = Object.entries(giorni)
+      .filter(([, v]) => !pwFerieIsFestivo(v))   // il festivo è di tutti, non conta come ferie
       .map(([k, v]) => ({ k, tipo: pwFerieTipo(v) }))
       .filter(g => g.tipo)
       .map(g => ({ label: DAY_ABBR[parseInt(g.k)] || g.k, tipo: g.tipo }));
