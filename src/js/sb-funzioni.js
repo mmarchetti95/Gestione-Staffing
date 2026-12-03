@@ -61,7 +61,8 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Generale', chiave: 'generale:assistente-ai', label: '🤖 Assistente AI (pulsante flottante)', sel: '#ai-assistant-btn, #ai-assistant-panel' },
 ];
 
-const _sbFn = { nascoste: {}, channel: null, anteprima: false };
+// vista: '' = tutte, 'nascoste' = solo quelle nascoste (Amministrazione → Funzioni visibili)
+const _sbFn = { nascoste: {}, channel: null, anteprima: false, vista: '' };
 
 function sbFnNascosta(chiave) {
   return !!_sbFn.nascoste[chiave];
@@ -103,8 +104,11 @@ function sbFnApply() {
   if (!sel) st.textContent = '';
   else if (sbFnApplicaNascoste()) st.textContent = sel + ' { display: none !important; }';
   else st.textContent = sel + ' { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }';
-  const btn = document.getElementById('sb-btn-funzioni');
-  if (btn) btn.textContent = _sbFn.anteprima ? '🧩 Funzioni (anteprima)' : '🧩 Funzioni';
+  // Contatore accanto a «Funzioni visibili» nel menu dell'Amministrazione
+  const nNasc = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).length;
+  if (typeof admNavN === 'function') admNavN('funzioni', nNasc || '');
+  const nav = document.getElementById('nav-admin');
+  if (nav) nav.classList.toggle('adm-nav-anteprima', !!_sbFn.anteprima);
   if (typeof sbApplyPageVisibility === 'function') sbApplyPageVisibility();
 }
 
@@ -115,7 +119,7 @@ function sbFnSubscribe() {
       .on('postgres_changes', { event: '*', schema: 'public', table: SB_FN_TABLE }, async () => {
         await sbFnLoad();
         sbFnApply();
-        if (document.getElementById('sb-fn-modal')?.style.display === 'flex') sbFnRender();
+        if (typeof admSezioneAperta === 'function' && admSezioneAperta('funzioni')) sbFnRender();
       })
       .subscribe();
   } catch (e) { console.warn('Realtime funzioni nascoste:', e); }
@@ -130,16 +134,10 @@ function sbFnUnsubscribe() {
   sbFnApply();
 }
 
-async function sbFnShow() {
+// Dalla v18.362.0 il pannello è la sezione «Funzioni visibili» della schermata Amministrazione.
+function sbFnShow() {
   if (!sbIsAdmin()) return;
-  document.getElementById('sb-fn-modal').style.display = 'flex';
-  sbFnRender();
-  await sbFnLoad();
-  sbFnRender();
-}
-
-function sbFnClose() {
-  document.getElementById('sb-fn-modal').style.display = 'none';
+  admVai('funzioni');
 }
 
 function sbFnRender() {
@@ -148,9 +146,17 @@ function sbFnRender() {
   const ant = document.getElementById('sb-fn-anteprima');
   if (ant) ant.checked = _sbFn.anteprima;
   const fmt = ts => { try { return new Date(ts).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const q = norm((document.getElementById('sb-fn-cerca') || {}).value || '').trim();
+  const nNasc = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).length;
+  const rie = document.getElementById('sb-fn-riepilogo');
+  if (rie) rie.textContent = nNasc ? nNasc + (nNasc === 1 ? ' nascosta' : ' nascoste') + ' su ' + SB_FN_FUNZIONI.length : 'tutte visibili (' + SB_FN_FUNZIONI.length + ')';
+  const voci = SB_FN_FUNZIONI.filter(f =>
+    (!_sbFn.vista || sbFnNascosta(f.chiave)) && (!q || norm(f.label + ' ' + f.gruppo).includes(q)));
   let html = '';
   let gruppo = null;
-  SB_FN_FUNZIONI.forEach(f => {
+  if (!voci.length) html = '<div style="padding:24px 0;text-align:center;color:#94a3b8;font-size:13px;">' + (_sbFn.vista ? 'Nessuna funzione nascosta.' : 'Nessuna funzione corrisponde alla ricerca.') + '</div>';
+  voci.forEach(f => {
     if (f.gruppo !== gruppo) {
       if (gruppo !== null) html += '</div>';
       gruppo = f.gruppo;

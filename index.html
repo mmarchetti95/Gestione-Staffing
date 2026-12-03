@@ -3372,7 +3372,7 @@
   html[data-tema="eagle"] :is(.btn-sec, .btn-jira, .pw-hdr-btn, .sn-seg button,
     button.bg-teal-600, button.bg-teal-700, a.bg-teal-600) { border-radius: 44px !important; }
 
-  /* Scelta dello stile (modale admin #sb-tema-modal) */
+  /* Scelta dello stile (Amministrazione → Stile dell'app, #sb-tema-box) */
   .sb-tema-opz { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 12px; background: #fff; cursor: pointer; text-align: left; font-family: inherit; }
   .sb-tema-opz:hover { border-color: var(--border-strong); }
   .sb-tema-opz.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
@@ -3381,6 +3381,150 @@
   .sb-tema-prova i { display: block; height: 18px; background: var(--p-hdr); border-bottom: 3px solid var(--p-riga); }
   .sb-tema-prova b { display: inline-block; margin: 9px 0 0 9px; width: 54px; height: 16px; border-radius: var(--p-r); background: var(--p-acc); }
   .sb-tema-prova s { display: inline-block; margin: 9px 0 0 6px; width: 40px; height: 16px; border-radius: var(--p-r); background: #fff; border: 1px solid #d6dae2; }
+  /* ===== Amministrazione (#screen-admin, v18.362.0, src/js/admin*.js) ===== */
+  .adm-pane { display: none; }
+  .adm-pane.on { display: block; }
+  .adm-pane > .sn-tit { margin-bottom: 14px; align-items: center; }
+  .adm-tit-az { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .adm-nav-n { margin-left: auto; font-size: 11px; font-weight: 700; color: #64748b; }
+  .adm-nav-n.warn { color: #fff; background: var(--danger); border-radius: 999px; padding: 0 7px; line-height: 18px; }
+  .adm-nav-n:empty { display: none; }
+  #adm-nav .sn-item:is(.on, .active) .adm-nav-n:not(.warn) { color: inherit; opacity: .85; }
+  html.sn-ridotto .adm-nav-n { display: none; }
+
+  .adm-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border); border-radius: 8px; background: #fff; color: #334155; cursor: pointer; white-space: nowrap; }
+  .adm-btn:hover:not(:disabled) { border-color: var(--border-strong); color: #0f172a; }
+  .adm-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .adm-btn-pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .adm-btn-pri:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+  .adm-btn-dan { color: var(--danger); border-color: #fecaca; }
+  .adm-btn-dan:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
+  .adm-btn-dan-pieno { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+  .adm-btn-dan-pieno:hover:not(:disabled) { background: #991b1b; color: #fff; }
+  .adm-btn-sm { padding: 3px 9px; font-size: 12px; }
+  .adm-input { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fff; color: #0f172a; outline: none; box-sizing: border-box; }
+  .adm-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .adm-form .adm-input { width: 100%; }
+  .adm-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; cursor: pointer; }
+  .adm-check input { width: 15px; height: 15px; }
+  .adm-campo { margin-bottom: 14px; }
+  .adm-lbl { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+  .adm-lbl-opz { font-weight: 400; color: #94a3b8; }
+  .adm-nota { font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 4px; }
+  .adm-form-az { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; }
+  .adm-msg { font-size: 13px; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px; line-height: 1.45; }
+  .adm-msg-ko { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+  .adm-msg-ok { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+  .adm-msg-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .adm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 16px; }
+  .adm-sez-tit { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .adm-vuoto { text-align: center; color: #94a3b8; padding: 28px 12px !important; }
+  .adm-scroll { overflow-x: auto; border-top: 1px solid var(--border); }
+
+  /* Tabelle */
+  .adm-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .adm-tab th { position: sticky; top: 0; z-index: 1; background: var(--head-bg); color: var(--head-ink); text-align: left;
+    font-size: 11.5px; font-weight: 600; padding: 8px 12px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+  .adm-tab td { padding: 8px 12px !important; vertical-align: top; color: #1e293b; }
+  .adm-tab tr.adm-cl { cursor: pointer; }
+  .adm-tab tr.adm-cl:hover > td { background: var(--row-hover); }
+  .adm-tab tr.adm-sel > td { background: var(--row-sel); }
+  .adm-tab .adm-muto { color: #64748b; white-space: nowrap; }
+  .adm-tab .adm-n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Pallini di stato e badge ruolo */
+  .adm-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: #cbd5e1; }
+  .adm-dot.ok { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+  .adm-dot.warn { background: #f59e0b; }
+  .adm-dot.ko { background: #ef4444; }
+  .adm-ruolo { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .adm-ruolo-admin { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+  .adm-ruolo-responsabile { background: rgb(var(--acc-50, 240 253 250)); color: var(--accent-dark); border-color: var(--accent-soft); }
+  .adm-ruolo-operatore { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+  .adm-ruolo-guest { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+  .adm-ruolo-off { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+  /* Panoramica */
+  .adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .adm-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-sm); text-align: left; font: inherit; color: inherit; }
+  button.adm-card { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  button.adm-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+  .adm-card-lbl { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #64748b; }
+  .adm-card-val { font-size: 26px; font-weight: 700; color: #0f172a; margin-top: 6px; line-height: 1.15; font-family: var(--font-display); }
+  .adm-card-val small { font-size: 14px; font-weight: 500; color: #64748b; }
+  .adm-card-sub { font-size: 12.5px; color: #64748b; margin-top: 5px; line-height: 1.45; }
+  .adm-avvisi { margin-bottom: 16px; }
+  .adm-avv { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 13px; }
+  .adm-avv:first-of-type { border-top: 0; }
+  .adm-avv-t { flex: 1; min-width: 0; }
+  .adm-avv-t small { display: block; color: #64748b; font-size: 12px; margin-top: 1px; }
+  .adm-tutto-ok { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 13px; color: #15803d; }
+
+  /* Utenti: elenco + pannello laterale */
+  .adm-split { display: grid; grid-template-columns: minmax(0, 1fr) 480px; border-top: 1px solid var(--border);
+    height: var(--fit-alto, calc(100vh - 260px)); min-height: 360px; }
+  .adm-split.no-drawer { grid-template-columns: minmax(0, 1fr); }
+  .adm-split.no-drawer .adm-drawer { display: none; }
+  .adm-split-list { overflow: auto; min-width: 0; }
+  .adm-drawer { overflow-y: auto; border-left: 1px solid var(--border); background: #fcfdfd; min-width: 0; }
+  .adm-split:not(.no-drawer) > .adm-drawer { animation: snDrawer .3s var(--ease-out); }
+  @media (max-width: 1100px) {
+    .adm-split { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .adm-drawer { border-left: 0; border-top: 1px solid var(--border); }
+  }
+  .adm-dr-head { padding: 16px 18px 10px; display: flex; align-items: flex-start; gap: 10px; }
+  .adm-dr-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; word-break: break-all; }
+  .adm-dr-body { padding: 0 18px 20px; }
+  .adm-dr-sez { margin-top: 16px; }
+  .adm-dr-sez > h4 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #64748b; }
+  .adm-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; font-size: 13px; }
+  .adm-kv > dt { color: #64748b; }
+  .adm-kv > dd { margin: 0; color: #0f172a; word-break: break-word; }
+  .adm-ruoli { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .adm-ruolo-opz { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+  .adm-ruolo-opz b { font-size: 13px; color: #0f172a; }
+  .adm-ruolo-opz span { font-size: 11.5px; color: #64748b; line-height: 1.35; }
+  .adm-ruolo-opz.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); background: rgb(var(--acc-50, 240 253 250)); }
+  .adm-ruolo-opz:disabled { cursor: not-allowed; opacity: .6; }
+  .adm-pagine { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12.5px; margin-top: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .adm-pagine label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; color: #334155; }
+  .adm-pagine input { margin-top: 2px; }
+  .adm-att { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+  .adm-att li { display: flex; gap: 10px; padding: 5px 0; border-top: 1px solid #eef2f6; }
+  .adm-att li:first-child { border-top: 0; }
+  .adm-att .q { color: #64748b; white-space: nowrap; flex: none; width: 92px; }
+  .adm-nuovo { padding: 14px 16px; border-top: 1px solid var(--border); background: #f8fafc; }
+  .adm-nuovo-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .adm-nuovo-riga > div { display: flex; flex-direction: column; }
+  .adm-pwd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fff; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 1px 6px; }
+
+  /* Registro attività */
+  .adm-reg-scroll { overflow: auto; border-top: 1px solid var(--border); max-height: var(--fit-alto, calc(100vh - 300px)); }
+  .adm-reg-det td { background: #f8fafc !important; }
+  .adm-reg-riep { color: #475569; font-size: 12.5px; }
+  .adm-reg-riep .chip { display: inline-block; margin: 0 4px 2px 0; padding: 0 7px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 11.5px; }
+  .adm-reg-x { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--accent-dark); background: var(--accent-soft); border-radius: 999px; padding: 0 7px; }
+  .adm-reg-piu { padding: 12px; text-align: center; border-top: 1px solid var(--border); }
+  .adm-det { font-size: 12.5px; }
+  .adm-det .adm-kv { gap: 4px 16px; }
+  .adm-det table.adm-mini { border-collapse: collapse; font-size: 12px; margin-top: 2px; }
+  .adm-det table.adm-mini th, .adm-det table.adm-mini td { border: 1px solid #e2e8f0; padding: 3px 8px !important; text-align: left; vertical-align: top; }
+  .adm-det table.adm-mini th { background: #eef2f6; font-weight: 600; color: #334155; position: static; }
+  .adm-det td.diverso { background: #fef9c3 !important; }
+  .adm-det pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 11.5px; }
+
+  /* Funzioni visibili */
+  .adm-fn-lista { border-top: 1px solid var(--border); padding: 4px 16px 14px; }
+
+  /* Backup */
+  .adm-bk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .adm-bk-grid { grid-template-columns: minmax(0, 1fr); } }
+  .adm-bk-ripr { position: sticky; top: calc(var(--pw-toolbar-top) + 20px); }
+  /* Voce «⚙️ Amministrazione» nella barra: pallino rosso se la Panoramica ha qualcosa da
+     sistemare (admPanoAvvisi), arancione tratteggiato in anteprima «come non admin». */
+  #nav-admin.adm-nav-avviso::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; margin-left: 7px; vertical-align: 1px; box-shadow: 0 0 0 2px rgba(239,68,68,.25); }
+  #nav-admin.adm-nav-anteprima { outline: 2px dashed #f59e0b; outline-offset: -3px; }
 </style>
 </head>
 <body class="min-h-screen">
@@ -3408,11 +3552,12 @@
         <button id="nav-mappa" class="topnav-btn">🗺 Mappa</button>
         <button id="nav-programmazione" class="topnav-btn" data-help-key="prg-nav">📋 Programmazione</button>
         <button id="nav-logistica" class="topnav-btn" data-help-key="lg-nav">🏨 Logistica</button>
+        <button id="nav-admin" class="topnav-btn" style="display:none;" title="Utenti, registro attività, backup e impostazioni (solo admin)">⚙️ Amministrazione</button>
     </div>
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.361.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.362.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3474,30 +3619,6 @@
     <button onclick="sbSync()" class="sb-solo-admin text-xs px-3 py-1 bg-teal-600 text-white rounded hover:bg-teal-700">
       ↺ Sincronizza
     </button>
-    <button id="sb-btn-log" onclick="sbShowLog()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
-      📋 Log attività
-    </button>
-    <button id="sb-btn-sessions" onclick="sbShowSessions()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
-      🟢 Sessioni attive
-    </button>
-    <button id="sb-btn-backups" onclick="sbShowBackups()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
-      🗄️ Backup dati
-    </button>
-    <button id="sb-btn-users" onclick="sbShowUsers()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
-      👥 Gestione utenti
-    </button>
-    <button id="sb-btn-ai-config" onclick="aiConfigOpen()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
-      🤖 Assistente AI
-    </button>
-    <button id="sb-btn-ai-history" onclick="aiHistoryShow()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
-      🗨️ Storico Assistente AI
-    </button>
-    <button id="sb-btn-tema" onclick="sbTemaApri()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1" title="Scegli lo stile grafico dell'app per tutti gli utenti">
-      🎨 Stile
-    </button>
-    <button id="sb-btn-funzioni" onclick="sbFnShow()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1" title="Nascondi pagine e pulsanti agli utenti non admin">
-      🧩 Funzioni
-    </button>
     <button onclick="sbShowChangePwd()" class="dark-link-btn text-xs px-2 py-1">
       🔑 Cambia password
     </button>
@@ -3537,37 +3658,6 @@
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button onclick="sbClosePwdModal()" style="padding:8px 16px;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;background:white;cursor:pointer;color:#475569;">Annulla</button>
       <button id="sb-pwd-btn" onclick="sbChangePwd()" style="padding:8px 18px;font-size:13px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;">Salva</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal Log Attività (solo admin) -->
-<div id="sb-log-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:780px;max-width:96vw;max-height:85vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">📋 Log attività</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Ultime modifiche effettuate dagli utenti</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button onclick="sbLoadLog()" style="padding:5px 12px;font-size:12px;background:var(--accent);color:white;border:none;border-radius:6px;cursor:pointer;">↺ Aggiorna</button>
-        <button onclick="sbCloseLog()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-      </div>
-    </div>
-    <div style="overflow-y:auto;flex:1;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#f8fafc;position:sticky;top:0;">
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;white-space:nowrap;">Data/Ora</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Utente</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Azione</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Dettagli</th>
-          </tr>
-        </thead>
-        <tbody id="sb-log-tbody">
-          <tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>
-        </tbody>
-      </table>
     </div>
   </div>
 </div>
@@ -3908,229 +3998,6 @@
   </div>
 </div>
 
-<!-- Modal Storico Assistente AI (solo admin) -->
-<div id="ai-history-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:900px;max-width:96vw;max-height:85vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🗨️ Storico Assistente AI</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Domande poste all'assistente da ogni utente</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button onclick="aiHistoryLoad()" style="padding:5px 12px;font-size:12px;background:var(--accent);color:white;border:none;border-radius:6px;cursor:pointer;">↺ Aggiorna</button>
-        <button onclick="aiHistoryClose()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-      </div>
-    </div>
-    <input id="ai-history-filter" type="text" oninput="aiHistoryFilter()" placeholder="Filtra per utente o testo della domanda/risposta…" style="width:100%;padding:6px 10px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:10px;box-sizing:border-box;">
-    <div style="overflow-y:auto;flex:1;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#f8fafc;position:sticky;top:0;">
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;white-space:nowrap;">Data/Ora</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Utente</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Domanda</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Risposta</th>
-          </tr>
-        </thead>
-        <tbody id="ai-history-tbody">
-          <tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<div id="sb-sessions-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:640px;max-width:96vw;max-height:85vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🟢 Sessioni attive</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Utenti collegati alla dashboard in questo momento</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button onclick="sbLoadSessions()" style="padding:5px 12px;font-size:12px;background:var(--accent);color:white;border:none;border-radius:6px;cursor:pointer;">↺ Aggiorna</button>
-        <button onclick="sbCloseSessions()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-      </div>
-    </div>
-    <div style="overflow-y:auto;flex:1;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#f8fafc;position:sticky;top:0;">
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;width:18px;"></th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Utente</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;white-space:nowrap;">Login</th>
-            <th style="text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;white-space:nowrap;">Ultima attività</th>
-          </tr>
-        </thead>
-        <tbody id="sb-sessions-tbody">
-          <tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- Modal Backup dati (solo admin) -->
-<div id="sb-backups-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:560px;max-width:96vw;max-height:85vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🗄️ Backup dati</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Snapshot notturni automatici (retention 30 giorni) — da usare per ripristinare dopo una cancellazione o un'importazione errata</div>
-      </div>
-      <button onclick="sbCloseBackups()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;flex-shrink:0;">Chiudi</button>
-    </div>
-    <div id="sb-backups-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-size:12px;padding:8px 12px;border-radius:6px;margin:12px 0;"></div>
-    <div id="sb-backups-success" style="display:none;background:#f0fdf4;border:1px solid #86efac;color:#16a34a;font-size:12px;padding:8px 12px;border-radius:6px;margin:12px 0;"></div>
-    <div style="margin-top:16px;">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Snapshot da ripristinare</label>
-      <select id="sb-backup-select" style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:9px 12px;font-size:13px;outline:none;box-sizing:border-box;">
-        <option value="">Caricamento…</option>
-      </select>
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;margin-top:14px;">
-      <input type="checkbox" id="sb-backup-include-cp" checked>
-      Ripristina anche "Controllo Produzione" (ore/km giornalieri)
-    </label>
-    <div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;padding:10px 12px;border-radius:8px;margin-top:14px;line-height:1.5;">
-      ⚠️ Il ripristino <strong>sostituisce integralmente</strong> i dati attuali con quelli dello snapshot scelto. Le modifiche fatte dopo quello snapshot (fino ad ora) andranno perse. Dopo il ripristino, tutti gli utenti collegati devono ricaricare la pagina.
-    </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
-      <button onclick="sbLoadBackups()" style="padding:8px 16px;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;background:white;cursor:pointer;color:#475569;">↺ Aggiorna elenco</button>
-      <button id="sb-backup-restore-btn" onclick="sbRestoreBackup()" style="padding:8px 18px;font-size:13px;background:#dc2626;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;">Ripristina questo backup</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal Gestione utenti (solo admin) -->
-<!-- Funzioni nascoste ai non-admin (src/js/sb-funzioni.js) -->
-<div id="sb-fn-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:640px;max-width:96vw;max-height:88vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🧩 Funzioni visibili</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Togli la spunta per nascondere una funzione a tutti gli utenti non admin. Tu continui a vederla, bordata in arancione.</div>
-      </div>
-      <button onclick="sbFnClose()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;margin-top:10px;cursor:pointer;">
-      <input type="checkbox" id="sb-fn-anteprima" onchange="sbFnSetAnteprima(this.checked)">
-      Anteprima: vedi l'app come un utente non admin (solo per te, fino al ricaricamento della pagina)
-    </label>
-    <div id="sb-fn-list" style="overflow-y:auto;margin-top:4px;padding-right:4px;"></div>
-  </div>
-</div>
-
-<div id="sb-tema-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) sbTemaChiudi()">
-  <div style="background:white;border-radius:var(--radius-lg);padding:24px 28px;width:560px;max-width:96vw;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🎨 Stile dell'app</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Vale per tutti gli utenti e cambia subito, anche a chi ha l'app aperta.</div>
-      </div>
-      <button onclick="sbTemaChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-    </div>
-    <div style="display:flex;gap:12px;margin-top:16px;">
-      <button type="button" class="sb-tema-opz" data-tema="" onclick="sbTemaScegli('')">
-        <div class="sb-tema-prova" style="--p-bg:#e4e9ef;--p-hdr:#0d0d0d;--p-riga:#0d9488;--p-acc:#0d9488;--p-r:6px;"><i></i><b></b><s></s></div>
-        <div style="font-weight:700;font-size:13px;color:#0f172a;">Attuale</div>
-        <div style="font-size:11px;color:#64748b;margin-top:2px;">Header scuro, accento teal, Inter.</div>
-      </button>
-      <button type="button" class="sb-tema-opz" data-tema="eagle" onclick="sbTemaScegli('eagle')">
-        <div class="sb-tema-prova" style="--p-bg:#eceef2;--p-hdr:#003c97;--p-riga:#008fc1;--p-acc:#003c97;--p-r:44px;"><i></i><b></b><s></s></div>
-        <div style="font-weight:700;font-size:13px;color:#0f172a;">Eagleprojects</div>
-        <div style="font-size:11px;color:#64748b;margin-top:2px;">Colori e caratteri del sito aziendale: blu #003C97, ciano del logo, titoli Figtree, pulsanti a pillola.</div>
-      </button>
-    </div>
-    <div id="sb-tema-info" style="font-size:11px;color:#64748b;margin-top:12px;min-height:15px;"></div>
-  </div>
-</div>
-
-<div id="sb-users-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:820px;max-width:96vw;max-height:88vh;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">👥 Gestione utenti</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Utenti con accesso alla dashboard e relativo ruolo</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button onclick="sbLoadUsers()" style="padding:5px 12px;font-size:12px;background:var(--accent);color:white;border:none;border-radius:6px;cursor:pointer;">↺ Aggiorna</button>
-        <button onclick="sbCloseUsers()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-      </div>
-    </div>
-    <div id="sb-users-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-size:12px;padding:8px 12px;border-radius:6px;margin:12px 0;"></div>
-    <div id="sb-users-success" style="display:none;background:#f0fdf4;border:1px solid #86efac;color:#16a34a;font-size:12px;padding:8px 12px;border-radius:6px;margin:12px 0;"></div>
-
-    <div style="display:flex;gap:8px;align-items:flex-end;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;flex-wrap:wrap;">
-      <div style="flex:1;min-width:160px;">
-        <label style="display:block;font-size:10.5px;font-weight:600;color:#374151;margin-bottom:3px;">Email nuovo utente</label>
-        <input id="sb-users-new-email" type="email" placeholder="nome@eagleprojects.it"
-          style="width:100%;border:1px solid #dde3ea;border-radius:6px;padding:7px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-      </div>
-      <div style="flex:1;min-width:140px;">
-        <label style="display:block;font-size:10.5px;font-weight:600;color:#374151;margin-bottom:3px;">Password iniziale</label>
-        <input id="sb-users-new-password" type="text" placeholder="Minimo 6 caratteri"
-          style="width:100%;border:1px solid #dde3ea;border-radius:6px;padding:7px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-      </div>
-      <div style="min-width:130px;">
-        <label style="display:block;font-size:10.5px;font-weight:600;color:#374151;margin-bottom:3px;">Ruolo</label>
-        <select id="sb-users-new-role" onchange="sbToggleGuestPagesUI('sb-users-new-guestpages', this.value)" style="width:100%;border:1px solid #dde3ea;border-radius:6px;padding:7px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-          <option value="admin">Admin</option>
-          <option value="responsabile" selected>Responsabile</option>
-          <option value="operatore">Operatore (sola lettura)</option>
-          <option value="guest">Guest (pagine ad hoc)</option>
-        </select>
-      </div>
-      <button id="sb-users-add-btn" onclick="sbCreateUser()" style="padding:8px 16px;font-size:12.5px;background:var(--accent);color:white;border:none;border-radius:6px;cursor:pointer;font-weight:600;white-space:nowrap;">+ Aggiungi utente</button>
-      <div id="sb-users-new-guestpages" style="display:none;width:100%;margin-top:4px;padding:8px 10px;background:white;border:1px solid #dde3ea;border-radius:6px;">
-        <div style="font-size:10.5px;font-weight:600;color:#374151;margin-bottom:5px;">Pagine visibili al Guest</div>
-        <div class="sb-guestpages-checks" style="display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#475569;"></div>
-      </div>
-    </div>
-
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-      <input id="sb-users-filter-search" type="text" placeholder="Cerca per email…" oninput="sbUsersSetFilter('search', this.value)"
-        style="flex:1;min-width:180px;border:1px solid #dde3ea;border-radius:6px;padding:6px 10px;font-size:12px;outline:none;box-sizing:border-box;">
-      <select id="sb-users-filter-role" onchange="sbUsersSetFilter('role', this.value)"
-        style="border:1px solid #dde3ea;border-radius:6px;padding:6px 10px;font-size:12px;outline:none;">
-        <option value="">Tutti i ruoli</option>
-        <option value="admin">Admin</option>
-        <option value="responsabile">Responsabile</option>
-        <option value="operatore">Operatore</option>
-        <option value="guest">Guest</option>
-      </select>
-    </div>
-    <div style="overflow-y:auto;flex:1;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#f8fafc;position:sticky;top:0;">
-            <th onclick="sbUsersSort('email')" style="cursor:pointer;user-select:none;text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Email<span id="sb-users-sortmark-email" style="margin-left:4px;color:#94a3b8;"></span></th>
-            <th onclick="sbUsersSort('role')" style="cursor:pointer;user-select:none;text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Ruolo<span id="sb-users-sortmark-role" style="margin-left:4px;color:#94a3b8;"></span></th>
-            <th onclick="sbUsersSort('created_at')" style="cursor:pointer;user-select:none;text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;white-space:nowrap;">Creato il<span id="sb-users-sortmark-created_at" style="margin-left:4px;color:#94a3b8;"></span></th>
-            <th onclick="sbUsersSort('last_sign_in_at')" style="cursor:pointer;user-select:none;text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;white-space:nowrap;">Ultimo accesso<span id="sb-users-sortmark-last_sign_in_at" style="margin-left:4px;color:#94a3b8;"></span></th>
-            <th style="text-align:right;padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;"></th>
-          </tr>
-        </thead>
-        <tbody id="sb-users-tbody">
-          <tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- Modal editor pagine Guest (aperto da "📄 Pagine" nella riga di un utente Guest) -->
-<div id="sb-guestpages-modal" style="display:none;position:fixed;inset:0;z-index:100000;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:22px 26px;width:420px;max-width:94vw;box-shadow:var(--shadow-lg);">
-    <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:2px;">Pagine visibili</div>
-    <div id="sb-guestpages-modal-email" style="font-size:11px;color:#94a3b8;margin-bottom:12px;"></div>
-    <div class="sb-guestpages-checks" id="sb-guestpages-modal-checks" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#374151;margin-bottom:16px;"></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button onclick="sbCloseGuestPagesEditorCancel()" style="padding:6px 14px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Annulla</button>
-      <button onclick="sbSaveGuestPagesEditor()" style="padding:6px 14px;font-size:12px;background:var(--accent);color:white;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Salva</button>
-    </div>
-  </div>
-</div>
 
 <main class="px-4 py-5">
 <div class="sn-layout">
@@ -4484,20 +4351,6 @@
     </details>
   </section>
 
-  <!-- 5. Riconciliazione nomi (collassato, solo admin) -->
-  <section id="section-riconciliazione" class="bg-white rounded-lg border border-slate-200 p-4 no-present" style="display:none;">
-    <details>
-      <summary class="font-semibold text-slate-900">Riconciliazione nomi operatori (debug)</summary>
-      <div class="mt-3 overflow-x-auto">
-        <table class="w-full text-xs">
-          <thead class="bg-slate-50">
-            <tr><th class="text-left p-2">Nome breve (OPERATORI)</th><th class="text-left p-2">Nome esteso (Staffing)</th><th class="text-left p-2">Stato</th></tr>
-          </thead>
-          <tbody id="recon-tbody"></tbody>
-        </table>
-      </div>
-    </details>
-  </section>
   </div>
 
   </div><!-- /.sn-main -->
@@ -5021,6 +4874,207 @@
   <div id="lg-root"></div>
 </div>
 
+<!-- Amministrazione (v18.362.0, src/js/admin.js, admin-utenti.js, admin-registro.js): solo admin
+     (switchScreen la rifiuta agli altri ruoli, #nav-admin è nascosto da sbApplyPageVisibility).
+     Raccoglie ciò che prima erano sette pulsanti nella barra utente, ognuno con la sua finestra:
+     utenti e sessioni, registro attività, funzioni visibili, backup, assistente AI, più la
+     riconciliazione nomi tolta dalla Dashboard. Sezione aperta in localStorage.adm_sez. -->
+<div id="screen-admin" class="hidden px-4 py-5">
+<div class="sn-layout">
+  <div class="sn-col">
+  <aside class="sn-side" aria-label="Sezioni dell'amministrazione">
+    <nav id="adm-nav" class="sn-nav" aria-label="Sezioni dell'amministrazione">
+      <button type="button" class="sn-item" data-adm-sez="panoramica" title="Panoramica"><span class="sn-ico">🧭</span><span class="sn-lbl">Panoramica</span><span class="adm-nav-n" data-adm-n="panoramica"></span></button>
+      <button type="button" class="sn-item" data-adm-sez="utenti" title="Utenti e accessi"><span class="sn-ico">👥</span><span class="sn-lbl">Utenti e accessi</span><span class="adm-nav-n" data-adm-n="utenti"></span></button>
+      <button type="button" class="sn-item" data-adm-sez="registro" title="Registro attività"><span class="sn-ico">📋</span><span class="sn-lbl">Registro attività</span></button>
+      <button type="button" class="sn-item" data-adm-sez="funzioni" title="Funzioni visibili"><span class="sn-ico">🧩</span><span class="sn-lbl">Funzioni visibili</span><span class="adm-nav-n" data-adm-n="funzioni"></span></button>
+      <button type="button" class="sn-item" data-adm-sez="aspetto" title="Stile dell'app"><span class="sn-ico">🎨</span><span class="sn-lbl">Stile dell'app</span></button>
+      <button type="button" class="sn-item" data-adm-sez="backup" title="Backup e ripristino"><span class="sn-ico">🗄️</span><span class="sn-lbl">Backup e ripristino</span></button>
+      <button type="button" class="sn-item" data-adm-sez="ai" title="Assistente AI"><span class="sn-ico">🤖</span><span class="sn-lbl">Assistente AI</span></button>
+      <button type="button" class="sn-item" data-adm-sez="manutenzione" title="Manutenzione dati"><span class="sn-ico">🧹</span><span class="sn-lbl">Manutenzione dati</span><span class="adm-nav-n" data-adm-n="manutenzione"></span></button>
+    </nav>
+    <button type="button" class="sn-riduci" onclick="snRiduciToggle()" title="Riduci il menu alle sole icone">«</button>
+  </aside></div>
+
+  <div class="sn-main">
+
+  <!-- ===== PANORAMICA ===== -->
+  <div class="adm-pane" data-adm-sez="panoramica">
+    <div class="sn-tit"><h2>Panoramica</h2><span id="adm-pano-ora" class="sn-tit-n"></span>
+      <div class="adm-tit-az"><button type="button" class="adm-btn" data-adm-az="pano-ricarica">↻ Aggiorna</button></div></div>
+    <div id="adm-pano"></div>
+  </div>
+
+  <!-- ===== UTENTI E ACCESSI ===== -->
+  <div class="adm-pane" data-adm-sez="utenti">
+    <div class="sn-tit"><h2>Utenti e accessi</h2><span id="adm-ut-n" class="sn-tit-n"></span>
+      <div class="adm-tit-az">
+        <button type="button" class="adm-btn" data-adm-az="ut-ricarica">↻ Aggiorna</button>
+        <button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-nuovo">＋ Nuovo utente</button>
+      </div></div>
+    <div id="adm-ut"></div>
+  </div>
+
+  <!-- ===== REGISTRO ATTIVITÀ ===== -->
+  <div class="adm-pane" data-adm-sez="registro">
+    <div class="sn-tit"><h2>Registro attività</h2><span id="adm-reg-n" class="sn-tit-n"></span></div>
+    <div id="adm-reg"></div>
+  </div>
+
+  <!-- ===== FUNZIONI VISIBILI (sb-funzioni.js: sbFnRender scrive in #sb-fn-list) ===== -->
+  <div class="adm-pane" data-adm-sez="funzioni">
+    <div class="sn-tit"><h2>Funzioni visibili</h2><span id="sb-fn-riepilogo" class="sn-tit-n"></span></div>
+    <div class="db-panel">
+      <div class="adm-bar">
+        <input id="sb-fn-cerca" type="search" class="adm-input" style="flex:1 1 220px;max-width:340px;" placeholder="Cerca una funzione…" oninput="sbFnRender()">
+        <div class="db-seg" role="tablist" aria-label="Quali funzioni">
+          <button type="button" class="db-seg-btn on" data-sb-fn-vista="">Tutte</button>
+          <button type="button" class="db-seg-btn" data-sb-fn-vista="nascoste">Solo nascoste</button>
+        </div>
+        <label class="adm-check" style="margin-left:auto;" title="Solo per te, fino al ricaricamento della pagina">
+          <input type="checkbox" id="sb-fn-anteprima" onchange="sbFnSetAnteprima(this.checked)">
+          Anteprima: vedi l'app come un utente non admin
+        </label>
+      </div>
+      <div class="adm-nota" style="padding:0 16px 10px;">Togli la spunta per nascondere una funzione a tutti gli utenti non admin. Tu continui a vederla, bordata in arancione. È un nascondimento di interfaccia: i permessi veri restano quelli dei ruoli.</div>
+      <div id="sb-fn-list" class="adm-fn-lista"></div>
+    </div>
+  </div>
+
+  <!-- ===== STILE DELL'APP (sb-tema.js, v18.360.0; dalla v18.362.0 qui invece della finestra) ===== -->
+  <div class="adm-pane" data-adm-sez="aspetto">
+    <div class="sn-tit"><h2>Stile dell'app</h2><span class="sn-tit-n">vale per tutti gli utenti e cambia subito, anche a chi ha l'app aperta</span></div>
+    <div id="sb-tema-box" class="db-card" style="max-width:720px;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="sb-tema-opz" data-tema="" onclick="sbTemaScegli('')">
+          <div class="sb-tema-prova" style="--p-bg:#e4e9ef;--p-hdr:#0d0d0d;--p-riga:#0d9488;--p-acc:#0d9488;--p-r:6px;"><i></i><b></b><s></s></div>
+          <div style="font-weight:700;font-size:13px;color:#0f172a;">Attuale</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">Header scuro, accento teal, Inter.</div>
+        </button>
+        <button type="button" class="sb-tema-opz" data-tema="eagle" onclick="sbTemaScegli('eagle')">
+          <div class="sb-tema-prova" style="--p-bg:#eceef2;--p-hdr:#003c97;--p-riga:#008fc1;--p-acc:#003c97;--p-r:44px;"><i></i><b></b><s></s></div>
+          <div style="font-weight:700;font-size:13px;color:#0f172a;">Eagleprojects</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">Colori e caratteri del sito aziendale: blu #003C97, ciano del logo, titoli Figtree, pulsanti a pillola.</div>
+        </button>
+      </div>
+      <div id="sb-tema-info" class="adm-nota" style="margin-top:12px;min-height:15px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== BACKUP E RIPRISTINO ===== -->
+  <div class="adm-pane" data-adm-sez="backup">
+    <div class="sn-tit"><h2>Backup e ripristino</h2><span id="adm-bk-n" class="sn-tit-n"></span>
+      <div class="adm-tit-az"><button type="button" class="adm-btn" data-adm-az="bk-ricarica">↻ Aggiorna</button><button type="button" class="adm-btn adm-btn-pri" data-adm-az="bk-adesso">＋ Backup adesso</button></div></div>
+    <div id="adm-bk"></div>
+  </div>
+
+  <!-- ===== ASSISTENTE AI (ai-assistant.js: stessi id dei campi del vecchio modal) ===== -->
+  <div class="adm-pane" data-adm-sez="ai">
+    <div class="sn-tit"><h2>Assistente AI</h2><span class="sn-tit-n">vale per il widget 💬 e per l'assistente dell'Auto-pianifica</span></div>
+    <div class="db-seg" role="tablist" aria-label="Assistente AI" style="margin-bottom:14px;">
+      <button type="button" class="db-seg-btn on" data-adm-ai="config">⚙️ Configurazione</button>
+      <button type="button" class="db-seg-btn" data-adm-ai="storico">🗨️ Storico domande</button>
+    </div>
+    <div class="adm-ai-sub" data-adm-ai-sub="config">
+      <div class="db-card adm-form" style="max-width:720px;">
+        <div id="ai-config-error" class="adm-msg adm-msg-ko" style="display:none;"></div>
+        <div id="ai-config-success" class="adm-msg adm-msg-ok" style="display:none;"></div>
+        <label class="adm-check" style="margin-bottom:14px;">
+          <input type="checkbox" id="ai-config-enabled">
+          Assistente attivo (visibile agli utenti non-guest)
+        </label>
+        <div class="adm-campo">
+          <label class="adm-lbl" for="ai-config-provider">Provider</label>
+          <select id="ai-config-provider" class="adm-input" onchange="aiConfigProviderChanged()">
+            <option value="gemini">Google Gemini (piano gratuito disponibile)</option>
+            <option value="groq">Groq (piano gratuito disponibile)</option>
+            <option value="openrouter">OpenRouter (modelli gratuiti e a pagamento)</option>
+            <option value="anthropic">Anthropic Claude (a pagamento)</option>
+          </select>
+          <div id="ai-config-keys" class="aic-keys"></div>
+          <div id="ai-config-provider-note" class="aic-note"></div>
+        </div>
+        <div class="adm-campo">
+          <label class="adm-lbl" for="ai-config-model">Modello</label>
+          <input id="ai-config-model" type="text" class="adm-input" list="ai-config-model-list" placeholder="es. gemini-2.5-flash" autocomplete="off" oninput="aiConfigOrRender()" title="Con OpenRouter: principale, poi le riserve separate da virgola">
+          <datalist id="ai-config-model-list"></datalist>
+          <div id="ai-config-or" class="aic-or" style="display:none;">
+            <div class="aic-or-bar">
+              <input id="ai-config-or-cerca" type="text" placeholder="Cerca un modello OpenRouter…" oninput="aiConfigOrRender()" autocomplete="off">
+              <label title="Mostra anche i modelli a pagamento (servono crediti su OpenRouter)"><input type="checkbox" id="ai-config-or-pagamento" onchange="aiConfigOrRender()"> anche a pagamento</label>
+              <button type="button" onclick="aiConfigOrCarica(true)" title="Ricarica l'elenco da OpenRouter">↻</button>
+            </div>
+            <div id="ai-config-or-lista" class="aic-or-lista"></div>
+            <div id="ai-config-or-ordine" class="aic-or-ordine"></div>
+            <div class="aic-note">Sono elencati solo i modelli che supportano gli strumenti (servono all'assistente). Clic su un modello = <b>principale</b>; con <b>riserva</b> (al massimo 2) OpenRouter passa al modello successivo, nell'ordine in cui li spunti, quando quello prima è saturo, non risponde o va in errore. Per restare gratis usa solo modelli gratuiti anche come riserve. Il catalogo gratuito cambia spesso: <b>openrouter/free</b> sceglie a caso fra i gratuiti, anche fra quelli piccoli.</div>
+          </div>
+        </div>
+        <div class="adm-campo">
+          <label class="adm-lbl" for="ai-config-instructions">Istruzioni personalizzate <span class="adm-lbl-opz">(facoltative)</span></label>
+          <textarea id="ai-config-instructions" rows="4" class="adm-input" style="resize:vertical;font-family:inherit;" placeholder="es. Rispondi sempre indicando anche la provincia dell'operatore. Dai priorità agli operatori senza limitazioni mediche attive."></textarea>
+          <div class="adm-nota">Aggiunte alle istruzioni di base dell'assistente: tono, priorità, regole aziendali specifiche.</div>
+        </div>
+        <div class="adm-campo">
+          <label class="adm-lbl" for="ai-config-apikey">API Key</label>
+          <input id="ai-config-apikey" type="password" class="adm-input" placeholder="Lascia vuoto per non modificare" autocomplete="new-password">
+          <div id="ai-config-apikey-status" class="adm-nota"></div>
+        </div>
+        <div class="adm-form-az">
+          <button type="button" class="adm-btn adm-btn-dan" onclick="aiConfigRevokeKey()">Revoca chiave</button>
+          <button type="button" id="ai-config-save-btn" class="adm-btn adm-btn-pri" onclick="aiConfigSave()">Salva</button>
+        </div>
+      </div>
+    </div>
+    <div class="adm-ai-sub" data-adm-ai-sub="storico" style="display:none;">
+      <div class="db-panel">
+        <div class="adm-bar">
+          <input id="ai-history-filter" type="search" class="adm-input" style="flex:1 1 260px;max-width:420px;" oninput="aiHistoryFilter()" placeholder="Filtra per utente o testo della domanda/risposta…">
+          <button type="button" class="adm-btn" style="margin-left:auto;" onclick="aiHistoryLoad()">↻ Aggiorna</button>
+        </div>
+        <div class="adm-scroll">
+          <table class="adm-tab">
+            <thead><tr><th style="width:130px;">Data/Ora</th><th style="width:220px;">Utente</th><th>Domanda</th><th>Risposta</th></tr></thead>
+            <tbody id="ai-history-tbody"><tr><td colspan="4" class="adm-vuoto">Caricamento…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MANUTENZIONE DATI (admin-manutenzione.js) ===== -->
+  <div class="adm-pane" data-adm-sez="manutenzione">
+    <div class="sn-tit"><h2>Manutenzione dati</h2></div>
+    <div class="db-seg" role="tablist" aria-label="Manutenzione dati" style="margin-bottom:14px;">
+      <button type="button" class="db-seg-btn on" data-adm-az="man-sub" data-adm-man="comuni" data-v="comuni">📍 Comuni non localizzati <span class="db-seg-n"></span></button>
+      <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="tempo" data-v="tempo">⏱ Pulizia Tempo</button>
+      <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="ignorate" data-v="ignorate">🗄 Anomalie ignorate</button>
+      <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="riconciliazione" data-v="riconciliazione">🔤 Riconciliazione nomi</button>
+    </div>
+    <div data-adm-man-sub="comuni" id="adm-man-comuni"></div>
+    <div data-adm-man-sub="tempo" id="adm-man-tempo" style="display:none;"></div>
+    <div data-adm-man-sub="ignorate" id="adm-man-ignorate" style="display:none;"></div>
+    <div data-adm-man-sub="riconciliazione" style="display:none;">
+    <!-- Riconciliazione nomi (dashboard-gap-riconc.js, renderRiconciliazione): prima in fondo alla
+         Dashboard, si riempie con l'import Excel della Dashboard. -->
+    <section id="section-riconciliazione" class="db-panel">
+      <div class="adm-bar"><div>
+        <div class="adm-sez-tit">Riconciliazione nomi operatori</div>
+        <div class="adm-nota">Confronto fra nome breve (foglio OPERATORI) e nome esteso (foglio Staffing) dell'ultimo import Excel della Dashboard: in giallo i nomi ambigui, in rosso quelli senza corrispondenza.</div>
+      </div></div>
+      <div class="adm-scroll">
+        <table class="adm-tab">
+          <thead><tr><th>Nome breve (OPERATORI)</th><th>Nome esteso (Staffing)</th><th>Stato</th></tr></thead>
+          <tbody id="recon-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  </div>
+</div>
+</div>
+
 <div id="modal-root"></div>
 
 <!-- Assistente AI: bottone flottante + pannello chat (nascosto per il ruolo guest,
@@ -5053,70 +5107,6 @@
   </div>
 </div>
 
-<!-- Modal Gestione Assistente AI (solo admin) -->
-<div id="ai-config-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;">
-  <div style="background:white;border-radius:var(--radius-lg);padding:28px 32px;width:540px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🤖 Gestione Assistente AI</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Vale per il widget di domande e risposte e per l'assistente dell'Auto-pianifica</div>
-      </div>
-      <button onclick="aiConfigClose()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
-    </div>
-    <div id="ai-config-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-size:12px;padding:8px 12px;border-radius:6px;margin:12px 0;"></div>
-    <div id="ai-config-success" style="display:none;background:#f0fdf4;border:1px solid #86efac;color:#16a34a;font-size:12px;padding:8px 12px;border-radius:6px;margin:12px 0;"></div>
-
-    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#374151;margin:16px 0;">
-      <input type="checkbox" id="ai-config-enabled">
-      Assistente attivo (visibile agli utenti non-guest)
-    </label>
-
-    <div style="margin-bottom:12px;">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Provider</label>
-      <select id="ai-config-provider" onchange="aiConfigProviderChanged()" style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-        <option value="gemini">Google Gemini (piano gratuito disponibile)</option>
-        <option value="groq">Groq (piano gratuito disponibile)</option>
-        <option value="openrouter">OpenRouter (modelli gratuiti e a pagamento)</option>
-        <option value="anthropic">Anthropic Claude (a pagamento)</option>
-      </select>
-      <div id="ai-config-keys" class="aic-keys"></div>
-      <div id="ai-config-provider-note" class="aic-note"></div>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Modello</label>
-      <input id="ai-config-model" type="text" list="ai-config-model-list" placeholder="es. gemini-2.5-flash" autocomplete="off" oninput="aiConfigOrRender()" title="Con OpenRouter: principale, poi le riserve separate da virgola" style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-      <datalist id="ai-config-model-list"></datalist>
-      <div id="ai-config-or" class="aic-or" style="display:none;">
-        <div class="aic-or-bar">
-          <input id="ai-config-or-cerca" type="text" placeholder="Cerca un modello OpenRouter…" oninput="aiConfigOrRender()" autocomplete="off">
-          <label title="Mostra anche i modelli a pagamento (servono crediti su OpenRouter)"><input type="checkbox" id="ai-config-or-pagamento" onchange="aiConfigOrRender()"> anche a pagamento</label>
-          <button type="button" onclick="aiConfigOrCarica(true)" title="Ricarica l'elenco da OpenRouter">↻</button>
-        </div>
-        <div id="ai-config-or-lista" class="aic-or-lista"></div>
-        <div id="ai-config-or-ordine" class="aic-or-ordine"></div>
-        <div class="aic-note">Sono elencati solo i modelli che supportano gli strumenti (servono all'assistente). Clic su un modello = <b>principale</b>; con <b>riserva</b> (al massimo 2) OpenRouter passa al modello successivo, nell'ordine in cui li spunti, quando quello prima è saturo, non risponde o va in errore. Per restare gratis usa solo modelli gratuiti anche come riserve. Il catalogo gratuito cambia spesso: <b>openrouter/free</b> sceglie a caso fra i gratuiti, anche fra quelli piccoli.</div>
-      </div>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Istruzioni personalizzate <span style="font-weight:400;color:#94a3b8;">(facoltative)</span></label>
-      <textarea id="ai-config-instructions" rows="4" placeholder="es. Rispondi sempre indicando anche la provincia dell'operatore. Dai priorità agli operatori senza limitazioni mediche attive." style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;resize:vertical;font-family:inherit;"></textarea>
-      <div style="font-size:10.5px;color:#94a3b8;margin-top:4px;">Aggiunte alle istruzioni di base dell'assistente: tono, priorità, regole aziendali specifiche.</div>
-    </div>
-
-    <div style="margin-bottom:6px;">
-      <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">API Key</label>
-      <input id="ai-config-apikey" type="password" placeholder="Lascia vuoto per non modificare" style="width:100%;border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;font-size:12.5px;outline:none;box-sizing:border-box;">
-      <div id="ai-config-apikey-status" style="font-size:10.5px;color:#94a3b8;margin-top:4px;"></div>
-    </div>
-
-    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:20px;">
-      <button onclick="aiConfigRevokeKey()" style="padding:8px 14px;font-size:12.5px;border:1px solid #fecaca;color:#dc2626;background:white;border-radius:8px;cursor:pointer;">Revoca chiave</button>
-      <button id="ai-config-save-btn" onclick="aiConfigSave()" style="padding:8px 18px;font-size:13px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;">Salva</button>
-    </div>
-  </div>
-</div>
 
 <script>
 /* ===================== DATI INIZIALI DAL FILE EXCEL ===================== */
@@ -5490,6 +5480,10 @@ function sbApplyPageVisibility() {
   const onPrg = prgScr && !prgScr.classList.contains('hidden');
   const lgScr = document.getElementById('screen-logistica');
   const onLg = lgScr && !lgScr.classList.contains('hidden');
+  const navAdm = document.getElementById('nav-admin');
+  if (navAdm) navAdm.style.display = sbIsAdmin() ? '' : 'none';
+  const admScr = document.getElementById('screen-admin');
+  const onAdm = admScr && !admScr.classList.contains('hidden');
   // Se lo screen aperto non è più visibile per il ruolo corrente, si ripiega sul
   // primo consentito nell'ordine Dashboard -> Pianificazione -> Mappa -> Programmazione.
   const ripiega = () => {
@@ -5499,8 +5493,8 @@ function sbApplyPageVisibility() {
     else if (canPrg) switchScreen('programmazione');
     else if (canLg) switchScreen('logistica');
   };
-  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg) || (onLg && !canLg)) ripiega();
-  else if (!onWeekly && !onMappa && !onPrg && !onLg && !canDash) ripiega();
+  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg) || (onLg && !canLg) || (onAdm && !sbIsAdmin())) ripiega();
+  else if (!onWeekly && !onMappa && !onPrg && !onLg && !onAdm && !canDash) ripiega();
   if (onWeekly && typeof _pwActiveTab !== 'undefined' && !sbCanSeePage('weekly:' + _pwActiveTab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed) pwSwitchTab(allowed);
@@ -5538,44 +5532,7 @@ async function sbLogActivity(action, details = {}) {
   }
 }
 
-async function sbShowLog() {
-  document.getElementById('sb-log-modal').style.display = 'flex';
-  await sbLoadLog();
-}
-
-function sbCloseLog() {
-  document.getElementById('sb-log-modal').style.display = 'none';
-}
-
-async function sbLoadLog() {
-  const tbody = document.getElementById('sb-log-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>';
-  try {
-    const { data, error } = await _sbClient
-      .from('activity_log')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(200);
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Nessuna attività registrata.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = data.map(row => {
-      const dt = new Date(row.created_at);
-      const dateStr = dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      const details = row.details ? Object.entries(row.details).map(([k,v]) => k+': '+v).join(', ') : '';
-      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-        '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + dateStr + '</td>' +
-        '<td style="padding:7px 12px;color:#374151;">' + (row.user_email||'') + '</td>' +
-        '<td style="padding:7px 12px;font-weight:500;color:#0f172a;">' + (row.action||'') + '</td>' +
-        '<td style="padding:7px 12px;color:#64748b;font-size:11px;">' + details + '</td>' +
-        '</tr>';
-    }).join('');
-  } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#ef4444;">Errore: ' + e.message + '</td></tr>';
-  }
-}
+// Lettura del registro: Amministrazione → Registro attività (src/js/admin-registro.js).
 
 /* ===================== SESSIONI ATTIVE (admin) ===================== */
 let _sbSessionId = null;
@@ -5639,137 +5596,9 @@ async function sbStopHeartbeat() {
   try { sessionStorage.removeItem('dashboard_session_id'); } catch(e) {}
 }
 
-async function sbShowSessions() {
-  document.getElementById('sb-sessions-modal').style.display = 'flex';
-  await sbLoadSessions();
-}
+// Elenco delle sessioni: Amministrazione → Utenti e accessi (src/js/admin-utenti.js).
 
-function sbCloseSessions() {
-  document.getElementById('sb-sessions-modal').style.display = 'none';
-}
-
-async function sbLoadSessions() {
-  const tbody = document.getElementById('sb-sessions-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>';
-  try {
-    // Pulizia sessioni morte anche all'apertura del pannello, per un effetto immediato
-    const sogliaStale = new Date(Date.now() - 5*60*1000).toISOString();
-    await _sbClient.from('active_sessions').delete().lt('last_seen', sogliaStale);
-  } catch(e) { console.warn('sbLoadSessions cleanup error:', e); }
-  try {
-    const { data, error } = await _sbClient
-      .from('active_sessions')
-      .select('*')
-      .order('last_seen', { ascending: false });
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Nessuna sessione registrata.</td></tr>';
-      return;
-    }
-    const now = Date.now();
-    tbody.innerHTML = data.map(row => {
-      const login = new Date(row.login_at);
-      const lastSeen = new Date(row.last_seen);
-      const secondsAgo = (now - lastSeen.getTime()) / 1000;
-      const isOnline = secondsAgo < 90;
-      const dotColor = isOnline ? '#22c55e' : '#94a3b8';
-      const loginStr = login.toLocaleDateString('it-IT') + ' ' + login.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      let lastSeenStr;
-      if (secondsAgo < 60) lastSeenStr = 'pochi secondi fa';
-      else if (secondsAgo < 3600) lastSeenStr = Math.floor(secondsAgo/60) + ' min fa';
-      else lastSeenStr = lastSeen.toLocaleDateString('it-IT') + ' ' + lastSeen.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-        '<td style="padding:7px 12px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + dotColor + ';"></span></td>' +
-        '<td style="padding:7px 12px;color:#374151;">' + (row.user_email||'') + '</td>' +
-        '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + loginStr + '</td>' +
-        '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + lastSeenStr + '</td>' +
-        '</tr>';
-    }).join('');
-  } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#ef4444;">Errore: ' + e.message + ' — verifica che la tabella active_sessions e le policy RLS siano state create.</td></tr>';
-  }
-}
-
-
-/* ===================== BACKUP DATI (admin) ===================== */
-// Snapshot notturni (tabella data_backups, popolata da run_nightly_backup() via
-// pg_cron lato Supabase) — qui solo lettura dell'elenco e chiamata alla RPC di
-// ripristino restore_backup(), che fa il controllo ruolo admin lato server (non
-// fidarsi del solo nascondere il bottone in UI).
-async function sbShowBackups() {
-  document.getElementById('sb-backups-modal').style.display = 'flex';
-  document.getElementById('sb-backups-error').style.display = 'none';
-  document.getElementById('sb-backups-success').style.display = 'none';
-  await sbLoadBackups();
-}
-
-function sbCloseBackups() {
-  document.getElementById('sb-backups-modal').style.display = 'none';
-}
-
-async function sbLoadBackups() {
-  const sel = document.getElementById('sb-backup-select');
-  const errEl = document.getElementById('sb-backups-error');
-  errEl.style.display = 'none';
-  sel.innerHTML = '<option value="">Caricamento…</option>';
-  try {
-    const { data, error } = await _sbClient
-      .from('data_backups_list')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(30);
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      sel.innerHTML = '<option value="">Nessuno snapshot disponibile</option>';
-      return;
-    }
-    sel.innerHTML = data.map(row => {
-      const dt = new Date(row.created_at);
-      const label = dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}) +
-        ' — ' + row.righe_staffing + ' righe staffing, ' + row.righe_cp + ' righe produzione';
-      return '<option value="' + row.id + '">' + esc(label) + '</option>';
-    }).join('');
-  } catch(e) {
-    sel.innerHTML = '<option value="">—</option>';
-    errEl.textContent = 'Errore caricamento elenco backup: ' + e.message;
-    errEl.style.display = 'block';
-  }
-}
-
-async function sbRestoreBackup() {
-  const sel = document.getElementById('sb-backup-select');
-  const errEl = document.getElementById('sb-backups-error');
-  const okEl = document.getElementById('sb-backups-success');
-  const btn = document.getElementById('sb-backup-restore-btn');
-  const includeCp = document.getElementById('sb-backup-include-cp').checked;
-  errEl.style.display = 'none';
-  okEl.style.display = 'none';
-
-  const backupId = sel.value;
-  if (!backupId) { errEl.textContent = 'Seleziona uno snapshot.'; errEl.style.display = 'block'; return; }
-
-  const label = sel.options[sel.selectedIndex].textContent;
-  const conferma = await showConfirmAsync(
-    'Ripristinare lo snapshot "' + label + '"?\n\nQuesta operazione SOSTITUISCE i dati attuali (Griglia, Ferie, Doppia Week, Pipeline/Operatori/Staffing' +
-    (includeCp ? ', Controllo Produzione' : '') + ') con quelli dello snapshot scelto. Le modifiche fatte dopo quello snapshot andranno perse. Azione irreversibile.',
-    'Ripristina'
-  );
-  if (!conferma) return;
-
-  btn.textContent = 'Ripristino in corso…'; btn.disabled = true;
-  try {
-    const { error } = await _sbClient.rpc('restore_backup', { p_backup_id: Number(backupId), p_include_cp: includeCp });
-    if (error) throw error;
-    okEl.textContent = '✓ Backup ripristinato. Ricarica la pagina per vedere i dati aggiornati (tutti gli altri utenti collegati devono fare lo stesso).';
-    okEl.style.display = 'block';
-    setTimeout(() => location.reload(), 2500);
-  } catch(e) {
-    errEl.textContent = 'Errore durante il ripristino: ' + e.message;
-    errEl.style.display = 'block';
-  } finally {
-    btn.textContent = 'Ripristina questo backup'; btn.disabled = false;
-  }
-}
+// Backup e ripristino: Amministrazione → Backup e ripristino (src/js/admin.js).
 
 /* ===================== GESTIONE UTENTI (admin) ===================== */
 // Crea/elenca/modifica ruolo/elimina utenti Supabase Auth. Passa sempre dalla
@@ -5812,259 +5641,8 @@ const SB_PAGE_LABELS = {
 function sbAllPageKeys() {
   return ['dashboard', ...PW_TAB_KEYS.map(k => 'weekly:' + k).filter(k => !SB_PAGINE_RESPONSABILI.includes(k)), 'weekly:meteo-storico', 'mappa', 'programmazione', 'logistica'];
 }
-function sbGuestPagesChecksHtml(checked) {
-  return sbAllPageKeys().map(k =>
-    '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;">' +
-      '<input type="checkbox" class="sb-guestpage-check" value="' + jsAttr(k) + '"' + ((checked||[]).includes(k) ? ' checked' : '') + '>' +
-      esc(SB_PAGE_LABELS[k] || k) +
-    '</label>'
-  ).join('');
-}
-// Mostra/nasconde il blocco checkbox "pagine visibili" nel form di creazione utente,
-// in base al ruolo selezionato nella select.
-function sbToggleGuestPagesUI(containerId, role) {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-  if (role === 'guest') {
-    box.style.display = '';
-    const checksEl = box.querySelector('.sb-guestpages-checks');
-    if (checksEl) checksEl.innerHTML = sbGuestPagesChecksHtml([]);
-  } else {
-    box.style.display = 'none';
-  }
-}
-// Modal secondario per scegliere le pagine di un utente Guest esistente (o appena
-// impostato a Guest dalla select di riga).
-let _sbGuestPagesEditorCtx = null;
-function sbOpenGuestPagesEditor(userId, email, currentPagesJson) {
-  let currentPages = [];
-  try { currentPages = JSON.parse(currentPagesJson || '[]'); } catch(e) {}
-  _sbGuestPagesEditorCtx = { userId, email };
-  document.getElementById('sb-guestpages-modal-email').textContent = email;
-  document.getElementById('sb-guestpages-modal-checks').innerHTML = sbGuestPagesChecksHtml(currentPages);
-  document.getElementById('sb-guestpages-modal').style.display = 'flex';
-}
-function sbCloseGuestPagesEditorCancel() {
-  document.getElementById('sb-guestpages-modal').style.display = 'none';
-  _sbGuestPagesEditorCtx = null;
-  sbLoadUsers(); // ripristina la select del ruolo al valore realmente salvato
-}
-async function sbSaveGuestPagesEditor() {
-  if (!_sbGuestPagesEditorCtx) return;
-  const pages = [...document.querySelectorAll('#sb-guestpages-modal-checks .sb-guestpage-check:checked')].map(c => c.value);
-  document.getElementById('sb-guestpages-modal').style.display = 'none';
-  await sbApplyUserRole(_sbGuestPagesEditorCtx.userId, 'guest', _sbGuestPagesEditorCtx.email, pages);
-  _sbGuestPagesEditorCtx = null;
-}
-
-async function sbShowUsers() {
-  document.getElementById('sb-users-modal').style.display = 'flex';
-  document.getElementById('sb-users-error').style.display = 'none';
-  document.getElementById('sb-users-success').style.display = 'none';
-  document.getElementById('sb-users-new-email').value = '';
-  document.getElementById('sb-users-new-password').value = '';
-  document.getElementById('sb-users-new-role').value = 'responsabile';
-  sbToggleGuestPagesUI('sb-users-new-guestpages', 'responsabile');
-  document.getElementById('sb-users-filter-search').value = '';
-  document.getElementById('sb-users-filter-role').value = '';
-  _sbUsersFilter = { search: '', role: '' };
-  _sbUsersSort = { key: null, dir: 'asc' };
-  await sbLoadUsers();
-}
-
-function sbCloseUsers() {
-  document.getElementById('sb-users-modal').style.display = 'none';
-}
-
-function sbUsersMsg(errText, okText) {
-  const errEl = document.getElementById('sb-users-error');
-  const okEl = document.getElementById('sb-users-success');
-  if (errText) { errEl.textContent = errText; errEl.style.display = 'block'; } else { errEl.style.display = 'none'; }
-  if (okText) { okEl.textContent = okText; okEl.style.display = 'block'; } else { okEl.style.display = 'none'; }
-}
-
-// Cache dell'ultima lista utenti caricata (dati grezzi dalla Edge Function) più stato
-// di filtro/ordinamento correnti: filtri e ordinamento operano client-side sulla cache,
-// senza richiamare 'admin-users' ad ogni interazione.
-let _sbUsersCache = [];
-let _sbUsersFilter = { search: '', role: '' };
-let _sbUsersSort = { key: null, dir: 'asc' };
-
-function sbUsersFmtDate(iso) {
-  if (!iso) return '—';
-  const dt = new Date(iso);
-  return dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-}
-
-function sbUsersSetFilter(key, value) {
-  _sbUsersFilter[key] = value;
-  sbRenderUsersTable();
-}
-
-function sbUsersSort(key) {
-  if (_sbUsersSort.key === key) {
-    _sbUsersSort.dir = _sbUsersSort.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    _sbUsersSort.key = key;
-    _sbUsersSort.dir = 'asc';
-  }
-  sbRenderUsersTable();
-}
-
-function sbUsersUpdateSortMarks() {
-  ['email', 'role', 'created_at', 'last_sign_in_at'].forEach(key => {
-    const el = document.getElementById('sb-users-sortmark-' + key);
-    if (!el) return;
-    el.textContent = _sbUsersSort.key === key ? (_sbUsersSort.dir === 'asc' ? '▲' : '▼') : '';
-  });
-}
-
-async function sbLoadUsers() {
-  const tbody = document.getElementById('sb-users-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>';
-  try {
-    const data = await sbCallAdminUsers('list');
-    _sbUsersCache = data.users || [];
-    sbRenderUsersTable();
-  } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#ef4444;">Errore: ' + esc(e.message) + '</td></tr>';
-  }
-}
-
-function sbRenderUsersTable() {
-  const tbody = document.getElementById('sb-users-tbody');
-  sbUsersUpdateSortMarks();
-
-  const search = (_sbUsersFilter.search || '').trim().toLowerCase();
-  const role = _sbUsersFilter.role || '';
-  let users = _sbUsersCache.filter(u => {
-    if (search && !(u.email || '').toLowerCase().includes(search)) return false;
-    if (role && u.role !== role) return false;
-    return true;
-  });
-
-  if (_sbUsersSort.key) {
-    const key = _sbUsersSort.key;
-    const dir = _sbUsersSort.dir === 'asc' ? 1 : -1;
-    users = users.slice().sort((a, b) => {
-      let va = a[key], vb = b[key];
-      if (key === 'created_at' || key === 'last_sign_in_at') {
-        va = va ? new Date(va).getTime() : 0;
-        vb = vb ? new Date(vb).getTime() : 0;
-        return (va - vb) * dir;
-      }
-      va = (va || '').toString().toLowerCase();
-      vb = (vb || '').toString().toLowerCase();
-      return va.localeCompare(vb) * dir;
-    });
-  }
-
-  if (_sbUsersCache.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Nessun utente.</td></tr>';
-    return;
-  }
-  if (users.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Nessun utente corrisponde ai filtri.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = users.map(u => {
-    const isSelf = _sbUser && u.id === _sbUser.id;
-    const pagesJson = jsAttr(JSON.stringify(u.guest_pages || []));
-    return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-      '<td style="padding:7px 12px;color:#374151;">' + esc(u.email || '') + (isSelf ? ' <span style="color:#94a3b8;font-size:10.5px;">(tu)</span>' : '') + '</td>' +
-      '<td style="padding:7px 12px;">' +
-        '<div style="display:flex;align-items:center;gap:6px;">' +
-        '<select onchange="sbUpdateUserRole(\'' + jsAttr(u.id) + '\', this.value, \'' + jsAttr(u.email) + '\')" ' +
-          (isSelf ? 'disabled title="Non puoi modificare il tuo stesso ruolo"' : '') +
-          ' style="border:1px solid #dde3ea;border-radius:6px;padding:4px 8px;font-size:11.5px;outline:none;">' +
-          '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Admin</option>' +
-          '<option value="responsabile"' + (u.role === 'responsabile' ? ' selected' : '') + '>Responsabile</option>' +
-          '<option value="operatore"' + (u.role === 'operatore' ? ' selected' : '') + '>Operatore</option>' +
-          '<option value="guest"' + (u.role === 'guest' ? ' selected' : '') + '>Guest</option>' +
-        '</select>' +
-        (u.role === 'guest' ? '<button onclick="sbOpenGuestPagesEditor(\'' + jsAttr(u.id) + '\', \'' + jsAttr(u.email) + '\', \'' + pagesJson + '\')" title="Scegli le pagine visibili" style="padding:3px 8px;font-size:10.5px;border:1px solid #dde3ea;border-radius:6px;background:#f8fafc;cursor:pointer;color:#475569;white-space:nowrap;">📄 Pagine (' + (u.guest_pages||[]).length + ')</button>' : '') +
-        '</div>' +
-      '</td>' +
-      '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + sbUsersFmtDate(u.created_at) + '</td>' +
-      '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + sbUsersFmtDate(u.last_sign_in_at) + '</td>' +
-      '<td style="padding:7px 12px;text-align:right;">' +
-        (isSelf ? '' : '<button onclick="sbDeleteUser(\'' + jsAttr(u.id) + '\', \'' + jsAttr(u.email) + '\')" style="padding:4px 10px;font-size:11px;border:1px solid #fecaca;color:#dc2626;background:white;border-radius:6px;cursor:pointer;">Elimina</button>') +
-      '</td>' +
-      '</tr>';
-  }).join('');
-}
-
-async function sbCreateUser() {
-  const emailEl = document.getElementById('sb-users-new-email');
-  const pwdEl = document.getElementById('sb-users-new-password');
-  const roleEl = document.getElementById('sb-users-new-role');
-  const btn = document.getElementById('sb-users-add-btn');
-  const email = emailEl.value.trim();
-  const password = pwdEl.value;
-  const role = roleEl.value;
-  sbUsersMsg(null, null);
-
-  if (!email || !password) { sbUsersMsg('Inserisci email e password.'); return; }
-  if (password.length < 6) { sbUsersMsg('La password deve essere di almeno 6 caratteri.'); return; }
-
-  const guestPages = role === 'guest'
-    ? [...document.querySelectorAll('#sb-users-new-guestpages .sb-guestpage-check:checked')].map(c => c.value)
-    : [];
-
-  btn.textContent = 'Creazione…'; btn.disabled = true;
-  try {
-    await sbCallAdminUsers('create', { email, password, role, guestPages });
-    emailEl.value = ''; pwdEl.value = ''; roleEl.value = 'responsabile';
-    sbToggleGuestPagesUI('sb-users-new-guestpages', 'responsabile');
-    sbUsersMsg(null, 'Utente ' + email + ' creato con successo.');
-    sbLogActivity('Creazione utente', { email, role });
-    await sbLoadUsers();
-  } catch(e) {
-    sbUsersMsg('Errore creazione utente: ' + e.message);
-  } finally {
-    btn.textContent = '+ Aggiungi utente'; btn.disabled = false;
-  }
-}
-
-// Chiamata dalla select di riga. Per il ruolo Guest non salva subito: apre l'editor
-// pagine (senza pagine pre-selezionate, essendo un cambio da un altro ruolo) e salva
-// solo alla conferma — per un Guest già esistente si usa invece il bottone "📄 Pagine".
-async function sbUpdateUserRole(userId, role, email) {
-  if (role === 'guest') { sbOpenGuestPagesEditor(userId, email, '[]'); return; }
-  await sbApplyUserRole(userId, role, email, []);
-}
-
-async function sbApplyUserRole(userId, role, email, guestPages) {
-  sbUsersMsg(null, null);
-  const roleLabels = { admin: 'Admin', responsabile: 'Responsabile', operatore: 'Operatore', guest: 'Guest' };
-  try {
-    await sbCallAdminUsers('updateRole', { userId, role, guestPages });
-    sbUsersMsg(null, 'Ruolo di ' + email + ' aggiornato a "' + (roleLabels[role] || role) + '".');
-    sbLogActivity('Modifica ruolo utente', { email, role });
-    await sbLoadUsers();
-  } catch(e) {
-    sbUsersMsg('Errore aggiornamento ruolo: ' + e.message);
-    await sbLoadUsers(); // ripristina la select al valore reale
-  }
-}
-
-async function sbDeleteUser(userId, email) {
-  const conferma = await showConfirmAsync(
-    'Eliminare definitivamente l\'utente "' + email + '"?\n\nNon potrà più accedere alla dashboard. Azione irreversibile.',
-    'Elimina utente'
-  );
-  if (!conferma) return;
-  sbUsersMsg(null, null);
-  try {
-    await sbCallAdminUsers('delete', { userId });
-    sbUsersMsg(null, 'Utente ' + email + ' eliminato.');
-    sbLogActivity('Eliminazione utente', { email });
-    await sbLoadUsers();
-  } catch(e) {
-    sbUsersMsg('Errore eliminazione utente: ' + e.message);
-  }
-}
+// Interfaccia di utenti, ruoli e pagine guest: Amministrazione → Utenti e accessi
+// (src/js/admin-utenti.js).
 
 const SB_URL = 'https://ypbuleyropgoqalwioqb.supabase.co';
 const SB_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwYnVsZXlyb3Bnb3FhbHdpb3FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzNjYyNTAsImV4cCI6MjA5Nzk0MjI1MH0.FMcI8lvGcuEQEJJLPFBt4BloyTzLPOQ4UZGBGd5G7WM';
@@ -6143,8 +5721,6 @@ async function sbOnLoggedIn() {
   // admin; gli altri vedono nome al centro + Cambia password / Esci (CSS su .sb-banner-admin).
   const banner = document.getElementById('sb-banner');
   if (banner) banner.classList.toggle('sb-banner-admin', sbIsAdmin());
-  const secRecon = document.getElementById('section-riconciliazione');
-  if (secRecon) secRecon.style.display = sbIsAdmin() ? '' : 'none';
   if (typeof aiApplyWidgetVisibility === 'function') aiApplyWidgetVisibility();
   await sbFnLoad();
   sbFnApply(); // chiama anche sbApplyPageVisibility()
@@ -6168,6 +5744,8 @@ async function sbOnLoggedIn() {
   cpaIgnSubscribe();
   // Programmazione: se all'avvio è stata ripristinata quella schermata, ora c'è l'utente.
   if (typeof prgDopoLogin === 'function') prgDopoLogin();
+  // Amministrazione (solo admin): voce di menu, avvisi in background, ultima schermata.
+  if (typeof admDopoLogin === 'function') admDopoLogin();
 }
 
 function sbSubscribeRealtime() {
@@ -6206,6 +5784,9 @@ async function sbLogout() {
   sbTemaUnsubscribe();
   await sbStopHeartbeat();
   await _sbClient.auth.signOut();
+  if (typeof admAperta === 'function' && admAperta()) switchScreen('dashboard');
+  const navAdm = document.getElementById('nav-admin');
+  if (navAdm) navAdm.style.display = 'none';
   _sbUser = null;
   document.getElementById('sb-login-screen').style.display = 'flex';
   const banner = document.getElementById('sb-banner');
@@ -6637,7 +6218,8 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Generale', chiave: 'generale:assistente-ai', label: '🤖 Assistente AI (pulsante flottante)', sel: '#ai-assistant-btn, #ai-assistant-panel' },
 ];
 
-const _sbFn = { nascoste: {}, channel: null, anteprima: false };
+// vista: '' = tutte, 'nascoste' = solo quelle nascoste (Amministrazione → Funzioni visibili)
+const _sbFn = { nascoste: {}, channel: null, anteprima: false, vista: '' };
 
 function sbFnNascosta(chiave) {
   return !!_sbFn.nascoste[chiave];
@@ -6679,8 +6261,11 @@ function sbFnApply() {
   if (!sel) st.textContent = '';
   else if (sbFnApplicaNascoste()) st.textContent = sel + ' { display: none !important; }';
   else st.textContent = sel + ' { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }';
-  const btn = document.getElementById('sb-btn-funzioni');
-  if (btn) btn.textContent = _sbFn.anteprima ? '🧩 Funzioni (anteprima)' : '🧩 Funzioni';
+  // Contatore accanto a «Funzioni visibili» nel menu dell'Amministrazione
+  const nNasc = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).length;
+  if (typeof admNavN === 'function') admNavN('funzioni', nNasc || '');
+  const nav = document.getElementById('nav-admin');
+  if (nav) nav.classList.toggle('adm-nav-anteprima', !!_sbFn.anteprima);
   if (typeof sbApplyPageVisibility === 'function') sbApplyPageVisibility();
 }
 
@@ -6691,7 +6276,7 @@ function sbFnSubscribe() {
       .on('postgres_changes', { event: '*', schema: 'public', table: SB_FN_TABLE }, async () => {
         await sbFnLoad();
         sbFnApply();
-        if (document.getElementById('sb-fn-modal')?.style.display === 'flex') sbFnRender();
+        if (typeof admSezioneAperta === 'function' && admSezioneAperta('funzioni')) sbFnRender();
       })
       .subscribe();
   } catch (e) { console.warn('Realtime funzioni nascoste:', e); }
@@ -6706,16 +6291,10 @@ function sbFnUnsubscribe() {
   sbFnApply();
 }
 
-async function sbFnShow() {
+// Dalla v18.362.0 il pannello è la sezione «Funzioni visibili» della schermata Amministrazione.
+function sbFnShow() {
   if (!sbIsAdmin()) return;
-  document.getElementById('sb-fn-modal').style.display = 'flex';
-  sbFnRender();
-  await sbFnLoad();
-  sbFnRender();
-}
-
-function sbFnClose() {
-  document.getElementById('sb-fn-modal').style.display = 'none';
+  admVai('funzioni');
 }
 
 function sbFnRender() {
@@ -6724,9 +6303,17 @@ function sbFnRender() {
   const ant = document.getElementById('sb-fn-anteprima');
   if (ant) ant.checked = _sbFn.anteprima;
   const fmt = ts => { try { return new Date(ts).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const q = norm((document.getElementById('sb-fn-cerca') || {}).value || '').trim();
+  const nNasc = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).length;
+  const rie = document.getElementById('sb-fn-riepilogo');
+  if (rie) rie.textContent = nNasc ? nNasc + (nNasc === 1 ? ' nascosta' : ' nascoste') + ' su ' + SB_FN_FUNZIONI.length : 'tutte visibili (' + SB_FN_FUNZIONI.length + ')';
+  const voci = SB_FN_FUNZIONI.filter(f =>
+    (!_sbFn.vista || sbFnNascosta(f.chiave)) && (!q || norm(f.label + ' ' + f.gruppo).includes(q)));
   let html = '';
   let gruppo = null;
-  SB_FN_FUNZIONI.forEach(f => {
+  if (!voci.length) html = '<div style="padding:24px 0;text-align:center;color:#94a3b8;font-size:13px;">' + (_sbFn.vista ? 'Nessuna funzione nascosta.' : 'Nessuna funzione corrisponde alla ricerca.') + '</div>';
+  voci.forEach(f => {
     if (f.gruppo !== gruppo) {
       if (gruppo !== null) html += '</div>';
       gruppo = f.gruppo;
@@ -6774,7 +6361,8 @@ function sbFnSetAnteprima(on) {
   sbFnApply();
 }
 /* ===================== STILE DELL'APP (admin) ===================== */
-// Dalla v18.360.0 l'admin sceglie lo stile grafico per tutti dal pulsante «🎨 Stile»:
+// Dalla v18.360.0 l'admin sceglie lo stile grafico per tutti (dalla v18.362.0 in
+// Amministrazione → «🎨 Stile dell'app»):
 // '' = attuale (teal), 'eagle' = colori e caratteri del sito Eagleprojects.
 // Condiviso nella tabella Supabase app_impostazioni (riga chiave 'tema', valore
 // { tema }; RLS: tutti leggono, solo admin scrive), con canale Realtime proprio, così
@@ -6838,21 +6426,16 @@ function sbTemaUnsubscribe() {
   // Allo logout resta lo stile corrente (la schermata di login lo mostra come prima).
 }
 
+// Dalla v18.362.0 la scelta è la sezione «🎨 Stile dell'app» della schermata Amministrazione
+// (#sb-tema-box, admin.js la apre con sbTemaRender + sbTemaLoad).
 function sbTemaApri() {
   if (!sbIsAdmin()) return;
-  document.getElementById('sb-tema-modal').style.display = 'flex';
-  sbTemaRender();
-  sbTemaLoad();
-}
-
-function sbTemaChiudi() {
-  const m = document.getElementById('sb-tema-modal');
-  if (m) m.style.display = 'none';
+  admVai('aspetto');
 }
 
 function sbTemaRender() {
-  const m = document.getElementById('sb-tema-modal');
-  if (!m || m.style.display !== 'flex') return;
+  const m = document.getElementById('sb-tema-box');
+  if (!m) return;
   m.querySelectorAll('.sb-tema-opz').forEach(b => {
     b.classList.toggle('on', (b.dataset.tema || '') === _sbTema.tema);
     b.disabled = _sbTema.salvando;
@@ -16323,8 +15906,8 @@ else snIndicatoreInit();
    riquadro non si accorcia più: su finestre molto basse la pagina torna a scorrere.
    La Mappa ha il suo calcolo (mlAdattaAltezza in mappa-cerca.js) e qui è esclusa. */
 
-const FIT_RIQUADRI = ['#cp-table-container', '#prg-scroll', '#pw-dw-scroll', '.prf-tw', '.lg-wrap', '.att-scroll', '.db-split'];
-const FIT_SCHERMATE = ['main', '#screen-weekly', '#screen-programmazione', '#screen-logistica'];
+const FIT_RIQUADRI = ['#cp-table-container', '#prg-scroll', '#pw-dw-scroll', '.prf-tw', '.lg-wrap', '.att-scroll', '.db-split', '.adm-split', '.adm-reg-scroll'];
+const FIT_SCHERMATE = ['main', '#screen-weekly', '#screen-programmazione', '#screen-logistica', '#screen-admin'];
 const FIT_MIN = 360;
 let _fitRaf = 0;
 let _fitObs = null;
@@ -16599,6 +16182,17 @@ function _cgTutteLeVoci() {
   if (_cgPuo('programmazione')) out.push({ tipo: 'Sezione', icona: '📋', titolo: 'Programmazione', sub: 'board dei comuni', vai: () => switchScreen('programmazione') });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Logistica', sub: 'alloggi delle squadre', vai: () => switchScreen('logistica') });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Strutture (alberghi)', sub: 'Logistica · anagrafica', vai: () => { switchScreen('logistica'); lgApriStrutture(); } });
+  // Amministrazione (v18.362.0): solo admin, una voce per sezione.
+  if (typeof sbIsAdmin === 'function' && sbIsAdmin()) {
+    [['panoramica', '🧭', 'Panoramica', 'stato del sistema, cose da sistemare'],
+     ['utenti', '👥', 'Utenti e accessi', 'ruoli, pagine guest, chi è collegato'],
+     ['registro', '📋', 'Registro attività', 'chi ha fatto cosa'],
+     ['funzioni', '🧩', 'Funzioni visibili', 'nascondi pagine e pulsanti ai non admin'],
+     ['backup', '🗄️', 'Backup e ripristino', 'snapshot notturni'],
+     ['ai', '🤖', 'Assistente AI', 'provider, modello, chiavi, storico domande'],
+     ['manutenzione', '🧹', 'Manutenzione dati', 'riconciliazione nomi'],
+    ].forEach(v => out.push({ tipo: 'Sezione', icona: v[1], titolo: 'Amministrazione · ' + v[2], sub: v[3], vai: () => admVai(v[0]) }));
+  }
   if (!dash) return out;
 
   // Operatori (attivi prima, poi ex)
@@ -17014,6 +16608,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (_navPrg) _navPrg.onclick = () => switchScreen('programmazione');
   const _navLg = document.getElementById('nav-logistica');
   if (_navLg) _navLg.onclick = () => switchScreen('logistica');
+  // Amministrazione: ripristinata come ultima schermata solo dopo il login (admDopoLogin),
+  // perché qui il ruolo non è ancora noto.
+  const _navAdm = document.getElementById('nav-admin');
+  if (_navAdm) _navAdm.onclick = () => switchScreen('admin');
   if (typeof prgBind === 'function') prgBind();
   // Toolbar/filtri dello screen Mappa: agganciati una volta sola qui, non ad ogni
   // ingresso nello screen, così non si accumulano handler duplicati.
@@ -24305,6 +23903,7 @@ function switchScreen(screen) {
   if (screen === 'mappa' && !sbCanSeePage('mappa')) return;
   if (screen === 'programmazione' && !sbCanSeePage('programmazione')) return;
   if (screen === 'logistica' && !sbCanSeePage('logistica')) return;
+  if (screen === 'admin' && !sbIsAdmin()) return;
   const _cpTorna = document.getElementById('cp-torna-btn');
   if (_cpTorna) _cpTorna.remove();
   const mainEl   = document.querySelector('main');
@@ -24312,15 +23911,17 @@ function switchScreen(screen) {
   const mappaEl  = document.getElementById('screen-mappa');
   const prgScr   = document.getElementById('screen-programmazione');
   const lgScr    = document.getElementById('screen-logistica');
+  const admScr   = document.getElementById('screen-admin');
   const navDash  = document.getElementById('nav-dashboard');
   const navWk    = document.getElementById('nav-weekly');
   const navMl    = document.getElementById('nav-mappa');
   const navPrg   = document.getElementById('nav-programmazione');
   const navLg    = document.getElementById('nav-logistica');
+  const navAdm   = document.getElementById('nav-admin');
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
   // Schermata visibile prima del cambio: la nuova entra in dissolvenza solo se è un'altra (v18.357.0).
-  const _schermi = [mainEl, weeklyEl, mappaEl, prgScr, lgScr].filter(Boolean);
+  const _schermi = [mainEl, weeklyEl, mappaEl, prgScr, lgScr, admScr].filter(Boolean);
   const _primaVisibile = _schermi.find(el => !el.classList.contains('hidden'));
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
   // schermate il vecchio if/else a due rami lasciava scoperte le combinazioni.
@@ -24329,7 +23930,8 @@ function switchScreen(screen) {
   if (mappaEl) mappaEl.classList.add('hidden');
   if (prgScr) prgScr.classList.add('hidden');
   if (lgScr) lgScr.classList.add('hidden');
-  [navDash, navWk, navMl, navPrg, navLg].forEach(n => n && n.classList.remove('active'));
+  if (admScr) admScr.classList.add('hidden');
+  [navDash, navWk, navMl, navPrg, navLg, navAdm].forEach(n => n && n.classList.remove('active'));
   // Pannello elemento e popover della Programmazione sono fuori dallo screen (position:fixed)
   if (screen !== 'programmazione' && typeof prgChiudiDrawer === 'function') { prgChiudiDrawer(); prgPopChiudi(); }
   // Il timer di refresh Jira della Mappa gira solo mentre la Mappa è aperta
@@ -24355,6 +23957,11 @@ function switchScreen(screen) {
     if (navLg) navLg.classList.add('active');
     // Legge pwData (giorni delle squadre): come per la Mappa, prima pwLoad().
     pwLoad().then(() => lgEnter());
+  } else if (screen === 'admin') {
+    // Amministrazione (admin.js, solo admin): utenti, registro, backup, impostazioni.
+    if (admScr) admScr.classList.remove('hidden');
+    if (navAdm) navAdm.classList.add('active');
+    admEnter();
   } else {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');
@@ -44771,8 +44378,8 @@ function _apcRenderComposer() {
   let msg = '';
   if (!st) msg = '';
   else if (st.errore) msg = _apE(st.errore) + ' <button type="button" data-apc="riprova" data-help-key="apc-riprova" class="apc-link">Riprova</button>';
-  else if (!st.enabled) msg = 'L\'assistente AI è disattivato. ' + (sbIsAdmin() ? 'Attivalo in <b>Gestione Assistente AI</b> (menu admin).' : 'Chiedi a un amministratore di attivarlo.');
-  else if (st.has_key === false) msg = 'Manca la API key per il provider scelto (' + _apE(st.provider || '') + '). ' + (sbIsAdmin() ? 'Inseriscila in <b>Gestione Assistente AI</b>.' : 'Chiedi a un amministratore.');
+  else if (!st.enabled) msg = 'L\'assistente AI è disattivato. ' + (sbIsAdmin() ? 'Attivalo in <b>⚙️ Amministrazione → Assistente AI</b>.' : 'Chiedi a un amministratore di attivarlo.');
+  else if (st.has_key === false) msg = 'Manca la API key per il provider scelto (' + _apE(st.provider || '') + '). ' + (sbIsAdmin() ? 'Inseriscila in <b>⚙️ Amministrazione → Assistente AI</b>.' : 'Chiedi a un amministratore.');
   banner.innerHTML = msg;
   banner.style.display = msg ? 'block' : 'none';
   const pronto = !!(st && st.enabled && !st.errore && st.has_key !== false);
@@ -63275,6 +62882,1740 @@ function _lgCSeleziona(i, daMappa) {
 Object.assign(HELP_TEXTS, {
   'lg-cerca': 'Cerca alloggi intorno al cantiere. «🗺 Hotel / B&B su Google Maps» e «🅱 Cerca su Booking nella zona» aprono la ricerca in una nuova scheda già centrata sul cantiere (Booking con date e persone impostate): l\'app non cerca da sola. Sotto, elenco e mappa delle strutture già nella nostra anagrafica nel raggio scelto, con le notti fatte. «＋ Nuova struttura» apre il modulo dell\'anagrafica per inserire quella trovata (coordinate incollabili da Google Maps). Scrive solo se salvi una nuova struttura.',
 });
+/* ===================== AMMINISTRAZIONE (solo admin) ===================== */
+/* Dalla v18.362.0 gli strumenti admin non sono più sette pulsanti nella barra utente, ognuno
+   con la sua finestra, ma una schermata (#screen-admin, switchScreen('admin')) con il menu
+   laterale delle altre: Panoramica, Utenti e accessi (admin-utenti.js), Registro attività
+   (admin-registro.js), Funzioni visibili (sb-funzioni.js), Backup e ripristino, Assistente AI
+   (ai-assistant.js, stessi id dei campi), Manutenzione dati.
+   Qui: stato comune (_adm), navigazione fra le sezioni (admVai), un solo gestore di clic e di
+   input per tutta la schermata (le sezioni registrano le loro azioni in ADM_AZIONI, legate dagli
+   attributi data-adm-az / data-adm-in), cache condivise (utenti, sessioni), Panoramica e Backup.
+   I permessi veri restano lato server: RLS admin su activity_log/active_sessions/data_backups,
+   ruolo ricontrollato da admin-users e da restore_backup. */
+
+const ADM_SEZIONI = ['panoramica', 'utenti', 'registro', 'funzioni', 'aspetto', 'backup', 'ai', 'manutenzione'];
+const ADM_AZIONI = {};
+const ADM_ONLINE_S = 90;            // una sessione è «collegata» se ha dato segnale da meno di 90 s
+const ADM_BACKUP_VECCHIO_H = 26;    // backup notturno: oltre 26 h dall'ultimo = qualcosa non va
+const ADM_CRON_FERMO_MIN = 40;      // cron worklog fornitori: gira ogni 15 min nella sua fascia
+const ADM_JOB_NOMI = { nightly_staffing_backup: 'Backup notturno', fornitori_worklog: 'Worklog fornitori' };
+
+const _adm = {
+  sez: (function () {
+    try { const s = localStorage.getItem('adm_sez'); return ADM_SEZIONI.includes(s) ? s : 'panoramica'; }
+    catch (_) { return 'panoramica'; }
+  })(),
+  aiSub: 'config',
+  legato: false,
+  utenti: null, utentiTs: 0, utentiP: null,
+  sessioni: null, sessioniTs: 0,
+  pano: null, panoTs: 0, panoCarica: false,
+  backups: null, bkSel: null, bkCarica: false,
+};
+
+function admPuo() { return typeof sbIsAdmin === 'function' && sbIsAdmin(); }
+function admAperta() {
+  const el = document.getElementById('screen-admin');
+  return !!el && !el.classList.contains('hidden');
+}
+function admSezioneAperta(sez) { return admAperta() && _adm.sez === sez; }
+
+/* Da switchScreen('admin'). */
+function admEnter() {
+  _admBind();
+  admMostraSezione(_adm.sez, false);
+}
+
+/* L'unico modo di mandare l'utente a una sezione (anche da fuori: aiConfigOpen, sbFnShow,
+   Ctrl+K, le schede della Panoramica). */
+function admVai(sez, sub) {
+  if (!admPuo()) return;
+  if (sez === 'ai' && sub) _adm.aiSub = sub;
+  if (ADM_SEZIONI.includes(sez)) _adm.sez = sez;
+  if (!admAperta()) switchScreen('admin');
+  else admMostraSezione(_adm.sez, true);
+}
+
+function admMostraSezione(sez, anima) {
+  const cambio = anima && document.querySelector('#screen-admin .adm-pane.on')?.dataset.admSez !== sez;
+  _adm.sez = sez;
+  try { localStorage.setItem('adm_sez', sez); } catch (_) {}
+  document.querySelectorAll('#adm-nav .sn-item').forEach(b => b.classList.toggle('on', b.dataset.admSez === sez));
+  document.querySelectorAll('#screen-admin .adm-pane').forEach(p => {
+    const on = p.dataset.admSez === sez;
+    p.classList.toggle('on', on);
+    if (on && cambio && typeof snAnimaEntrata === 'function') snAnimaEntrata(p);
+  });
+  if (sez === 'panoramica') { admPanoRender(); if (Date.now() - _adm.panoTs > 60000) admPanoCarica(); }
+  else if (sez === 'utenti') admUtApri();
+  else if (sez === 'registro') admRegApri();
+  else if (sez === 'funzioni') { sbFnRender(); sbFnLoad().then(() => { sbFnApply(); sbFnRender(); }); }
+  else if (sez === 'backup') { admBkRender(); admBkCarica(false); }
+  else if (sez === 'ai') admAiSub(_adm.aiSub);
+  else if (sez === 'aspetto') { sbTemaRender(); sbTemaLoad(); }
+  else if (sez === 'manutenzione') admManApri();
+  if (typeof fitRichiedi === 'function') fitRichiedi();
+}
+
+/* Chiamata a una Edge Function con il messaggio d'errore vero (il corpo della risposta), come
+   sbCallAdminUsers. Una funzione non ancora installata su Supabase → errore con .mancante. */
+async function admInvoca(nome, body) {
+  const { data, error } = await _sbClient.functions.invoke(nome, { body: body || {} });
+  if (error) {
+    let msg = error.message || 'Errore chiamata funzione';
+    let stato = 0;
+    try { stato = error.context.status; const b = await error.context.json(); if (b && b.error) msg = b.error; } catch (_) {}
+    const e = new Error(msg);
+    if (stato === 404 || /not found/i.test(msg)) e.mancante = true;
+    throw e;
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+/* Funzione SQL non ancora creata (migrazione non applicata): PostgREST risponde PGRST202. */
+function admRpcMancante(error) {
+  return !!error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message || ''));
+}
+
+function _admBind() {
+  if (_adm.legato) return;
+  const root = document.getElementById('screen-admin');
+  if (!root) return;
+  _adm.legato = true;
+  root.addEventListener('click', ev => {
+    const nav = ev.target.closest('#adm-nav .sn-item[data-adm-sez]');
+    if (nav) { admMostraSezione(nav.dataset.admSez, true); return; }
+    const ai = ev.target.closest('[data-adm-ai]');
+    if (ai) { admAiSub(ai.dataset.admAi); return; }
+    const fv = ev.target.closest('[data-sb-fn-vista]');
+    if (fv) {
+      _sbFn.vista = fv.dataset.sbFnVista || '';
+      root.querySelectorAll('[data-sb-fn-vista]').forEach(b => b.classList.toggle('on', b === fv));
+      sbFnRender();
+      return;
+    }
+    const az = ev.target.closest('[data-adm-az]');
+    if (az && !az.disabled) {
+      const fn = ADM_AZIONI[az.dataset.admAz];
+      if (fn) { ev.preventDefault(); fn(az, ev); }
+    }
+  });
+  // 'input' arriva anche da checkbox, select e date: un solo ascolto, niente doppi caricamenti.
+  root.addEventListener('input', ev => {
+    const el = ev.target.closest('[data-adm-in]');
+    if (!el) return;
+    const fn = ADM_AZIONI[el.dataset.admIn];
+    if (fn) fn(el, ev);
+  });
+}
+
+ADM_AZIONI['pano-ricarica'] = () => admPanoCarica(true);
+ADM_AZIONI['bk-ricarica'] = () => admBkCarica(true);
+/* Backup manuale: RPC admin_esegui_backup (ruolo admin controllato nel database), stesso
+   contenuto del notturno; prima di un'importazione o di una modifica massiccia. */
+ADM_AZIONI['bk-adesso'] = async (btn) => {
+  btn.disabled = true;
+  const testo = btn.textContent;
+  btn.textContent = 'Backup in corso…';
+  try {
+    const { data, error } = await _sbClient.rpc('admin_esegui_backup');
+    if (admRpcMancante(error)) throw new Error('Il backup manuale non è ancora installato su Supabase (migrazione 20261203_admin_backup_cron.sql).');
+    if (error) throw error;
+    _adm.bkSel = null;
+    await admBkCarica(true);
+    _adm.panoTs = 0;   // la Panoramica rilegge l'ultimo backup alla prossima apertura
+    if (typeof undoToast === 'function') undoToast('Backup salvato' + (data ? ' (n. ' + data + ')' : '') + '.');
+  } catch (e) {
+    showAlertModal('Backup non riuscito: ' + ((e && e.message) || e));
+  }
+  btn.disabled = false;
+  btn.textContent = testo;
+};
+ADM_AZIONI['vai'] = el => admVai(el.dataset.sez);
+
+/* Contatore accanto a una voce del menu (warn = rosso). */
+function admNavN(sez, testo, warn) {
+  const el = document.querySelector('#adm-nav [data-adm-n="' + sez + '"]');
+  if (!el) return;
+  el.textContent = testo ? String(testo) : '';
+  el.classList.toggle('warn', !!warn && !!testo);
+}
+
+/* ---------- Formati ---------- */
+const ADM_RUOLI = {
+  admin: { nome: 'Admin', desc: 'Tutto, compresa questa schermata (utenti, backup, impostazioni).' },
+  responsabile: { nome: 'Responsabile', desc: 'Pianifica e modifica i dati; niente amministrazione.' },
+  operatore: { nome: 'Operatore', desc: 'Vede tutto in sola lettura.' },
+  guest: { nome: 'Guest', desc: 'Sola lettura, solo sulle pagine scelte.' },
+};
+
+function admRuoloBadge(ruolo) {
+  const r = ADM_RUOLI[ruolo] ? ruolo : 'responsabile';
+  return '<span class="adm-ruolo adm-ruolo-' + r + '">' + esc(ADM_RUOLI[r].nome) + '</span>';
+}
+
+function admNomeUtente(email) {
+  return String(email || '').split('@')[0];
+}
+
+function _admData(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+/* «oggi 10:41», «ieri 10:41», «lun 30/11 10:41», con l'anno solo se diverso dal corrente. */
+function admQuando(iso, soloGiorno) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return '—';
+  const ora = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  const gg = Math.round((_admData(new Date()) - _admData(d)) / 86400000);
+  let g;
+  if (gg === 0) g = 'oggi';
+  else if (gg === 1) g = 'ieri';
+  else {
+    const opz = { weekday: 'short', day: '2-digit', month: '2-digit' };
+    if (d.getFullYear() !== new Date().getFullYear()) opz.year = 'numeric';
+    g = d.toLocaleDateString('it-IT', opz);
+  }
+  return soloGiorno ? g : g + ' ' + ora;
+}
+
+/* «adesso», «12 min fa», «3 h fa», «5 gg fa», «mai». */
+function admFa(iso) {
+  if (!iso) return 'mai';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (isNaN(s)) return '—';
+  if (s < 60) return 'adesso';
+  if (s < 3600) return Math.floor(s / 60) + ' min fa';
+  if (s < 86400) return Math.floor(s / 3600) + ' h fa';
+  const g = Math.floor(s / 86400);
+  return g === 1 ? 'ieri' : g + ' gg fa';
+}
+
+function admNum(n) { return Number(n || 0).toLocaleString('it-IT'); }
+
+/* ---------- Cache condivise ---------- */
+async function admUtenti(forza) {
+  if (!forza && _adm.utenti && Date.now() - _adm.utentiTs < 60000) return _adm.utenti;
+  if (_adm.utentiP) return _adm.utentiP;
+  _adm.utentiP = (async () => {
+    try {
+      const data = await sbCallAdminUsers('list');
+      _adm.utenti = data.users || [];
+      _adm.utentiTs = Date.now();
+      return _adm.utenti;
+    } finally { _adm.utentiP = null; }
+  })();
+  return _adm.utentiP;
+}
+
+/* Sessioni (tabella active_sessions, heartbeat ogni 45 s da sbStartHeartbeat). Le sessioni
+   senza segnale da oltre 5 minuti si cancellano, come faceva il vecchio pannello. */
+async function admSessioni(forza) {
+  if (!forza && _adm.sessioni && Date.now() - _adm.sessioniTs < 20000) return _adm.sessioni;
+  try {
+    const soglia = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    await _sbClient.from('active_sessions').delete().lt('last_seen', soglia);
+  } catch (e) { console.warn('admSessioni pulizia:', e); }
+  const { data, error } = await _sbClient.from('active_sessions').select('*').order('last_seen', { ascending: false });
+  if (error) throw error;
+  _adm.sessioni = data || [];
+  _adm.sessioniTs = Date.now();
+  return _adm.sessioni;
+}
+
+function admOnline(sess) {
+  return !!sess && (Date.now() - new Date(sess.last_seen).getTime()) / 1000 < ADM_ONLINE_S;
+}
+
+function admSessioniDi(email) {
+  const e = String(email || '').toLowerCase();
+  return (_adm.sessioni || []).filter(s => String(s.user_email || '').toLowerCase() === e);
+}
+
+/* Operatore del Pool (o dipendente di un fornitore) con quella email. */
+function admOperatoreDiEmail(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e || typeof state === 'undefined') return null;
+  const op = (state.operatori || []).find(o => String(o.email || '').trim().toLowerCase() === e);
+  if (op) return { nome: op.nome_esteso || op.nome_breve || op.nome, ex: !!op.ex };
+  for (const f of (state.fornitori || [])) {
+    const d = (f.dipendenti || []).find(x => String(x.email || '').trim().toLowerCase() === e);
+    if (d) return { nome: d.nome_esteso, fornitore: f.nome };
+  }
+  return null;
+}
+
+/* ===================== PANORAMICA ===================== */
+/* Legge tutto in parallelo; ogni fonte che fallisce diventa un avviso, le altre si vedono
+   lo stesso. Dopo il login degli admin gira una volta in background (admDopoLogin) per
+   accendere il pallino su «⚙️ Amministrazione» se c'è qualcosa da sistemare. */
+async function admPanoCarica(forza) {
+  if (!admPuo() || !_sbClient) return;
+  if (_adm.panoCarica) return;
+  _adm.panoCarica = true;
+  if (admSezioneAperta('panoramica')) admPanoRender(true);
+  const p = { errori: [] };
+  const prova = async (nome, fn) => { try { return await fn(); } catch (e) { p.errori.push(nome + ': ' + ((e && e.message) || e)); return null; } };
+  const da24 = new Date(Date.now() - 86400000).toISOString();
+  const [utenti, sessioni, bk, att, cron, salute, ai, jobs] = await Promise.all([
+    prova('utenti', () => admUtenti(forza)),
+    prova('sessioni', () => admSessioni(true)),
+    prova('backup', async () => {
+      const { data, error } = await _sbClient.from('data_backups_list').select('*').order('created_at', { ascending: false }).limit(2);
+      if (error) throw error;
+      return data || [];
+    }),
+    prova('registro', async () => {
+      const { data, error } = await _sbClient.from('activity_log').select('user_email, action, created_at')
+        .gte('created_at', da24).order('created_at', { ascending: false }).limit(5000);
+      if (error) throw error;
+      return data || [];
+    }),
+    prova('worklog fornitori', async () => {
+      const { data, error } = await _sbClient.from('fornitori_worklog_stato')
+        .select('ultimo_avvio, ultimo_da, lock_fino, avvisi:ultimo_esito->avvisi').limit(1);
+      if (error) throw error;
+      return (data || [])[0] || null;
+    }),
+    // Collegamenti Jira/Tempo (Edge Function admin-salute): se non è installata lo si dice,
+    // senza farne un errore di lettura.
+    prova('collegamenti', async () => {
+      try { return await admInvoca('admin-salute', {}); }
+      catch (e) { if (e.mancante) return { mancante: true }; throw e; }
+    }),
+    prova('assistente AI', () => admInvoca('ai-assistant-config', { action: 'get' })),
+    // Job pg_cron (funzione SQL admin_cron_stato, migrazione 20261203_admin_backup_cron.sql).
+    prova('job automatici', async () => {
+      const { data, error } = await _sbClient.rpc('admin_cron_stato');
+      if (admRpcMancante(error)) return { mancante: true };
+      if (error) throw error;
+      return { jobs: data || [] };
+    }),
+  ]);
+  Object.assign(p, { utenti, sessioni, bk, att, cron, salute, ai, jobs });
+  _adm.pano = p;
+  _adm.panoTs = Date.now();
+  _adm.panoCarica = false;
+  admPanoAvvisi();
+  if (admSezioneAperta('panoramica')) admPanoRender();
+}
+
+/* Il cron gira ogni 15 min dalle 5 alle 20 UTC, lunedì–sabato (pg_cron «fornitori_worklog»):
+   fuori da quella fascia un ultimo avvio vecchio è normale. */
+function _admCronAtteso(d) {
+  const ora = d.getUTCHours(), g = d.getUTCDay();
+  return g >= 1 && g <= 6 && ora >= 5 && ora <= 20 && d.getUTCMinutes() + (ora - 5) * 60 >= ADM_CRON_FERMO_MIN;
+}
+
+function admPanoAvvisi() {
+  const p = _adm.pano;
+  const out = [];
+  if (!p) return out;
+  p.errori.forEach(e => out.push({ liv: 'ko', t: 'Lettura non riuscita', s: e }));
+  if (p.bk) {
+    const ult = p.bk[0];
+    if (!ult) out.push({ liv: 'ko', t: 'Nessun backup disponibile', s: 'Il backup notturno non ha mai salvato uno snapshot.', sez: 'backup' });
+    else {
+      const h = (Date.now() - new Date(ult.created_at).getTime()) / 3600000;
+      if (h > ADM_BACKUP_VECCHIO_H) out.push({ liv: 'ko', t: 'Backup notturno fermo', s: 'L\'ultimo snapshot è di ' + admFa(ult.created_at) + ' (' + admQuando(ult.created_at) + ').', sez: 'backup' });
+    }
+  }
+  if (p.cron && p.cron.ultimo_avvio && _admCronAtteso(new Date())) {
+    const min = (Date.now() - new Date(p.cron.ultimo_avvio).getTime()) / 60000;
+    if (min > ADM_CRON_FERMO_MIN) out.push({ liv: 'warn', t: 'Worklog fornitori: il controllo automatico non gira', s: 'Ultimo avvio ' + admFa(p.cron.ultimo_avvio) + '; dovrebbe partire ogni 15 minuti.' });
+  }
+  if (p.cron && Array.isArray(p.cron.avvisi) && p.cron.avvisi.length) {
+    out.push({ liv: 'warn', t: 'Worklog fornitori: ' + p.cron.avvisi.length + (p.cron.avvisi.length === 1 ? ' avviso' : ' avvisi') + ' nell\'ultimo giro', s: 'Si leggono da Controllo Produzione → «🏢 Worklog fornitori».' });
+  }
+  // Collegamenti esterni (admin-salute)
+  const s = p.salute;
+  if (s && s.mancante) out.push({ liv: 'info', t: 'Controllo dei collegamenti da installare', s: 'La Edge Function admin-salute non è ancora pubblicata su Supabase: Jira e Tempo non vengono verificati.' });
+  else if (s) {
+    if (s.jira && !s.jira.ok) out.push({ liv: 'ko', t: 'Jira non risponde', s: (s.jira.errore || 'errore') + '. Sincronizza, sottotask, worklog e strutture non funzionano finché non si sistema il token del servizio.' });
+    if (s.tempo && s.tempo.configurato && !s.tempo.ok) out.push({ liv: 'ko', t: 'Tempo: token non valido', s: (s.tempo.errore || 'errore') + '. Correzioni di worklog ed eliminazioni passano da Jira e restano su Tempo.' });
+    if (s.tempo && !s.tempo.configurato) out.push({ liv: 'info', t: 'Tempo non configurato', s: 'I worklog scritti dall\'app hanno come autore l\'account di servizio e le eliminazioni restano su Tempo.' });
+  }
+  if (p.ai && p.ai.enabled && !p.ai.has_api_key) out.push({ liv: 'warn', t: 'Assistente AI attivo ma senza chiave', s: 'Il provider scelto (' + (p.ai.provider || '?') + ') non ha una API key: gli utenti vedono un errore.', sez: 'ai' });
+  // Job pg_cron
+  const j = p.jobs;
+  if (j && j.mancante) out.push({ liv: 'info', t: 'Stato dei job automatici da installare', s: 'Manca la funzione admin_cron_stato (migrazione 20261203_admin_backup_cron.sql).' });
+  else if (j && j.jobs) j.jobs.forEach(x => {
+    const nome = ADM_JOB_NOMI[x.jobname] || x.jobname;
+    if (!x.attivo) out.push({ liv: 'warn', t: nome + ': job disattivato', s: 'Il job pg_cron «' + x.jobname + '» non parte più.' });
+    else if (x.falliti_24h > 0) out.push({ liv: 'ko', t: nome + ': ' + x.falliti_24h + (x.falliti_24h === 1 ? ' giro fallito' : ' giri falliti') + ' nelle ultime 24 ore', s: x.ultimo_messaggio || '' });
+  });
+  if (p.utenti) {
+    const attivi = p.utenti.filter(u => !u.disattivato);
+    const guestVuoti = attivi.filter(u => u.role === 'guest' && !(u.guest_pages || []).length);
+    if (guestVuoti.length) out.push({ liv: 'warn', t: guestVuoti.length + ' guest senza pagine', s: 'Non vedono nulla: ' + guestVuoti.map(u => u.email).join(', '), sez: 'utenti' });
+    const mai = attivi.filter(u => !u.last_sign_in_at && Date.now() - new Date(u.created_at).getTime() > 7 * 86400000);
+    if (mai.length) out.push({ liv: 'info', t: mai.length === 1 ? '1 utente mai entrato' : mai.length + ' utenti mai entrati', s: (mai.length === 1 ? 'Creato' : 'Creati') + ' da più di una settimana: ' + mai.map(u => u.email).join(', '), sez: 'utenti' });
+    const admins = attivi.filter(u => u.role === 'admin');
+    if (admins.length === 1) out.push({ liv: 'info', t: 'Un solo admin', s: 'Se ' + admins[0].email + ' perde l\'accesso nessuno può più gestire utenti e backup dall\'app.', sez: 'utenti' });
+  }
+  p.avvisi = out;
+  const n = out.filter(a => a.liv !== 'info').length;
+  admNavN('panoramica', n || '', true);
+  const nav = document.getElementById('nav-admin');
+  if (nav) nav.classList.toggle('adm-nav-avviso', n > 0);
+  return out;
+}
+
+function admPanoRender(soloAttesa) {
+  const root = document.getElementById('adm-pano');
+  if (!root) return;
+  const ora = document.getElementById('adm-pano-ora');
+  const p = _adm.pano;
+  if (!p) {
+    root.innerHTML = '<div class="db-card adm-vuoto">' + (soloAttesa || _adm.panoCarica ? 'Caricamento…' : '—') + '</div>';
+    return;
+  }
+  if (ora) ora.textContent = _adm.panoCarica ? 'aggiornamento…' : 'aggiornata ' + admFa(new Date(_adm.panoTs).toISOString());
+  const card = (opz) =>
+    '<' + (opz.sez ? 'button type="button" data-adm-az="vai" data-sez="' + opz.sez + '"' : 'div') + ' class="adm-card">' +
+      '<div class="adm-card-lbl">' + (opz.dot ? '<span class="adm-dot ' + opz.dot + '"></span>' : '') + esc(opz.lbl) + '</div>' +
+      '<div class="adm-card-val">' + opz.val + '</div>' +
+      '<div class="adm-card-sub">' + (opz.sub || '') + '</div>' +
+    '</' + (opz.sez ? 'button' : 'div') + '>';
+
+  const out = [];
+  // Collegati ora
+  if (p.sessioni) {
+    const perEmail = {};
+    p.sessioni.filter(admOnline).forEach(s => { perEmail[s.user_email] = true; });
+    const chi = Object.keys(perEmail).sort();
+    out.push(card({ lbl: 'Collegati ora', dot: chi.length ? 'ok' : '', sez: 'utenti', val: chi.length,
+      sub: chi.length ? esc(chi.slice(0, 4).map(admNomeUtente).join(', ')) + (chi.length > 4 ? ' e altri ' + (chi.length - 4) : '') : 'nessuno in questo momento' }));
+  }
+  // Utenti
+  if (p.utenti) {
+    const per = {};
+    p.utenti.forEach(u => { per[u.role] = (per[u.role] || 0) + 1; });
+    const parti = Object.keys(ADM_RUOLI).filter(r => per[r]).map(r => per[r] + ' ' + ADM_RUOLI[r].nome.toLowerCase());
+    const nOff = p.utenti.filter(u => u.disattivato).length;
+    if (nOff) parti.push(nOff + (nOff === 1 ? ' disattivato' : ' disattivati'));
+    out.push(card({ lbl: 'Utenti', sez: 'utenti', val: p.utenti.length, sub: esc(parti.join(' · ')) }));
+  }
+  // Attività ultime 24 h
+  if (p.att) {
+    const utenti = new Set(p.att.map(r => r.user_email));
+    const perAz = {};
+    p.att.forEach(r => { if (r.action !== 'Login') perAz[r.action] = (perAz[r.action] || 0) + 1; });
+    const top = Object.entries(perAz).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    out.push(card({ lbl: 'Attività ultime 24 ore', sez: 'registro', val: admNum(p.att.length) + (p.att.length >= 5000 ? '+' : ''),
+      sub: 'da ' + (utenti.size === 1 ? '1 utente' : utenti.size + ' utenti') + (top.length ? ' · ' + top.map(t => esc(t[0]) + ' (' + t[1] + ')').join(', ') : '') }));
+  }
+  // Ultimo backup
+  if (p.bk) {
+    const u = p.bk[0];
+    const vecchio = !u || (Date.now() - new Date(u.created_at).getTime()) / 3600000 > ADM_BACKUP_VECCHIO_H;
+    out.push(card({ lbl: 'Ultimo backup', dot: vecchio ? 'ko' : 'ok', sez: 'backup', val: u ? esc(admQuando(u.created_at)) : 'nessuno',
+      sub: u ? admNum(u.righe_staffing) + ' righe di stato · ' + admNum(u.righe_cp) + ' righe di produzione' : '' }));
+  }
+  // Cron worklog fornitori
+  if (p.cron) {
+    const min = p.cron.ultimo_avvio ? (Date.now() - new Date(p.cron.ultimo_avvio).getTime()) / 60000 : Infinity;
+    const fermo = _admCronAtteso(new Date()) && min > ADM_CRON_FERMO_MIN;
+    const nAvv = Array.isArray(p.cron.avvisi) ? p.cron.avvisi.length : 0;
+    out.push(card({ lbl: 'Worklog fornitori (automatico)', dot: fermo ? 'warn' : (nAvv ? 'warn' : 'ok'), val: esc(admFa(p.cron.ultimo_avvio)),
+      sub: 'ultimo giro ' + (p.cron.ultimo_da === 'cron' ? 'automatico' : 'avviato da ' + esc(p.cron.ultimo_da || '?')) + (nAvv ? ' · ' + nAvv + ' avvisi' : ' · nessun avviso') + '<br>ogni 15 minuti, lunedì–sabato in orario di lavoro' }));
+  }
+  // Collegamenti esterni
+  const sal = p.salute;
+  if (sal && !sal.mancante) {
+    const jr = sal.jira || {};
+    out.push(card({ lbl: 'Jira', dot: jr.ok ? 'ok' : 'ko', val: jr.ok ? 'Collegato' : 'Non risponde',
+      sub: jr.ok ? 'account di servizio: ' + esc(jr.account || '?') + ' · ' + jr.ms + ' ms' : esc(jr.errore || '') }));
+    const tp = sal.tempo || {};
+    out.push(card({ lbl: 'Tempo', dot: !tp.configurato ? '' : (tp.ok ? 'ok' : 'ko'), val: !tp.configurato ? 'Non configurato' : (tp.ok ? 'Collegato' : 'Token non valido'),
+      sub: !tp.configurato ? 'i worklog si scrivono direttamente su Jira' : (tp.ok ? 'token ' + (tp.origine === 'vault' ? 'nel Vault' : 'nei secret delle funzioni') + ' · ' + tp.ms + ' ms' : esc(tp.errore || '')) }));
+  }
+  if (p.ai) {
+    const nomeProv = { gemini: 'Google Gemini', groq: 'Groq', openrouter: 'OpenRouter', anthropic: 'Anthropic Claude' }[p.ai.provider] || p.ai.provider || '?';
+    out.push(card({ lbl: 'Assistente AI', sez: 'ai', dot: !p.ai.enabled ? '' : (p.ai.has_api_key ? 'ok' : 'warn'), val: p.ai.enabled ? esc(nomeProv) : 'Spento',
+      sub: esc(String(p.ai.model || '').split(',')[0].trim()) + (p.ai.enabled ? (p.ai.has_api_key ? ' · chiave presente' : ' · <b>manca la chiave</b>') : '') }));
+  }
+  // Job automatici (pg_cron)
+  if (p.jobs && p.jobs.jobs && p.jobs.jobs.length) {
+    const ko = p.jobs.jobs.some(x => !x.attivo || x.falliti_24h > 0);
+    out.push(card({ lbl: 'Job automatici', dot: ko ? 'ko' : 'ok', val: ko ? 'Con errori' : 'Regolari',
+      sub: p.jobs.jobs.map(x => esc(ADM_JOB_NOMI[x.jobname] || x.jobname) + ': ' + (x.ultimo_avvio ? esc(admFa(x.ultimo_avvio)) + (x.ultimo_stato === 'failed' ? ' (fallito)' : '') : 'mai') +
+        (x.giri_24h ? ' · ' + x.giri_24h + (x.giri_24h === 1 ? ' giro' : ' giri') + ' in 24 h' : '')).join('<br>') }));
+  }
+  // Sincronizzazione di questo browser
+  const sporchi = typeof _sbDirty === 'object' ? Object.keys(_sbDirty).filter(k => _sbDirty[k]) : [];
+  const stTxt = (document.getElementById('sb-status-text') || {}).textContent || '';
+  out.push(card({ lbl: 'Sincronizzazione (questo browser)', dot: sporchi.length ? 'warn' : 'ok', val: sporchi.length ? 'Da inviare' : 'Allineata',
+    sub: esc(stTxt.replace(/^Sync:\s*/, '')) + (sporchi.length ? ' · in attesa: ' + esc(sporchi.join(', ')) : '') }));
+
+  const avv = p.avvisi || admPanoAvvisi();
+  const icona = { ko: '<span class="adm-dot ko"></span>', warn: '<span class="adm-dot warn"></span>', info: '<span class="adm-dot"></span>' };
+  const ordine = { ko: 0, warn: 1, info: 2 };
+  const avvHtml = avv.length
+    ? avv.slice().sort((a, b) => ordine[a.liv] - ordine[b.liv]).map(a =>
+        '<div class="adm-avv">' + icona[a.liv] +
+          '<div class="adm-avv-t"><b>' + esc(a.t) + '</b><small>' + esc(a.s || '') + '</small></div>' +
+          (a.sez ? '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="vai" data-sez="' + a.sez + '">Apri →</button>' : '') +
+        '</div>').join('')
+    : '<div class="adm-tutto-ok"><span class="adm-dot ok"></span> Niente da sistemare.</div>';
+
+  root.innerHTML =
+    '<div class="db-panel adm-avvisi"><div class="adm-bar" style="padding-bottom:4px;"><div class="adm-sez-tit">Da sistemare</div></div>' + avvHtml + '</div>' +
+    '<div class="adm-grid">' + out.join('') + '</div>';
+}
+
+/* Dopo il login (sbOnLoggedIn): solo per gli admin, Panoramica in background e ripristino
+   della schermata se era l'ultima aperta. */
+function admDopoLogin() {
+  const nav = document.getElementById('nav-admin');
+  if (nav) nav.style.display = admPuo() ? '' : 'none';
+  if (!admPuo()) return;
+  try { if (localStorage.getItem('last_screen') === 'admin') switchScreen('admin'); } catch (_) {}
+  setTimeout(() => admPanoCarica(false), 4000);
+}
+
+/* ===================== BACKUP E RIPRISTINO ===================== */
+/* Snapshot notturni (tabella data_backups, run_nightly_backup() da pg_cron alle 02:00 UTC,
+   conservati 30 giorni); qui l'elenco dalla vista data_backups_list e il ripristino con la RPC
+   restore_backup, che ricontrolla il ruolo admin lato server. Il ripristino chiede di scrivere
+   RIPRISTINA: sostituisce i dati di tutti. */
+async function admBkCarica(forza) {
+  if (_adm.bkCarica || (!forza && _adm.backups)) return;
+  _adm.bkCarica = true;
+  _adm.bkErr = '';
+  admBkRender();
+  try {
+    const { data, error } = await _sbClient.from('data_backups_list').select('*').order('created_at', { ascending: false }).limit(30);
+    if (error) throw error;
+    _adm.backups = data || [];
+    if (_adm.bkSel && !_adm.backups.some(b => b.id === _adm.bkSel)) _adm.bkSel = null;
+  } catch (e) {
+    _adm.bkErr = (e && e.message) || String(e);
+  }
+  _adm.bkCarica = false;
+  admBkRender();
+}
+
+function admBkRender() {
+  const root = document.getElementById('adm-bk');
+  if (!root) return;
+  const n = document.getElementById('adm-bk-n');
+  const lista = _adm.backups;
+  if (n) n.textContent = lista ? lista.length + ' snapshot disponibili' : '';
+  if (!lista) {
+    root.innerHTML = '<div class="db-card adm-vuoto">' + (_adm.bkErr ? '<span style="color:var(--danger);">Errore: ' + esc(_adm.bkErr) + '</span>' : 'Caricamento…') + '</div>';
+    return;
+  }
+  const righe = lista.map((b, i) => {
+    const prec = lista[i + 1];
+    const delta = prec ? b.righe_cp - prec.righe_cp : null;
+    return '<tr class="adm-cl' + (b.id === _adm.bkSel ? ' adm-sel' : '') + '" data-adm-az="bk-sel" data-id="' + b.id + '">' +
+      '<td><b>' + esc(admQuando(b.created_at)) + '</b></td>' +
+      '<td class="adm-muto">' + esc(admFa(b.created_at)) + '</td>' +
+      '<td class="adm-n">' + admNum(b.righe_staffing) + '</td>' +
+      '<td class="adm-n">' + admNum(b.righe_cp) + '</td>' +
+      '<td class="adm-n adm-muto">' + (delta == null ? '—' : (delta > 0 ? '+' : '') + admNum(delta)) + '</td>' +
+    '</tr>';
+  }).join('');
+  const sel = lista.find(b => b.id === _adm.bkSel);
+  const ripr = sel
+    ? '<div class="adm-sez-tit">Ripristina lo snapshot di ' + esc(admQuando(sel.created_at)) + '</div>' +
+      '<div class="adm-msg adm-msg-warn" style="margin-top:10px;">Il ripristino <b>sostituisce per tutti</b> Griglia, Ferie, Doppia week, Pipeline, Operatori e Staffing con quelli dello snapshot. Le modifiche fatte dopo vanno perse; chi è collegato deve ricaricare la pagina.</div>' +
+      '<label class="adm-check" style="margin:4px 0 12px;"><input type="checkbox" id="adm-bk-cp" checked> Anche Controllo Produzione (ore e km giornalieri, ' + admNum(sel.righe_cp) + ' righe)</label>' +
+      '<label class="adm-lbl" for="adm-bk-conf">Per confermare scrivi <b>RIPRISTINA</b></label>' +
+      '<input id="adm-bk-conf" class="adm-input" style="width:100%;" autocomplete="off" data-adm-in="bk-conf" placeholder="RIPRISTINA">' +
+      '<div class="adm-form-az"><button type="button" class="adm-btn" data-adm-az="bk-annulla">Annulla</button>' +
+      '<button type="button" id="adm-bk-go" class="adm-btn adm-btn-dan-pieno" data-adm-az="bk-ripristina" disabled>Ripristina</button></div>' +
+      '<div id="adm-bk-msg"></div>'
+    : '<div class="adm-sez-tit">Ripristino</div><div class="adm-nota" style="margin-top:6px;">Scegli uno snapshot nell\'elenco per ripristinarlo. Serve dopo una cancellazione o un\'importazione sbagliata.</div>';
+  root.innerHTML =
+    '<div class="adm-bk-grid">' +
+      '<div class="db-panel">' +
+        '<div class="adm-bar"><div class="adm-nota" style="margin:0;">Snapshot automatici ogni notte alle 3 (ora italiana), conservati 30 giorni; «＋ Backup adesso» ne salva uno in più, per esempio prima di un\'importazione. «Δ produzione» = righe di Controllo Produzione in più rispetto allo snapshot precedente.</div></div>' +
+        '<div class="adm-scroll"><table class="adm-tab"><thead><tr><th>Snapshot</th><th>Età</th><th class="adm-n">Righe di stato</th><th class="adm-n">Righe produzione</th><th class="adm-n">Δ produzione</th></tr></thead>' +
+        '<tbody>' + (righe || '<tr><td colspan="5" class="adm-vuoto">Nessuno snapshot disponibile.</td></tr>') + '</tbody></table></div>' +
+      '</div>' +
+      '<div class="db-card adm-bk-ripr">' + ripr + '</div>' +
+    '</div>';
+}
+
+ADM_AZIONI['bk-sel'] = el => { _adm.bkSel = Number(el.dataset.id); admBkRender(); };
+ADM_AZIONI['bk-annulla'] = () => { _adm.bkSel = null; admBkRender(); };
+ADM_AZIONI['bk-conf'] = el => {
+  const go = document.getElementById('adm-bk-go');
+  if (go) go.disabled = el.value.trim().toUpperCase() !== 'RIPRISTINA';
+};
+ADM_AZIONI['bk-ripristina'] = async (btn) => {
+  const sel = (_adm.backups || []).find(b => b.id === _adm.bkSel);
+  const conf = document.getElementById('adm-bk-conf');
+  if (!sel || !conf || conf.value.trim().toUpperCase() !== 'RIPRISTINA') return;
+  const includeCp = !!document.getElementById('adm-bk-cp')?.checked;
+  const msg = document.getElementById('adm-bk-msg');
+  btn.disabled = true;
+  btn.textContent = 'Ripristino in corso…';
+  try {
+    const { error } = await _sbClient.rpc('restore_backup', { p_backup_id: Number(sel.id), p_include_cp: includeCp });
+    if (error) throw error;   // la riga nel registro attività la scrive restore_backup
+    if (msg) msg.innerHTML = '<div class="adm-msg adm-msg-ok" style="margin-top:12px;">✓ Backup ripristinato. La pagina si ricarica fra poco; chi è collegato deve ricaricarla anche lui.</div>';
+    setTimeout(() => location.reload(), 2500);
+  } catch (e) {
+    if (msg) msg.innerHTML = '<div class="adm-msg adm-msg-ko" style="margin-top:12px;">Errore durante il ripristino: ' + esc((e && e.message) || String(e)) + '</div>';
+    btn.disabled = false;
+    btn.textContent = 'Ripristina';
+  }
+};
+
+/* ===================== ASSISTENTE AI ===================== */
+function admAiSub(sub) {
+  _adm.aiSub = sub === 'storico' ? 'storico' : 'config';
+  document.querySelectorAll('#screen-admin [data-adm-ai]').forEach(b => b.classList.toggle('on', b.dataset.admAi === _adm.aiSub));
+  document.querySelectorAll('#screen-admin [data-adm-ai-sub]').forEach(p => { p.style.display = p.dataset.admAiSub === _adm.aiSub ? '' : 'none'; });
+  if (_adm.aiSub === 'config') aiConfigPrepara();
+  else aiHistoryLoad();
+}
+/* ===================== AMMINISTRAZIONE · UTENTI E ACCESSI ===================== */
+/* Elenco degli utenti (Edge Function admin-users, service_role lato server) unito alle sessioni
+   aperte (active_sessions): pallino verde = collegato ora. Clic su un utente = pannello a destra
+   con accesso, ruolo (si sceglie e si salva con conferma, non più al cambio della tendina),
+   pagine del guest, sessioni, ultime azioni dal registro ed eliminazione. Assorbe i vecchi
+   «👥 Gestione utenti», «🟢 Sessioni attive» e l'editor delle pagine guest. */
+
+const _admUt = {
+  filtro: { q: '', ruolo: '', online: false },
+  sel: null,            // id utente aperto nel pannello
+  bozza: null,          // { ruolo, pagine } scelti nel pannello e non ancora salvati
+  nuovo: false,
+  creato: null,         // { email, password } dell'ultimo utente creato, da comunicare
+  msg: null,            // { tipo: 'ok'|'ko', testo }
+  attivita: {},         // email -> righe del registro (o 'carica' / { errore })
+  errore: '',
+  pwd: null,            // { id, password } nuova password in preparazione nel pannello
+  pwdFatta: null,       // { email, password } appena impostata, da comunicare
+};
+
+/* Le azioni nuove di admin-users (setPassword, disattiva, riattiva: v18.362.0) rispondono
+   «Azione non riconosciuta» finché la Edge Function non è aggiornata su Supabase. */
+function _admUtErrore(e) {
+  const m = (e && e.message) || String(e);
+  return /azione non riconosciuta/i.test(m)
+    ? 'Questa funzione richiede l\'aggiornamento della Edge Function admin-users su Supabase.'
+    : m;
+}
+
+async function admUtApri() {
+  admUtRender();
+  await admUtCarica(false);
+}
+
+async function admUtCarica(forza) {
+  _admUt.errore = '';
+  try {
+    await Promise.all([admUtenti(forza), admSessioni(forza)]);
+  } catch (e) {
+    _admUt.errore = (e && e.message) || String(e);
+  }
+  if (forza) _admUt.attivita = {};
+  admUtRender();
+}
+
+ADM_AZIONI['ut-ricarica'] = () => admUtCarica(true);
+
+function _admUtOnlineDi(u) {
+  const s = admSessioniDi(u.email);
+  return { sessioni: s, online: s.some(admOnline) };
+}
+
+function _admUtFiltrati() {
+  const f = _admUt.filtro;
+  const q = f.q.trim().toLowerCase();
+  return (_adm.utenti || []).filter(u => {
+    if (f.ruolo === '__off') { if (!u.disattivato) return false; }
+    else if (f.ruolo && u.role !== f.ruolo) return false;
+    if (f.online && !_admUtOnlineDi(u).online) return false;
+    if (q) {
+      const op = admOperatoreDiEmail(u.email);
+      const t = (u.email + ' ' + (op ? op.nome : '')).toLowerCase();
+      if (!t.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    // collegati in cima, poi per ultimo accesso più recente
+    const oa = _admUtOnlineDi(a).online, ob = _admUtOnlineDi(b).online;
+    if (oa !== ob) return oa ? -1 : 1;
+    return (new Date(b.last_sign_in_at || 0)) - (new Date(a.last_sign_in_at || 0));
+  });
+}
+
+/* Scheletro (barra filtri + split) una sola volta, poi si ridisegnano elenco e pannello:
+   così il campo di ricerca non perde il cursore a ogni tasto. */
+function admUtRender() {
+  const root = document.getElementById('adm-ut');
+  if (!root) return;
+  if (!root.querySelector('#adm-ut-lista')) {
+    root.innerHTML =
+      '<div class="db-panel">' +
+        '<div id="adm-ut-nuovo"></div>' +
+        '<div class="adm-bar">' +
+          '<input type="search" class="adm-input" style="flex:1 1 220px;max-width:320px;" placeholder="Cerca email o operatore…" data-adm-in="ut-q">' +
+          '<div id="adm-ut-ruoli" class="db-seg" role="tablist" aria-label="Ruolo"></div>' +
+          '<label class="adm-check"><input type="checkbox" data-adm-in="ut-online"> Solo collegati ora</label>' +
+        '</div>' +
+        '<div id="adm-ut-split" class="adm-split no-drawer">' +
+          '<div class="adm-split-list" id="adm-ut-lista"></div>' +
+          '<div class="adm-drawer" id="adm-ut-drawer"></div>' +
+        '</div>' +
+      '</div>';
+  }
+  _admUtRenderNuovo();
+  _admUtRenderRuoli();
+  _admUtRenderLista();
+  _admUtRenderDrawer();
+}
+
+function _admUtRenderRuoli() {
+  const box = document.getElementById('adm-ut-ruoli');
+  if (!box) return;
+  const per = {};
+  (_adm.utenti || []).forEach(u => { per[u.role] = (per[u.role] || 0) + 1; });
+  const voci = [['', 'Tutti', (_adm.utenti || []).length]].concat(Object.keys(ADM_RUOLI).map(r => [r, ADM_RUOLI[r].nome, per[r] || 0]));
+  const nOff = (_adm.utenti || []).filter(u => u.disattivato).length;
+  if (nOff || _admUt.filtro.ruolo === '__off') voci.push(['__off', 'Disattivati', nOff]);
+  box.innerHTML = voci.map(v =>
+    '<button type="button" class="db-seg-btn' + (_admUt.filtro.ruolo === v[0] ? ' on' : '') + '" data-adm-az="ut-ruolo" data-v="' + v[0] + '">' +
+      esc(v[1]) + ' <span class="db-seg-n">' + v[2] + '</span></button>').join('');
+}
+
+function _admUtRenderLista() {
+  const box = document.getElementById('adm-ut-lista');
+  if (!box) return;
+  const n = document.getElementById('adm-ut-n');
+  if (_admUt.errore && !_adm.utenti) {
+    box.innerHTML = '<div class="adm-vuoto" style="color:var(--danger);">Errore: ' + esc(_admUt.errore) + '</div>';
+    return;
+  }
+  if (!_adm.utenti) { box.innerHTML = '<div class="adm-vuoto">Caricamento…</div>'; return; }
+  const lista = _admUtFiltrati();
+  const nOnline = (_adm.utenti || []).filter(u => _admUtOnlineDi(u).online).length;
+  if (n) n.textContent = _adm.utenti.length + ' utenti · ' + nOnline + ' collegati ora';
+  if (!lista.length) { box.innerHTML = '<div class="adm-vuoto">Nessun utente corrisponde ai filtri.</div>'; return; }
+  const io = _sbUser && _sbUser.id;
+  box.innerHTML = '<table class="adm-tab"><thead><tr><th style="width:22px;"></th><th>Utente</th><th>Ruolo</th><th>Operatore</th><th>Ultimo accesso</th></tr></thead><tbody>' +
+    lista.map(u => {
+      const st = _admUtOnlineDi(u);
+      const op = admOperatoreDiEmail(u.email);
+      const dot = st.online ? '<span class="adm-dot ok" title="Collegato ora"></span>'
+        : st.sessioni.length ? '<span class="adm-dot warn" title="Pagina aperta ma inattiva da più di un minuto"></span>'
+        : '<span class="adm-dot" title="Non collegato"></span>';
+      const pag = u.role === 'guest' ? ' <span class="adm-muto" style="font-size:11.5px;">' + (u.guest_pages || []).length + ' pag.</span>' : '';
+      return '<tr class="adm-cl' + (u.id === _admUt.sel ? ' adm-sel' : '') + '" data-adm-az="ut-sel" data-id="' + esc(u.id) + '"' + (u.disattivato ? ' style="opacity:.6;"' : '') + '>' +
+        '<td>' + dot + '</td>' +
+        '<td><b>' + esc(u.email) + '</b>' + (u.id === io ? ' <span class="adm-muto" style="font-size:11px;">(tu)</span>' : '') + '</td>' +
+        '<td>' + admRuoloBadge(u.role) + pag + (u.disattivato ? ' <span class="adm-ruolo adm-ruolo-off">disattivato</span>' : '') + '</td>' +
+        '<td>' + (op ? esc(op.nome) + (op.fornitore ? ' <span class="adm-muto" style="font-size:11.5px;">· ' + esc(op.fornitore) + '</span>' : '') : '<span class="adm-muto">—</span>') + '</td>' +
+        '<td class="adm-muto" title="' + esc(u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('it-IT') : '') + '">' +
+          (st.online ? '<b style="color:#15803d;">collegato ora</b>' : esc(u.last_sign_in_at ? admQuando(u.last_sign_in_at) : 'mai')) + '</td>' +
+      '</tr>';
+    }).join('') + '</tbody></table>';
+}
+
+ADM_AZIONI['ut-q'] = el => { _admUt.filtro.q = el.value; _admUtRenderLista(); };
+ADM_AZIONI['ut-online'] = el => { _admUt.filtro.online = el.checked; _admUtRenderLista(); };
+ADM_AZIONI['ut-ruolo'] = el => { _admUt.filtro.ruolo = el.dataset.v || ''; _admUtRenderRuoli(); _admUtRenderLista(); };
+ADM_AZIONI['ut-sel'] = el => {
+  const id = el.dataset.id;
+  if (_admUt.sel === id) return;
+  _admUt.sel = id;
+  _admUt.bozza = null;
+  _admUt.msg = null;
+  _admUt.pwd = null;
+  _admUt.pwdFatta = null;
+  _admUtRenderLista();
+  _admUtRenderDrawer();
+};
+ADM_AZIONI['ut-chiudi'] = () => { _admUt.sel = null; _admUt.bozza = null; _admUt.msg = null; _admUt.pwd = null; _admUt.pwdFatta = null; _admUtRenderLista(); _admUtRenderDrawer(); };
+
+/* Mostra un utente: da fuori (Panoramica, collegamenti) o dopo la creazione. */
+function admUtMostra(email) {
+  const u = (_adm.utenti || []).find(x => x.email === email);
+  _admUt.sel = u ? u.id : null;
+  _admUt.bozza = null;
+  admVai('utenti');
+}
+
+/* ---------- Pannello dell'utente ---------- */
+function _admUtSel() { return (_adm.utenti || []).find(u => u.id === _admUt.sel) || null; }
+
+function _admUtRenderDrawer() {
+  const split = document.getElementById('adm-ut-split');
+  const box = document.getElementById('adm-ut-drawer');
+  if (!split || !box) return;
+  const u = _admUtSel();
+  split.classList.toggle('no-drawer', !u);
+  if (!u) { box.innerHTML = ''; return; }
+  const io = _sbUser && u.id === _sbUser.id;
+  const st = _admUtOnlineDi(u);
+  const op = admOperatoreDiEmail(u.email);
+  const bozza = _admUt.bozza || { ruolo: u.role, pagine: (u.guest_pages || []).slice() };
+  const cambiato = bozza.ruolo !== u.role ||
+    (bozza.ruolo === 'guest' && JSON.stringify(bozza.pagine.slice().sort()) !== JSON.stringify((u.guest_pages || []).slice().sort()));
+
+  const msg = _admUt.msg ? '<div class="adm-msg adm-msg-' + (_admUt.msg.tipo === 'ok' ? 'ok' : 'ko') + '">' + esc(_admUt.msg.testo) + '</div>' : '';
+
+  const ruoli = Object.keys(ADM_RUOLI).map(r =>
+    '<button type="button" class="adm-ruolo-opz' + (bozza.ruolo === r ? ' on' : '') + '" data-adm-az="ut-bozza-ruolo" data-v="' + r + '"' +
+      (io ? ' disabled title="Non puoi cambiare il tuo ruolo"' : '') + '>' +
+      '<b>' + esc(ADM_RUOLI[r].nome) + '</b><span>' + esc(ADM_RUOLI[r].desc) + '</span></button>').join('');
+  const pagine = bozza.ruolo === 'guest'
+    ? '<div class="adm-pagine">' + sbAllPageKeys().map(k =>
+        '<label><input type="checkbox" data-adm-in="ut-bozza-pagina" value="' + esc(k) + '"' + (bozza.pagine.includes(k) ? ' checked' : '') + '>' +
+        '<span>' + esc(SB_PAGE_LABELS[k] || k) + '</span></label>').join('') + '</div>' +
+      (bozza.pagine.length ? '' : '<div class="adm-nota" style="color:#b45309;">Senza pagine il guest non vede nulla.</div>')
+    : '';
+  const salva = cambiato
+    ? '<div class="adm-form-az" style="margin-top:10px;"><button type="button" class="adm-btn" data-adm-az="ut-bozza-annulla">Annulla</button>' +
+      '<button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-salva-ruolo">Salva ruolo</button></div>' +
+      '<div class="adm-nota">Chi è collegato ora vede il nuovo ruolo dopo aver ricaricato la pagina.</div>'
+    : '';
+
+  const sess = st.sessioni.length
+    ? '<ul class="adm-att">' + st.sessioni.map(s =>
+        '<li><span class="q">' + (admOnline(s) ? '<span class="adm-dot ok"></span> attiva' : '<span class="adm-dot warn"></span> inattiva') + '</span>' +
+        '<span>entrato ' + esc(admQuando(s.login_at)) + ' · ultimo segnale ' + esc(admFa(s.last_seen)) + '</span></li>').join('') + '</ul>'
+    : '<div class="adm-nota" style="margin:0;">Nessuna pagina aperta in questo momento.</div>';
+
+  const att = _admUt.attivita[u.email];
+  let attHtml;
+  if (!att || att === 'carica') attHtml = '<div class="adm-nota" style="margin:0;">Caricamento…</div>';
+  else if (att.errore) attHtml = '<div class="adm-nota" style="margin:0;color:var(--danger);">Errore: ' + esc(att.errore) + '</div>';
+  else if (!att.length) attHtml = '<div class="adm-nota" style="margin:0;">Nessuna azione registrata.</div>';
+  else attHtml = '<ul class="adm-att">' + att.map(r =>
+      '<li><span class="q">' + esc(admQuando(r.created_at)) + '</span><span><b>' + esc(r.action) + '</b>' +
+      (typeof admRegRiassunto === 'function' ? ' <span class="adm-reg-riep">' + admRegRiassunto(r.details) + '</span>' : '') + '</span></li>').join('') + '</ul>';
+
+  box.innerHTML =
+    '<div class="adm-dr-head">' +
+      '<div style="flex:1;min-width:0;"><h3>' + esc(u.email) + '</h3>' +
+        '<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' + admRuoloBadge(u.role) +
+          (st.online ? '<span style="font-size:12px;color:#15803d;"><span class="adm-dot ok"></span> collegato ora</span>' : '') +
+          (u.disattivato ? '<span class="adm-ruolo adm-ruolo-off">disattivato</span>' : '') +
+          (io ? '<span class="adm-muto" style="font-size:12px;">sei tu</span>' : '') + '</div></div>' +
+      '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="ut-chiudi" title="Chiudi il pannello">✕</button>' +
+    '</div>' +
+    '<div class="adm-dr-body">' + msg +
+      '<div class="adm-dr-sez"><h4>Accesso</h4><dl class="adm-kv">' +
+        (u.disattivato ? '<dt>Stato</dt><dd><span class="adm-ruolo adm-ruolo-off">disattivato</span> non può entrare</dd>' : '') +
+        '<dt>Ultimo accesso</dt><dd>' + esc(u.last_sign_in_at ? admQuando(u.last_sign_in_at) + ' (' + admFa(u.last_sign_in_at) + ')' : 'mai entrato') + '</dd>' +
+        '<dt>Creato il</dt><dd>' + esc(admQuando(u.created_at, true)) + '</dd>' +
+        '<dt>Email confermata</dt><dd>' + (u.email_confirmed_at ? 'sì' : '<span style="color:#b45309;">no</span>') + '</dd>' +
+        '<dt>Operatore</dt><dd>' + (op ? esc(op.nome) + (op.fornitore ? ' · dipendente di ' + esc(op.fornitore) : '') + (op.ex ? ' · ex' : '')
+          : '<span class="adm-muto">nessun operatore del Pool con questa email</span>') + '</dd>' +
+      '</dl></div>' +
+      '<div class="adm-dr-sez"><h4>Ruolo</h4><div class="adm-ruoli">' + ruoli + '</div>' + pagine + salva + '</div>' +
+      '<div class="adm-dr-sez"><h4>Pagine aperte</h4>' + sess + '</div>' +
+      '<div class="adm-dr-sez"><h4 style="display:flex;align-items:center;">Ultime azioni' +
+        '<button type="button" class="adm-btn adm-btn-sm" style="margin-left:auto;text-transform:none;letter-spacing:0;" data-adm-az="ut-registro">Apri nel registro →</button></h4>' + attHtml + '</div>' +
+      _admUtPasswordHtml(u, io) +
+      (io ? '' : '<div class="adm-dr-sez"><h4>Sospendi o elimina</h4>' +
+        (u.disattivato
+          ? '<div class="adm-nota" style="margin:0 0 8px;">L\'accesso è sospeso: riattivandolo l\'utente rientra con la sua password e il suo ruolo.</div>' +
+            '<button type="button" class="adm-btn" data-adm-az="ut-riattiva">Riattiva accesso</button> '
+          : '<div class="adm-nota" style="margin:0 0 8px;">«Disattiva» sospende l\'accesso e si può annullare; «Elimina» cancella l\'utente per sempre. In entrambi i casi le sue azioni restano nel registro.</div>' +
+            '<button type="button" class="adm-btn adm-btn-dan" data-adm-az="ut-disattiva">Disattiva accesso…</button> ') +
+        '<button type="button" class="adm-btn adm-btn-dan" data-adm-az="ut-elimina">Elimina utente…</button></div>') +
+    '</div>';
+
+  if (!att) _admUtCaricaAttivita(u.email);
+}
+
+async function _admUtCaricaAttivita(email) {
+  _admUt.attivita[email] = 'carica';
+  try {
+    const { data, error } = await _sbClient.from('activity_log').select('action, details, created_at')
+      .eq('user_email', email).order('created_at', { ascending: false }).limit(12);
+    if (error) throw error;
+    _admUt.attivita[email] = data || [];
+  } catch (e) {
+    _admUt.attivita[email] = { errore: (e && e.message) || String(e) };
+  }
+  const u = _admUtSel();
+  if (u && u.email === email) _admUtRenderDrawer();
+}
+
+ADM_AZIONI['ut-registro'] = () => {
+  const u = _admUtSel();
+  if (u && typeof admRegFiltraUtente === 'function') admRegFiltraUtente(u.email);
+};
+
+ADM_AZIONI['ut-bozza-ruolo'] = el => {
+  const u = _admUtSel();
+  if (!u) return;
+  const b = _admUt.bozza || { ruolo: u.role, pagine: (u.guest_pages || []).slice() };
+  b.ruolo = el.dataset.v;
+  _admUt.bozza = b;
+  _admUt.msg = null;
+  _admUtRenderDrawer();
+};
+ADM_AZIONI['ut-bozza-pagina'] = el => {
+  const u = _admUtSel();
+  if (!u) return;
+  const b = _admUt.bozza || { ruolo: u.role, pagine: (u.guest_pages || []).slice() };
+  const set = new Set(b.pagine);
+  if (el.checked) set.add(el.value); else set.delete(el.value);
+  b.pagine = sbAllPageKeys().filter(k => set.has(k));
+  _admUt.bozza = b;
+  _admUtRenderDrawer();
+};
+ADM_AZIONI['ut-bozza-annulla'] = () => { _admUt.bozza = null; _admUtRenderDrawer(); };
+
+ADM_AZIONI['ut-salva-ruolo'] = async (btn) => {
+  const u = _admUtSel();
+  const b = _admUt.bozza;
+  if (!u || !b) return;
+  if (b.ruolo === 'guest' && !b.pagine.length) {
+    _admUt.msg = { tipo: 'ko', testo: 'Scegli almeno una pagina per il guest.' };
+    _admUtRenderDrawer();
+    return;
+  }
+  const cosa = {
+    admin: 'potrà gestire utenti, backup e tutte le impostazioni dell\'app',
+    responsabile: 'potrà modificare pianificazione e dati, senza le funzioni di amministrazione',
+    operatore: 'vedrà tutto in sola lettura',
+    guest: 'vedrà in sola lettura solo ' + (b.pagine.length === 1 ? 'una pagina' : b.pagine.length + ' pagine'),
+  }[b.ruolo];
+  const ok = await showConfirmAsync(
+    (b.ruolo === u.role ? 'Cambiare le pagine visibili di ' : 'Rendere ' + ADM_RUOLI[b.ruolo].nome + ' ') + u.email + '?\n\n' +
+    'Da ora ' + cosa + '.', 'Salva ruolo');
+  if (!ok) return;
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio…';
+  try {
+    await sbCallAdminUsers('updateRole', { userId: u.id, role: b.ruolo, guestPages: b.ruolo === 'guest' ? b.pagine : [] });
+    sbLogActivity('Modifica ruolo utente', Object.assign({ email: u.email, role: b.ruolo }, b.ruolo === 'guest' ? { pagine: b.pagine } : {}));
+    _admUt.bozza = null;
+    _admUt.msg = { tipo: 'ok', testo: 'Ruolo salvato: ' + ADM_RUOLI[b.ruolo].nome + '.' };
+    await admUtenti(true);
+  } catch (e) {
+    _admUt.msg = { tipo: 'ko', testo: 'Errore: ' + ((e && e.message) || e) };
+  }
+  admUtRender();
+};
+
+ADM_AZIONI['ut-elimina'] = async () => {
+  const u = _admUtSel();
+  if (!u) return;
+  const ok = await showConfirmAsync('Eliminare definitivamente l\'utente "' + u.email + '"?\n\nNon potrà più accedere alla dashboard. Azione irreversibile.', 'Elimina utente');
+  if (!ok) return;
+  try {
+    await sbCallAdminUsers('delete', { userId: u.id });
+    sbLogActivity('Eliminazione utente', { email: u.email });
+    _admUt.sel = null;
+    _admUt.msg = null;
+    await admUtenti(true);
+    admUtRender();
+    if (typeof undoToast === 'function') undoToast('Utente ' + u.email + ' eliminato.');
+  } catch (e) {
+    _admUt.msg = { tipo: 'ko', testo: 'Errore eliminazione: ' + ((e && e.message) || e) };
+    _admUtRenderDrawer();
+  }
+};
+
+/* ---------- Nuovo utente ---------- */
+ADM_AZIONI['ut-nuovo'] = () => {
+  _admUt.nuovo = !_admUt.nuovo;
+  _admUt.creato = null;
+  _admUtRenderNuovo();
+  if (_admUt.nuovo) setTimeout(() => document.getElementById('adm-ut-n-email')?.focus(), 0);
+};
+
+/* Password iniziale leggibile al telefono: niente 0/O, 1/l/I. */
+function admUtGeneraPassword() {
+  const alfabeto = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const n = new Uint32Array(12);
+  crypto.getRandomValues(n);
+  return Array.from(n, x => alfabeto[x % alfabeto.length]).join('');
+}
+
+function _admUtRenderNuovo() {
+  const box = document.getElementById('adm-ut-nuovo');
+  if (!box) return;
+  if (_admUt.creato) {
+    const c = _admUt.creato;
+    box.innerHTML = '<div class="adm-nuovo"><div class="adm-msg adm-msg-ok" style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+      '<span>✓ Creato <b>' + esc(c.email) + '</b> · password iniziale <span class="adm-pwd">' + esc(c.password) + '</span></span>' +
+      '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="ut-copia">Copia credenziali</button>' +
+      '<button type="button" class="adm-btn adm-btn-sm" style="margin-left:auto;" data-adm-az="ut-nuovo-chiudi">Chiudi</button></div>' +
+      '<div class="adm-nota">Comunicala all\'utente: al primo accesso può cambiarla da «🔑 Cambia password».</div></div>';
+    return;
+  }
+  if (!_admUt.nuovo) { box.innerHTML = ''; return; }
+  box.innerHTML =
+    '<div class="adm-nuovo">' +
+      '<div class="adm-sez-tit" style="margin-bottom:10px;">Nuovo utente</div>' +
+      '<div id="adm-ut-n-msg"></div>' +
+      '<div class="adm-nuovo-riga">' +
+        '<div style="flex:1 1 220px;"><label class="adm-lbl" for="adm-ut-n-email">Email</label><input id="adm-ut-n-email" type="email" class="adm-input" placeholder="nome@eagleprojects.it" autocomplete="off"></div>' +
+        '<div style="flex:1 1 200px;"><label class="adm-lbl" for="adm-ut-n-pwd">Password iniziale</label>' +
+          '<div style="display:flex;gap:6px;"><input id="adm-ut-n-pwd" type="text" class="adm-input" style="flex:1;min-width:0;" value="' + esc(admUtGeneraPassword()) + '" autocomplete="off">' +
+          '<button type="button" class="adm-btn" data-adm-az="ut-genera" title="Genera un\'altra password">↻</button></div></div>' +
+        '<div style="flex:0 1 190px;"><label class="adm-lbl" for="adm-ut-n-ruolo">Ruolo</label><select id="adm-ut-n-ruolo" class="adm-input" data-adm-in="ut-n-ruolo">' +
+          Object.keys(ADM_RUOLI).map(r => '<option value="' + r + '"' + (r === 'responsabile' ? ' selected' : '') + '>' + esc(ADM_RUOLI[r].nome) + '</option>').join('') +
+        '</select></div>' +
+      '</div>' +
+      '<div id="adm-ut-n-pagine" style="display:none;"><div class="adm-pagine">' + sbAllPageKeys().map(k =>
+        '<label><input type="checkbox" class="adm-ut-n-pag" value="' + esc(k) + '"><span>' + esc(SB_PAGE_LABELS[k] || k) + '</span></label>').join('') + '</div></div>' +
+      '<div class="adm-nota" id="adm-ut-n-desc">' + esc(ADM_RUOLI.responsabile.desc) + '</div>' +
+      '<div class="adm-form-az" style="justify-content:flex-end;"><button type="button" class="adm-btn" data-adm-az="ut-nuovo-chiudi">Annulla</button>' +
+        '<button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-crea">Crea utente</button></div>' +
+    '</div>';
+}
+
+ADM_AZIONI['ut-genera'] = () => { const el = document.getElementById('adm-ut-n-pwd'); if (el) el.value = admUtGeneraPassword(); };
+ADM_AZIONI['ut-n-ruolo'] = el => {
+  const pag = document.getElementById('adm-ut-n-pagine');
+  if (pag) pag.style.display = el.value === 'guest' ? '' : 'none';
+  const d = document.getElementById('adm-ut-n-desc');
+  if (d) d.textContent = (ADM_RUOLI[el.value] || {}).desc || '';
+};
+ADM_AZIONI['ut-nuovo-chiudi'] = () => { _admUt.nuovo = false; _admUt.creato = null; _admUtRenderNuovo(); };
+ADM_AZIONI['ut-copia'] = async () => {
+  const c = _admUt.creato;
+  if (!c) return;
+  const testo = 'Dashboard Staffing: ' + location.origin + location.pathname + '\nEmail: ' + c.email + '\nPassword: ' + c.password;
+  try { await navigator.clipboard.writeText(testo); if (typeof undoToast === 'function') undoToast('Credenziali copiate.'); }
+  catch (e) { showAlertModal('Copia non riuscita: seleziona e copia la password a mano.'); }
+};
+
+ADM_AZIONI['ut-crea'] = async (btn) => {
+  const email = (document.getElementById('adm-ut-n-email')?.value || '').trim().toLowerCase();
+  const password = document.getElementById('adm-ut-n-pwd')?.value || '';
+  const role = document.getElementById('adm-ut-n-ruolo')?.value || 'responsabile';
+  const guestPages = role === 'guest' ? [...document.querySelectorAll('#adm-ut-nuovo .adm-ut-n-pag:checked')].map(c => c.value) : [];
+  const msg = t => { const el = document.getElementById('adm-ut-n-msg'); if (el) el.innerHTML = t ? '<div class="adm-msg adm-msg-ko">' + esc(t) + '</div>' : ''; };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg('Scrivi un\'email valida.'); return; }
+  if (password.length < 6) { msg('La password deve avere almeno 6 caratteri.'); return; }
+  if (role === 'guest' && !guestPages.length) { msg('Scegli almeno una pagina per il guest.'); return; }
+  if ((_adm.utenti || []).some(u => (u.email || '').toLowerCase() === email)) { msg('Esiste già un utente con questa email.'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Creazione…';
+  try {
+    await sbCallAdminUsers('create', { email, password, role, guestPages });
+    sbLogActivity('Creazione utente', { email, role });
+    _admUt.nuovo = false;
+    _admUt.creato = { email, password };
+    await admUtenti(true);
+    const u = (_adm.utenti || []).find(x => x.email === email);
+    _admUt.sel = u ? u.id : null;
+    _admUt.bozza = null;
+    _admUt.msg = null;
+    admUtRender();
+  } catch (e) {
+    msg('Errore creazione utente: ' + ((e && e.message) || e));
+    btn.disabled = false;
+    btn.textContent = 'Crea utente';
+  }
+};
+
+/* ---------- Password e sospensione (admin-users: setPassword, disattiva, riattiva) ---------- */
+function _admUtPasswordHtml(u, io) {
+  if (io) return '<div class="adm-dr-sez"><h4>Password</h4><div class="adm-nota" style="margin:0;">La tua la cambi da «🔑 Cambia password» nella barra in alto.</div></div>';
+  const fatta = _admUt.pwdFatta && _admUt.pwdFatta.email === u.email ? _admUt.pwdFatta : null;
+  if (fatta) {
+    return '<div class="adm-dr-sez"><h4>Password</h4><div class="adm-msg adm-msg-ok" style="margin:0;">✓ Nuova password <span class="adm-pwd">' + esc(fatta.password) + '</span>' +
+      ' <button type="button" class="adm-btn adm-btn-sm" data-adm-az="ut-pwd-copia">Copia credenziali</button></div>' +
+      '<div class="adm-nota">Comunicala all\'utente: la vecchia non vale più. Può cambiarla da «🔑 Cambia password».</div></div>';
+  }
+  const p = _admUt.pwd && _admUt.pwd.id === u.id ? _admUt.pwd : null;
+  if (!p) {
+    return '<div class="adm-dr-sez"><h4>Password</h4><div class="adm-nota" style="margin:0 0 8px;">Se l\'utente l\'ha dimenticata, impostane una nuova e comunicagliela.</div>' +
+      '<button type="button" class="adm-btn" data-adm-az="ut-pwd-apri">Imposta nuova password…</button></div>';
+  }
+  return '<div class="adm-dr-sez"><h4>Password</h4>' +
+    '<div style="display:flex;gap:6px;"><input id="adm-ut-pwd" class="adm-input" style="flex:1;min-width:0;" autocomplete="off" value="' + esc(p.password) + '">' +
+    '<button type="button" class="adm-btn" data-adm-az="ut-pwd-genera" title="Genera un\'altra password">↻</button></div>' +
+    '<div class="adm-form-az" style="justify-content:flex-end;"><button type="button" class="adm-btn" data-adm-az="ut-pwd-annulla">Annulla</button>' +
+    '<button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-pwd-salva">Salva password</button></div></div>';
+}
+
+ADM_AZIONI['ut-pwd-apri'] = () => { _admUt.pwd = { id: _admUt.sel, password: admUtGeneraPassword() }; _admUtRenderDrawer(); };
+ADM_AZIONI['ut-pwd-genera'] = () => { const el = document.getElementById('adm-ut-pwd'); if (el) el.value = admUtGeneraPassword(); };
+ADM_AZIONI['ut-pwd-annulla'] = () => { _admUt.pwd = null; _admUtRenderDrawer(); };
+ADM_AZIONI['ut-pwd-salva'] = async (btn) => {
+  const u = _admUtSel();
+  const password = (document.getElementById('adm-ut-pwd') || {}).value || '';
+  if (!u) return;
+  if (password.length < 6) { _admUt.msg = { tipo: 'ko', testo: 'La password deve avere almeno 6 caratteri.' }; _admUtRenderDrawer(); return; }
+  const ok = await showConfirmAsync('Impostare una nuova password per ' + u.email + '?\n\nLa vecchia smette di funzionare subito.', 'Imposta password');
+  if (!ok) return;
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio…';
+  try {
+    await sbCallAdminUsers('setPassword', { userId: u.id, password });
+    sbLogActivity('Password utente reimpostata', { email: u.email });
+    _admUt.pwd = null;
+    _admUt.pwdFatta = { email: u.email, password };
+    _admUt.msg = null;
+  } catch (e) {
+    _admUt.msg = { tipo: 'ko', testo: 'Errore: ' + _admUtErrore(e) };
+  }
+  _admUtRenderDrawer();
+};
+ADM_AZIONI['ut-pwd-copia'] = async () => {
+  const c = _admUt.pwdFatta;
+  if (!c) return;
+  const testo = 'Dashboard Staffing: ' + location.origin + location.pathname + '\nEmail: ' + c.email + '\nPassword: ' + c.password;
+  try { await navigator.clipboard.writeText(testo); if (typeof undoToast === 'function') undoToast('Credenziali copiate.'); }
+  catch (e) { showAlertModal('Copia non riuscita: seleziona e copia la password a mano.'); }
+};
+
+async function _admUtSospendi(attiva) {
+  const u = _admUtSel();
+  if (!u) return;
+  const ok = await showConfirmAsync(attiva
+    ? 'Riattivare l\'accesso di ' + u.email + '?\n\nRientra con la sua password e il suo ruolo.'
+    : 'Disattivare l\'accesso di ' + u.email + '?\n\nNon potrà più entrare; se è collegato ora, esce al più tardi entro un\'ora. Si può riattivare in qualsiasi momento.',
+    attiva ? 'Riattiva' : 'Disattiva');
+  if (!ok) return;
+  try {
+    await sbCallAdminUsers(attiva ? 'riattiva' : 'disattiva', { userId: u.id });
+    sbLogActivity(attiva ? 'Utente riattivato' : 'Utente disattivato', { email: u.email });
+    _admUt.msg = { tipo: 'ok', testo: attiva ? 'Accesso riattivato.' : 'Accesso disattivato.' };
+    await admUtenti(true);
+  } catch (e) {
+    _admUt.msg = { tipo: 'ko', testo: 'Errore: ' + _admUtErrore(e) };
+  }
+  admUtRender();
+}
+ADM_AZIONI['ut-disattiva'] = () => _admUtSospendi(false);
+ADM_AZIONI['ut-riattiva'] = () => _admUtSospendi(true);
+/* ===================== AMMINISTRAZIONE · REGISTRO ATTIVITÀ ===================== */
+/* Tabella activity_log (scritta da sbLogActivity e dalle Edge Function; lettura solo admin via
+   RLS). Prima: ultime 200 righe senza filtri, dettagli «chiave: valore» in una riga (gli oggetti
+   annidati diventavano [object Object]) e testi non escapati. Ora: filtri lato server (periodo,
+   utente, categoria, testo nell'azione, senza Login), pagine da ADM_REG_PAGINA righe con
+   «Carica altre», ripetizioni consecutive raggruppate (la Griglia scrive «Modifica Griglia» a
+   ogni salvataggio: ~70% del registro), clic su una riga = dettagli leggibili (prima → dopo
+   come tabella di differenze), export Excel delle righe caricate. */
+
+const ADM_REG_PAGINA = 300;
+const ADM_REG_GRUPPO_MIN = 15;   // ripetizioni a meno di 15 minuti l'una dall'altra = un gruppo
+
+/* Categorie: filtri «or» di PostgREST sul testo dell'azione (i nomi delle azioni sono liberi,
+   scelti da chi scrive il log). */
+const ADM_REG_CAT = [
+  { k: '', nome: 'Tutte' },
+  { k: 'accessi', nome: 'Accessi e utenti', or: ['action.eq.Login', 'action.ilike.*utente*', 'action.ilike.Funzion*', 'action.ilike.Ripristino*'] },
+  { k: 'pianificazione', nome: 'Griglia e Ferie', or: ['action.ilike.Modifica Griglia*', 'action.ilike.Modifica Ferie*', 'action.ilike.Modifica Doppia*', 'action.ilike.Griglia*', 'action.ilike.Chiusura settimana*', 'action.ilike.Auto-pianifica*'] },
+  { k: 'jira', nome: 'Jira', or: ['action.ilike.*Jira*', 'action.ilike.*worklog*', 'action.ilike.*sottotask*', 'action.ilike.Struttur*', 'action.ilike.*strument*'] },
+  { k: 'anagrafiche', nome: 'Operatori e commesse', or: ['action.ilike.*operator*', 'action.ilike.*commess*', 'action.ilike.*fornitor*', 'action.ilike.Licenziamento*'] },
+  { k: 'programmazione', nome: 'Programmazione', or: ['action.ilike.Programmazione*'] },
+  { k: 'produzione', nome: 'Produzione', or: ['action.ilike.Controllo*', 'action.ilike.*MySond*'] },
+];
+
+const _admReg = {
+  f: { periodo: '7', dal: '', al: '', utente: '', cat: '', q: '', senzaLogin: false },
+  raggruppa: true,
+  righe: [], totale: null, fine: false, carica: false, errore: '',
+  gen: 0, letto: false,
+  aperte: new Set(),
+  timerQ: 0,
+};
+
+function admRegApri() {
+  admRegScheletro();
+  if (!_admReg.letto) admRegCarica(true);
+  else admRegRender();
+}
+
+/* Da «Apri nel registro →» nel pannello di un utente. */
+function admRegFiltraUtente(email) {
+  Object.assign(_admReg.f, { utente: email, cat: '', q: '', periodo: '30', senzaLogin: false });
+  _admReg.letto = false;
+  const root = document.getElementById('adm-reg');
+  if (root) root.innerHTML = '';   // lo scheletro si ricostruisce con i nuovi filtri
+  admVai('registro');
+}
+
+function admRegScheletro() {
+  const root = document.getElementById('adm-reg');
+  if (!root || root.querySelector('#adm-reg-corpo')) return;
+  const f = _admReg.f;
+  const utenti = (_adm.utenti || []).map(u => u.email).sort();
+  if (f.utente && !utenti.includes(f.utente)) utenti.unshift(f.utente);
+  root.innerHTML =
+    '<div class="db-panel">' +
+      '<div class="adm-bar">' +
+        '<select class="adm-input" data-adm-in="reg-periodo" title="Periodo">' +
+          [['1', 'Ultime 24 ore'], ['7', 'Ultimi 7 giorni'], ['30', 'Ultimi 30 giorni'], ['tutto', 'Tutto'], ['range', 'Intervallo…']]
+            .map(p => '<option value="' + p[0] + '"' + (f.periodo === p[0] ? ' selected' : '') + '>' + p[1] + '</option>').join('') +
+        '</select>' +
+        '<span id="adm-reg-range" style="display:' + (f.periodo === 'range' ? 'inline-flex' : 'none') + ';gap:6px;align-items:center;">' +
+          '<input type="date" class="adm-input" data-adm-in="reg-dal" value="' + esc(f.dal) + '" title="Dal">' +
+          '<span class="adm-muto">–</span>' +
+          '<input type="date" class="adm-input" data-adm-in="reg-al" value="' + esc(f.al) + '" title="Al">' +
+        '</span>' +
+        '<select id="adm-reg-utente" class="adm-input" data-adm-in="reg-utente" title="Utente" style="max-width:260px;">' +
+          '<option value="">Tutti gli utenti</option>' +
+          utenti.map(e => '<option value="' + esc(e) + '"' + (f.utente === e ? ' selected' : '') + '>' + esc(e) + '</option>').join('') +
+        '</select>' +
+        '<input type="search" class="adm-input" style="flex:1 1 180px;max-width:280px;" placeholder="Cerca nell\'azione…" data-adm-in="reg-q" value="' + esc(f.q) + '">' +
+        '<button type="button" class="adm-btn" style="margin-left:auto;" data-adm-az="reg-excel" title="Esporta in Excel le righe caricate">⬇ Excel</button>' +
+        '<button type="button" class="adm-btn" data-adm-az="reg-ricarica" title="Rileggi il registro">↻</button>' +
+      '</div>' +
+      '<div class="adm-bar" style="padding-top:0;">' +
+        '<div id="adm-reg-cat" class="db-seg" role="tablist" aria-label="Categoria"></div>' +
+        '<label class="adm-check" style="margin-left:auto;"><input type="checkbox" data-adm-in="reg-login"' + (f.senzaLogin ? ' checked' : '') + '> Senza i Login</label>' +
+        '<label class="adm-check" title="Unisce le stesse azioni ripetute di seguito dallo stesso utente (es. i salvataggi della Griglia)"><input type="checkbox" data-adm-in="reg-gruppi"' + (_admReg.raggruppa ? ' checked' : '') + '> Raggruppa ripetizioni</label>' +
+      '</div>' +
+      '<div class="adm-reg-scroll" id="adm-reg-corpo"></div>' +
+    '</div>';
+  _admRegRenderCat();
+  // L'elenco utenti arriva dalla stessa cache della sezione Utenti: se non c'è ancora, si
+  // riempie la tendina appena pronta.
+  if (!_adm.utenti) admUtenti(false).then(() => _admRegRiempiUtenti()).catch(() => {});
+}
+
+function _admRegRiempiUtenti() {
+  const sel = document.getElementById('adm-reg-utente');
+  if (!sel) return;
+  const f = _admReg.f;
+  const utenti = (_adm.utenti || []).map(u => u.email).sort();
+  if (f.utente && !utenti.includes(f.utente)) utenti.unshift(f.utente);
+  sel.innerHTML = '<option value="">Tutti gli utenti</option>' +
+    utenti.map(e => '<option value="' + esc(e) + '"' + (f.utente === e ? ' selected' : '') + '>' + esc(e) + '</option>').join('');
+}
+
+function _admRegRenderCat() {
+  const box = document.getElementById('adm-reg-cat');
+  if (!box) return;
+  box.innerHTML = ADM_REG_CAT.map(c =>
+    '<button type="button" class="db-seg-btn' + (_admReg.f.cat === c.k ? ' on' : '') + '" data-adm-az="reg-cat" data-v="' + c.k + '">' + esc(c.nome) + '</button>').join('');
+}
+
+ADM_AZIONI['reg-periodo'] = el => {
+  _admReg.f.periodo = el.value;
+  const r = document.getElementById('adm-reg-range');
+  if (r) r.style.display = el.value === 'range' ? 'inline-flex' : 'none';
+  if (el.value !== 'range' || (_admReg.f.dal || _admReg.f.al)) admRegCarica(true);
+};
+ADM_AZIONI['reg-dal'] = el => { _admReg.f.dal = el.value; admRegCarica(true); };
+ADM_AZIONI['reg-al'] = el => { _admReg.f.al = el.value; admRegCarica(true); };
+ADM_AZIONI['reg-utente'] = el => { _admReg.f.utente = el.value; admRegCarica(true); };
+ADM_AZIONI['reg-login'] = el => { _admReg.f.senzaLogin = el.checked; admRegCarica(true); };
+ADM_AZIONI['reg-gruppi'] = el => { _admReg.raggruppa = el.checked; _admReg.aperte.clear(); admRegRender(); };
+ADM_AZIONI['reg-q'] = el => {
+  _admReg.f.q = el.value;
+  clearTimeout(_admReg.timerQ);
+  _admReg.timerQ = setTimeout(() => admRegCarica(true), 400);
+};
+ADM_AZIONI['reg-cat'] = el => { _admReg.f.cat = el.dataset.v || ''; _admRegRenderCat(); admRegCarica(true); };
+ADM_AZIONI['reg-ricarica'] = () => admRegCarica(true);
+ADM_AZIONI['reg-altre'] = () => admRegCarica(false);
+
+function _admRegQuery(da) {
+  const f = _admReg.f;
+  let q = _sbClient.from('activity_log')
+    .select('id, user_email, action, details, created_at', da === 0 ? { count: 'exact' } : undefined)
+    .order('created_at', { ascending: false }).order('id', { ascending: false })
+    .range(da, da + ADM_REG_PAGINA - 1);
+  if (f.periodo === '1' || f.periodo === '7' || f.periodo === '30') {
+    q = q.gte('created_at', new Date(Date.now() - Number(f.periodo) * 86400000).toISOString());
+  } else if (f.periodo === 'range') {
+    if (f.dal) q = q.gte('created_at', new Date(f.dal + 'T00:00:00').toISOString());
+    if (f.al) { const a = new Date(f.al + 'T00:00:00'); a.setDate(a.getDate() + 1); q = q.lt('created_at', a.toISOString()); }
+  }
+  if (f.utente) q = q.eq('user_email', f.utente);
+  const cat = ADM_REG_CAT.find(c => c.k === f.cat);
+  if (cat && cat.or) q = q.or(cat.or.join(','));
+  const t = f.q.trim().replace(/[%_,()]/g, ' ').trim();
+  if (t) q = q.ilike('action', '%' + t + '%');
+  if (f.senzaLogin) q = q.neq('action', 'Login');
+  return q;
+}
+
+async function admRegCarica(daCapo) {
+  if (!_sbClient) return;
+  const gen = ++_admReg.gen;
+  if (daCapo) { _admReg.righe = []; _admReg.fine = false; _admReg.totale = null; _admReg.aperte.clear(); }
+  _admReg.carica = true;
+  _admReg.errore = '';
+  admRegRender();
+  try {
+    const { data, error, count } = await _admRegQuery(_admReg.righe.length);
+    if (gen !== _admReg.gen) return;   // filtri cambiati nel frattempo: vale la lettura più nuova
+    if (error) throw error;
+    _admReg.righe = _admReg.righe.concat(data || []);
+    if (typeof count === 'number') _admReg.totale = count;
+    _admReg.fine = (data || []).length < ADM_REG_PAGINA;
+    _admReg.letto = true;
+  } catch (e) {
+    if (gen !== _admReg.gen) return;
+    _admReg.errore = (e && e.message) || String(e);
+  }
+  _admReg.carica = false;
+  admRegRender();
+}
+
+/* Ripetizioni consecutive (stesso utente, azione e dettagli, a meno di ADM_REG_GRUPPO_MIN
+   minuti l'una dall'altra) = una riga «×N». Le righe arrivano dalla più recente. */
+function _admRegGruppi() {
+  const out = [];
+  _admReg.righe.forEach(r => {
+    const chiave = r.user_email + '|' + r.action + '|' + JSON.stringify(r.details || {});
+    const g = out[out.length - 1];
+    if (_admReg.raggruppa && g && g.chiave === chiave &&
+        (new Date(g.righe[g.righe.length - 1].created_at) - new Date(r.created_at)) / 60000 <= ADM_REG_GRUPPO_MIN) {
+      g.righe.push(r);
+    } else out.push({ chiave, id: String(r.id), righe: [r] });
+  });
+  return out;
+}
+
+function admRegRender() {
+  const corpo = document.getElementById('adm-reg-corpo');
+  if (!corpo) return;
+  const n = document.getElementById('adm-reg-n');
+  if (n) n.textContent = _admReg.totale == null ? '' : admNum(_admReg.totale) + ' azioni' + (_admReg.totale > _admReg.righe.length ? ' · caricate ' + admNum(_admReg.righe.length) : '');
+  if (_admReg.errore && !_admReg.righe.length) {
+    corpo.innerHTML = '<div class="adm-vuoto" style="color:var(--danger);">Errore: ' + esc(_admReg.errore) + '</div>';
+    return;
+  }
+  if (!_admReg.righe.length) {
+    corpo.innerHTML = '<div class="adm-vuoto">' + (_admReg.carica ? 'Caricamento…' : 'Nessuna azione con questi filtri.') + '</div>';
+    return;
+  }
+  const gruppi = _admRegGruppi();
+  const righe = gruppi.map(g => {
+    const r = g.righe[0];
+    const ult = g.righe[g.righe.length - 1];
+    const quando = g.righe.length > 1
+      ? esc(admQuando(ult.created_at)) + '–' + esc(new Date(r.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }))
+      : esc(admQuando(r.created_at));
+    const aperta = _admReg.aperte.has(g.id);
+    let html = '<tr class="adm-cl' + (aperta ? ' adm-sel' : '') + '" data-adm-az="reg-apri" data-id="' + esc(g.id) + '">' +
+      '<td class="adm-muto">' + quando + '</td>' +
+      '<td title="' + esc(r.user_email || '') + '">' + esc(admNomeUtente(r.user_email)) + '</td>' +
+      '<td><b>' + esc(r.action || '') + '</b>' + (g.righe.length > 1 ? '<span class="adm-reg-x">×' + g.righe.length + '</span>' : '') + '</td>' +
+      '<td class="adm-reg-riep">' + admRegRiassunto(r.details) + '</td>' +
+    '</tr>';
+    if (aperta) {
+      html += '<tr class="adm-reg-det"><td colspan="4"><div class="adm-det">' +
+        (g.righe.length > 1 ? '<div class="adm-nota" style="margin:0 0 8px;">' + g.righe.length + ' volte, fra ' + esc(admQuando(ult.created_at)) + ' e ' + esc(admQuando(r.created_at)) + ', con gli stessi dettagli.</div>' : '') +
+        '<div class="adm-nota" style="margin:0 0 8px;">' + esc(r.user_email || '') + ' · ' + esc(new Date(r.created_at).toLocaleString('it-IT')) + '</div>' +
+        admRegDettagliHtml(r.details) + '</div></td></tr>';
+    }
+    return html;
+  }).join('');
+  corpo.innerHTML =
+    '<table class="adm-tab"><thead><tr><th style="width:150px;">Quando</th><th style="width:150px;">Utente</th><th style="width:300px;">Azione</th><th>Dettagli</th></tr></thead>' +
+    '<tbody>' + righe + '</tbody></table>' +
+    (_admReg.fine ? '' : '<div class="adm-reg-piu"><button type="button" class="adm-btn" data-adm-az="reg-altre"' + (_admReg.carica ? ' disabled' : '') + '>' +
+      (_admReg.carica ? 'Caricamento…' : 'Carica altre ' + ADM_REG_PAGINA) + '</button></div>') +
+    (_admReg.errore ? '<div class="adm-vuoto" style="color:var(--danger);">Errore: ' + esc(_admReg.errore) + '</div>' : '');
+}
+
+ADM_AZIONI['reg-apri'] = el => {
+  const id = el.dataset.id;
+  if (_admReg.aperte.has(id)) _admReg.aperte.delete(id); else _admReg.aperte.add(id);
+  admRegRender();
+};
+
+/* ---------- Dettagli ---------- */
+function _admRegBreve(v) {
+  if (v == null || v === '') return '—';
+  if (Array.isArray(v)) return v.every(x => x == null || typeof x !== 'object') ? v.join(', ') : v.length + ' elementi';
+  if (typeof v === 'object') return Object.keys(v).length + ' campi';
+  if (typeof v === 'boolean') return v ? 'sì' : 'no';
+  return String(v);
+}
+
+/* Una riga, per l'elenco: «prima → dopo» se c'è, altrimenti i primi campi come etichette. */
+function admRegRiassunto(det) {
+  if (!det || typeof det !== 'object') return det == null ? '' : esc(String(det));
+  const parti = [];
+  if ('prima' in det && 'dopo' in det) {
+    const p = det.prima, d = det.dopo;
+    if ((p == null || typeof p !== 'object') && (d == null || typeof d !== 'object')) parti.push(esc(_admRegBreve(p)) + ' → ' + esc(_admRegBreve(d)));
+    else {
+      const k = _admRegDiff(p, d);
+      parti.push(k.length ? (k.length === 1 ? '1 campo cambiato' : k.length + ' campi cambiati') + ' (' + esc(k.slice(0, 3).join(', ')) + (k.length > 3 ? '…' : '') + ')' : 'prima → dopo');
+    }
+  }
+  Object.keys(det).filter(k => k !== 'prima' && k !== 'dopo').slice(0, 4).forEach(k => {
+    let v = _admRegBreve(det[k]);
+    if (v.length > 60) v = v.slice(0, 57) + '…';
+    parti.push('<span class="chip">' + esc(k) + ': ' + esc(v) + '</span>');
+  });
+  return parti.join(' ');
+}
+
+function _admRegDiff(p, d) {
+  const a = p && typeof p === 'object' ? p : {}, b = d && typeof d === 'object' ? d : {};
+  return Array.from(new Set(Object.keys(a).concat(Object.keys(b))))
+    .filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+}
+
+function _admRegValore(v, prof) {
+  if (v == null || v === '') return '<span class="adm-muto">—</span>';
+  if (typeof v === 'boolean') return v ? 'sì' : 'no';
+  if (typeof v !== 'object') return esc(String(v));
+  if (Array.isArray(v)) {
+    if (!v.length) return '<span class="adm-muto">nessuno</span>';
+    if (v.every(x => x == null || typeof x !== 'object')) return esc(v.join(', '));
+    if (prof < 2 && v.every(x => x && typeof x === 'object' && !Array.isArray(x))) {
+      const col = Array.from(new Set(v.flatMap(x => Object.keys(x)))).slice(0, 12);
+      const mostra = v.slice(0, 100);
+      return '<table class="adm-mini"><thead><tr>' + col.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+        mostra.map(x => '<tr>' + col.map(c => '<td>' + _admRegCella(x[c]) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' +
+        (v.length > mostra.length ? '<div class="adm-nota">… e altri ' + (v.length - mostra.length) + '</div>' : '');
+    }
+    return '<pre>' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+  }
+  if (prof >= 2) return '<pre>' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+  return '<dl class="adm-kv">' + Object.keys(v).map(k => '<dt>' + esc(k) + '</dt><dd>' + _admRegValore(v[k], prof + 1) + '</dd>').join('') + '</dl>';
+}
+
+function _admRegCella(v) {
+  if (v == null || v === '') return '';
+  if (typeof v === 'object') {
+    if (Array.isArray(v) && v.every(x => x == null || typeof x !== 'object')) return esc(v.join(', '));
+    const s = JSON.stringify(v);
+    return esc(s.length > 120 ? s.slice(0, 117) + '…' : s);
+  }
+  return esc(String(v));
+}
+
+function admRegDettagliHtml(det) {
+  if (det == null || (typeof det === 'object' && !Object.keys(det).length)) return '<div class="adm-muto">Nessun dettaglio.</div>';
+  if (typeof det !== 'object') return esc(String(det));
+  let html = '';
+  if ('prima' in det && 'dopo' in det && det.prima && det.dopo && typeof det.prima === 'object' && typeof det.dopo === 'object' &&
+      !Array.isArray(det.prima) && !Array.isArray(det.dopo)) {
+    const p = det.prima, d = det.dopo;
+    const diversi = new Set(_admRegDiff(p, d));
+    const chiavi = Array.from(new Set(Object.keys(p).concat(Object.keys(d))));
+    html += '<table class="adm-mini" style="margin-bottom:10px;"><thead><tr><th>Campo</th><th>Prima</th><th>Dopo</th></tr></thead><tbody>' +
+      chiavi.map(k => {
+        const c = diversi.has(k) ? ' class="diverso"' : '';
+        return '<tr><td><b>' + esc(k) + '</b></td><td' + c + '>' + _admRegCella(p[k]) + '</td><td' + c + '>' + _admRegCella(d[k]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    const resto = Object.keys(det).filter(k => k !== 'prima' && k !== 'dopo');
+    if (resto.length) html += '<dl class="adm-kv">' + resto.map(k => '<dt>' + esc(k) + '</dt><dd>' + _admRegValore(det[k], 1) + '</dd>').join('') + '</dl>';
+    return html;
+  }
+  return _admRegValore(det, 0);
+}
+
+/* ---------- Export ---------- */
+ADM_AZIONI['reg-excel'] = () => {
+  if (typeof XLSX === 'undefined') { showAlertModal('Libreria Excel non disponibile.'); return; }
+  if (!_admReg.righe.length) { showAlertModal('Nessuna riga da esportare con questi filtri.'); return; }
+  const righe = _admReg.righe.map(r => ({
+    'Data/ora': new Date(r.created_at).toLocaleString('it-IT'),
+    'Utente': r.user_email || '',
+    'Azione': r.action || '',
+    'Dettagli': r.details ? JSON.stringify(r.details) : '',
+  }));
+  const ws = XLSX.utils.json_to_sheet(righe);
+  ws['!cols'] = [{ wch: 19 }, { wch: 32 }, { wch: 40 }, { wch: 100 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Registro');
+  XLSX.writeFile(wb, 'registro_attivita_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+};
+/* ===================== AMMINISTRAZIONE · MANUTENZIONE DATI ===================== */
+/* v18.362.0. Quattro schede (data-adm-man):
+   - «Comuni non localizzati»: le righe sentinella di geo_cache (label '[non trovato]', lat/lng 0)
+     con l'uso in Griglia (settimane, ultima, commesse) letto da pwData; si corregge con un nome
+     alternativo (geoCercaComune, stesse regole e contesto della Mappa) o con «lat, lng», come
+     «Non localizzati» della Mappa (mlGeoFixSubmit). La correzione vale per tutti e per sempre.
+   - «Pulizia Tempo»: interfaccia di jira-worklog-edit action 'pulisciTempo' (worklog eliminati
+     solo da Jira e rimasti nel timesheet di Tempo): prima l'analisi (dryRun), poi l'eliminazione
+     dopo conferma. La funzione registra lei l'esito nel registro attività.
+   - «Anomalie ignorate»: tabella cpa_anomalie_ignorate (già in memoria da cpaIgnLoad, _cpaIgn.righe),
+     con «Ripristina» = la riga si cancella e l'anomalia torna nel Controllo anomalie.
+   - «Riconciliazione nomi»: la tabella statica di prima (renderRiconciliazione). */
+
+const _admMan = {
+  sub: 'comuni',
+  geo: null, geoErr: '', geoCarica: false, soloUsati: true, cerca: '',
+  tempo: null, tempoCarica: false, tempoErr: '',
+  ign: { cerca: '', tipo: '' },
+};
+
+function admManApri() { admManSub(_admMan.sub); }
+
+function admManSub(sub) {
+  _admMan.sub = ['comuni', 'tempo', 'ignorate', 'riconciliazione'].includes(sub) ? sub : 'comuni';
+  document.querySelectorAll('#screen-admin [data-adm-man]').forEach(b => b.classList.toggle('on', b.dataset.admMan === _admMan.sub));
+  document.querySelectorAll('#screen-admin [data-adm-man-sub]').forEach(p => { p.style.display = p.dataset.admManSub === _admMan.sub ? '' : 'none'; });
+  if (_admMan.sub === 'comuni') { admGeoRender(); if (!_admMan.geo) admGeoCarica(); }
+  else if (_admMan.sub === 'tempo') admTempoRender();
+  else if (_admMan.sub === 'ignorate') admIgnRender();
+  else if (typeof renderRiconciliazione === 'function') renderRiconciliazione();
+  if (typeof fitRichiedi === 'function') fitRichiedi();
+}
+
+ADM_AZIONI['man-sub'] = el => admManSub(el.dataset.v);
+
+/* ---------- Comuni non localizzati ---------- */
+function _admGeoKey(nome) { return String(nome || '').toLowerCase().trim().replace(/\s+/g, ' '); }
+
+/* Uso in Griglia di ogni cantiere (chiave come _geoCache): settimane, ultima, commesse. */
+function _admGeoUsi() {
+  const usi = {};
+  if (typeof pwData !== 'object' || !pwData) return usi;
+  Object.keys(pwData).forEach(anno => {
+    if (!/^\d{4}$/.test(anno)) return;
+    const settimane = pwData[anno] || {};
+    Object.keys(settimane).forEach(week => {
+      const blocchi = settimane[week];
+      if (!Array.isArray(blocchi)) return;
+      const visti = new Set();
+      blocchi.forEach(bc => (bc.squadre || []).forEach(sq => (sq.operatori || []).forEach(op => {
+        Object.values(op.giorni || {}).forEach(g => (g && g.cantieri || []).forEach(c => {
+          const k = _admGeoKey(c);
+          if (!k) return;
+          const u = usi[k] || (usi[k] = { settimane: 0, ultima: 0, ultimaTxt: '', commesse: new Set() });
+          u.commesse.add(bc.commessa);
+          if (!visti.has(k)) {
+            visti.add(k);
+            u.settimane++;
+            const ord = Number(anno) * 100 + Number(week);
+            if (ord > u.ultima) { u.ultima = ord; u.ultimaTxt = 'W' + week + '/' + anno; }
+          }
+        }));
+      })));
+    });
+  });
+  return usi;
+}
+
+async function admGeoCarica() {
+  if (_admMan.geoCarica) return;
+  _admMan.geoCarica = true;
+  _admMan.geoErr = '';
+  admGeoRender();
+  try {
+    if (typeof pwLoad === 'function' && (!pwData || !Object.keys(pwData).length)) await pwLoad();
+    const { data, error } = await _sbClient.from('geo_cache').select('key, updated_at, created_at').eq('label', '[non trovato]').limit(2000);
+    if (error) throw error;
+    const usi = _admGeoUsi();
+    _admMan.geo = (data || []).map(r => Object.assign({ key: r.key, quando: r.updated_at || r.created_at }, { uso: usi[r.key] || null }));
+  } catch (e) {
+    _admMan.geoErr = (e && e.message) || String(e);
+  }
+  _admMan.geoCarica = false;
+  admGeoRender();
+}
+
+function admGeoRender() {
+  const box = document.getElementById('adm-man-comuni');
+  if (!box) return;
+  if (!box.querySelector('#adm-geo-lista')) {
+    box.innerHTML =
+      '<div class="db-panel">' +
+        '<div class="adm-bar">' +
+          '<input type="search" class="adm-input" style="flex:1 1 200px;max-width:300px;" placeholder="Cerca un nome…" data-adm-in="geo-cerca">' +
+          '<label class="adm-check"><input type="checkbox" data-adm-in="geo-usati"' + (_admMan.soloUsati ? ' checked' : '') + '> Solo quelli usati in Griglia</label>' +
+          '<button type="button" class="adm-btn" style="margin-left:auto;" data-adm-az="geo-ricarica">↻ Rileggi</button>' +
+        '</div>' +
+        '<div class="adm-nota" style="padding:0 16px 10px;">Nomi di cantiere che la ricerca automatica non ha trovato: in Mappa e meteo restano senza posizione. Scrivi il nome giusto del comune (anche con la provincia: «Ivrea (TO)») oppure le coordinate «lat, lng», poi «Salva». La correzione vale per tutte le settimane e per tutti gli utenti.</div>' +
+        '<div id="adm-geo-lista" class="adm-scroll"></div>' +
+      '</div>';
+  }
+  const lista = document.getElementById('adm-geo-lista');
+  if (_admMan.geoErr) { lista.innerHTML = '<div class="adm-vuoto" style="color:var(--danger);">Errore: ' + esc(_admMan.geoErr) + '</div>'; return; }
+  if (!_admMan.geo) { lista.innerHTML = '<div class="adm-vuoto">Caricamento…</div>'; return; }
+  const q = _admMan.cerca.trim().toLowerCase();
+  const righe = _admMan.geo
+    .filter(r => (!_admMan.soloUsati || r.uso) && (!q || r.key.includes(q)))
+    .sort((a, b) => ((b.uso && b.uso.ultima) || 0) - ((a.uso && a.uso.ultima) || 0) || a.key.localeCompare(b.key));
+  const nUsati = _admMan.geo.filter(r => r.uso).length;
+  admNavN('manutenzione', nUsati || '');
+  const tit = document.querySelector('[data-adm-man="comuni"] .db-seg-n');
+  if (tit) tit.textContent = nUsati;
+  if (!righe.length) {
+    lista.innerHTML = '<div class="adm-vuoto">' + (_admMan.geo.length ? 'Nessun nome con questi filtri.' : 'Tutti i cantieri sono localizzati.') + '</div>';
+    return;
+  }
+  lista.innerHTML = '<table class="adm-tab"><thead><tr><th>Nome in Griglia</th><th>Uso in Griglia</th><th style="width:420px;">Correzione</th></tr></thead><tbody>' +
+    righe.map(r => {
+      const u = r.uso;
+      const uso = u ? '<b>' + u.settimane + (u.settimane === 1 ? ' settimana' : ' settimane') + '</b>, ultima ' + esc(u.ultimaTxt) +
+          '<div class="adm-muto" style="font-size:12px;white-space:normal;">' + esc(Array.from(u.commesse).filter(Boolean).join(', ')) + '</div>'
+        : '<span class="adm-muto">non più in Griglia</span>';
+      return '<tr data-geo-key="' + esc(r.key) + '">' +
+        '<td><b>' + esc(r.key) + '</b></td><td>' + uso + '</td>' +
+        '<td><div style="display:flex;gap:6px;">' +
+          '<input class="adm-input" style="flex:1;min-width:0;" placeholder="Comune giusto oppure lat, lng" value="' + esc(r.key) + '" data-geo-inp>' +
+          '<button type="button" class="adm-btn adm-btn-pri adm-btn-sm" data-adm-az="geo-salva" data-k="' + esc(r.key) + '">Salva</button>' +
+        '</div><div class="adm-nota" data-geo-msg></div></td>' +
+      '</tr>';
+    }).join('') + '</tbody></table>';
+}
+
+ADM_AZIONI['geo-cerca'] = el => { _admMan.cerca = el.value; admGeoRender(); };
+ADM_AZIONI['geo-usati'] = el => { _admMan.soloUsati = el.checked; admGeoRender(); };
+ADM_AZIONI['geo-ricarica'] = () => { _admMan.geo = null; admGeoCarica(); };
+ADM_AZIONI['geo-salva'] = async (btn) => {
+  const key = btn.dataset.k;
+  const tr = btn.closest('tr');
+  const inp = tr && tr.querySelector('[data-geo-inp]');
+  const msg = tr && tr.querySelector('[data-geo-msg]');
+  const query = (inp && inp.value || '').trim();
+  if (!key || !query) return;
+  const dici = (t, ko) => { if (msg) { msg.textContent = t; msg.style.color = ko ? 'var(--danger)' : ''; } };
+  let result = typeof pwMapParseCoords === 'function' ? pwMapParseCoords(query) : null;
+  if (result) result = { lat: result.lat, lng: result.lng, label: 'Coordinate manuali (' + result.lat + ', ' + result.lng + ')' };
+  else {
+    btn.disabled = true;
+    dici('Ricerca…');
+    try {
+      result = await geoCercaComune(query, geoNominatimCerca, geoContestoCantiere(key));
+    } catch (e) {
+      btn.disabled = false;
+      dici('Errore di rete: riprova.', true);
+      return;
+    }
+    btn.disabled = false;
+    if (!result) { dici('Non trovato: prova con la provincia («Nome (SIGLA)») o con le coordinate.', true); return; }
+  }
+  dici('');
+  const ok = await showConfirmAsync('Impostare la posizione di "' + key + '" su:\n' + result.label +
+    '\n(' + result.lat.toFixed(5) + ', ' + result.lng.toFixed(5) + ')?\n\nLa correzione vale per tutte le settimane e per tutti gli utenti.', 'Salva posizione');
+  if (!ok) return;
+  _geoCache[key] = result;
+  await _geoCacheSaveSingle(key, result);
+  sbLogActivity('Posizione cantiere corretta', { cantiere: key, posizione: result.label, lat: result.lat, lng: result.lng });
+  _admMan.geo = (_admMan.geo || []).filter(r => r.key !== key);
+  admGeoRender();
+  if (typeof mlInvalidateItems === 'function') mlInvalidateItems();
+  if (typeof undoToast === 'function') undoToast('Posizione di «' + key + '» salvata.');
+};
+
+/* ---------- Pulizia Tempo ---------- */
+function admTempoRender() {
+  const box = document.getElementById('adm-man-tempo');
+  if (!box) return;
+  const t = _admMan.tempo;
+  let corpo = '';
+  if (_admMan.tempoCarica) corpo = '<div class="adm-vuoto">' + (typeof cpAttesaHtml === 'function' ? cpAttesaHtml(_admMan.tempoCarica.testo, _admMan.tempoCarica.t0) : esc(_admMan.tempoCarica.testo)) + '</div>';
+  else if (_admMan.tempoErr) corpo = '<div class="adm-msg adm-msg-ko" style="margin:12px 16px;">' + esc(_admMan.tempoErr) + '</div>';
+  else if (t) {
+    const trovati = t.trovati || [];
+    const daEliminare = trovati.filter(v => !v.eliminato);
+    corpo =
+      '<div class="adm-bar" style="padding-top:0;"><div class="adm-nota" style="margin:0;">' +
+        (t.dryRun ? 'Analisi' : 'Pulizia') + ' fatta ' + esc(admFa(t.quando)) + ' su ' + (t.ticket || 0) + ' sottotask con eliminazioni registrate: ' +
+        (t.dryRun ? '<b>' + trovati.length + '</b> worklog rimasti su Tempo.' : '<b>' + (t.eliminati || 0) + '</b> eliminati da Tempo.') + '</div>' +
+        (t.dryRun && daEliminare.length ? '<button type="button" class="adm-btn adm-btn-dan-pieno" style="margin-left:auto;" data-adm-az="tempo-pulisci">Elimina da Tempo ' + daEliminare.length + ' worklog…</button>' : '') +
+      '</div>' +
+      (trovati.length ? '<div class="adm-scroll"><table class="adm-tab"><thead><tr><th>Sottotask</th><th>Giorno</th><th>Ora</th><th class="adm-n">Durata</th><th>Operatore</th><th>Esito</th></tr></thead><tbody>' +
+        trovati.map(v => '<tr><td><b>' + esc(v.issueKey) + '</b></td><td>' + esc(v.data) + '</td><td>' + esc(v.ora) + '</td>' +
+          '<td class="adm-n">' + esc((Math.round((v.seconds || 0) / 360) / 10).toLocaleString('it-IT')) + ' h</td><td>' + esc(v.operatore || '') + '</td>' +
+          '<td>' + (v.eliminato ? '<span style="color:#15803d;">eliminato</span>' : (t.dryRun ? '<span class="adm-muto">da eliminare</span>' : '<span style="color:var(--danger);">non eliminato</span>')) + '</td></tr>').join('') +
+        '</tbody></table></div>' : '<div class="adm-tutto-ok"><span class="adm-dot ok"></span> Nessun worklog rimasto su Tempo.</div>') +
+      ((t.errori || []).length ? '<div class="adm-msg adm-msg-warn" style="margin:12px 16px;"><b>' + t.errori.length + ' errori</b><br>' + t.errori.slice(0, 10).map(esc).join('<br>') + '</div>' : '');
+  }
+  box.innerHTML =
+    '<div class="db-panel">' +
+      '<div class="adm-bar"><div style="flex:1;min-width:260px;">' +
+        '<div class="adm-sez-tit">Worklog eliminati da Jira ma rimasti su Tempo</div>' +
+        '<div class="adm-nota">Prima della v18.254.0 la Timeline eliminava i worklog solo da Jira: in Tempo restavano e contavano nel limite di 12 ore al giorno. L\'analisi confronta le eliminazioni del registro attività con i worklog Tempo ancora presenti; non tocca niente finché non confermi.</div>' +
+      '</div>' +
+      '<button type="button" class="adm-btn" data-adm-az="tempo-analizza"' + (_admMan.tempoCarica ? ' disabled' : '') + '>🔍 Analizza</button></div>' +
+      corpo +
+    '</div>';
+}
+
+async function _admTempoChiama(dryRun) {
+  _admMan.tempoErr = '';
+  _admMan.tempoCarica = { testo: dryRun ? 'Analisi dei sottotask in corso…' : 'Eliminazione da Tempo in corso…', t0: Date.now() };
+  admTempoRender();
+  try {
+    const r = await admInvoca('jira-worklog-edit', { action: 'pulisciTempo', dryRun });
+    _admMan.tempo = Object.assign({ quando: new Date().toISOString() }, r);
+  } catch (e) {
+    _admMan.tempoErr = (e && e.message) || String(e);
+  }
+  _admMan.tempoCarica = false;
+  admTempoRender();
+}
+
+ADM_AZIONI['tempo-analizza'] = () => _admTempoChiama(true);
+ADM_AZIONI['tempo-pulisci'] = async () => {
+  const n = ((_admMan.tempo && _admMan.tempo.trovati) || []).filter(v => !v.eliminato).length;
+  if (!n) return;
+  const ok = await showConfirmAsync('Eliminare da Tempo ' + n + ' worklog rimasti dopo un\'eliminazione su Jira?\n\nNon si possono ripristinare dall\'app.', 'Elimina da Tempo');
+  if (ok) _admTempoChiama(false);
+};
+
+/* ---------- Anomalie ignorate ---------- */
+function _admIgnRighe() {
+  return Object.values((typeof _cpaIgn !== 'undefined' && _cpaIgn.righe) || {});
+}
+
+function admIgnRender() {
+  const box = document.getElementById('adm-man-ignorate');
+  if (!box) return;
+  const tutte = _admIgnRighe();
+  const tipi = {};
+  tutte.forEach(r => { tipi[r.tipo] = (tipi[r.tipo] || 0) + 1; });
+  const nomeTipo = t => (typeof CPA_TIPI !== 'undefined' && CPA_TIPI[t] ? CPA_TIPI[t].etichetta : t);
+  if (!box.querySelector('#adm-ign-lista')) {
+    box.innerHTML =
+      '<div class="db-panel">' +
+        '<div class="adm-bar">' +
+          '<input type="search" class="adm-input" style="flex:1 1 200px;max-width:300px;" placeholder="Cerca titolo, cantiere, autore…" data-adm-in="ign-cerca">' +
+          '<select class="adm-input" data-adm-in="ign-tipo" id="adm-ign-tipo"></select>' +
+          '<span id="adm-ign-n" class="adm-muto" style="margin-left:auto;font-size:13px;"></span>' +
+        '</div>' +
+        '<div class="adm-nota" style="padding:0 16px 10px;">Anomalie del Controllo anomalie che qualcuno ha segnato «🗄 Ignora»: non contano più in nessun conteggio (pulsante, Chiusura settimana, solleciti, PDF). «Ripristina» le rimette fra quelle da guardare, per tutti.</div>' +
+        '<div id="adm-ign-lista" class="adm-scroll"></div>' +
+      '</div>';
+  }
+  const sel = document.getElementById('adm-ign-tipo');
+  if (sel) sel.innerHTML = '<option value="">Tutti i tipi</option>' + Object.keys(tipi).sort().map(t =>
+    '<option value="' + esc(t) + '"' + (_admMan.ign.tipo === t ? ' selected' : '') + '>' + esc(nomeTipo(t)) + ' (' + tipi[t] + ')</option>').join('');
+  const q = _admMan.ign.cerca.trim().toLowerCase();
+  const righe = tutte.filter(r => (!_admMan.ign.tipo || r.tipo === _admMan.ign.tipo) &&
+      (!q || [r.titolo, r.dove, r.autore_nome, r.autore_email].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (b.anno * 100 + b.week) - (a.anno * 100 + a.week) || String(b.created_at).localeCompare(String(a.created_at)));
+  const n = document.getElementById('adm-ign-n');
+  if (n) n.textContent = righe.length + ' di ' + tutte.length;
+  const lista = document.getElementById('adm-ign-lista');
+  if (typeof _cpaIgn !== 'undefined' && !_cpaIgn.caricato) { lista.innerHTML = '<div class="adm-vuoto">Caricamento…</div>'; return; }
+  if (!righe.length) { lista.innerHTML = '<div class="adm-vuoto">' + (tutte.length ? 'Nessuna anomalia con questi filtri.' : 'Nessuna anomalia ignorata.') + '</div>'; return; }
+  const GG = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+  lista.innerHTML = '<table class="adm-tab"><thead><tr><th>Settimana</th><th>Tipo</th><th>Anomalia</th><th>Ignorata da</th><th></th></tr></thead><tbody>' +
+    righe.map(r => '<tr>' +
+      '<td class="adm-muto">W' + r.week + '/' + r.anno + (r.giorno != null && GG[r.giorno] ? ' · ' + GG[r.giorno] : '') + '</td>' +
+      '<td>' + esc(nomeTipo(r.tipo)) + '</td>' +
+      '<td><b>' + esc(r.titolo || '—') + '</b>' + (r.dove ? '<div class="adm-muto" style="font-size:12px;white-space:normal;">' + esc(r.dove) + '</div>' : '') + '</td>' +
+      '<td class="adm-muto">' + esc(r.autore_nome || admNomeUtente(r.autore_email)) + '<div style="font-size:12px;">' + esc(admQuando(r.created_at)) + '</div></td>' +
+      '<td style="text-align:right;"><button type="button" class="adm-btn adm-btn-sm" data-adm-az="ign-ripristina" data-id="' + esc(r.anomalia_id) + '">Ripristina</button></td>' +
+    '</tr>').join('') + '</tbody></table>';
+}
+
+ADM_AZIONI['ign-cerca'] = el => { _admMan.ign.cerca = el.value; admIgnRender(); };
+ADM_AZIONI['ign-tipo'] = el => { _admMan.ign.tipo = el.value; admIgnRender(); };
+ADM_AZIONI['ign-ripristina'] = async (btn) => {
+  const id = btn.dataset.id;
+  const r = _cpaIgn.righe[id];
+  if (!r) return;
+  btn.disabled = true;
+  try {
+    const { error } = await _sbClient.from(CPA_IGN_TABLE).delete().eq('anomalia_id', id);
+    if (error) throw error;
+    delete _cpaIgn.righe[id];
+    sbLogActivity('Anomalia ripristinata', { tipo: r.tipo, settimana: r.week + '/' + r.anno, titolo: r.titolo || '' });
+    if (typeof _cpaIgnAggiornaVista === 'function') _cpaIgnAggiornaVista();
+    admIgnRender();
+  } catch (e) {
+    btn.disabled = false;
+    showAlertModal('Impossibile ripristinare: ' + ((e && e.message) || e));
+  }
+};
 /* ===================== ASSISTENTE AI (widget flottante) ===================== */
 // Widget di domande e risposte in sola lettura sui dati dell'app (operatori,
 // pipeline, pianificazione, ferie, produzione). Nessuna scrittura: la Edge
@@ -64160,8 +65501,12 @@ async function aiConfigPopulate() {
   aiConfigRenderSuggerimenti(_aiCfg.provider);
 }
 
-async function aiConfigOpen() {
-  document.getElementById('ai-config-modal').style.display = 'flex';
+// Dalla v18.362.0 configurazione e storico sono la sezione «Assistente AI» della schermata
+// Amministrazione (admin.js, admAiSub): aiConfigOpen/aiHistoryShow ci portano l'utente,
+// aiConfigPrepara rilegge la configurazione quando la sottoscheda si apre.
+function aiConfigOpen() { admVai('ai', 'config'); }
+
+async function aiConfigPrepara() {
   aiConfigMsg(null, null);
   document.getElementById('ai-config-apikey').value = '';
   try {
@@ -64169,10 +65514,6 @@ async function aiConfigOpen() {
   } catch (e) {
     aiConfigMsg('Errore caricamento configurazione: ' + e.message, null);
   }
-}
-
-function aiConfigClose() {
-  document.getElementById('ai-config-modal').style.display = 'none';
 }
 
 async function aiConfigSave() {
@@ -64352,14 +65693,7 @@ function aiConfigOrRiserva(cb) {
 
 let _aiHistoryRows = [];
 
-async function aiHistoryShow() {
-  document.getElementById('ai-history-modal').style.display = 'flex';
-  await aiHistoryLoad();
-}
-
-function aiHistoryClose() {
-  document.getElementById('ai-history-modal').style.display = 'none';
-}
+function aiHistoryShow() { admVai('ai', 'storico'); }
 
 function aiHistoryTruncate(text, max) {
   if (!text) return '';

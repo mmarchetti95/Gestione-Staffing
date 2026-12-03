@@ -20,8 +20,8 @@
    riquadro non si accorcia più: su finestre molto basse la pagina torna a scorrere.
    La Mappa ha il suo calcolo (mlAdattaAltezza in mappa-cerca.js) e qui è esclusa. */
 
-const FIT_RIQUADRI = ['#cp-table-container', '#prg-scroll', '#pw-dw-scroll', '.prf-tw', '.lg-wrap', '.att-scroll', '.db-split'];
-const FIT_SCHERMATE = ['main', '#screen-weekly', '#screen-programmazione', '#screen-logistica'];
+const FIT_RIQUADRI = ['#cp-table-container', '#prg-scroll', '#pw-dw-scroll', '.prf-tw', '.lg-wrap', '.att-scroll', '.db-split', '.adm-split', '.adm-reg-scroll'];
+const FIT_SCHERMATE = ['main', '#screen-weekly', '#screen-programmazione', '#screen-logistica', '#screen-admin'];
 const FIT_MIN = 360;
 let _fitRaf = 0;
 let _fitObs = null;

@@ -83,6 +83,7 @@ function switchScreen(screen) {
   if (screen === 'mappa' && !sbCanSeePage('mappa')) return;
   if (screen === 'programmazione' && !sbCanSeePage('programmazione')) return;
   if (screen === 'logistica' && !sbCanSeePage('logistica')) return;
+  if (screen === 'admin' && !sbIsAdmin()) return;
   const _cpTorna = document.getElementById('cp-torna-btn');
   if (_cpTorna) _cpTorna.remove();
   const mainEl   = document.querySelector('main');
@@ -90,15 +91,17 @@ function switchScreen(screen) {
   const mappaEl  = document.getElementById('screen-mappa');
   const prgScr   = document.getElementById('screen-programmazione');
   const lgScr    = document.getElementById('screen-logistica');
+  const admScr   = document.getElementById('screen-admin');
   const navDash  = document.getElementById('nav-dashboard');
   const navWk    = document.getElementById('nav-weekly');
   const navMl    = document.getElementById('nav-mappa');
   const navPrg   = document.getElementById('nav-programmazione');
   const navLg    = document.getElementById('nav-logistica');
+  const navAdm   = document.getElementById('nav-admin');
   try { localStorage.setItem('last_screen', screen); } catch (_) {}
 
   // Schermata visibile prima del cambio: la nuova entra in dissolvenza solo se è un'altra (v18.357.0).
-  const _schermi = [mainEl, weeklyEl, mappaEl, prgScr, lgScr].filter(Boolean);
+  const _schermi = [mainEl, weeklyEl, mappaEl, prgScr, lgScr, admScr].filter(Boolean);
   const _primaVisibile = _schermi.find(el => !el.classList.contains('hidden'));
   // Stato "spento" comune, poi si riaccende solo lo screen richiesto: con tre
   // schermate il vecchio if/else a due rami lasciava scoperte le combinazioni.
@@ -107,7 +110,8 @@ function switchScreen(screen) {
   if (mappaEl) mappaEl.classList.add('hidden');
   if (prgScr) prgScr.classList.add('hidden');
   if (lgScr) lgScr.classList.add('hidden');
-  [navDash, navWk, navMl, navPrg, navLg].forEach(n => n && n.classList.remove('active'));
+  if (admScr) admScr.classList.add('hidden');
+  [navDash, navWk, navMl, navPrg, navLg, navAdm].forEach(n => n && n.classList.remove('active'));
   // Pannello elemento e popover della Programmazione sono fuori dallo screen (position:fixed)
   if (screen !== 'programmazione' && typeof prgChiudiDrawer === 'function') { prgChiudiDrawer(); prgPopChiudi(); }
   // Il timer di refresh Jira della Mappa gira solo mentre la Mappa è aperta
@@ -133,6 +137,11 @@ function switchScreen(screen) {
     if (navLg) navLg.classList.add('active');
     // Legge pwData (giorni delle squadre): come per la Mappa, prima pwLoad().
     pwLoad().then(() => lgEnter());
+  } else if (screen === 'admin') {
+    // Amministrazione (admin.js, solo admin): utenti, registro, backup, impostazioni.
+    if (admScr) admScr.classList.remove('hidden');
+    if (navAdm) navAdm.classList.add('active');
+    admEnter();
   } else {
     mainEl.classList.remove('hidden');
     if (navDash) navDash.classList.add('active');

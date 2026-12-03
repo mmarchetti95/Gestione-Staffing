@@ -883,8 +883,12 @@ async function aiConfigPopulate() {
   aiConfigRenderSuggerimenti(_aiCfg.provider);
 }
 
-async function aiConfigOpen() {
-  document.getElementById('ai-config-modal').style.display = 'flex';
+// Dalla v18.362.0 configurazione e storico sono la sezione «Assistente AI» della schermata
+// Amministrazione (admin.js, admAiSub): aiConfigOpen/aiHistoryShow ci portano l'utente,
+// aiConfigPrepara rilegge la configurazione quando la sottoscheda si apre.
+function aiConfigOpen() { admVai('ai', 'config'); }
+
+async function aiConfigPrepara() {
   aiConfigMsg(null, null);
   document.getElementById('ai-config-apikey').value = '';
   try {
@@ -892,10 +896,6 @@ async function aiConfigOpen() {
   } catch (e) {
     aiConfigMsg('Errore caricamento configurazione: ' + e.message, null);
   }
-}
-
-function aiConfigClose() {
-  document.getElementById('ai-config-modal').style.display = 'none';
 }
 
 async function aiConfigSave() {
@@ -1075,14 +1075,7 @@ function aiConfigOrRiserva(cb) {
 
 let _aiHistoryRows = [];
 
-async function aiHistoryShow() {
-  document.getElementById('ai-history-modal').style.display = 'flex';
-  await aiHistoryLoad();
-}
-
-function aiHistoryClose() {
-  document.getElementById('ai-history-modal').style.display = 'none';
-}
+function aiHistoryShow() { admVai('ai', 'storico'); }
 
 function aiHistoryTruncate(text, max) {
   if (!text) return '';

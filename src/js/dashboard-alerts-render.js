@@ -246,6 +246,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (_navPrg) _navPrg.onclick = () => switchScreen('programmazione');
   const _navLg = document.getElementById('nav-logistica');
   if (_navLg) _navLg.onclick = () => switchScreen('logistica');
+  // Amministrazione: ripristinata come ultima schermata solo dopo il login (admDopoLogin),
+  // perché qui il ruolo non è ancora noto.
+  const _navAdm = document.getElementById('nav-admin');
+  if (_navAdm) _navAdm.onclick = () => switchScreen('admin');
   if (typeof prgBind === 'function') prgBind();
   // Toolbar/filtri dello screen Mappa: agganciati una volta sola qui, non ad ogni
   // ingresso nello screen, così non si accumulano handler duplicati.

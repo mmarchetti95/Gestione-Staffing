@@ -1,5 +1,6 @@
 /* ===================== STILE DELL'APP (admin) ===================== */
-// Dalla v18.360.0 l'admin sceglie lo stile grafico per tutti dal pulsante «🎨 Stile»:
+// Dalla v18.360.0 l'admin sceglie lo stile grafico per tutti (dalla v18.362.0 in
+// Amministrazione → «🎨 Stile dell'app»):
 // '' = attuale (teal), 'eagle' = colori e caratteri del sito Eagleprojects.
 // Condiviso nella tabella Supabase app_impostazioni (riga chiave 'tema', valore
 // { tema }; RLS: tutti leggono, solo admin scrive), con canale Realtime proprio, così
@@ -63,21 +64,16 @@ function sbTemaUnsubscribe() {
   // Allo logout resta lo stile corrente (la schermata di login lo mostra come prima).
 }
 
+// Dalla v18.362.0 la scelta è la sezione «🎨 Stile dell'app» della schermata Amministrazione
+// (#sb-tema-box, admin.js la apre con sbTemaRender + sbTemaLoad).
 function sbTemaApri() {
   if (!sbIsAdmin()) return;
-  document.getElementById('sb-tema-modal').style.display = 'flex';
-  sbTemaRender();
-  sbTemaLoad();
-}
-
-function sbTemaChiudi() {
-  const m = document.getElementById('sb-tema-modal');
-  if (m) m.style.display = 'none';
+  admVai('aspetto');
 }
 
 function sbTemaRender() {
-  const m = document.getElementById('sb-tema-modal');
-  if (!m || m.style.display !== 'flex') return;
+  const m = document.getElementById('sb-tema-box');
+  if (!m) return;
   m.querySelectorAll('.sb-tema-opz').forEach(b => {
     b.classList.toggle('on', (b.dataset.tema || '') === _sbTema.tema);
     b.disabled = _sbTema.salvando;

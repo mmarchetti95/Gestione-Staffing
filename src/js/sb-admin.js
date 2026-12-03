@@ -84,6 +84,10 @@ function sbApplyPageVisibility() {
   const onPrg = prgScr && !prgScr.classList.contains('hidden');
   const lgScr = document.getElementById('screen-logistica');
   const onLg = lgScr && !lgScr.classList.contains('hidden');
+  const navAdm = document.getElementById('nav-admin');
+  if (navAdm) navAdm.style.display = sbIsAdmin() ? '' : 'none';
+  const admScr = document.getElementById('screen-admin');
+  const onAdm = admScr && !admScr.classList.contains('hidden');
   // Se lo screen aperto non è più visibile per il ruolo corrente, si ripiega sul
   // primo consentito nell'ordine Dashboard -> Pianificazione -> Mappa -> Programmazione.
   const ripiega = () => {
@@ -93,8 +97,8 @@ function sbApplyPageVisibility() {
     else if (canPrg) switchScreen('programmazione');
     else if (canLg) switchScreen('logistica');
   };
-  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg) || (onLg && !canLg)) ripiega();
-  else if (!onWeekly && !onMappa && !onPrg && !onLg && !canDash) ripiega();
+  if ((onMappa && !canMappa) || (onWeekly && !anyWeekly) || (onPrg && !canPrg) || (onLg && !canLg) || (onAdm && !sbIsAdmin())) ripiega();
+  else if (!onWeekly && !onMappa && !onPrg && !onLg && !onAdm && !canDash) ripiega();
   if (onWeekly && typeof _pwActiveTab !== 'undefined' && !sbCanSeePage('weekly:' + _pwActiveTab)) {
     const allowed = PW_TAB_KEYS.find(k => sbCanSeePage('weekly:' + k));
     if (allowed) pwSwitchTab(allowed);
@@ -132,44 +136,7 @@ async function sbLogActivity(action, details = {}) {
   }
 }
 
-async function sbShowLog() {
-  document.getElementById('sb-log-modal').style.display = 'flex';
-  await sbLoadLog();
-}
-
-function sbCloseLog() {
-  document.getElementById('sb-log-modal').style.display = 'none';
-}
-
-async function sbLoadLog() {
-  const tbody = document.getElementById('sb-log-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>';
-  try {
-    const { data, error } = await _sbClient
-      .from('activity_log')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(200);
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Nessuna attività registrata.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = data.map(row => {
-      const dt = new Date(row.created_at);
-      const dateStr = dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      const details = row.details ? Object.entries(row.details).map(([k,v]) => k+': '+v).join(', ') : '';
-      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-        '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + dateStr + '</td>' +
-        '<td style="padding:7px 12px;color:#374151;">' + (row.user_email||'') + '</td>' +
-        '<td style="padding:7px 12px;font-weight:500;color:#0f172a;">' + (row.action||'') + '</td>' +
-        '<td style="padding:7px 12px;color:#64748b;font-size:11px;">' + details + '</td>' +
-        '</tr>';
-    }).join('');
-  } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#ef4444;">Errore: ' + e.message + '</td></tr>';
-  }
-}
+// Lettura del registro: Amministrazione → Registro attività (src/js/admin-registro.js).
 
 /* ===================== SESSIONI ATTIVE (admin) ===================== */
 let _sbSessionId = null;
@@ -233,137 +200,9 @@ async function sbStopHeartbeat() {
   try { sessionStorage.removeItem('dashboard_session_id'); } catch(e) {}
 }
 
-async function sbShowSessions() {
-  document.getElementById('sb-sessions-modal').style.display = 'flex';
-  await sbLoadSessions();
-}
+// Elenco delle sessioni: Amministrazione → Utenti e accessi (src/js/admin-utenti.js).
 
-function sbCloseSessions() {
-  document.getElementById('sb-sessions-modal').style.display = 'none';
-}
-
-async function sbLoadSessions() {
-  const tbody = document.getElementById('sb-sessions-tbody');
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>';
-  try {
-    // Pulizia sessioni morte anche all'apertura del pannello, per un effetto immediato
-    const sogliaStale = new Date(Date.now() - 5*60*1000).toISOString();
-    await _sbClient.from('active_sessions').delete().lt('last_seen', sogliaStale);
-  } catch(e) { console.warn('sbLoadSessions cleanup error:', e); }
-  try {
-    const { data, error } = await _sbClient
-      .from('active_sessions')
-      .select('*')
-      .order('last_seen', { ascending: false });
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#94a3b8;">Nessuna sessione registrata.</td></tr>';
-      return;
-    }
-    const now = Date.now();
-    tbody.innerHTML = data.map(row => {
-      const login = new Date(row.login_at);
-      const lastSeen = new Date(row.last_seen);
-      const secondsAgo = (now - lastSeen.getTime()) / 1000;
-      const isOnline = secondsAgo < 90;
-      const dotColor = isOnline ? '#22c55e' : '#94a3b8';
-      const loginStr = login.toLocaleDateString('it-IT') + ' ' + login.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      let lastSeenStr;
-      if (secondsAgo < 60) lastSeenStr = 'pochi secondi fa';
-      else if (secondsAgo < 3600) lastSeenStr = Math.floor(secondsAgo/60) + ' min fa';
-      else lastSeenStr = lastSeen.toLocaleDateString('it-IT') + ' ' + lastSeen.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-        '<td style="padding:7px 12px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + dotColor + ';"></span></td>' +
-        '<td style="padding:7px 12px;color:#374151;">' + (row.user_email||'') + '</td>' +
-        '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + loginStr + '</td>' +
-        '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + lastSeenStr + '</td>' +
-        '</tr>';
-    }).join('');
-  } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#ef4444;">Errore: ' + e.message + ' — verifica che la tabella active_sessions e le policy RLS siano state create.</td></tr>';
-  }
-}
-
-
-/* ===================== BACKUP DATI (admin) ===================== */
-// Snapshot notturni (tabella data_backups, popolata da run_nightly_backup() via
-// pg_cron lato Supabase) — qui solo lettura dell'elenco e chiamata alla RPC di
-// ripristino restore_backup(), che fa il controllo ruolo admin lato server (non
-// fidarsi del solo nascondere il bottone in UI).
-async function sbShowBackups() {
-  document.getElementById('sb-backups-modal').style.display = 'flex';
-  document.getElementById('sb-backups-error').style.display = 'none';
-  document.getElementById('sb-backups-success').style.display = 'none';
-  await sbLoadBackups();
-}
-
-function sbCloseBackups() {
-  document.getElementById('sb-backups-modal').style.display = 'none';
-}
-
-async function sbLoadBackups() {
-  const sel = document.getElementById('sb-backup-select');
-  const errEl = document.getElementById('sb-backups-error');
-  errEl.style.display = 'none';
-  sel.innerHTML = '<option value="">Caricamento…</option>';
-  try {
-    const { data, error } = await _sbClient
-      .from('data_backups_list')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(30);
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      sel.innerHTML = '<option value="">Nessuno snapshot disponibile</option>';
-      return;
-    }
-    sel.innerHTML = data.map(row => {
-      const dt = new Date(row.created_at);
-      const label = dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}) +
-        ' — ' + row.righe_staffing + ' righe staffing, ' + row.righe_cp + ' righe produzione';
-      return '<option value="' + row.id + '">' + esc(label) + '</option>';
-    }).join('');
-  } catch(e) {
-    sel.innerHTML = '<option value="">—</option>';
-    errEl.textContent = 'Errore caricamento elenco backup: ' + e.message;
-    errEl.style.display = 'block';
-  }
-}
-
-async function sbRestoreBackup() {
-  const sel = document.getElementById('sb-backup-select');
-  const errEl = document.getElementById('sb-backups-error');
-  const okEl = document.getElementById('sb-backups-success');
-  const btn = document.getElementById('sb-backup-restore-btn');
-  const includeCp = document.getElementById('sb-backup-include-cp').checked;
-  errEl.style.display = 'none';
-  okEl.style.display = 'none';
-
-  const backupId = sel.value;
-  if (!backupId) { errEl.textContent = 'Seleziona uno snapshot.'; errEl.style.display = 'block'; return; }
-
-  const label = sel.options[sel.selectedIndex].textContent;
-  const conferma = await showConfirmAsync(
-    'Ripristinare lo snapshot "' + label + '"?\n\nQuesta operazione SOSTITUISCE i dati attuali (Griglia, Ferie, Doppia Week, Pipeline/Operatori/Staffing' +
-    (includeCp ? ', Controllo Produzione' : '') + ') con quelli dello snapshot scelto. Le modifiche fatte dopo quello snapshot andranno perse. Azione irreversibile.',
-    'Ripristina'
-  );
-  if (!conferma) return;
-
-  btn.textContent = 'Ripristino in corso…'; btn.disabled = true;
-  try {
-    const { error } = await _sbClient.rpc('restore_backup', { p_backup_id: Number(backupId), p_include_cp: includeCp });
-    if (error) throw error;
-    okEl.textContent = '✓ Backup ripristinato. Ricarica la pagina per vedere i dati aggiornati (tutti gli altri utenti collegati devono fare lo stesso).';
-    okEl.style.display = 'block';
-    setTimeout(() => location.reload(), 2500);
-  } catch(e) {
-    errEl.textContent = 'Errore durante il ripristino: ' + e.message;
-    errEl.style.display = 'block';
-  } finally {
-    btn.textContent = 'Ripristina questo backup'; btn.disabled = false;
-  }
-}
+// Backup e ripristino: Amministrazione → Backup e ripristino (src/js/admin.js).
 
 /* ===================== GESTIONE UTENTI (admin) ===================== */
 // Crea/elenca/modifica ruolo/elimina utenti Supabase Auth. Passa sempre dalla
@@ -406,259 +245,8 @@ const SB_PAGE_LABELS = {
 function sbAllPageKeys() {
   return ['dashboard', ...PW_TAB_KEYS.map(k => 'weekly:' + k).filter(k => !SB_PAGINE_RESPONSABILI.includes(k)), 'weekly:meteo-storico', 'mappa', 'programmazione', 'logistica'];
 }
-function sbGuestPagesChecksHtml(checked) {
-  return sbAllPageKeys().map(k =>
-    '<label style="display:flex;align-items:center;gap:5px;cursor:pointer;">' +
-      '<input type="checkbox" class="sb-guestpage-check" value="' + jsAttr(k) + '"' + ((checked||[]).includes(k) ? ' checked' : '') + '>' +
-      esc(SB_PAGE_LABELS[k] || k) +
-    '</label>'
-  ).join('');
-}
-// Mostra/nasconde il blocco checkbox "pagine visibili" nel form di creazione utente,
-// in base al ruolo selezionato nella select.
-function sbToggleGuestPagesUI(containerId, role) {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-  if (role === 'guest') {
-    box.style.display = '';
-    const checksEl = box.querySelector('.sb-guestpages-checks');
-    if (checksEl) checksEl.innerHTML = sbGuestPagesChecksHtml([]);
-  } else {
-    box.style.display = 'none';
-  }
-}
-// Modal secondario per scegliere le pagine di un utente Guest esistente (o appena
-// impostato a Guest dalla select di riga).
-let _sbGuestPagesEditorCtx = null;
-function sbOpenGuestPagesEditor(userId, email, currentPagesJson) {
-  let currentPages = [];
-  try { currentPages = JSON.parse(currentPagesJson || '[]'); } catch(e) {}
-  _sbGuestPagesEditorCtx = { userId, email };
-  document.getElementById('sb-guestpages-modal-email').textContent = email;
-  document.getElementById('sb-guestpages-modal-checks').innerHTML = sbGuestPagesChecksHtml(currentPages);
-  document.getElementById('sb-guestpages-modal').style.display = 'flex';
-}
-function sbCloseGuestPagesEditorCancel() {
-  document.getElementById('sb-guestpages-modal').style.display = 'none';
-  _sbGuestPagesEditorCtx = null;
-  sbLoadUsers(); // ripristina la select del ruolo al valore realmente salvato
-}
-async function sbSaveGuestPagesEditor() {
-  if (!_sbGuestPagesEditorCtx) return;
-  const pages = [...document.querySelectorAll('#sb-guestpages-modal-checks .sb-guestpage-check:checked')].map(c => c.value);
-  document.getElementById('sb-guestpages-modal').style.display = 'none';
-  await sbApplyUserRole(_sbGuestPagesEditorCtx.userId, 'guest', _sbGuestPagesEditorCtx.email, pages);
-  _sbGuestPagesEditorCtx = null;
-}
-
-async function sbShowUsers() {
-  document.getElementById('sb-users-modal').style.display = 'flex';
-  document.getElementById('sb-users-error').style.display = 'none';
-  document.getElementById('sb-users-success').style.display = 'none';
-  document.getElementById('sb-users-new-email').value = '';
-  document.getElementById('sb-users-new-password').value = '';
-  document.getElementById('sb-users-new-role').value = 'responsabile';
-  sbToggleGuestPagesUI('sb-users-new-guestpages', 'responsabile');
-  document.getElementById('sb-users-filter-search').value = '';
-  document.getElementById('sb-users-filter-role').value = '';
-  _sbUsersFilter = { search: '', role: '' };
-  _sbUsersSort = { key: null, dir: 'asc' };
-  await sbLoadUsers();
-}
-
-function sbCloseUsers() {
-  document.getElementById('sb-users-modal').style.display = 'none';
-}
-
-function sbUsersMsg(errText, okText) {
-  const errEl = document.getElementById('sb-users-error');
-  const okEl = document.getElementById('sb-users-success');
-  if (errText) { errEl.textContent = errText; errEl.style.display = 'block'; } else { errEl.style.display = 'none'; }
-  if (okText) { okEl.textContent = okText; okEl.style.display = 'block'; } else { okEl.style.display = 'none'; }
-}
-
-// Cache dell'ultima lista utenti caricata (dati grezzi dalla Edge Function) più stato
-// di filtro/ordinamento correnti: filtri e ordinamento operano client-side sulla cache,
-// senza richiamare 'admin-users' ad ogni interazione.
-let _sbUsersCache = [];
-let _sbUsersFilter = { search: '', role: '' };
-let _sbUsersSort = { key: null, dir: 'asc' };
-
-function sbUsersFmtDate(iso) {
-  if (!iso) return '—';
-  const dt = new Date(iso);
-  return dt.toLocaleDateString('it-IT') + ' ' + dt.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-}
-
-function sbUsersSetFilter(key, value) {
-  _sbUsersFilter[key] = value;
-  sbRenderUsersTable();
-}
-
-function sbUsersSort(key) {
-  if (_sbUsersSort.key === key) {
-    _sbUsersSort.dir = _sbUsersSort.dir === 'asc' ? 'desc' : 'asc';
-  } else {
-    _sbUsersSort.key = key;
-    _sbUsersSort.dir = 'asc';
-  }
-  sbRenderUsersTable();
-}
-
-function sbUsersUpdateSortMarks() {
-  ['email', 'role', 'created_at', 'last_sign_in_at'].forEach(key => {
-    const el = document.getElementById('sb-users-sortmark-' + key);
-    if (!el) return;
-    el.textContent = _sbUsersSort.key === key ? (_sbUsersSort.dir === 'asc' ? '▲' : '▼') : '';
-  });
-}
-
-async function sbLoadUsers() {
-  const tbody = document.getElementById('sb-users-tbody');
-  tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Caricamento…</td></tr>';
-  try {
-    const data = await sbCallAdminUsers('list');
-    _sbUsersCache = data.users || [];
-    sbRenderUsersTable();
-  } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#ef4444;">Errore: ' + esc(e.message) + '</td></tr>';
-  }
-}
-
-function sbRenderUsersTable() {
-  const tbody = document.getElementById('sb-users-tbody');
-  sbUsersUpdateSortMarks();
-
-  const search = (_sbUsersFilter.search || '').trim().toLowerCase();
-  const role = _sbUsersFilter.role || '';
-  let users = _sbUsersCache.filter(u => {
-    if (search && !(u.email || '').toLowerCase().includes(search)) return false;
-    if (role && u.role !== role) return false;
-    return true;
-  });
-
-  if (_sbUsersSort.key) {
-    const key = _sbUsersSort.key;
-    const dir = _sbUsersSort.dir === 'asc' ? 1 : -1;
-    users = users.slice().sort((a, b) => {
-      let va = a[key], vb = b[key];
-      if (key === 'created_at' || key === 'last_sign_in_at') {
-        va = va ? new Date(va).getTime() : 0;
-        vb = vb ? new Date(vb).getTime() : 0;
-        return (va - vb) * dir;
-      }
-      va = (va || '').toString().toLowerCase();
-      vb = (vb || '').toString().toLowerCase();
-      return va.localeCompare(vb) * dir;
-    });
-  }
-
-  if (_sbUsersCache.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Nessun utente.</td></tr>';
-    return;
-  }
-  if (users.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">Nessun utente corrisponde ai filtri.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = users.map(u => {
-    const isSelf = _sbUser && u.id === _sbUser.id;
-    const pagesJson = jsAttr(JSON.stringify(u.guest_pages || []));
-    return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-      '<td style="padding:7px 12px;color:#374151;">' + esc(u.email || '') + (isSelf ? ' <span style="color:#94a3b8;font-size:10.5px;">(tu)</span>' : '') + '</td>' +
-      '<td style="padding:7px 12px;">' +
-        '<div style="display:flex;align-items:center;gap:6px;">' +
-        '<select onchange="sbUpdateUserRole(\'' + jsAttr(u.id) + '\', this.value, \'' + jsAttr(u.email) + '\')" ' +
-          (isSelf ? 'disabled title="Non puoi modificare il tuo stesso ruolo"' : '') +
-          ' style="border:1px solid #dde3ea;border-radius:6px;padding:4px 8px;font-size:11.5px;outline:none;">' +
-          '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Admin</option>' +
-          '<option value="responsabile"' + (u.role === 'responsabile' ? ' selected' : '') + '>Responsabile</option>' +
-          '<option value="operatore"' + (u.role === 'operatore' ? ' selected' : '') + '>Operatore</option>' +
-          '<option value="guest"' + (u.role === 'guest' ? ' selected' : '') + '>Guest</option>' +
-        '</select>' +
-        (u.role === 'guest' ? '<button onclick="sbOpenGuestPagesEditor(\'' + jsAttr(u.id) + '\', \'' + jsAttr(u.email) + '\', \'' + pagesJson + '\')" title="Scegli le pagine visibili" style="padding:3px 8px;font-size:10.5px;border:1px solid #dde3ea;border-radius:6px;background:#f8fafc;cursor:pointer;color:#475569;white-space:nowrap;">📄 Pagine (' + (u.guest_pages||[]).length + ')</button>' : '') +
-        '</div>' +
-      '</td>' +
-      '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + sbUsersFmtDate(u.created_at) + '</td>' +
-      '<td style="padding:7px 12px;white-space:nowrap;color:#64748b;">' + sbUsersFmtDate(u.last_sign_in_at) + '</td>' +
-      '<td style="padding:7px 12px;text-align:right;">' +
-        (isSelf ? '' : '<button onclick="sbDeleteUser(\'' + jsAttr(u.id) + '\', \'' + jsAttr(u.email) + '\')" style="padding:4px 10px;font-size:11px;border:1px solid #fecaca;color:#dc2626;background:white;border-radius:6px;cursor:pointer;">Elimina</button>') +
-      '</td>' +
-      '</tr>';
-  }).join('');
-}
-
-async function sbCreateUser() {
-  const emailEl = document.getElementById('sb-users-new-email');
-  const pwdEl = document.getElementById('sb-users-new-password');
-  const roleEl = document.getElementById('sb-users-new-role');
-  const btn = document.getElementById('sb-users-add-btn');
-  const email = emailEl.value.trim();
-  const password = pwdEl.value;
-  const role = roleEl.value;
-  sbUsersMsg(null, null);
-
-  if (!email || !password) { sbUsersMsg('Inserisci email e password.'); return; }
-  if (password.length < 6) { sbUsersMsg('La password deve essere di almeno 6 caratteri.'); return; }
-
-  const guestPages = role === 'guest'
-    ? [...document.querySelectorAll('#sb-users-new-guestpages .sb-guestpage-check:checked')].map(c => c.value)
-    : [];
-
-  btn.textContent = 'Creazione…'; btn.disabled = true;
-  try {
-    await sbCallAdminUsers('create', { email, password, role, guestPages });
-    emailEl.value = ''; pwdEl.value = ''; roleEl.value = 'responsabile';
-    sbToggleGuestPagesUI('sb-users-new-guestpages', 'responsabile');
-    sbUsersMsg(null, 'Utente ' + email + ' creato con successo.');
-    sbLogActivity('Creazione utente', { email, role });
-    await sbLoadUsers();
-  } catch(e) {
-    sbUsersMsg('Errore creazione utente: ' + e.message);
-  } finally {
-    btn.textContent = '+ Aggiungi utente'; btn.disabled = false;
-  }
-}
-
-// Chiamata dalla select di riga. Per il ruolo Guest non salva subito: apre l'editor
-// pagine (senza pagine pre-selezionate, essendo un cambio da un altro ruolo) e salva
-// solo alla conferma — per un Guest già esistente si usa invece il bottone "📄 Pagine".
-async function sbUpdateUserRole(userId, role, email) {
-  if (role === 'guest') { sbOpenGuestPagesEditor(userId, email, '[]'); return; }
-  await sbApplyUserRole(userId, role, email, []);
-}
-
-async function sbApplyUserRole(userId, role, email, guestPages) {
-  sbUsersMsg(null, null);
-  const roleLabels = { admin: 'Admin', responsabile: 'Responsabile', operatore: 'Operatore', guest: 'Guest' };
-  try {
-    await sbCallAdminUsers('updateRole', { userId, role, guestPages });
-    sbUsersMsg(null, 'Ruolo di ' + email + ' aggiornato a "' + (roleLabels[role] || role) + '".');
-    sbLogActivity('Modifica ruolo utente', { email, role });
-    await sbLoadUsers();
-  } catch(e) {
-    sbUsersMsg('Errore aggiornamento ruolo: ' + e.message);
-    await sbLoadUsers(); // ripristina la select al valore reale
-  }
-}
-
-async function sbDeleteUser(userId, email) {
-  const conferma = await showConfirmAsync(
-    'Eliminare definitivamente l\'utente "' + email + '"?\n\nNon potrà più accedere alla dashboard. Azione irreversibile.',
-    'Elimina utente'
-  );
-  if (!conferma) return;
-  sbUsersMsg(null, null);
-  try {
-    await sbCallAdminUsers('delete', { userId });
-    sbUsersMsg(null, 'Utente ' + email + ' eliminato.');
-    sbLogActivity('Eliminazione utente', { email });
-    await sbLoadUsers();
-  } catch(e) {
-    sbUsersMsg('Errore eliminazione utente: ' + e.message);
-  }
-}
+// Interfaccia di utenti, ruoli e pagine guest: Amministrazione → Utenti e accessi
+// (src/js/admin-utenti.js).
 
 const SB_URL = 'https://ypbuleyropgoqalwioqb.supabase.co';
 const SB_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwYnVsZXlyb3Bnb3FhbHdpb3FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzNjYyNTAsImV4cCI6MjA5Nzk0MjI1MH0.FMcI8lvGcuEQEJJLPFBt4BloyTzLPOQ4UZGBGd5G7WM';
@@ -737,8 +325,6 @@ async function sbOnLoggedIn() {
   // admin; gli altri vedono nome al centro + Cambia password / Esci (CSS su .sb-banner-admin).
   const banner = document.getElementById('sb-banner');
   if (banner) banner.classList.toggle('sb-banner-admin', sbIsAdmin());
-  const secRecon = document.getElementById('section-riconciliazione');
-  if (secRecon) secRecon.style.display = sbIsAdmin() ? '' : 'none';
   if (typeof aiApplyWidgetVisibility === 'function') aiApplyWidgetVisibility();
   await sbFnLoad();
   sbFnApply(); // chiama anche sbApplyPageVisibility()
@@ -762,6 +348,8 @@ async function sbOnLoggedIn() {
   cpaIgnSubscribe();
   // Programmazione: se all'avvio è stata ripristinata quella schermata, ora c'è l'utente.
   if (typeof prgDopoLogin === 'function') prgDopoLogin();
+  // Amministrazione (solo admin): voce di menu, avvisi in background, ultima schermata.
+  if (typeof admDopoLogin === 'function') admDopoLogin();
 }
 
 function sbSubscribeRealtime() {
@@ -800,6 +388,9 @@ async function sbLogout() {
   sbTemaUnsubscribe();
   await sbStopHeartbeat();
   await _sbClient.auth.signOut();
+  if (typeof admAperta === 'function' && admAperta()) switchScreen('dashboard');
+  const navAdm = document.getElementById('nav-admin');
+  if (navAdm) navAdm.style.display = 'none';
   _sbUser = null;
   document.getElementById('sb-login-screen').style.display = 'flex';
   const banner = document.getElementById('sb-banner');

@@ -1314,8 +1314,8 @@ function _apcRenderComposer() {
   let msg = '';
   if (!st) msg = '';
   else if (st.errore) msg = _apE(st.errore) + ' <button type="button" data-apc="riprova" data-help-key="apc-riprova" class="apc-link">Riprova</button>';
-  else if (!st.enabled) msg = 'L\'assistente AI è disattivato. ' + (sbIsAdmin() ? 'Attivalo in <b>Gestione Assistente AI</b> (menu admin).' : 'Chiedi a un amministratore di attivarlo.');
-  else if (st.has_key === false) msg = 'Manca la API key per il provider scelto (' + _apE(st.provider || '') + '). ' + (sbIsAdmin() ? 'Inseriscila in <b>Gestione Assistente AI</b>.' : 'Chiedi a un amministratore.');
+  else if (!st.enabled) msg = 'L\'assistente AI è disattivato. ' + (sbIsAdmin() ? 'Attivalo in <b>⚙️ Amministrazione → Assistente AI</b>.' : 'Chiedi a un amministratore di attivarlo.');
+  else if (st.has_key === false) msg = 'Manca la API key per il provider scelto (' + _apE(st.provider || '') + '). ' + (sbIsAdmin() ? 'Inseriscila in <b>⚙️ Amministrazione → Assistente AI</b>.' : 'Chiedi a un amministratore.');
   banner.innerHTML = msg;
   banner.style.display = msg ? 'block' : 'none';
   const pronto = !!(st && st.enabled && !st.errore && st.has_key !== false);

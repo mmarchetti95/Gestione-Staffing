@@ -43,6 +43,17 @@ function _cgTutteLeVoci() {
   if (_cgPuo('programmazione')) out.push({ tipo: 'Sezione', icona: '📋', titolo: 'Programmazione', sub: 'board dei comuni', vai: () => switchScreen('programmazione') });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Logistica', sub: 'alloggi delle squadre', vai: () => switchScreen('logistica') });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Strutture (alberghi)', sub: 'Logistica · anagrafica', vai: () => { switchScreen('logistica'); lgApriStrutture(); } });
+  // Amministrazione (v18.362.0): solo admin, una voce per sezione.
+  if (typeof sbIsAdmin === 'function' && sbIsAdmin()) {
+    [['panoramica', '🧭', 'Panoramica', 'stato del sistema, cose da sistemare'],
+     ['utenti', '👥', 'Utenti e accessi', 'ruoli, pagine guest, chi è collegato'],
+     ['registro', '📋', 'Registro attività', 'chi ha fatto cosa'],
+     ['funzioni', '🧩', 'Funzioni visibili', 'nascondi pagine e pulsanti ai non admin'],
+     ['backup', '🗄️', 'Backup e ripristino', 'snapshot notturni'],
+     ['ai', '🤖', 'Assistente AI', 'provider, modello, chiavi, storico domande'],
+     ['manutenzione', '🧹', 'Manutenzione dati', 'riconciliazione nomi'],
+    ].forEach(v => out.push({ tipo: 'Sezione', icona: v[1], titolo: 'Amministrazione · ' + v[2], sub: v[3], vai: () => admVai(v[0]) }));
+  }
   if (!dash) return out;
 
   // Operatori (attivi prima, poi ex)
