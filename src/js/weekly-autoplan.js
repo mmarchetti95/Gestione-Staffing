@@ -1382,7 +1382,7 @@ function _apRiparazioneHtml() {
           return '<div style="' + (via ? 'background:#fee2e2;color:#b91c1c;text-decoration:line-through;' : 'background:#f1f5f9;color:#64748b;') +
             'border-radius:3px;padding:1px 4px;margin-bottom:2px;" title="' + _apE(c.commessa + (c.attivita ? ' · ' + c.attivita : '') + (via ? ' · si toglie' : '')) + '">' + _apE(c.cantiere) + '</div>';
         }).join('') +
-        ((nuove[n] || {})[d] || []).map(p => '<div title="' + _apE(p.r.commessa + (p.r.attivita ? ' · ' + p.r.attivita : '') + (p.r.tipo === 'sostituto' ? ' · al posto di ' + p.r.sostituisce.join(', ') : ' · recupero')) + '" style="border:1.5px dashed #0d9488;background:#f0fdfa;color:#0f766e;border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
+        ((nuove[n] || {})[d] || []).map(p => '<div title="' + _apE(p.r.commessa + (p.r.attivita ? ' · ' + p.r.attivita : '') + (p.r.tipo === 'sostituto' ? ' · al posto di ' + p.r.sostituisce.join(', ') : ' · recupero')) + '" style="border:1.5px dashed var(--accent);background:rgb(var(--acc-50));color:var(--accent-dark);border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
           _apE(p.r.cantiere) + (p.quota < 1 ? ' <span style="font-weight:400;">(½)</span>' : '') + (p.viaggio ? ' <span title="Viaggio da casa: mezza giornata produttiva">🚐</span>' : '') + '</div>').join('') +
         '</td>';
     });
@@ -1681,11 +1681,11 @@ function apDdApri(btn) {
       '<input id="ap-dd-cerca" type="text" autocomplete="off" placeholder="Cerca' + (campo === 'attivita' ? ' o scrivi una nuova attività' : '') + '…" ' +
       'style="width:100%;border:1px solid #cbd5e1;border-radius:4px;padding:4px 6px;font-size:12px;outline:none;">' +
     '</div>' +
-    (campo === 'attivita' ? '<div class="ap-dd-item ap-dd-nuova" data-nuova="1" data-help-key="ap-dd-nuova-attivita" style="display:none;padding:5px 8px;cursor:pointer;color:#0f766e;font-weight:600;border-bottom:1px solid #f1f5f9;"></div>' : '') +
+    (campo === 'attivita' ? '<div class="ap-dd-item ap-dd-nuova" data-nuova="1" data-help-key="ap-dd-nuova-attivita" style="display:none;padding:5px 8px;cursor:pointer;color:var(--accent-dark);font-weight:600;border-bottom:1px solid #f1f5f9;"></div>' : '') +
     '<div id="ap-dd-lista" style="max-height:260px;overflow-y:auto;">' +
       (!multi && campo !== 'commessa' ? '<div class="ap-dd-item" data-val="" style="padding:5px 8px;cursor:pointer;color:#94a3b8;font-style:italic;">— nessuna —</div>' : '') +
       opzioni.map(v =>
-        '<div class="ap-dd-item" data-val="' + _apE(v) + '" style="padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;' + (!multi && selezionati.has(v) ? 'background:#f0fdfa;font-weight:600;' : '') + '">' +
+        '<div class="ap-dd-item" data-val="' + _apE(v) + '" style="padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;' + (!multi && selezionati.has(v) ? 'background:rgb(var(--acc-50));font-weight:600;' : '') + '">' +
           (multi ? '<input type="checkbox" tabindex="-1" style="pointer-events:none;"' + (selezionati.has(v) ? ' checked' : '') + '>' : '') +
           '<span>' + _apE(v) + '</span></div>').join('') +
       (opzioni.length ? '' : '<div style="padding:8px;color:#94a3b8;font-style:italic;">Nessuna voce</div>') +
@@ -1693,7 +1693,7 @@ function apDdApri(btn) {
     (nota ? '<div style="padding:5px 8px;border-top:1px solid #e2e8f0;color:#64748b;font-size:11px;">' + _apE(nota) + '</div>' : '') +
     (multi ? '<div style="padding:5px 8px;border-top:1px solid #e2e8f0;display:flex;gap:8px;justify-content:flex-end;">' +
       '<button type="button" data-azione="nessuno" data-help-key="ap-dd-deseleziona" style="font-size:11px;color:#64748b;text-decoration:underline;">Deseleziona tutto</button>' +
-      '<button type="button" data-azione="chiudi" style="font-size:11px;font-weight:600;padding:2px 10px;border-radius:4px;background:#0d9488;color:#fff;">Fatto</button></div>' : '');
+      '<button type="button" data-azione="chiudi" style="font-size:11px;font-weight:600;padding:2px 10px;border-radius:4px;background:var(--accent);color:#fff;">Fatto</button></div>' : '');
 
   el.style.display = 'block';
   _apDd = { rigaId: r.id, campo, btn, modificato: false };
@@ -1947,7 +1947,7 @@ function _apSquadreHtml(b, giornoLbl, righeById, incluse) {
       const a = res.assegnazioni.find(x => x.squadra === sq.id && x.giorno === d);
       const mt = (meteo[rid] || {})[d];
       const nuova = b.nuove && a && a.operatori.some(n => b.nuove.has(n + '|' + d + '|' + rid));
-      h += '<td class="px-1 py-1"><div' + (nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(r.commessa + ' · ' + (r.attivita || '') + (mt && mt.pen ? ' · ' + mt.motivo : '')) + '" style="border:1.5px dashed #0d9488;background:#f0fdfa;color:#0f766e;border-radius:3px;padding:1px 4px;font-weight:600;' + (incluse.has(rid) ? '' : 'opacity:.4;') + '">' +
+      h += '<td class="px-1 py-1"><div' + (nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(r.commessa + ' · ' + (r.attivita || '') + (mt && mt.pen ? ' · ' + mt.motivo : '')) + '" style="border:1.5px dashed var(--accent);background:rgb(var(--acc-50));color:var(--accent-dark);border-radius:3px;padding:1px 4px;font-weight:600;' + (incluse.has(rid) ? '' : 'opacity:.4;') + '">' +
         _apE(r.cantiere) + (a && a.viaggio ? ' <span title="Viaggio da casa: mezza giornata produttiva">🚐</span>' : '') + (mt && mt.pen ? ' <span title="' + _apE(mt.motivo) + '">☂</span>' : '') +
         ' <span style="font-weight:400;color:#64748b;">P' + r.priorita + '</span></div></td>';
     });
@@ -2116,7 +2116,7 @@ function _apBozzaHtml(puoAnnullare) {
       const pr = (perOp[n] || {})[d] || [];
       tab += '<td class="px-1 py-1 align-top">' +
         ex.map(c => '<div style="background:#f1f5f9;color:#64748b;border-radius:3px;padding:1px 4px;margin-bottom:2px;">' + _apE(c) + '</div>').join('') +
-        pr.map(p => '<div' + (p.nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(p.r.commessa + ' · ' + (p.r.attivita || '') + (p.compagni.length ? ' · con ' + p.compagni.join(', ') : '') + (p.nuova ? ' · cambiata dall\'assistente' : '')) + '" style="border:1.5px dashed #0d9488;background:#f0fdfa;color:#0f766e;border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
+        pr.map(p => '<div' + (p.nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(p.r.commessa + ' · ' + (p.r.attivita || '') + (p.compagni.length ? ' · con ' + p.compagni.join(', ') : '') + (p.nuova ? ' · cambiata dall\'assistente' : '')) + '" style="border:1.5px dashed var(--accent);background:rgb(var(--acc-50));color:var(--accent-dark);border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
           _apE(p.r.cantiere) + (p.quota < 1 ? ' <span style="font-weight:400;">(½)</span>' : '') + (p.viaggio ? ' <span title="Viaggio da casa: mezza giornata produttiva">🚐</span>' : '') + ' <span style="font-weight:400;color:#64748b;">P' + p.r.priorita + '</span></div>').join('') +
         '</td>';
     });

@@ -504,7 +504,7 @@ async function pwSpostDrawMap() {
   s.order.forEach((idx, pos) => {
     const p = s.tappe[idx - 1];
     if (!p) return;
-    const mk = _pwSpostMarker(p.lat, p.lng, String(pos + 1), '#0d9488');
+    const mk = _pwSpostMarker(p.lat, p.lng, String(pos + 1), 'var(--accent)');
     mk.bindPopup('<b>' + (pos + 1) + '. ' + esc(p.nome) + '</b><br>' +
                  'Tratta: ' + _pwSpostKm(legs[pos] ? legs[pos].metri : null) +
                  ' · ' + _pwSpostDur(legs[pos] ? legs[pos].sec : null));
@@ -526,7 +526,7 @@ async function pwSpostDrawMap() {
     if (geo && geo.length && _pwSpostMap) {
       _pwSpostMap.removeLayer(dritta);
       _pwSpostLayers = _pwSpostLayers.filter(l => l !== dritta);
-      const linea = L.polyline(geo, { color: '#0d9488', weight: 4, opacity: 0.85 }).addTo(_pwSpostMap);
+      const linea = L.polyline(geo, { color: temaColore('--accent'), weight: 4, opacity: 0.85 }).addTo(_pwSpostMap);
       _pwSpostLayers.push(linea);
     }
   } catch (_) { /* resta la linea d'aria tratteggiata */ }

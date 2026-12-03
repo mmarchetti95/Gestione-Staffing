@@ -567,7 +567,7 @@ function _cpTlBottoneRileggi(V) {
     : 'Rilegge da Jira, in sola lettura, i worklog della settimana solo degli operatori visibili con i filtri attuali' +
       (sel.nomi.length && sel.nomi.length <= 8 ? ': ' + sel.nomi.join(', ') : '') + '. Togli i filtri per rileggerli tutti.';
   const off = _cpTl.inCorso || !sel.nomi.length;
-  return '<button type="button" id="cptl-rileggi" onclick="cpTlRileggi()" class="text-xs px-3 py-1 rounded font-semibold text-white" style="background:#0f766e;' +
+  return '<button type="button" id="cptl-rileggi" onclick="cpTlRileggi()" class="text-xs px-3 py-1 rounded font-semibold text-white" style="background:var(--accent-dark);' +
     (off ? 'opacity:.55;' : '') + '"' + (off ? ' disabled' : '') + ' title="' + esc(title) + '">' + testo + '</button>';
 }
 
@@ -580,7 +580,7 @@ function _cpTlIntestazione(V) {
         '<div class="text-xs text-slate-500 mt-0.5">Settimana ' + pwWeek + ' · ' + V.d.ddmm[0] + ' – ' + V.d.ddmm[5] + '/' + pwAnno +
           ' · quando ogni operatore ha attivato e chiuso i worklog Jira, pause e totale del giorno. Passa il mouse su un segmento per i dettagli, ' +
           (cpTlWlPuo() ? 'clicca per correggerlo o eliminarlo su Jira; «＋» sulla riga aggiunge un worklog, «⧉» li copia per incollarli con «📋» su un altro sottotask.' : 'clicca per aprire il ticket su Jira.') + '</div>' +
-        '<div class="text-[11px] mt-0.5" style="color:' + (V.lettura && V.lettura.ts ? '#0f766e' : '#64748b') + ';">' + esc(_cpTlFonteTesto(V)) + '</div>' +
+        '<div class="text-[11px] mt-0.5" style="color:' + (V.lettura && V.lettura.ts ? 'var(--accent-dark)' : '#64748b') + ';">' + esc(_cpTlFonteTesto(V)) + '</div>' +
       '</div>' +
       '<div class="flex-1"></div>' +
       _cpTlBottoneRileggi(V) +

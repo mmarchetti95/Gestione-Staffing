@@ -5,6 +5,14 @@
 <title>Dashboard Staffing — Pipeline Commerciale</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Stile dell'app (v18.360.0, src/js/sb-tema.js): applicato qui, prima del primo disegno,
+  // dall'ultimo valore visto in questo browser; dopo il login vale quello condiviso.
+  try { if (localStorage.getItem('app_tema') === 'eagle') document.documentElement.setAttribute('data-tema', 'eagle'); } catch (e) {}
+  // Le classi teal-* leggono la scala dell'accento (--acc-N in canali RGB), così cambiano col tema.
+  tailwind.config = { theme: { extend: { colors: { teal: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+    .reduce(function (o, n) { o[n] = 'rgb(var(--acc-' + n + ') / <alpha-value>)'; return o; }, {}) } } } };
+</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
@@ -13,17 +21,26 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     /* Accento unico dell'app: prima erano in uso due teal diversi
        (#00b8b0 nell'header/dashboard, #0d9488 nella pianificazione
        settimanale) — unificati su un solo valore referenziato ovunque
-       tramite variabile, mai più come hex ripetuto. */
-    --accent: #0d9488;
-    --accent-dark: #0f766e;
-    --accent-soft: #ccfbf1;
-    --accent-ring: rgba(13,148,136,.16);
+       tramite variabile, mai più come hex ripetuto.
+       Dalla v18.360.0 la scala dell'accento è in canali RGB (--acc-50 … --acc-950,
+       «R G B» senza virgole): la usano anche le classi Tailwind teal-* (tailwind.config
+       sotto lo script della CDN) e lo stile «Eagleprojects» (html[data-tema="eagle"],
+       src/js/sb-tema.js) la ridefinisce tutta. Nei CSS/JS: var(--accent…) oppure
+       rgb(var(--acc-N)), mai un hex teal scritto a mano, o non cambia col tema. */
+    --acc-50: 240 253 250;  --acc-100: 204 251 241; --acc-200: 153 246 228;
+    --acc-300: 94 234 212;  --acc-400: 45 212 191;  --acc-500: 20 184 166;
+    --acc-600: 13 148 136;  --acc-700: 15 118 110;  --acc-800: 17 94 89;
+    --acc-900: 19 78 74;    --acc-950: 4 47 46;
+    --accent: rgb(var(--acc-600));
+    --accent-dark: rgb(var(--acc-700));
+    --accent-soft: rgb(var(--acc-100));
+    --accent-ring: rgb(var(--acc-600) / .16);
     /* Palette «Contrasto netto» (v18.357.0): stesso teal, ma ogni livello ha il suo tono,
        perché prima sfondo/card/bordi erano tre grigi quasi uguali e righe, gruppi e
        sezioni non si distinguevano al primo colpo. Confronto delle varianti scartate
@@ -256,14 +273,14 @@
   .att-tot { color: #64748b; font-variant-numeric: tabular-nums; }
   .att-th-sort { cursor: pointer; user-select: none; }
   .att-th-sort:hover { color: #0f172a; background: #eef2f7; }
-  .att-sort-ind { margin-left: 3px; font-size: 8px; color: #0d9488; }
+  .att-sort-ind { margin-left: 3px; font-size: 8px; color: var(--accent); }
   .att-gg { font-size: 9px; color: #94a3b8; margin-left: 2px; }
   .att-chip {
     display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
     font-size: var(--text-2xs); color: #475569; background: #fff; border: 1px solid #cbd5e1; cursor: pointer;
   }
   .att-chip:hover { background: #f8fafc; }
-  .att-chip.on { background: #f0fdfa; border-color: #0d9488; color: #115e59; font-weight: 600; }
+  .att-chip.on { background: rgb(var(--acc-50)); border-color: var(--accent); color: rgb(var(--acc-800)); font-weight: 600; }
   .att-chip-n { color: #94a3b8; font-weight: 400; font-variant-numeric: tabular-nums; }
   .att-fuoripool { font-size: 9px; padding: 0 4px; border-radius: 3px; background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
   /* ---- Sezione "DPI & scadenze" (riusa .att-matrix, .att-dot, .att-pill) ---- */
@@ -291,7 +308,7 @@
     border-radius: 6px;
     transition: all .15s;
   }
-  .drop-zone.drag-over { border-color: var(--accent); background: rgba(13,148,136,.05); }
+  .drop-zone.drag-over { border-color: var(--accent); background: rgb(var(--acc-600) / .05); }
   .commessa-card.flash-red { animation: flashred .6s 2; }
   @keyframes flashred {
     0%, 100% { background: var(--card); }
@@ -400,9 +417,9 @@
   .sn-oggi {
     flex: 0 0 auto; box-sizing: border-box; height: 32px; padding: 0 14px; display: inline-flex; align-items: center;
     font-size: 13px; font-weight: 600; color: var(--accent-dark);
-    background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; cursor: pointer;
+    background: rgb(var(--acc-50)); border: 1px solid rgb(var(--acc-200)); border-radius: 8px; cursor: pointer;
   }
-  .sn-oggi:hover { background: #ccfbf1; border-color: #5eead4; }
+  .sn-oggi:hover { background: var(--accent-soft); border-color: rgb(var(--acc-300)); }
   .sn-date {
     margin-top: 2px; padding-top: 8px; border-top: 1px solid #f1f5f9;
     font-size: 12px; font-weight: 600; color: #475569; text-align: center; font-variant-numeric: tabular-nums;
@@ -473,7 +490,7 @@
     color: #334155; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; white-space: nowrap;
   }
   .db-btn:hover { background: #f8fafc; }
-  .db-btn.on { background: #f0fdfa; border-color: #5eead4; color: #115e59; }
+  .db-btn.on { background: rgb(var(--acc-50)); border-color: rgb(var(--acc-300)); color: rgb(var(--acc-800)); }
   .db-btn-primary {
     padding: 7px 13px; font-size: 12.5px; font-weight: 600; color: #fff; background: var(--accent);
     border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap;
@@ -502,7 +519,7 @@
     background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; cursor: pointer; white-space: nowrap;
   }
   .db-chip:hover { border-color: #cbd5e1; }
-  .db-chip.on { background: #ccfbf1; border-color: #5eead4; color: #115e59; font-weight: 600; }
+  .db-chip.on { background: var(--accent-soft); border-color: rgb(var(--acc-300)); color: rgb(var(--acc-800)); font-weight: 600; }
   .db-chip-n { color: #64748b; font-weight: 500; }
   .db-chip.on .db-chip-n { color: var(--accent-dark); }
   .db-fchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 9px; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; color: #0f172a; }
@@ -587,7 +604,7 @@
   .db-kpi-vai:hover { text-decoration: underline; }
   .db-kpi-celle { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
   .db-kpi { text-align: left; border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; background: #f8fafc; cursor: pointer; font-family: inherit; }
-  .db-kpi:hover { border-color: #5eead4; box-shadow: var(--shadow-md); }
+  .db-kpi:hover { border-color: rgb(var(--acc-300)); box-shadow: var(--shadow-md); }
   .db-kpi-num { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .db-kpi-lbl { font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.3; }
   .db-pano-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -611,7 +628,7 @@
   .cg-gruppo { padding: 8px 16px 3px; font-size: 10.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .05em; }
   .cg-voce { display: flex; align-items: center; gap: 10px; padding: 7px 16px; cursor: pointer; }
   .cg-voce:hover { background: #f8fafc; }
-  .cg-voce.sel { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .cg-voce.sel { background: rgb(var(--acc-50)); box-shadow: inset 3px 0 0 var(--accent); }
   .cg-ico { width: 20px; text-align: center; flex: none; }
   .cg-testo { min-width: 0; display: flex; flex-direction: column; }
   .cg-tit { font-size: 13.5px; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -673,12 +690,12 @@
   .commessa-card summary::-webkit-details-marker { display: none; }
   .commessa-card summary::marker { display: none; content: ''; }
   .commessa-card[open] > summary .chevron { transform: rotate(90deg); }
-  .commessa-card summary:hover { background: rgba(13,148,136,.04); border-radius: 4px; }
+  .commessa-card summary:hover { background: rgb(var(--acc-600) / .04); border-radius: 4px; }
   .fornitore-card summary { outline: none; }
   .fornitore-card summary::-webkit-details-marker { display: none; }
   .fornitore-card summary::marker { display: none; content: ''; }
   .fornitore-card[open] > summary .chevron { transform: rotate(90deg); }
-  .fornitore-card summary:hover { background: rgba(13,148,136,.04); border-radius: 4px; }
+  .fornitore-card summary:hover { background: rgb(var(--acc-600) / .04); border-radius: 4px; }
   .modal-backdrop {
     position: fixed; inset: 0; background: var(--backdrop);
     display: flex; align-items: center; justify-content: center; z-index: 100050;
@@ -848,7 +865,7 @@
   .pw-cantiere-input:focus {
     outline: none;
     border-color: var(--accent);
-    background: #f0fdfa;
+    background: rgb(var(--acc-50));
   }
   .pw-cantiere-list { display: flex; flex-direction: column; gap: 1px; }
   .pw-cantiere-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -951,7 +968,7 @@
     gap: 2px;
     font-size: 10px;
     font-weight: 600;
-    color: #0f766e;
+    color: var(--accent-dark);
     cursor: pointer;
   }
   .pw-weather-badge:hover { text-decoration: underline; }
@@ -959,7 +976,7 @@
   .pw-weather-badge-pending { color: #94a3b8; }
   .pw-meteo-modal-section { margin-bottom: 14px; }
   .pw-meteo-modal-section:last-child { margin-bottom: 0; }
-  .pw-meteo-modal-day-header { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #0f766e; background: #f0fdfa; padding: 4px 6px; border-radius: 4px; margin-bottom: 6px; }
+  .pw-meteo-modal-day-header { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--accent-dark); background: rgb(var(--acc-50)); padding: 4px 6px; border-radius: 4px; margin-bottom: 6px; }
   .pw-meteo-modal-block { padding: 6px 2px 8px; border-bottom: 1px solid #f1f5f9; }
   .pw-meteo-modal-block:last-child { border-bottom: none; }
   .pw-meteo-modal-cantiere { font-weight: 600; color: #1e293b; font-size: 13px; margin-bottom: 4px; }
@@ -988,7 +1005,7 @@
   .pw-jchk-chip-ko { border-color: #fca5a5; color: #b91c1c; }
   .pw-jchk-chip-warn { border-color: #fcd34d; color: #b45309; }
   .pw-jchk-blocco { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
-  .pw-jchk-blocco-head { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: #f0fdfa; color: #115e59; font-weight: 600; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
+  .pw-jchk-blocco-head { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: rgb(var(--acc-50)); color: rgb(var(--acc-800)); font-weight: 600; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
   .pw-jchk-crea { margin-left: auto; font-size: 11px; font-weight: 600; background: #f59e0b; color: white; border-radius: 4px; padding: 2px 8px; white-space: nowrap; }
   .pw-jchk-crea:hover { background: #fbbf24; }
   .pw-jchk-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12.5px; color: #334155; cursor: pointer; border-left: 3px solid transparent; }
@@ -1001,18 +1018,18 @@
   .pw-jchk-det { font-size: 11px; color: #64748b; }
   .pw-jchk-giorni { display: flex; gap: 3px; flex-shrink: 0; }
   .pw-jchk-giorno { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; border: 1px solid #cbd5e1; background: white; color: #475569; }
-  .pw-jchk-giorno:hover { border-color: #0d9488; color: #0f766e; background: #f0fdfa; }
+  .pw-jchk-giorno:hover { border-color: var(--accent); color: var(--accent-dark); background: rgb(var(--acc-50)); }
   .pw-jchk-azione { flex-shrink: 0; font-size: 11px; color: #b91c1c; white-space: nowrap; }
   .pw-jchk-azione:hover { text-decoration: underline; }
-  .pw-jchk-azione-ok { color: #0f766e; font-weight: 600; }
+  .pw-jchk-azione-ok { color: var(--accent-dark); font-weight: 600; }
   .pw-jchk-jira { font-size: 11.5px; color: #475569; margin-top: 6px; }
   .pw-jchk-jira-err { color: #b45309; }
   .pw-jchk-pulisci { margin-top: 6px; font-size: 12px; font-weight: 600; color: #b91c1c; border: 1px solid #fca5a5; background: #fef2f2; border-radius: 6px; padding: 3px 10px; }
   .pw-jchk-pulisci:hover { background: #fee2e2; }
-  .pw-jchk-collega { margin-top: 6px; margin-left: 4px; font-size: 12px; font-weight: 600; color: #0f766e; border: 1px solid #5eead4; background: #f0fdfa; border-radius: 6px; padding: 3px 10px; }
-  .pw-jchk-collega:hover { background: #ccfbf1; }
+  .pw-jchk-collega { margin-top: 6px; margin-left: 4px; font-size: 12px; font-weight: 600; color: var(--accent-dark); border: 1px solid rgb(var(--acc-300)); background: rgb(var(--acc-50)); border-radius: 6px; padding: 3px 10px; }
+  .pw-jchk-collega:hover { background: var(--accent-soft); }
   .pw-jbon-riga { font-size: 12px; padding: 5px 0; border-bottom: 1px solid #f1f5f9; }
-  .pw-jchk-trovati { margin-top: 2px; color: #0f766e; }
+  .pw-jchk-trovati { margin-top: 2px; color: var(--accent-dark); }
   .pw-jchk-trovati-dubbi { color: #b45309; }
   /* Lavagna Note/Variazioni (src/js/weekly-note-variazioni.js) */
   .pw-nv-tipo { padding: 4px 12px; font-size: 12px; font-weight: 600; border: 1px solid #e2e8f0; background: white; color: #64748b; cursor: pointer; }
@@ -1084,8 +1101,8 @@
   .inline-cell-input:focus {
     outline: none;
     border-color: var(--accent) !important;
-    background: #f0fdfa !important;
-    box-shadow: 0 0 0 2px rgba(13,148,136,.2);
+    background: rgb(var(--acc-50)) !important;
+    box-shadow: 0 0 0 2px rgb(var(--acc-600) / .2);
   }
   .inline-cell-input.over-limit { border-color: #ef4444 !important; background: #fef2f2 !important; }
   .inline-cell-input.modified { background: #fef9c3; border-color: #ca8a04; }
@@ -1274,7 +1291,7 @@
     border-radius: 5px;
     cursor: pointer;
   }
-  .pw-ctx-menu-item:hover { background: #f0fdfa; }
+  .pw-ctx-menu-item:hover { background: rgb(var(--acc-50)); }
   .pw-ctx-menu-item.disabled { color: #cbd5e1; cursor: default; }
 
   /* ===== MODAL SELEZIONE OPERATORE ===== */
@@ -1303,7 +1320,7 @@
     padding: 7px 10px; font-size: 13px; color: #1e293b;
     border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
   }
-  .op-modal-select:focus { outline: 2px solid #99f6e4; border-color: #14b8a6; }
+  .op-modal-select:focus { outline: 2px solid rgb(var(--acc-200)); border-color: rgb(var(--acc-500)); }
   .op-modal-skill-btn {
     font-size: 12px; padding: 4px 10px; border-radius: 6px;
     border: 1px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer;
@@ -1398,7 +1415,7 @@
     transition: border-color .15s;
     min-height: 26px; text-align: left;
   }
-  .op-trigger-btn:hover { border-color: var(--accent); background: #f0fdfa; }
+  .op-trigger-btn:hover { border-color: var(--accent); background: rgb(var(--acc-50)); }
   .op-trigger-btn.stato-libero    { background: #dcfce7; color: #166534; border-color: #86efac; }
   .op-trigger-btn.stato-assegnato { background: #fef9c3; color: #854d0e; border-color: #fde047; }
   .op-trigger-btn.stato-ferie     { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
@@ -1547,8 +1564,8 @@
   /* Timeline worklog (src/js/produzione-timeline.js) */
   .cptl-tab { font-size:12px; padding:3px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; color:#475569; cursor:pointer; }
   .cptl-tab:hover { background:#f1f5f9; }
-  .cptl-tab.oggi { border-color:#5eead4; }
-  .cptl-tab.on { background:#0f766e; border-color:#0f766e; color:#fff; font-weight:600; }
+  .cptl-tab.oggi { border-color:rgb(var(--acc-300)); }
+  .cptl-tab.on { background:var(--accent-dark); border-color:var(--accent-dark); color:#fff; font-weight:600; }
   .cptl-tab-wrap { min-width:880px; }
   .cptl-card { background:#fff; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; }
   .cptl-blocco { margin-bottom:12px; box-shadow:0 1px 3px rgba(15,23,42,.08); }
@@ -1558,7 +1575,7 @@
   .cptl-r.alt .cptl-track { background:#e2e8f0; }
   .cptl-r.warn { background:#fffbeb; }
   .cptl-head { position:sticky; top:-10px; z-index:3; background:#f8fafc; font-size:11px; color:#64748b; font-weight:600; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:6px; }
-  .cptl-grp { background:#cbd5e1; border-bottom:1px solid #94a3b8; box-shadow:inset 4px 0 0 #0f766e; }
+  .cptl-grp { background:#cbd5e1; border-bottom:1px solid #94a3b8; box-shadow:inset 4px 0 0 var(--accent-dark); }
   .cptl-grp .cptl-op b { font-size:13.5px; }
   .cptl-grp .cptl-op small { color:#334155; }
   .cptl-blocco .cptl-r:not(.cptl-grp) .cptl-op { padding-left:10px; }
@@ -1577,9 +1594,9 @@
   a.cptl-bar:hover, .cptl-bar.edit:hover { z-index:2; filter:brightness(1.12); box-shadow:0 0 0 2px #0f172a; }
   .cptl-op.con-add { position:relative; padding-right:26px; }
   .cptl-azioni { position:absolute; right:0; top:50%; transform:translateY(-50%); display:flex; gap:3px; }
-  .cptl-add { width:20px; height:20px; padding:0; border-radius:5px; border:1px solid #99f6e4; background:#f0fdfa; color:#0f766e; font-size:12px; line-height:17px; font-weight:700; cursor:pointer; opacity:.5; }
+  .cptl-add { width:20px; height:20px; padding:0; border-radius:5px; border:1px solid rgb(var(--acc-200)); background:rgb(var(--acc-50)); color:var(--accent-dark); font-size:12px; line-height:17px; font-weight:700; cursor:pointer; opacity:.5; }
   .cptl-r:hover .cptl-add { opacity:1; }
-  .cptl-add:hover { background:#ccfbf1; }
+  .cptl-add:hover { background:var(--accent-soft); }
   .cptl-add.incolla { opacity:1; border-color:#fcd34d; background:#fffbeb; color:#b45309; }
   .cptl-add.incolla:hover { background:#fef3c7; }
   .cptl-bar.altro { outline:2px dashed #f59e0b; outline-offset:-1px; }
@@ -1594,7 +1611,7 @@
   .cp-oj-tot-live { color:#ea580c; font-weight:600; }
   .cp-oj-live { font-size:10px; font-weight:700; color:#ea580c; white-space:nowrap; line-height:12px; }
   .cp-oj-live.vecchio, .cp-stato-da.vecchio { color:#b45309; }
-  .cp-gs-btn { border:1px solid #cbd5e1; background:#fff; border-radius:4px; cursor:pointer; font-size:11px; line-height:14px; padding:0 3px; color:#0f766e; opacity:.75; }
+  .cp-gs-btn { border:1px solid #cbd5e1; background:#fff; border-radius:4px; cursor:pointer; font-size:11px; line-height:14px; padding:0 3px; color:var(--accent-dark); opacity:.75; }
   .cp-gs-btn:hover { opacity:1; }
   .cp-stato-da { margin-left:4px; font-size:10px; font-weight:600; color:#64748b; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .cp-tr-commessa td { background:var(--grp-forte) !important; border-top:1px solid var(--border-strong); font-weight:700; color:var(--grp-ink); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
@@ -1853,11 +1870,11 @@
   .av-filtri { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
   .av-chip-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 13px; color: #64748b; max-width: 360px; }
   .av-chip-btn b { color: #0f172a; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .av-chip-btn:hover { border-color: #0d9488; }
-  .av-chip-btn.on { border-color: #0d9488; background: #f0fdfa; }
-  .av-chip-btn.on b { color: #0f766e; }
+  .av-chip-btn:hover { border-color: var(--accent); }
+  .av-chip-btn.on { border-color: var(--accent); background: rgb(var(--acc-50)); }
+  .av-chip-btn.on b { color: var(--accent-dark); }
   .av-chip-btn.hidden { display: none; }
-  .av-chip-freccia { padding: 6px 10px; font-weight: 700; color: #0f766e; }
+  .av-chip-freccia { padding: 6px 10px; font-weight: 700; color: var(--accent-dark); }
   .av-caret { font-size: 10px; color: #94a3b8; }
   .av-pick-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 99980; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .av-pick-bg.hidden { display: none; }
@@ -1867,21 +1884,21 @@
   .av-pick-x:hover { background: #f1f5f9; }
   .av-pick-body { display: flex; flex-direction: column; min-height: 0; flex: 1; }
   .av-pick-q { margin: 12px 18px 4px; padding: 10px 12px; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 8px; }
-  .av-pick-q:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .15); }
+  .av-pick-q:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--acc-600) / .15); }
   .av-pick-list { overflow-y: auto; padding: 6px 10px 12px; flex: 1; min-height: 0; }
   .av-pick-opt { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 12px; border-radius: 8px; font-size: 15px; color: #0f172a; }
   .av-pick-opt > span:first-child { display: flex; flex-direction: column; }
   .av-pick-opt small { color: #64748b; font-size: 12px; margin-top: 1px; }
   .av-pick-opt:hover { background: #f1f5f9; }
-  .av-pick-opt.on { background: #ccfbf1; font-weight: 600; }
-  .av-pick-ok { color: #0f766e; font-weight: 700; }
+  .av-pick-opt.on { background: var(--accent-soft); font-weight: 600; }
+  .av-pick-ok { color: var(--accent-dark); font-weight: 700; }
   .av-pick-sez { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; padding: 12px 12px 4px; }
   .av-pick-date { border-top: 1px solid #e2e8f0; padding: 6px 18px 16px; }
   .av-pick-date-r { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .av-pick-date-r label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #475569; }
   .av-pick-date-r input { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-  .av-btn-pri { background: #0d9488; border-color: #0d9488; color: #fff; }
-  .av-btn-pri:hover { background: #0f766e; }
+  .av-btn-pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .av-btn-pri:hover { background: var(--accent-dark); }
   .av-badge { display: inline-block; font-size: 10px; font-weight: 600; color: #fff; padding: 1px 7px; border-radius: 999px; white-space: nowrap; vertical-align: middle; }
   .av-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; min-width: 60px; width: 100%; }
   .av-bar > div { height: 100%; border-radius: 999px; }
@@ -1900,19 +1917,19 @@
   .av-campo { font-size: 12px; color: #475569; background: #f1f5f9; border-radius: 999px; padding: 2px 10px; }
   .av-campo:empty { display: none; }
   .av-campo-kpi { background: #ede9fe; color: #5b21b6; }
-  .av-oggi { font-size: 11px; color: #0d9488; font-weight: 600; white-space: nowrap; }
+  .av-oggi { font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; }
   .av-avvisi { margin: 0 0 12px; padding: 8px 12px 8px 28px; font-size: 12px; color: #92400e; list-style: disc; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
   .av-nota { font-size: 11px; color: #94a3b8; padding: 4px 0; }
   .av-btn { padding: 5px 10px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; white-space: nowrap; }
   .av-btn:hover { background: #f8fafc; }
-  .av-link { color: #0d9488; text-decoration: underline; font-size: 12px; background: none; border: none; padding: 0 2px; cursor: pointer; }
-  .av-att { border-left: 4px solid #0d9488; }
+  .av-link { color: var(--accent); text-decoration: underline; font-size: 12px; background: none; border: none; padding: 0 2px; cursor: pointer; }
+  .av-att { border-left: 4px solid var(--accent); }
   .av-att-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .av-att-nome { font-size: 17px; font-weight: 700; color: #0f172a; }
   .av-att-task { font-size: 12px; }
-  .av-att-task a, .av-tk { color: #0d9488; }
+  .av-att-task a, .av-tk { color: var(--accent); }
   .av-att-prog { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
-  .av-att-pct { font-size: 28px; font-weight: 700; color: #0f766e; font-variant-numeric: tabular-nums; min-width: 70px; }
+  .av-att-pct { font-size: 28px; font-weight: 700; color: var(--accent-dark); font-variant-numeric: tabular-nums; min-width: 70px; }
   .av-att-prog .av-bar { height: 10px; }
   .av-kv { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 0; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; margin-bottom: 8px; font-size: 13px; }
   .av-kv > div { display: flex; flex-direction: column; }
@@ -1926,27 +1943,27 @@
   .av-t tfoot td { border-top: 2px solid #e2e8f0; background: #f8fafc; }
   .av-t .r { text-align: right; white-space: nowrap; }
   .av-th-sort { cursor: pointer; user-select: none; }
-  .av-th-sort:hover { color: #0f766e; }
-  .av-th-on { color: #0f766e !important; }
+  .av-th-sort:hover { color: var(--accent-dark); }
+  .av-th-on { color: var(--accent-dark) !important; }
   .av-arr { font-size: 9px; opacity: .6; }
   .av-t-elenco tr.av-gap td { height: 14px; padding: 0; border: none; background: #fff; }
   .av-t-elenco tr.av-grp-h td { background: #f1f5f9; border-top: 2px solid #94a3b8; border-bottom: 1px solid #cbd5e1; padding: 9px 8px; font-size: 13px; color: #0f172a; }
-  .av-t-elenco tr.av-grp-h td:first-child { border-left: 4px solid #0d9488; }
+  .av-t-elenco tr.av-grp-h td:first-child { border-left: 4px solid var(--accent); }
   .av-t-elenco tr.av-grp-h:hover td { background: #e2e8f0; }
   .av-grp-nome { font-size: 16px; font-weight: 700; color: #0f172a; margin-right: 6px; }
-  .av-t-elenco tr.av-att-r td:first-child { padding-left: 26px; border-left: 4px solid #ccfbf1; color: #334155; }
+  .av-t-elenco tr.av-att-r td:first-child { padding-left: 26px; border-left: 4px solid var(--accent-soft); color: #334155; }
   .av-t-elenco tr.av-att-r td { background: #fff; }
   .av-nav { display: flex; gap: 6px; flex-wrap: wrap; }
   .av-btn:disabled { opacity: .45; cursor: default; }
   .av-sep { color: #cbd5e1; margin: 0 4px; }
   .av-salta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #64748b; margin: 0 0 12px; }
-  .av-salta-b { padding: 4px 10px; border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 999px; font-size: 12px; color: #0f766e; }
-  .av-salta-b:hover { background: #ccfbf1; }
-  .av-t-prog tr.av-aperta td { background: #f0fdfa; }
+  .av-salta-b { padding: 4px 10px; border: 1px solid rgb(var(--acc-200)); background: rgb(var(--acc-50)); border-radius: 999px; font-size: 12px; color: var(--accent-dark); }
+  .av-salta-b:hover { background: var(--accent-soft); }
+  .av-t-prog tr.av-aperta td { background: rgb(var(--acc-50)); }
   .av-sub-primo td { border-top: 1px solid #e2e8f0; }
   .av-wrap { max-width: 300px; }
   .av-row-click { cursor: pointer; }
-  .av-row-click:hover td { background: #f0fdfa; }
+  .av-row-click:hover td { background: rgb(var(--acc-50)); }
   .av-chev { color: #94a3b8; display: inline-block; width: 10px; }
   .av-sub-row td { background: #fcfcfd; font-size: 12px; }
   .av-ind { padding-left: 26px !important; color: #475569; }
@@ -1955,14 +1972,14 @@
   /* Prestazioni operatori (prf*) */
   .prf-tw { overflow: auto; max-height: var(--fit-alto, 70vh); }
   .prf-mat th.prf-mat-col { cursor: pointer; text-align: center; white-space: normal; min-width: 92px; max-width: 140px; vertical-align: bottom; line-height: 1.25; }
-  .prf-mat th.prf-mat-col:hover { color: #0f766e; background: #f0fdfa; }
+  .prf-mat th.prf-mat-col:hover { color: var(--accent-dark); background: rgb(var(--acc-50)); }
   .prf-mat th small { display: block; font-weight: 400; color: #94a3b8; font-size: 10px; }
-  .prf-pool-btn { display: block; margin: 4px auto 0; font-size: 10px; font-weight: 600; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-  .prf-pool-btn:hover { background: #ccfbf1; }
+  .prf-pool-btn { display: block; margin: 4px auto 0; font-size: 10px; font-weight: 600; color: var(--accent-dark); background: rgb(var(--acc-50)); border: 1px solid rgb(var(--acc-200)); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .prf-pool-btn:hover { background: var(--accent-soft); }
   .prf-mat .prf-mat-op { position: sticky; left: 0; background: #fff; z-index: 2; white-space: nowrap; font-weight: 600; color: #334155; }
   .prf-mat thead .prf-mat-op { background: #f8fafc; z-index: 3; }
   .prf-cella { text-align: center; cursor: pointer; border-left: 1px solid #f1f5f9; }
-  .prf-cella:hover { outline: 2px solid #0d9488; outline-offset: -2px; }
+  .prf-cella:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
   .prf-cella b { font-size: 14px; color: #0f172a; }
   .prf-cella small { display: block; font-size: 9px; color: #64748b; line-height: 1; }
   .prf-debole { background: #fafafa; }
@@ -1984,7 +2001,7 @@
   .prf-spiega { font-size: 13px; color: #475569; }
   .prf-toggle { font-size: 13px; }
   .prf-guida { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; }
-  .prf-guida > summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 600; color: #0f766e; list-style: none; }
+  .prf-guida > summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--accent-dark); list-style: none; }
   .prf-guida > summary::-webkit-details-marker { display: none; }
   .prf-guida[open] > summary { border-bottom: 1px solid #e2e8f0; }
   .prf-guida-corpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px 28px; padding: 14px 18px; font-size: 13px; color: #334155; line-height: 1.5; }
@@ -2342,7 +2359,7 @@
   .ml-per-tot { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px 2px; flex-shrink: 0; }
   .ml-per-chip { padding: 2px 8px; border-radius: 5px; font-weight: 700; border: 1px solid; }
   .ml-per-chip.km { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
-  .ml-per-chip.t { background: #f0fdfa; color: #115e59; border-color: #99f6e4; }
+  .ml-per-chip.t { background: rgb(var(--acc-50)); color: rgb(var(--acc-800)); border-color: rgb(var(--acc-200)); }
   .ml-per-chip.n { background: #f8fafc; color: #475569; border-color: #e2e8f0; font-weight: 500; }
   .ml-per-list { overflow-y: auto; min-height: 0; padding: 4px 6px; }
   .ml-per-tab { width: 100%; border-collapse: collapse; }
@@ -2549,8 +2566,8 @@
   .aic-or-bar button { border: 1px solid #dde3ea; border-radius: 6px; background: #fff; width: 28px; height: 28px; color: #475569; }
   .aic-or-lista { max-height: 210px; overflow-y: auto; margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
   .aic-or-item { display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; padding: 5px 7px; border-radius: 6px; border: 1px solid transparent; background: none; box-sizing: border-box; }
-  .aic-or-item:hover { background: #f0fdfa; border-color: #99f6e4; }
-  .aic-or-item.sel { background: #f0fdfa; border-color: var(--accent); }
+  .aic-or-item:hover { background: rgb(var(--acc-50)); border-color: rgb(var(--acc-200)); }
+  .aic-or-item.sel { background: rgb(var(--acc-50)); border-color: var(--accent); }
   .aic-or-item.ris { background: #fffbeb; border-color: #fcd34d; }
   .aic-or-scegli { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit; }
   .aic-or-ris-cb { flex: none; display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: #475569; white-space: nowrap; cursor: pointer; }
@@ -2590,9 +2607,9 @@
   body:has(#screen-weekly:not(.hidden) #pw-view-autoplan:not(.hidden) .ap-layout.apc-aperta) #ai-assistant-panel { display: none !important; }
 
   .apc-head { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, #f0fdfa 0%, #fff 100%); }
+    background: linear-gradient(180deg, rgb(var(--acc-50)) 0%, #fff 100%); }
   .apc-head-ic { width: 32px; height: 32px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 16px; background: linear-gradient(135deg, var(--accent) 0%, #0e7490 100%); box-shadow: 0 2px 6px rgba(13,148,136,.35); }
+    color: #fff; font-size: 16px; background: linear-gradient(135deg, var(--accent) 0%, #0e7490 100%); box-shadow: 0 2px 6px rgb(var(--acc-600) / .35); }
   .apc-head-t { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.2; }
   .apc-head-s { font-size: var(--text-2xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .apc-ibtn { width: 28px; height: 28px; flex: none; border-radius: 7px; color: var(--muted); font-size: 14px; line-height: 1;
@@ -2637,16 +2654,16 @@
   @keyframes apcSpin { to { transform: rotate(360deg); } }
   /* Indicatore «sto lavorando» delle finestre che scrivono su Jira (cpAttesaHtml) */
   .cp-attesa { display: inline-flex; align-items: center; gap: 6px; }
-  .cp-attesa-spin { width: 11px; height: 11px; flex: none; border-radius: 50%; border: 2px solid #99f6e4; border-top-color: #0f766e;
+  .cp-attesa-spin { width: 11px; height: 11px; flex: none; border-radius: 50%; border: 2px solid rgb(var(--acc-200)); border-top-color: var(--accent-dark);
     animation: apcSpin .7s linear infinite; }
   .cp-attesa-sec { color: #64748b; font-size: 11px; font-variant-numeric: tabular-nums; }
   .apc-nota { padding: 5px 9px; font-size: 11.5px; color: #475569; font-style: italic; border-top: 1px dashed #e2e8f0; }
   .apc-passi > summary + .apc-nota { border-top: none; }
 
-  .apc-diff { margin-top: 8px; border: 1px solid #99f6e4; border-radius: 10px; background: #fff; overflow: hidden; box-shadow: var(--shadow-sm); }
+  .apc-diff { margin-top: 8px; border: 1px solid rgb(var(--acc-200)); border-radius: 10px; background: #fff; overflow: hidden; box-shadow: var(--shadow-sm); }
   .apc-diff.annullato { border-color: #e2e8f0; opacity: .7; }
   .apc-diff-h { padding: 6px 10px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-dark);
-    background: #f0fdfa; border-bottom: 1px solid #ccfbf1; }
+    background: rgb(var(--acc-50)); border-bottom: 1px solid var(--accent-soft); }
   .apc-diff.annullato .apc-diff-h { color: var(--muted); background: #f8fafc; border-color: #e2e8f0; }
   .apc-diff-list { padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; }
   .apc-diff-list + .apc-diff-list { border-top: 1px solid #f1f5f9; }
@@ -2677,7 +2694,7 @@
 
   .apc-vuoto { margin: auto 4px; padding: 18px 8px; text-align: center; }
   .apc-vuoto-ic { width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
-    font-size: 22px; color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #0e7490 100%); box-shadow: 0 6px 18px rgba(13,148,136,.3); }
+    font-size: 22px; color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #0e7490 100%); box-shadow: 0 6px 18px rgb(var(--acc-600) / .3); }
   .apc-vuoto-t { font-size: 14px; font-weight: 700; color: var(--text); }
   .apc-vuoto-s { font-size: 12px; color: var(--muted); margin: 4px auto 12px; max-width: 300px; line-height: 1.5; }
   .apc-vuoto-l { text-align: left; font-size: 11.5px; color: #475569; display: inline-flex; flex-direction: column; gap: 5px; margin: 0 auto; padding: 0; list-style: none; }
@@ -2690,7 +2707,7 @@
     -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
   .apc-chips::-webkit-scrollbar { display: none; }
   .apc-chips:empty { display: none; }
-  .apc-chip { flex: none; font-size: 11.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid #99f6e4; background: #f0fdfa;
+  .apc-chip { flex: none; font-size: 11.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgb(var(--acc-200)); background: rgb(var(--acc-50));
     color: var(--accent-dark); white-space: nowrap; transition: background .12s, border-color .12s, transform .12s; }
   .apc-chip:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-1px); }
 
@@ -2714,10 +2731,10 @@
   /* Agganci nella tab Auto-pianifica */
   .apc-toggle { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1.5px solid var(--accent); color: var(--accent-dark);
     background: #fff; display: inline-flex; align-items: center; gap: 5px; transition: background .12s; }
-  .apc-toggle:hover { background: #f0fdfa; }
+  .apc-toggle:hover { background: rgb(var(--acc-50)); }
   .apc-toggle.on { background: var(--accent); color: #fff; }
   .apc-spark { font-size: 11px; }
-  .apc-perche { font-size: 10.5px; font-weight: 600; color: var(--accent-dark); background: #f0fdfa; border: 1px solid #99f6e4;
+  .apc-perche { font-size: 10.5px; font-weight: 600; color: var(--accent-dark); background: rgb(var(--acc-50)); border: 1px solid rgb(var(--acc-200));
     border-radius: 999px; padding: 0 7px; margin-left: 4px; line-height: 17px; vertical-align: 1px; }
   .apc-perche:hover { background: var(--accent-soft); }
   /* Auto-pianifica: colonna sinistra, menu «Altre fonti», inserimento guidato (apw*) */
@@ -2774,7 +2791,7 @@
   .apw-voce.altra .apw-voce-t { color: var(--muted); }
   .apw-voce-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .apw-voce-i { flex: none; font-size: 11px; color: var(--muted); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .apw-tag { flex: none; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: #ccfbf1; color: #0f766e; }
+  .apw-tag { flex: none; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); }
   .apw-tag.grigio { background: #f1f5f9; color: #64748b; }
   .apw-vuoto { font-size: 12px; color: var(--muted); font-style: italic; padding: 10px; }
   .apw-nota { margin-top: 8px; font-size: 11px; line-height: 1.4; padding: 6px 8px; border-radius: var(--radius-sm); background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
@@ -2800,15 +2817,15 @@
   .apw-primario { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .apw-primario:hover:not(:disabled) { background: var(--accent-dark); }
   @media (max-width: 640px) { .apw-step-v { display: none; } .apw-bg { padding-top: 16px; } }
-  .ap-tabella tr.ap-riga-toccata > td { background: #f0fdfa; }
+  .ap-tabella tr.ap-riga-toccata > td { background: rgb(var(--acc-50)); }
   .ap-tabella tr.ap-riga-toccata > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   .ap-ge-badge { flex: none; font-size: 10px; font-weight: 700; line-height: 18px; padding: 0 5px; border-radius: 4px;
     background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; white-space: nowrap; }
   .ap-ge-badge:hover { background: #fde68a; }
   .ap-cella-nuova { box-shadow: 0 0 0 2px var(--accent); border-style: solid !important; animation: apcPulse 1.6s ease-out 2; }
-  @keyframes apcPulse { 0% { box-shadow: 0 0 0 0 rgba(13,148,136,.55); } 70% { box-shadow: 0 0 0 6px rgba(13,148,136,0); } 100% { box-shadow: 0 0 0 2px var(--accent); } }
+  @keyframes apcPulse { 0% { box-shadow: 0 0 0 0 rgb(var(--acc-600) / .55); } 70% { box-shadow: 0 0 0 6px rgb(var(--acc-600) / 0); } 100% { box-shadow: 0 0 0 2px var(--accent); } }
   .apc-flash { animation: apcFlash 1.4s ease-out; }
-  @keyframes apcFlash { 0% { box-shadow: 0 0 0 0 rgba(13,148,136,.5); } 40% { box-shadow: 0 0 0 6px rgba(13,148,136,.18); } 100% { box-shadow: var(--shadow-sm); } }
+  @keyframes apcFlash { 0% { box-shadow: 0 0 0 0 rgb(var(--acc-600) / .5); } 40% { box-shadow: 0 0 0 6px rgb(var(--acc-600) / .18); } 100% { box-shadow: var(--shadow-sm); } }
   @media (prefers-reduced-motion: reduce) {
     .apc-spin, .ap-cella-nuova, .apc-flash, .ap-layout.apc-aperta > .apc-panel { animation: none !important; }
     .apc-msgs { scroll-behavior: auto; }
@@ -2922,8 +2939,8 @@
   .prg-pop-lab { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 6px; }
   .prg-pop-lab input { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; }
   /* Programmazione · filtri rapidi/avanzati (programmazione-filtri.js) */
-  .prg-btn-on { background: #ccfbf1; border-color: var(--accent); color: #115e59; }
-  .prg-btn-on:hover:not(:disabled) { background: #99f6e4; }
+  .prg-btn-on { background: var(--accent-soft); border-color: var(--accent); color: rgb(var(--acc-800)); }
+  .prg-btn-on:hover:not(:disabled) { background: rgb(var(--acc-200)); }
   .prg-f-badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 2px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
   .prg-fpan { width: min(900px, calc(100vw - 32px)); font-size: 13px; color: #1e293b; }
   .prg-fpan-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 4px 10px; border-bottom: 1px solid #f1f5f9; }
@@ -2939,7 +2956,7 @@
   .prg-fq-list { display: flex; flex-direction: column; gap: 4px; max-height: 214px; overflow-y: auto; padding-right: 4px; }
   .prg-fq-chip { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; border-radius: 5px; background: #f1f5f9; border: 1px solid transparent; text-align: left; }
   .prg-fq-chip:hover { background: #e2e8f0; }
-  .prg-fq-chip.on { background: #ccfbf1; border-color: var(--accent); }
+  .prg-fq-chip.on { background: var(--accent-soft); border-color: var(--accent); }
   .prg-fq-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; }
   .prg-fq-l { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .prg-fq-n { flex: 0 0 auto; font-size: 11px; color: #94a3b8; }
@@ -3164,7 +3181,7 @@
   .lg-m-link { text-transform: none; font-weight: 500; color: var(--accent); cursor: pointer; letter-spacing: 0; }
   .lg-m-pers-lista { display: flex; flex-wrap: wrap; gap: 5px; }
   .lg-m-pers, .lg-m-notte { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12.5px; cursor: pointer; background: #fff; }
-  .lg-m-pers.on, .lg-m-notte.on { border-color: var(--accent); background: #f0fdfa; }
+  .lg-m-pers.on, .lg-m-notte.on { border-color: var(--accent); background: rgb(var(--acc-50)); }
   .lg-m-notti { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
   .lg-m-data { color: var(--muted); font-size: 11.5px; }
   .lg-m-gia { font-size: 11px; color: #4338ca; }
@@ -3174,7 +3191,7 @@
   .lg-m-str-lista { max-height: 330px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
   .lg-m-str { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
   .lg-m-str:hover { background: #f8fafc; }
-  .lg-m-str.on { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .lg-m-str.on { background: rgb(var(--acc-50)); box-shadow: inset 3px 0 0 var(--accent); }
   .lg-m-str.off { opacity: .6; }
   .lg-m-str-nome { font-weight: 600; font-size: 13px; color: var(--text); }
   .lg-m-str-tipo { font-weight: 400; font-size: 11.5px; color: var(--muted); }
@@ -3219,7 +3236,7 @@
   .lg-c-mappa { min-height: 300px; }
   .lg-c-item { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
   .lg-c-item:hover { background: #f8fafc; }
-  .lg-c-item.on { background: #f0fdfa; box-shadow: inset 3px 0 0 var(--accent); }
+  .lg-c-item.on { background: rgb(var(--acc-50)); box-shadow: inset 3px 0 0 var(--accent); }
   .lg-c-item.anag .lg-m-str-nome { color: #047857; }
   .lg-c-item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
   .lg-c-link { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: 12px; }
@@ -3270,7 +3287,7 @@
   .pw-hdr-btn:disabled { opacity: .4; cursor: not-allowed; }
   .pw-hdr-btn.btn-jira { background: var(--jira); border-color: rgba(255, 255, 255, .55); }
   .pw-hdr-btn.btn-jira:hover:not(:disabled) { background: var(--jira-dark); }
-  .pw-hdr-btn-x { background: none; border-color: transparent; color: #ccfbf1; padding: 2px 6px; }
+  .pw-hdr-btn-x { background: none; border-color: transparent; color: var(--accent-soft); padding: 2px 6px; }
   .pw-hdr-btn-x:hover:not(:disabled) { background: var(--danger); color: #fff; }
   /* Pulsanti secondari della riga squadra in Controllo produzione */
   .cp-sq-sec {
@@ -3322,6 +3339,48 @@
     .sn-entra, .sn-entra-schermo, .db-split > .db-drawer, .modal-dialog-box { animation: none !important; }
     :is(button.rounded, button.rounded-lg, .btn-jira, .btn-sec, .pw-hdr-btn, .cp-sq-sec):active { transform: none !important; }
   }
+
+  /* === STILE «EAGLEPROJECTS» (v18.360.0) ===
+     Scelto dall'admin per tutti («🎨 Stile», src/js/sb-tema.js) → html[data-tema="eagle"].
+     Colori e caratteri del sito aziendale (rilevati il 03/12/2026): blu #003C97 (logo e
+     pulsanti), ciano del logo #008FC1, grigi #6F6F78/#1A1A1A, titoli Figtree, testi Inter,
+     pulsanti a pillola. Ridefinisce solo token: verde/rosso/giallo restano (hanno un significato). */
+  html[data-tema="eagle"] {
+    --acc-50: 238 244 252;  --acc-100: 217 230 248; --acc-200: 181 205 240;
+    --acc-300: 132 171 228; --acc-400: 79 130 211;  --acc-500: 31 92 189;
+    --acc-600: 0 60 151;    --acc-700: 0 51 127;    --acc-800: 0 42 105;
+    --acc-900: 0 33 84;     --acc-950: 0 21 58;
+    --bg: #eceef2; --border: #d6dae2; --border-strong: #9a9aa3;
+    --zebra: #f6f7f9; --row-hover: #e8f0fb; --row-sel: #d9e6f8;
+    --grp: #e6eef9; --grp-forte: #cfdcf2; --grp-ink: #002a69;
+    --head-bg: #eef1f6; --head-ink: #3d3d45;
+    --jira: #00749e; --jira-dark: #005f82;   /* ciano del logo, scurito per il testo bianco */
+    --text: #1a1a1a; --muted: #6f6f78;
+    --dark-bg: #003c97; --dark-border: #1f5cbd; --dark-border-strong: #4f82d3;
+    --dark-text: #e6eefb; --dark-text-muted: #b5cdf0;
+    --font-display: 'Figtree', 'Inter', system-ui, sans-serif;
+  }
+  html[data-tema="eagle"] #app-header { border-bottom-color: #008fc1 !important; }
+  /* Sull'header blu l'accento (stesso blu) sparirebbe: logo «S» nel ciano del logo, voce
+     attiva del menu bianca col testo blu (come i pulsanti secondari del sito), versione ciano chiaro. */
+  html[data-tema="eagle"] #app-header .w-10.h-10 { background: #008fc1 !important; }
+  html[data-tema="eagle"] .topnav-btn { border-radius: 44px; }
+  html[data-tema="eagle"] .topnav-btn.active,
+  html[data-tema="eagle"] .topnav-btn.active:hover { background: #fff; color: #003c97; }
+  html[data-tema="eagle"] #app-version { color: #7fd3f0 !important; }
+  html[data-tema="eagle"] :is(h1, h2, h3, h4) { letter-spacing: -.01em; }
+  html[data-tema="eagle"] :is(.btn-sec, .btn-jira, .pw-hdr-btn, .sn-seg button,
+    button.bg-teal-600, button.bg-teal-700, a.bg-teal-600) { border-radius: 44px !important; }
+
+  /* Scelta dello stile (modale admin #sb-tema-modal) */
+  .sb-tema-opz { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 12px; background: #fff; cursor: pointer; text-align: left; font-family: inherit; }
+  .sb-tema-opz:hover { border-color: var(--border-strong); }
+  .sb-tema-opz.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .sb-tema-opz:disabled { opacity: .6; cursor: wait; }
+  .sb-tema-prova { height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid #d6dae2; margin-bottom: 10px; background: var(--p-bg); }
+  .sb-tema-prova i { display: block; height: 18px; background: var(--p-hdr); border-bottom: 3px solid var(--p-riga); }
+  .sb-tema-prova b { display: inline-block; margin: 9px 0 0 9px; width: 54px; height: 16px; border-radius: var(--p-r); background: var(--p-acc); }
+  .sb-tema-prova s { display: inline-block; margin: 9px 0 0 6px; width: 40px; height: 16px; border-radius: var(--p-r); background: #fff; border: 1px solid #d6dae2; }
 </style>
 </head>
 <body class="min-h-screen">
@@ -3353,7 +3412,7 @@
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.359.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.360.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -3433,6 +3492,9 @@
     <button id="sb-btn-ai-history" onclick="aiHistoryShow()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1">
       🗨️ Storico Assistente AI
     </button>
+    <button id="sb-btn-tema" onclick="sbTemaApri()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1" title="Scegli lo stile grafico dell'app per tutti gli utenti">
+      🎨 Stile
+    </button>
     <button id="sb-btn-funzioni" onclick="sbFnShow()" class="sb-solo-admin dark-link-btn text-xs px-2 py-1" title="Nascondi pagine e pulsanti agli utenti non admin">
       🧩 Funzioni
     </button>
@@ -3446,7 +3508,7 @@
 </div>
 
 <!-- Banner Nuova Versione disponibile -->
-<div id="version-banner" class="no-print px-4 py-2 flex items-center justify-center gap-3 text-sm" style="display:none;background:#0f766e;color:white;">
+<div id="version-banner" class="no-print px-4 py-2 flex items-center justify-center gap-3 text-sm" style="display:none;background:var(--accent-dark);color:white;">
   <span id="version-banner-text">🔄 È disponibile una nuova versione.</span>
   <button onclick="reloadForNewVersion()" class="text-xs px-3 py-1 bg-white text-teal-700 rounded font-semibold hover:bg-teal-50">
     Aggiorna ora
@@ -3669,8 +3731,8 @@
           <div class="text-xs font-semibold text-slate-700 mb-1 uppercase tracking-wide">🗺️ Mappa</div>
           <div class="text-xs text-slate-600 mb-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             <span><span style="display:inline-block;width:11px;height:11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e11d48;vertical-align:-1px;"></span> cantiere da coprire</span>
-            <span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#0d9488;color:#fff;font-size:10px;font-weight:700;text-align:center;line-height:16px;">1</span> da dove parte la squadra (n° in classifica)</span>
-            <span><span style="display:inline-block;width:18px;border-top:4px solid #0d9488;vertical-align:middle;"></span> percorso in auto, km e tempo</span>
+            <span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:700;text-align:center;line-height:16px;">1</span> da dove parte la squadra (n° in classifica)</span>
+            <span><span style="display:inline-block;width:18px;border-top:4px solid var(--accent);vertical-align:middle;"></span> percorso in auto, km e tempo</span>
             <span class="text-slate-400">Sulla mappa le prime 5; clic su una squadra (numero in mappa o riga in classifica) per evidenziarla, di nuovo o clic sulla mappa per tornare a tutte.</span>
           </div>
           <div id="rs-mappa-container"></div>
@@ -3956,6 +4018,31 @@
       Anteprima: vedi l'app come un utente non admin (solo per te, fino al ricaricamento della pagina)
     </label>
     <div id="sb-fn-list" style="overflow-y:auto;margin-top:4px;padding-right:4px;"></div>
+  </div>
+</div>
+
+<div id="sb-tema-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:var(--backdrop);align-items:center;justify-content:center;" onclick="if (event.target === this) sbTemaChiudi()">
+  <div style="background:white;border-radius:var(--radius-lg);padding:24px 28px;width:560px;max-width:96vw;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;font-family:var(--font-display);">🎨 Stile dell'app</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Vale per tutti gli utenti e cambia subito, anche a chi ha l'app aperta.</div>
+      </div>
+      <button onclick="sbTemaChiudi()" style="padding:5px 12px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#475569;">Chiudi</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <button type="button" class="sb-tema-opz" data-tema="" onclick="sbTemaScegli('')">
+        <div class="sb-tema-prova" style="--p-bg:#e4e9ef;--p-hdr:#0d0d0d;--p-riga:#0d9488;--p-acc:#0d9488;--p-r:6px;"><i></i><b></b><s></s></div>
+        <div style="font-weight:700;font-size:13px;color:#0f172a;">Attuale</div>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">Header scuro, accento teal, Inter.</div>
+      </button>
+      <button type="button" class="sb-tema-opz" data-tema="eagle" onclick="sbTemaScegli('eagle')">
+        <div class="sb-tema-prova" style="--p-bg:#eceef2;--p-hdr:#003c97;--p-riga:#008fc1;--p-acc:#003c97;--p-r:44px;"><i></i><b></b><s></s></div>
+        <div style="font-weight:700;font-size:13px;color:#0f172a;">Eagleprojects</div>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">Colori e caratteri del sito aziendale: blu #003C97, ciano del logo, titoli Figtree, pulsanti a pillola.</div>
+      </button>
+    </div>
+    <div id="sb-tema-info" style="font-size:11px;color:#64748b;margin-top:12px;min-height:15px;"></div>
   </div>
 </div>
 
@@ -6062,6 +6149,9 @@ async function sbOnLoggedIn() {
   await sbFnLoad();
   sbFnApply(); // chiama anche sbApplyPageVisibility()
   sbFnSubscribe();
+  // Stile dell'app scelto dall'admin (tabella app_impostazioni), non blocca il login.
+  sbTemaLoad();
+  sbTemaSubscribe();
   sbApplyReadOnlyBanner();
   sbUpdateUI('syncing', 'Sync: caricamento dati…');
   // Sottotask Jira giornalieri (tabella pw_jira_subtask) prima del primo render della Griglia.
@@ -6113,6 +6203,7 @@ async function sbLogout() {
   pwJsubUnsubscribe();
   cpaIgnUnsubscribe();
   sbFnUnsubscribe();
+  sbTemaUnsubscribe();
   await sbStopHeartbeat();
   await _sbClient.auth.signOut();
   _sbUser = null;
@@ -6675,6 +6766,125 @@ function sbFnSetAnteprima(on) {
   if (!sbIsAdmin()) return;
   _sbFn.anteprima = !!on;
   sbFnApply();
+}
+/* ===================== STILE DELL'APP (admin) ===================== */
+// Dalla v18.360.0 l'admin sceglie lo stile grafico per tutti dal pulsante «🎨 Stile»:
+// '' = attuale (teal), 'eagle' = colori e caratteri del sito Eagleprojects.
+// Condiviso nella tabella Supabase app_impostazioni (riga chiave 'tema', valore
+// { tema }; RLS: tutti leggono, solo admin scrive), con canale Realtime proprio, così
+// cambia subito anche a chi ha l'app aperta. Il tema è solo l'attributo data-tema su
+// <html>: i colori vengono dai token in src/head.html (html[data-tema="eagle"]).
+// localStorage.app_tema è solo la copia dell'ultimo valore visto, letta dallo script nel
+// <head> prima del primo disegno (niente sfarfallio, anche sulla schermata di login).
+const SB_TEMA_TABLE = 'app_impostazioni';
+const SB_TEMA_CHIAVE = 'tema';
+const SB_TEMI = ['', 'eagle'];
+
+const _sbTema = { tema: '', da: null, il: null, channel: null, salvando: false };
+
+function sbTemaApplica(tema) {
+  const t = SB_TEMI.includes(tema) ? tema : '';
+  _sbTema.tema = t;
+  if (t) document.documentElement.setAttribute('data-tema', t);
+  else document.documentElement.removeAttribute('data-tema');
+  try { if (t) localStorage.setItem('app_tema', t); else localStorage.removeItem('app_tema'); } catch (e) {}
+  sbTemaRender();
+}
+
+// Colore risolto di un token del tema (es. '--accent'), per chi non può usare var():
+// percorsi Leaflet (attributi SVG), canvas. Fallback se il token non c'è.
+function temaColore(token, fallback) {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    if (v) return v;
+  } catch (e) {}
+  return fallback || '#0d9488';
+}
+
+async function sbTemaLoad() {
+  if (!_sbClient) return;
+  try {
+    const { data, error } = await _sbClient.from(SB_TEMA_TABLE)
+      .select('valore, aggiornato_da, aggiornato_il').eq('chiave', SB_TEMA_CHIAVE).maybeSingle();
+    if (error) throw error;
+    _sbTema.da = data ? data.aggiornato_da : null;
+    _sbTema.il = data ? data.aggiornato_il : null;
+    sbTemaApplica(data && data.valore ? (data.valore.tema || '') : '');
+  } catch (e) {
+    // Tabella assente o rete: resta lo stile già applicato dal <head> (ultimo visto).
+    console.warn('Stile app: caricamento fallito', e);
+  }
+}
+
+function sbTemaSubscribe() {
+  if (_sbTema.channel || !_sbClient) return;
+  try {
+    _sbTema.channel = _sbClient.channel('app-impostazioni')
+      .on('postgres_changes', { event: '*', schema: 'public', table: SB_TEMA_TABLE }, () => { sbTemaLoad(); })
+      .subscribe();
+  } catch (e) { console.warn('Realtime stile app:', e); }
+}
+
+function sbTemaUnsubscribe() {
+  if (!_sbTema.channel) return;
+  try { _sbClient.removeChannel(_sbTema.channel); } catch (e) {}
+  _sbTema.channel = null;
+  // Allo logout resta lo stile corrente (la schermata di login lo mostra come prima).
+}
+
+function sbTemaApri() {
+  if (!sbIsAdmin()) return;
+  document.getElementById('sb-tema-modal').style.display = 'flex';
+  sbTemaRender();
+  sbTemaLoad();
+}
+
+function sbTemaChiudi() {
+  const m = document.getElementById('sb-tema-modal');
+  if (m) m.style.display = 'none';
+}
+
+function sbTemaRender() {
+  const m = document.getElementById('sb-tema-modal');
+  if (!m || m.style.display !== 'flex') return;
+  m.querySelectorAll('.sb-tema-opz').forEach(b => {
+    b.classList.toggle('on', (b.dataset.tema || '') === _sbTema.tema);
+    b.disabled = _sbTema.salvando;
+  });
+  const info = document.getElementById('sb-tema-info');
+  if (!info) return;
+  if (_sbTema.salvando) { info.textContent = 'Salvataggio…'; return; }
+  let s = '';
+  if (_sbTema.il) {
+    try { s = 'Ultima modifica: ' + new Date(_sbTema.il).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) {}
+    if (_sbTema.da) s += ' da ' + _sbTema.da;
+  }
+  info.textContent = s;
+}
+
+async function sbTemaScegli(tema) {
+  if (!sbIsAdmin() || _sbTema.salvando) return;
+  tema = SB_TEMI.includes(tema) ? tema : '';
+  if (tema === _sbTema.tema) return;
+  const nome = tema === 'eagle' ? 'Eagleprojects' : 'Attuale';
+  if (!await showConfirmAsync('Applicare lo stile «' + nome + '» a tutti gli utenti? Cambia subito anche a chi ha l\'app aperta.', 'Applica a tutti')) return;
+  const prima = _sbTema.tema;
+  _sbTema.salvando = true;
+  sbTemaRender();
+  try {
+    const { error } = await _sbClient.from(SB_TEMA_TABLE)
+      .upsert({ chiave: SB_TEMA_CHIAVE, valore: { tema }, aggiornato_da: _sbUser?.email || null, aggiornato_il: new Date().toISOString() }, { onConflict: 'chiave' });
+    if (error) throw error;
+    _sbTema.da = _sbUser?.email || null;
+    _sbTema.il = new Date().toISOString();
+    _sbTema.salvando = false;
+    sbTemaApplica(tema);
+    sbLogActivity('Stile app cambiato', { da: prima || 'attuale', a: tema || 'attuale' });
+  } catch (e) {
+    _sbTema.salvando = false;
+    sbTemaRender();
+    showAlertModal('Impossibile salvare lo stile: ' + (e.message || e));
+  }
 }
 /* ===================== STORAGE (window.storage con fallback) ===================== */
 const hasStorage = typeof window.storage !== 'undefined';
@@ -16073,7 +16283,7 @@ function renderDbCarico() {
   const max = Math.max(1, ...mesi.map(m => m.fte));
   const barre = mesi.map(m => {
     const h = Math.max(3, Math.round(m.fte / max * 100));
-    const colore = m.i === mc ? 'var(--accent)' : (m.i < mc ? '#cbd5e1' : '#99f6e4');
+    const colore = m.i === mc ? 'var(--accent)' : (m.i < mc ? '#cbd5e1' : 'rgb(var(--acc-200))');
     return '<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;" title="' +
       esc(MESI_LONG[m.i]) + ': ' + m.fte.toFixed(1) + ' FTE' + (m.i < mc ? ' (mese passato)' : '') + '">' +
       '<span style="font-size:11px;font-weight:600;color:' + (m.i < mc ? '#64748b' : '#334155') + ';">' + m.fte.toFixed(1).replace('.', ',') + '</span>' +
@@ -19008,9 +19218,9 @@ function pwOpenOpModal(cidx, sidx, oidx) {
   skillRow.innerHTML = SKILLS.map(s => '<button type="button" class="op-modal-skill-btn" data-help-key="pw-opmodal-skill" data-skill="' + esc(s) + '">' + esc(s) + '</button>').join('');
   modal.appendChild(skillRow);
   function paintSkillBtn(btn, on) {
-    btn.style.background = on ? '#ccfbf1' : '#fff';
-    btn.style.borderColor = on ? '#14b8a6' : '#cbd5e1';
-    btn.style.color = on ? '#0f766e' : '#475569';
+    btn.style.background = on ? 'var(--accent-soft)' : '#fff';
+    btn.style.borderColor = on ? 'rgb(var(--acc-500))' : '#cbd5e1';
+    btn.style.color = on ? 'var(--accent-dark)' : '#475569';
     btn.style.fontWeight = on ? '700' : '400';
   }
   skillRow.querySelectorAll('.op-modal-skill-btn').forEach(btn => {
@@ -19942,7 +20152,7 @@ function pwOpenSearchResultsModal() {
           title="Vai alla cella nella Griglia">
         <span class="pw-meteo-modal-giorno-label">${esc(m.operatore || '(senza nome)')}</span>
         ${m.squadra ? `<span class="pw-meteo-modal-sq">(${esc(m.squadra)})</span>` : ''}
-        — <span style="color:#0f766e;">${tagLabel}</span>${dettaglioHtml}
+        — <span style="color:var(--accent-dark);">${tagLabel}</span>${dettaglioHtml}
       </div>`;
     }).join('');
     return `<div class="pw-meteo-modal-section">
@@ -27726,8 +27936,8 @@ function cpBrdAggBtnHtml(commessa, nelModal) {
   if (!fonte || !fonte.repo) return '';
   const inCorso = !!(_cpBrdAgg[fonte.repo] || {}).testo;
   const stile = nelModal
-    ? 'font-size:12px;font-weight:600;border-radius:6px;padding:5px 10px;border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;'
-    : 'margin-left:8px;font-size:11px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;';
+    ? 'font-size:12px;font-weight:600;border-radius:6px;padding:5px 10px;border:1px solid rgb(var(--acc-200));background:rgb(var(--acc-50));color:var(--accent-dark);'
+    : 'margin-left:8px;font-size:11px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid rgb(var(--acc-200));background:rgb(var(--acc-50));color:var(--accent-dark);';
   return '<button class="no-print cp-brd-agg-btn" data-commessa="' + esc(commessa) + '" data-help-key="cp-board-aggiorna" title="Click destro per la guida"'
     + (inCorso ? ' disabled' : '') + ' style="' + stile + 'cursor:' + (inCorso ? 'default' : 'pointer') + ';"'
     + ' onclick="event.stopPropagation();cpBrdAggiornaDa(this)">' + cpBrdAggEtichetta(fonte) + '</button>';
@@ -27800,7 +28010,7 @@ async function cpBrdAggiorna(commessa) {
 
 function cpBrdBtnHtml(commessa, squadra) {
   if (!cpBrdFonte(commessa)) return '';
-  return '<button class="no-print pw-write-action cp-brd-btn" style="margin-left:6px;font-size:11px;font-weight:600;background:#0d9488;color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" data-help-key="cp-board-import" title="Click destro per la guida" onclick="event.stopPropagation();cpBrdApri(\'' + jsAttr(commessa) + '\',\'' + jsAttr(squadra) + '\')">📡 Importa da board</button>';
+  return '<button class="no-print pw-write-action cp-brd-btn" style="margin-left:6px;font-size:11px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" data-help-key="cp-board-import" title="Click destro per la guida" onclick="event.stopPropagation();cpBrdApri(\'' + jsAttr(commessa) + '\',\'' + jsAttr(squadra) + '\')">📡 Importa da board</button>';
 }
 
 function cpBrdCompatta(s) { return caNorm(s).replace(/[^a-z0-9]/g, ''); }
@@ -28201,14 +28411,14 @@ function cpBrdRender() {
   const btn = 'font-size:12px;font-weight:600;border-radius:6px;padding:5px 12px;cursor:pointer;';
   let h = '<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e2e8f0;background:#fff;">'
     + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">📡 Importa da board — ' + esc(st.squadra) + '</div>'
-    + '<div style="font-size:12px;color:#64748b;">' + esc(st.commessa) + ' · Week ' + st.week + ' ' + st.anno + ' · <a href="' + esc(st.fonte.link) + '" target="_blank" rel="noopener" style="color:#0d9488;">' + esc(st.fonte.nome) + '</a>'
+    + '<div style="font-size:12px;color:#64748b;">' + esc(st.commessa) + ' · Week ' + st.week + ' ' + st.anno + ' · <a href="' + esc(st.fonte.link) + '" target="_blank" rel="noopener" style="color:var(--accent);">' + esc(st.fonte.nome) + '</a>'
     + (st.dati && st.dati.aggiornato ? ' · dati aggiornati al ' + esc(new Date(st.dati.aggiornato).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : '')
     + '</div></div>'
     + cpBrdAggBtnHtml(st.commessa, true)
     + '<button onclick="cpBrdChiudi()" style="' + btn + 'border:1px solid #cbd5e1;background:#fff;">✕</button></div>';
   const agg = (st.fonte.repo && _cpBrdAgg[st.fonte.repo]) || {};
   if (agg.errore && !agg.testo) h += '<div style="padding:6px 16px;background:#fef2f2;border-bottom:1px solid #fecaca;color:#b91c1c;font-size:12px;">🔄 Aggiorna board: ' + esc(agg.errore) + '</div>';
-  else if (agg.testo) h += '<div style="padding:6px 16px;background:#f0fdfa;border-bottom:1px solid #99f6e4;color:#0f766e;font-size:12px;">Aggiornamento della board in corso (2-3 minuti): quando finisce i dati qui sotto si rileggono da soli, le scelte di abbinamento restano.</div>';
+  else if (agg.testo) h += '<div style="padding:6px 16px;background:rgb(var(--acc-50));border-bottom:1px solid rgb(var(--acc-200));color:var(--accent-dark);font-size:12px;">Aggiornamento della board in corso (2-3 minuti): quando finisce i dati qui sotto si rileggono da soli, le scelte di abbinamento restano.</div>';
   h += '<div style="flex:1;overflow:auto;padding:14px 16px;font-size:13px;">';
   if (st.stato === 'carica') {
     h += '<div style="color:#64748b;padding:30px;text-align:center;">⏳ Lettura dati della board…</div></div>';
@@ -28244,7 +28454,7 @@ function cpBrdRender() {
       opz.forEach(o => { sel += '<option value="' + esc(o.value) + '"' + (val === o.value ? ' selected' : '') + '>' + esc(o.label) + '</option>'; });
       sel += '<option value="-"' + (val === '-' ? ' selected' : '') + '>Ignora (non è di questa squadra)</option></select>';
       const tag = p.ricordata != null && val === p.ricordata ? ' <span style="font-size:10px;color:#64748b;">ricordata</span>'
-        : (val && val === p.proposta ? ' <span style="font-size:10px;color:#0d9488;">proposta</span>' : '');
+        : (val && val === p.proposta ? ' <span style="font-size:10px;color:var(--accent);">proposta</span>' : '');
       h += '<tr><td style="font-weight:600;">' + esc(p.nome) + '</td><td style="font-size:12px;color:#475569;">' + esc(gg) + '</td>'
         + '<td style="text-align:right;">' + cpBrdKm(p.km) + '</td><td>' + sel + tag + '</td></tr>';
     });
@@ -28288,7 +28498,7 @@ function cpBrdRender() {
           const kP = v.ticket && prima.km_by_ticket ? prima.km_by_ticket[v.ticket] : null;
           const kD = v.ticket && dopo.km_by_ticket ? dopo.km_by_ticket[v.ticket] : null;
           const cambia = (kP == null ? null : Number(kP)) !== (kD == null ? null : Number(kD));
-          const col = cambia ? 'color:#0f766e;font-weight:700;' : 'color:#94a3b8;';
+          const col = cambia ? 'color:var(--accent-dark);font-weight:700;' : 'color:#94a3b8;';
           // Correzione a mano: valore tenuto, valore della board e scelta «usa board».
           const mk = r && v.ticket ? r.k + '|||' + v.ticket : '';
           const man = mk ? piano.manuali.get(mk) : null;
@@ -28305,7 +28515,7 @@ function cpBrdRender() {
             + '<td style="text-align:right;">' + (kP == null ? '—' : cpBrdKm(kP)) + '</td>'
             + '<td style="text-align:right;' + col + '">' + (kD == null ? '—' : cpBrdKm(kD)) + manHtml + '</td>'
             + (vi === 0 ? '<td rowspan="' + vv.length + '" style="text-align:right;">' + cpBrdOre(oreP) + '</td>'
-              + '<td rowspan="' + vv.length + '" style="text-align:right;' + (oreCambia ? 'color:#0f766e;font-weight:700;' : 'color:#94a3b8;') + '">' + cpBrdOre(oreD) + '</td>' : '')
+              + '<td rowspan="' + vv.length + '" style="text-align:right;' + (oreCambia ? 'color:var(--accent-dark);font-weight:700;' : 'color:#94a3b8;') + '">' + cpBrdOre(oreD) + '</td>' : '')
             + '</tr>';
         });
       });
@@ -28320,7 +28530,7 @@ function cpBrdRender() {
   h += '<div style="display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #e2e8f0;background:#fff;">'
     + '<div style="flex:1;font-size:12px;color:#64748b;">' + (nCambi ? nCambi + ' righe di Controllo Produzione cambiano. Su Jira non va niente finché non premi «🔄 Sincronizza squadra».' : 'Niente da cambiare: i valori sono già allineati alla board.') + '</div>'
     + '<button onclick="cpBrdChiudi()" style="' + btn + 'border:1px solid #cbd5e1;background:#fff;">Annulla</button>'
-    + '<button class="pw-write-action" onclick="cpBrdApplica()" ' + (nCambi ? '' : 'disabled ') + 'style="' + btn + 'border:none;background:' + (nCambi ? '#0d9488' : '#94a3b8') + ';color:#fff;">Applica</button></div>';
+    + '<button class="pw-write-action" onclick="cpBrdApplica()" ' + (nCambi ? '' : 'disabled ') + 'style="' + btn + 'border:none;background:' + (nCambi ? 'var(--accent)' : '#94a3b8') + ';color:#fff;">Applica</button></div>';
   root.innerHTML = h;
 }
 
@@ -30673,7 +30883,7 @@ function _cpaColonna(titolo, colore, contenuto) {
 
 function _cpaConfronto(sx, dx, titoloSx) {
   return '<div class="grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">' +
-    _cpaColonna(titoloSx || '📅 In Griglia', '#0f766e', sx) + _cpaColonna('🎫 Su Jira', '#4f46e5', dx) + '</div>';
+    _cpaColonna(titoloSx || '📅 In Griglia', 'var(--accent-dark)', sx) + _cpaColonna('🎫 Su Jira', '#4f46e5', dx) + '</div>';
 }
 
 /* Colonna MySond: voci del giorno (viaggio e non lavorate in tinta, fuori dal confronto) */
@@ -30704,7 +30914,7 @@ function _cpaVoceG(v, extra) {
 
 function _cpaTicketJ(t, evidenzia) {
   const dove = t.dove
-    ? '<div class="text-[11px]" style="color:#0f766e;">→ in Griglia è il cantiere <b>' + _cpaS(t.dove.cantiere) + '</b>' +
+    ? '<div class="text-[11px]" style="color:var(--accent-dark);">→ in Griglia è il cantiere <b>' + _cpaS(t.dove.cantiere) + '</b>' +
         (t.dove.attivita ? ' (' + _cpaS(t.dove.attivita) + ')' : '') + ', commessa ' + _cpaS(t.dove.commessa) +
         (t.dove.fonte === 'task' ? ' <span class="text-slate-400">(Task padre)</span>' : '') +
         (t.dove.week && (t.dove.week !== _cpa.week || t.dove.anno !== _cpa.anno) ? ' <span class="text-slate-400">(sottotask della sett. ' + _cpaS(t.dove.week) + ')</span>' : '') + '</div>'
@@ -30742,16 +30952,16 @@ function _cpaPropostaHtml(a, r) {
       '<input type="text" list="cpa-dl-attivita" placeholder="Attività" data-i="' + i + '" data-f="attivita" oninput="cpaPropEdit(this)" value="' + _cpaS(v.attivita) + '" class="' + inp + '">' +
       '<button type="button" data-i="' + i + '" onclick="cpaPropTogli(this)" class="text-xs px-1.5 text-slate-400 hover:text-rose-600" title="Togli questa riga">✕</button>' +
     '</div>').join('');
-  return '<div class="rounded-md border mt-2 p-2" style="border-color:#99f6e4;background:#f0fdfa;">' +
+  return '<div class="rounded-md border mt-2 p-2" style="border-color:rgb(var(--acc-200));background:rgb(var(--acc-50));">' +
     '<div class="flex flex-wrap items-center gap-2">' +
-      '<span class="text-xs font-bold" style="color:#0f766e;">✏️ Modifica proposta in Griglia · ' + _cpaS(r.giorniLabel[az.giorno]) + '</span>' +
+      '<span class="text-xs font-bold" style="color:var(--accent-dark);">✏️ Modifica proposta in Griglia · ' + _cpaS(r.giorniLabel[az.giorno]) + '</span>' +
       '<span class="text-[11px] font-semibold rounded-full px-2" style="background:#fff;color:' + C.colore + ';border:1px solid ' + C.colore + '55;">' + C.testo + '</span>' +
       '<span class="text-[11px] text-slate-500">' + _cpaS(az.fonte) + '</span>' +
     '</div>' +
     '<div class="grid gap-1 mt-1.5 text-[10px] font-semibold uppercase text-slate-400" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) auto;"><span>Commessa</span><span>Cantiere</span><span>Attività</span><span style="width:22px;"></span></div>' +
     righe +
     '<div class="flex flex-wrap items-center gap-2 mt-2">' +
-      '<button type="button" onclick="cpaAzione(this)" class="pw-write-action text-xs px-3 py-1 rounded font-semibold text-white" style="background:#0f766e;">✓ ' +
+      '<button type="button" onclick="cpaAzione(this)" class="pw-write-action text-xs px-3 py-1 rounded font-semibold text-white" style="background:var(--accent-dark);">✓ ' +
         (az.togliAssenza ? 'Togli assenza e aggiungi in Griglia' : 'Aggiungi in Griglia') + '</button>' +
       '<button type="button" onclick="cpaPropAggiungi(this)" class="text-xs px-2 py-0.5 border border-slate-300 rounded bg-white hover:bg-slate-50">＋ altro cantiere</button>' +
       (_cpa.propMod.has(a.id) ? '<button type="button" onclick="cpaPropRipristina(this)" class="text-xs text-slate-500 hover:text-slate-800">↺ proposta iniziale</button>' : '') +
@@ -30812,7 +31022,7 @@ function _cpaCorpo(a, r) {
     const max = C.max || 1;
     return '<div class="rounded-md border border-slate-200 bg-white p-2 mt-2">' + (C.membri || []).map(m => {
       const w = m.escluso ? 0 : Math.max(2, Math.round(m.ore / max * 100));
-      const col = m.basso ? '#d97706' : '#0f766e';
+      const col = m.basso ? '#d97706' : 'var(--accent-dark)';
       const nota = m.piuSquadre ? 'su più squadre quel giorno: escluso dal confronto'
         : (m.escluso ? 'nessuna ora: vedi ⏱ Pianificati senza worklog' : (m.basso ? '−' + _cpaFmt(Math.round((C.max - m.ore) * 100) / 100) + ' h rispetto al più alto' +
           (m.meteo ? ' · ' + (m.meteo.livello === 'probabile' ? '🌧 probabile' : '🌦 possibile') + ' maltempo (' + m.meteo.cantiere + ')' : '') : ''));
@@ -30829,7 +31039,7 @@ function _cpaCorpo(a, r) {
 
 const CPA_METEO_STILE = {
   probabile: { colore: '#1d4ed8', sfondo: '#eff6ff', bordo: '#bfdbfe', testo: '🌧 probabile maltempo' },
-  possibile: { colore: '#0e7490', sfondo: '#f0fdfa', bordo: '#a5f3fc', testo: '🌦 possibile maltempo' },
+  possibile: { colore: '#0e7490', sfondo: 'rgb(var(--acc-50))', bordo: '#a5f3fc', testo: '🌦 possibile maltempo' },
 };
 
 function _cpaTagMeteo(a) {
@@ -30914,7 +31124,7 @@ function _cpaSchedaHtml(a, r, ignorata) {
         (dove ? '<div class="text-[11px] text-slate-500">' + dove + '</div>' : '') +
         (ignorata ? '<div class="text-[11px] mt-0.5" style="color:#64748b;">🗄 ' + _cpaS(_cpaIgnChiQuando(a.id)) + '</div>' : '') +
         (ignorata ? '' : _cpaCorpo(a, r) + _cpaMeteoHtml(a.meteo)) +
-        '<div class="text-xs mt-2" style="color:#0f766e;">💡 ' + _cpaS(a.correzione) + '</div>' +
+        '<div class="text-xs mt-2" style="color:var(--accent-dark);">💡 ' + _cpaS(a.correzione) + '</div>' +
         (bottoni ? '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' + bottoni + '</div>' : '') +
       '</div>' +
     '</div></div>';
@@ -32613,7 +32823,7 @@ function _cpTlBottoneRileggi(V) {
     : 'Rilegge da Jira, in sola lettura, i worklog della settimana solo degli operatori visibili con i filtri attuali' +
       (sel.nomi.length && sel.nomi.length <= 8 ? ': ' + sel.nomi.join(', ') : '') + '. Togli i filtri per rileggerli tutti.';
   const off = _cpTl.inCorso || !sel.nomi.length;
-  return '<button type="button" id="cptl-rileggi" onclick="cpTlRileggi()" class="text-xs px-3 py-1 rounded font-semibold text-white" style="background:#0f766e;' +
+  return '<button type="button" id="cptl-rileggi" onclick="cpTlRileggi()" class="text-xs px-3 py-1 rounded font-semibold text-white" style="background:var(--accent-dark);' +
     (off ? 'opacity:.55;' : '') + '"' + (off ? ' disabled' : '') + ' title="' + esc(title) + '">' + testo + '</button>';
 }
 
@@ -32626,7 +32836,7 @@ function _cpTlIntestazione(V) {
         '<div class="text-xs text-slate-500 mt-0.5">Settimana ' + pwWeek + ' · ' + V.d.ddmm[0] + ' – ' + V.d.ddmm[5] + '/' + pwAnno +
           ' · quando ogni operatore ha attivato e chiuso i worklog Jira, pause e totale del giorno. Passa il mouse su un segmento per i dettagli, ' +
           (cpTlWlPuo() ? 'clicca per correggerlo o eliminarlo su Jira; «＋» sulla riga aggiunge un worklog, «⧉» li copia per incollarli con «📋» su un altro sottotask.' : 'clicca per aprire il ticket su Jira.') + '</div>' +
-        '<div class="text-[11px] mt-0.5" style="color:' + (V.lettura && V.lettura.ts ? '#0f766e' : '#64748b') + ';">' + esc(_cpTlFonteTesto(V)) + '</div>' +
+        '<div class="text-[11px] mt-0.5" style="color:' + (V.lettura && V.lettura.ts ? 'var(--accent-dark)' : '#64748b') + ';">' + esc(_cpTlFonteTesto(V)) + '</div>' +
       '</div>' +
       '<div class="flex-1"></div>' +
       _cpTlBottoneRileggi(V) +
@@ -33220,7 +33430,7 @@ function _cpTlWlRender() {
         esc(W.t.key) + ' di questo giorno, per incollarli con «📋» su un altro sottotask">⧉ Copia worklog del sottotask</button>' : '') +
       '<div class="flex-1"></div>' +
       '<button type="button" onclick="cpTlWlChiudi()" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white">Annulla</button>' +
-      '<button type="button" id="cptl-wl-salva" onclick="cpTlWlSalva()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Salva su Jira</button>' +
+      '<button type="button" id="cptl-wl-salva" onclick="cpTlWlSalva()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Salva su Jira</button>' +
     '</div>';
   cpTlWlControlla();
 }
@@ -33861,9 +34071,9 @@ function _cpTlCpRender() {
     '<button type="button" onclick="cpTlCpChiudi()" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white">Chiudi</button>' + (btn || '') + '</div>';
 
   if (C.passi) {
-    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: '#0f766e', ko: '#b91c1c', warn: '#b45309' };
+    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: 'var(--accent-dark)', ko: '#b91c1c', warn: '#b45309' };
     root.innerHTML = '<div style="padding:16px 20px 12px;">' + titolo +
-      '<div class="text-sm font-semibold mb-2" style="color:#0f766e">' + (C.salvando ? 'Scrivo su Jira: non chiudere la pagina…' : 'Finito') + '</div>' +
+      '<div class="text-sm font-semibold mb-2" style="color:var(--accent-dark)">' + (C.salvando ? 'Scrivo su Jira: non chiudere la pagina…' : 'Finito') + '</div>' +
       C.passi.map(p => '<div class="text-xs mb-1" style="color:' + col[p.esito] + '">' +
         (p.esito ? ico[p.esito] + ' ' + esc(p.testo) : cpAttesaHtml(p.testo, p.t0)) +
         (p.nota ? '<div class="text-[11px] text-slate-500" style="margin-left:16px">' + esc(p.nota) + '</div>' : '') + '</div>').join('') +
@@ -33915,7 +34125,7 @@ function _cpTlCpRender() {
       '<div id="cptl-cp-stati" class="mt-3"></div>' +
       '<div id="cptl-cp-check" class="text-xs mt-3 mb-1" style="min-height:18px;"></div>' +
     '</div>' +
-    piede('<button type="button" id="cptl-cp-applica" onclick="cpTlCpApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Incolla su Jira</button>');
+    piede('<button type="button" id="cptl-cp-applica" onclick="cpTlCpApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Incolla su Jira</button>');
   _cpTlCpRenderDettagli();
 }
 
@@ -34444,15 +34654,15 @@ function _cpGsRender() {
   // «Apri su Jira» sempre disponibile, anche mentre legge o dopo un errore
   const urlJira = (_cpStatoTicket[G.key] && _cpStatoTicket[G.key].url) || cpStatoUrlFor(G.key);
   const piede = (btn) => '<div class="flex flex-wrap items-center gap-2" style="padding:10px 20px 14px;border-top:1px solid #e2e8f0;background:#f8fafc;">' +
-    (urlJira ? '<a href="' + esc(urlJira) + '" target="_blank" rel="noopener" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white" style="text-decoration:none;color:#0f766e;">↗ Apri ' + esc(G.key) + ' su Jira</a>' : '') +
+    (urlJira ? '<a href="' + esc(urlJira) + '" target="_blank" rel="noopener" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white" style="text-decoration:none;color:var(--accent-dark);">↗ Apri ' + esc(G.key) + ' su Jira</a>' : '') +
     '<div class="flex-1"></div>' +
     '<button type="button" onclick="cpGsChiudi()" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white">Chiudi</button>' + (btn || '') + '</div>';
 
   // Durante «Applica su Jira»: i passi uno per uno, quello in corso con spinner e secondi
   if (G.passi) {
-    const ico = { ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: '#0f766e', ko: '#b91c1c', warn: '#b45309' };
+    const ico = { ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: 'var(--accent-dark)', ko: '#b91c1c', warn: '#b45309' };
     root.innerHTML = '<div style="padding:16px 20px 14px;">' + titolo +
-      '<div class="text-sm font-semibold mb-2" style="color:#0f766e">' +
+      '<div class="text-sm font-semibold mb-2" style="color:var(--accent-dark)">' +
         (G.salvando ? 'Sto lavorando su Jira: non chiudere la pagina, la finestra si chiude da sola alla fine.' : 'Finito.') + '</div>' +
       G.passi.map(p => '<div class="text-xs mb-1.5" style="color:' + col[p.esito] + '">' +
         (p.esito ? ico[p.esito] + ' ' + esc(p.testo.replace(/…$/, '')) : cpAttesaHtml(p.testo, p.t0)) +
@@ -34483,7 +34693,7 @@ function _cpGsRender() {
   const righe = G.tratti.map((t, i) => {
     const barrato = t.elimina ? 'text-decoration:line-through;opacity:.5;' : '';
     const tag = t.id ? '<span class="text-[10px] text-slate-500" title="Worklog su Jira' + (t.orig && t.orig.autore ? ' di ' + esc(t.orig.autore) : '') + '">Jira</span>'
-      : '<span class="text-[10px] font-semibold" style="color:#0f766e">nuovo</span>';
+      : '<span class="text-[10px] font-semibold" style="color:var(--accent-dark)">nuovo</span>';
     const azione = t.id
       ? '<button type="button" onclick="cpGsElimina(' + i + ')" class="text-xs px-1.5" title="' + (t.elimina ? 'Non eliminare' : 'Elimina questo worklog da Jira') + '">' + (t.elimina ? '↺' : '🗑') + '</button>'
       : '<button type="button" onclick="cpGsTogli(' + i + ')" class="text-xs px-1.5" title="Togli questo tratto">✕</button>';
@@ -34512,7 +34722,7 @@ function _cpGsRender() {
       altri +
       '<div id="cpgs-check" class="text-xs mt-3 mb-1" style="min-height:18px;"></div>' +
     '</div>' +
-    piede('<button type="button" id="cpgs-applica" onclick="cpGsApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Applica su Jira</button>');
+    piede('<button type="button" id="cpgs-applica" onclick="cpGsApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Applica su Jira</button>');
   cpGsControlla();
 }
 
@@ -34849,7 +35059,7 @@ function cpCwBtnHtml(commessa, squadra, g, nOperatori, dateISO) {
   if (nOperatori < 2 || dateISO > _cpaOggiISO() || !cpCwPuo()) return '';
   return '<button type="button" class="no-print cp-cw-btn" data-help-key="cp-copia-worklog" data-commessa="' + esc(commessa) +
     '" data-squadra="' + esc(squadra) + '" data-g="' + g + '" title="Copia i worklog Jira di un operatore della squadra su un compagno che si è dimenticato di farli (click destro per la guida)" ' +
-    'style="margin-left:10px;font-size:11px;font-weight:600;background:#fff;color:#0f766e;border:1px solid #5eead4;border-radius:5px;padding:1px 8px;cursor:pointer;" ' +
+    'style="margin-left:10px;font-size:11px;font-weight:600;background:#fff;color:var(--accent-dark);border:1px solid rgb(var(--acc-300));border-radius:5px;padding:1px 8px;cursor:pointer;" ' +
     'onclick="event.stopPropagation();cpCwApri(this)">⧉ Copia worklog</button>';
 }
 
@@ -35158,9 +35368,9 @@ function _cpCwRender() {
   const avvisi = C.avvisi.length ? '<div class="text-[11px] text-amber-700 mb-2">⚠ ' + C.avvisi.map(esc).join('<br>⚠ ') + '</div>' : '';
 
   if (C.passi) {
-    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: '#0f766e', ko: '#b91c1c', warn: '#b45309' };
+    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: 'var(--accent-dark)', ko: '#b91c1c', warn: '#b45309' };
     root.innerHTML = '<div style="padding:16px 20px 12px;">' + titolo +
-      '<div class="text-sm font-semibold mb-2" style="color:#0f766e">' + (C.salvando ? '⏳ Copia dei worklog in corso: non chiudere la pagina…' : 'Copia finita') + '</div>' +
+      '<div class="text-sm font-semibold mb-2" style="color:var(--accent-dark)">' + (C.salvando ? '⏳ Copia dei worklog in corso: non chiudere la pagina…' : 'Copia finita') + '</div>' +
       C.passi.map(p => '<div class="text-xs mb-1" style="color:' + col[p.esito] + '">' + ico[p.esito] + ' ' + esc(p.testo) +
         (p.nota ? '<div class="text-[11px] text-slate-500" style="margin-left:16px">' + esc(p.nota) + '</div>' : '') + '</div>').join('') +
       '</div>';
@@ -35180,7 +35390,7 @@ function _cpCwRender() {
     let txt, col;
     if (!l) { txt = 'non letto'; col = '#94a3b8'; }
     else if (!l.minuti) { txt = 'nessun worklog'; col = '#b91c1c'; }
-    else { txt = _cpOjDurata(l.minuti) + ' (' + l.interventi.length + ')'; col = '#0f766e'; }
+    else { txt = _cpOjDurata(l.minuti) + ' (' + l.interventi.length + ')'; col = 'var(--accent-dark)'; }
     return '<span class="inline-block text-[11px] rounded px-2 py-0.5 mr-1 mb-1" style="background:#f1f5f9;">' + esc(m.nome) +
       (m.fornitore ? ' <span class="text-slate-400">· fornitore</span>' : '') + ' · <b style="color:' + col + '">' + txt + '</b></span>';
   };
@@ -35245,7 +35455,7 @@ function _cpCwRender() {
       '<div class="mb-2">' + C.membri.map(chip).join('') + '</div>' + avvisi + corpo +
       '<div id="cpcw-check" class="text-xs mt-3 mb-1" style="min-height:18px;"></div>' +
     '</div>' +
-    piede('<button type="button" id="cpcw-applica" onclick="cpCwApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Copia su Jira</button>');
+    piede('<button type="button" id="cpcw-applica" onclick="cpCwApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Copia su Jira</button>');
   _cpCwRenderStati();
   cpCwControlla();
 }
@@ -35866,7 +36076,7 @@ function _cpTwRender() {
       : 'I worklog vanno su Jira a nome dell\'assegnatario del sottotask. Prima di scrivere rileggo da Jira il sottotask e la giornata dell\'operatore: se nel frattempo in quell\'orario ci sono ore, su qualunque sottotask, la riga viene saltata.') + '</div>' +
     '<button type="button" onclick="cpTwChiudi()" style="font-size:12px;font-weight:600;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;">Chiudi</button>' +
     (puo && T.finito ? '<button type="button" data-help-key="cp-tw-risincronizza" onclick="cpTwRisincronizza()" style="font-size:12px;font-weight:600;border:none;background:#4f46e5;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;">🔄 Risincronizza</button>' : '') +
-    (puo && !T.finito ? '<button type="button" id="cptw-inserisci" class="pw-write-action" data-help-key="cp-tw-inserisci" onclick="cpTwInserisci()" style="font-size:12px;font-weight:600;border:none;background:#0d9488;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;"></button>' : '') +
+    (puo && !T.finito ? '<button type="button" id="cptw-inserisci" class="pw-write-action" data-help-key="cp-tw-inserisci" onclick="cpTwInserisci()" style="font-size:12px;font-weight:600;border:none;background:var(--accent);color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;"></button>' : '') +
     '</div>';
   root.innerHTML = h;
   _cpTwPiede();
@@ -37041,7 +37251,7 @@ async function pwSpostDrawMap() {
   s.order.forEach((idx, pos) => {
     const p = s.tappe[idx - 1];
     if (!p) return;
-    const mk = _pwSpostMarker(p.lat, p.lng, String(pos + 1), '#0d9488');
+    const mk = _pwSpostMarker(p.lat, p.lng, String(pos + 1), 'var(--accent)');
     mk.bindPopup('<b>' + (pos + 1) + '. ' + esc(p.nome) + '</b><br>' +
                  'Tratta: ' + _pwSpostKm(legs[pos] ? legs[pos].metri : null) +
                  ' · ' + _pwSpostDur(legs[pos] ? legs[pos].sec : null));
@@ -37063,7 +37273,7 @@ async function pwSpostDrawMap() {
     if (geo && geo.length && _pwSpostMap) {
       _pwSpostMap.removeLayer(dritta);
       _pwSpostLayers = _pwSpostLayers.filter(l => l !== dritta);
-      const linea = L.polyline(geo, { color: '#0d9488', weight: 4, opacity: 0.85 }).addTo(_pwSpostMap);
+      const linea = L.polyline(geo, { color: temaColore('--accent'), weight: 4, opacity: 0.85 }).addTo(_pwSpostMap);
       _pwSpostLayers.push(linea);
     }
   } catch (_) { /* resta la linea d'aria tratteggiata */ }
@@ -37660,7 +37870,7 @@ function rsRenderTappe() {
     const skillsLine = t.skills.length
       ? '<div style="color:#475569;margin-top:2px;">🎓 ' + esc(t.skills.join(', ')) + '</div>' : '';
     const strLine = t.strumenti.length
-      ? '<div style="color:#0d9488;margin-top:2px;">🔧 ' + esc(t.strumenti.map(k => pwStrLabel(k)).join(', ')) + '</div>' : '';
+      ? '<div style="color:var(--accent);margin-top:2px;">🔧 ' + esc(t.strumenti.map(k => pwStrLabel(k)).join(', ')) + '</div>' : '';
     const priorLine = t.dataPriorita
       ? '<div style="margin-top:2px;font-weight:700;color:' + (t.dataPriorita < oggi ? '#e11d48' : '#b45309') + ';">⏰ Entro il ' +
         esc(_rsFormatDataIt(t.dataPriorita)) + (t.dataPriorita < oggi ? ' (scaduta)' : '') + '</div>' : '';
@@ -37872,7 +38082,7 @@ function _rsChipsHtml(stati, consigliato, startDay) {
     if (d < startDay) return '';
     const c = RS_STATI[s];
     const isCons = consigliato != null && d === consigliato;
-    const ring = isCons ? ';outline:2px solid #0d9488;outline-offset:1px' : '';
+    const ring = isCons ? ';outline:2px solid var(--accent);outline-offset:1px' : '';
     const tip = PW_MAP_DAY_SHORT[d] + ': ' + c.t + (isCons ? ' — consigliato' : '');
     return '<span title="' + esc(tip) + '" style="background:' + c.bg + ';color:' + c.fg +
       ';font-size:9px;font-weight:700;padding:2px 4px;border-radius:3px;line-height:1.2' + ring + ';">' +
@@ -37913,7 +38123,7 @@ function _rsConsiglioHtml(r) {
   let scadenzaHtml = '';
   if (scadenza) {
     const inRitardo = _rsGiornoISO(c.giorno) > scadenza;
-    scadenzaHtml = '<div style="font-size:10px;font-weight:700;color:' + (inRitardo ? '#e11d48' : '#0d9488') + ';">' +
+    scadenzaHtml = '<div style="font-size:10px;font-weight:700;color:' + (inRitardo ? '#e11d48' : 'var(--accent)') + ';">' +
       (inRitardo ? '⚠️ oltre la scadenza (' : '⏰ entro la scadenza (') + esc(_rsFormatDataIt(scadenza)) + ')</div>';
   }
 
@@ -38024,7 +38234,7 @@ function _rsRenderRisultatiBody() {
     '<span style="width:9px;height:9px;border-radius:2px;background:' + RS_STATI[k].bg + ';border:1px solid ' + RS_STATI[k].fg + ';"></span>' +
     RS_STATI[k].t + '</span>').join('') +
     '<span style="display:inline-flex;align-items:center;gap:4px;">' +
-    '<span style="width:9px;height:9px;border-radius:2px;background:#dcfce7;outline:2px solid #0d9488;outline-offset:1px;margin:2px;"></span>' +
+    '<span style="width:9px;height:9px;border-radius:2px;background:#dcfce7;outline:2px solid var(--accent);outline-offset:1px;margin:2px;"></span>' +
     'Giorno consigliato</span>';
 
   container.innerHTML =
@@ -38182,7 +38392,7 @@ function _rsDisegna(inquadra) {
       .bindTooltip('<div style="font-family:system-ui;font-size:12px;min-width:170px;">' +
         '<b>' + (i + 1) + '. 👥 ' + esc(r.sq.nome) + '</b>' +
         '<div style="color:#475569;font-size:11px;">📋 ' + esc(r.sq.commessa) + '</div>' +
-        '<div style="color:#0d9488;font-weight:600;margin:3px 0;">📍 parte da ' + esc(r.origine || '') + (giorni ? ' (' + esc(giorni) + ')' : '') + '</div>' +
+        '<div style="color:var(--accent);font-weight:600;margin:3px 0;">📍 parte da ' + esc(r.origine || '') + (giorni ? ' (' + esc(giorni) + ')' : '') + '</div>' +
         '<div style="color:#64748b;font-size:11px;">👷 ' + esc(r.sq.operatori.join(', ')) + '</div>' +
         '<div style="color:#4f46e5;font-weight:700;font-size:12px;margin-top:4px;">' +
           (r.stradale ? '' : '≈ ') + _rsKm(r.dist) + (r.durata != null ? ' · 🚗 ' + _rsDur(r.durata) : '') +
@@ -41613,7 +41823,7 @@ function _apRiparazioneHtml() {
           return '<div style="' + (via ? 'background:#fee2e2;color:#b91c1c;text-decoration:line-through;' : 'background:#f1f5f9;color:#64748b;') +
             'border-radius:3px;padding:1px 4px;margin-bottom:2px;" title="' + _apE(c.commessa + (c.attivita ? ' · ' + c.attivita : '') + (via ? ' · si toglie' : '')) + '">' + _apE(c.cantiere) + '</div>';
         }).join('') +
-        ((nuove[n] || {})[d] || []).map(p => '<div title="' + _apE(p.r.commessa + (p.r.attivita ? ' · ' + p.r.attivita : '') + (p.r.tipo === 'sostituto' ? ' · al posto di ' + p.r.sostituisce.join(', ') : ' · recupero')) + '" style="border:1.5px dashed #0d9488;background:#f0fdfa;color:#0f766e;border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
+        ((nuove[n] || {})[d] || []).map(p => '<div title="' + _apE(p.r.commessa + (p.r.attivita ? ' · ' + p.r.attivita : '') + (p.r.tipo === 'sostituto' ? ' · al posto di ' + p.r.sostituisce.join(', ') : ' · recupero')) + '" style="border:1.5px dashed var(--accent);background:rgb(var(--acc-50));color:var(--accent-dark);border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
           _apE(p.r.cantiere) + (p.quota < 1 ? ' <span style="font-weight:400;">(½)</span>' : '') + (p.viaggio ? ' <span title="Viaggio da casa: mezza giornata produttiva">🚐</span>' : '') + '</div>').join('') +
         '</td>';
     });
@@ -41912,11 +42122,11 @@ function apDdApri(btn) {
       '<input id="ap-dd-cerca" type="text" autocomplete="off" placeholder="Cerca' + (campo === 'attivita' ? ' o scrivi una nuova attività' : '') + '…" ' +
       'style="width:100%;border:1px solid #cbd5e1;border-radius:4px;padding:4px 6px;font-size:12px;outline:none;">' +
     '</div>' +
-    (campo === 'attivita' ? '<div class="ap-dd-item ap-dd-nuova" data-nuova="1" data-help-key="ap-dd-nuova-attivita" style="display:none;padding:5px 8px;cursor:pointer;color:#0f766e;font-weight:600;border-bottom:1px solid #f1f5f9;"></div>' : '') +
+    (campo === 'attivita' ? '<div class="ap-dd-item ap-dd-nuova" data-nuova="1" data-help-key="ap-dd-nuova-attivita" style="display:none;padding:5px 8px;cursor:pointer;color:var(--accent-dark);font-weight:600;border-bottom:1px solid #f1f5f9;"></div>' : '') +
     '<div id="ap-dd-lista" style="max-height:260px;overflow-y:auto;">' +
       (!multi && campo !== 'commessa' ? '<div class="ap-dd-item" data-val="" style="padding:5px 8px;cursor:pointer;color:#94a3b8;font-style:italic;">— nessuna —</div>' : '') +
       opzioni.map(v =>
-        '<div class="ap-dd-item" data-val="' + _apE(v) + '" style="padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;' + (!multi && selezionati.has(v) ? 'background:#f0fdfa;font-weight:600;' : '') + '">' +
+        '<div class="ap-dd-item" data-val="' + _apE(v) + '" style="padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;' + (!multi && selezionati.has(v) ? 'background:rgb(var(--acc-50));font-weight:600;' : '') + '">' +
           (multi ? '<input type="checkbox" tabindex="-1" style="pointer-events:none;"' + (selezionati.has(v) ? ' checked' : '') + '>' : '') +
           '<span>' + _apE(v) + '</span></div>').join('') +
       (opzioni.length ? '' : '<div style="padding:8px;color:#94a3b8;font-style:italic;">Nessuna voce</div>') +
@@ -41924,7 +42134,7 @@ function apDdApri(btn) {
     (nota ? '<div style="padding:5px 8px;border-top:1px solid #e2e8f0;color:#64748b;font-size:11px;">' + _apE(nota) + '</div>' : '') +
     (multi ? '<div style="padding:5px 8px;border-top:1px solid #e2e8f0;display:flex;gap:8px;justify-content:flex-end;">' +
       '<button type="button" data-azione="nessuno" data-help-key="ap-dd-deseleziona" style="font-size:11px;color:#64748b;text-decoration:underline;">Deseleziona tutto</button>' +
-      '<button type="button" data-azione="chiudi" style="font-size:11px;font-weight:600;padding:2px 10px;border-radius:4px;background:#0d9488;color:#fff;">Fatto</button></div>' : '');
+      '<button type="button" data-azione="chiudi" style="font-size:11px;font-weight:600;padding:2px 10px;border-radius:4px;background:var(--accent);color:#fff;">Fatto</button></div>' : '');
 
   el.style.display = 'block';
   _apDd = { rigaId: r.id, campo, btn, modificato: false };
@@ -42178,7 +42388,7 @@ function _apSquadreHtml(b, giornoLbl, righeById, incluse) {
       const a = res.assegnazioni.find(x => x.squadra === sq.id && x.giorno === d);
       const mt = (meteo[rid] || {})[d];
       const nuova = b.nuove && a && a.operatori.some(n => b.nuove.has(n + '|' + d + '|' + rid));
-      h += '<td class="px-1 py-1"><div' + (nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(r.commessa + ' · ' + (r.attivita || '') + (mt && mt.pen ? ' · ' + mt.motivo : '')) + '" style="border:1.5px dashed #0d9488;background:#f0fdfa;color:#0f766e;border-radius:3px;padding:1px 4px;font-weight:600;' + (incluse.has(rid) ? '' : 'opacity:.4;') + '">' +
+      h += '<td class="px-1 py-1"><div' + (nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(r.commessa + ' · ' + (r.attivita || '') + (mt && mt.pen ? ' · ' + mt.motivo : '')) + '" style="border:1.5px dashed var(--accent);background:rgb(var(--acc-50));color:var(--accent-dark);border-radius:3px;padding:1px 4px;font-weight:600;' + (incluse.has(rid) ? '' : 'opacity:.4;') + '">' +
         _apE(r.cantiere) + (a && a.viaggio ? ' <span title="Viaggio da casa: mezza giornata produttiva">🚐</span>' : '') + (mt && mt.pen ? ' <span title="' + _apE(mt.motivo) + '">☂</span>' : '') +
         ' <span style="font-weight:400;color:#64748b;">P' + r.priorita + '</span></div></td>';
     });
@@ -42347,7 +42557,7 @@ function _apBozzaHtml(puoAnnullare) {
       const pr = (perOp[n] || {})[d] || [];
       tab += '<td class="px-1 py-1 align-top">' +
         ex.map(c => '<div style="background:#f1f5f9;color:#64748b;border-radius:3px;padding:1px 4px;margin-bottom:2px;">' + _apE(c) + '</div>').join('') +
-        pr.map(p => '<div' + (p.nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(p.r.commessa + ' · ' + (p.r.attivita || '') + (p.compagni.length ? ' · con ' + p.compagni.join(', ') : '') + (p.nuova ? ' · cambiata dall\'assistente' : '')) + '" style="border:1.5px dashed #0d9488;background:#f0fdfa;color:#0f766e;border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
+        pr.map(p => '<div' + (p.nuova ? ' class="ap-cella-nuova"' : '') + ' title="' + _apE(p.r.commessa + ' · ' + (p.r.attivita || '') + (p.compagni.length ? ' · con ' + p.compagni.join(', ') : '') + (p.nuova ? ' · cambiata dall\'assistente' : '')) + '" style="border:1.5px dashed var(--accent);background:rgb(var(--acc-50));color:var(--accent-dark);border-radius:3px;padding:1px 4px;margin-bottom:2px;font-weight:600;">' +
           _apE(p.r.cantiere) + (p.quota < 1 ? ' <span style="font-weight:400;">(½)</span>' : '') + (p.viaggio ? ' <span title="Viaggio da casa: mezza giornata produttiva">🚐</span>' : '') + ' <span style="font-weight:400;color:#64748b;">P' + p.r.priorita + '</span></div>').join('') +
         '</td>';
     });
@@ -53326,7 +53536,7 @@ function _avBadge(stato, testo) {
 
 function _avBarra(pct) {
   const p = Math.max(0, Math.min(100, pct));
-  const col = pct >= 100 ? '#10b981' : '#0d9488';
+  const col = pct >= 100 ? '#10b981' : 'var(--accent)';
   return '<div class="av-bar"><div style="width:' + p.toFixed(1) + '%;background:' + col + '"></div></div>';
 }
 
@@ -62785,7 +62995,7 @@ function _lgCMappaDisegna(centra) {
   if (!_lgCMap || !_lgCLayer || !_lgC) return;
   _lgCLayer.clearLayers();
   const p = _lgCPunto();
-  const cerchio = L.circle([p.lat, p.lng], { radius: _lgC.raggio * 1000, color: '#0d9488', weight: 1, fillOpacity: 0.04 }).addTo(_lgCLayer);
+  const cerchio = L.circle([p.lat, p.lng], { radius: _lgC.raggio * 1000, color: temaColore('--accent'), weight: 1, fillOpacity: 0.04 }).addTo(_lgCLayer);
   L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#dc2626', fillOpacity: 1 })
     .bindTooltip('🏗 ' + esc(p.nome), { permanent: true, direction: 'top', offset: [0, -8] }).addTo(_lgCLayer);
   (_lgC.ultimi || []).forEach((r, i) => {

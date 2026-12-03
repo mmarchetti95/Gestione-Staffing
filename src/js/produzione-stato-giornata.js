@@ -300,15 +300,15 @@ function _cpGsRender() {
   // «Apri su Jira» sempre disponibile, anche mentre legge o dopo un errore
   const urlJira = (_cpStatoTicket[G.key] && _cpStatoTicket[G.key].url) || cpStatoUrlFor(G.key);
   const piede = (btn) => '<div class="flex flex-wrap items-center gap-2" style="padding:10px 20px 14px;border-top:1px solid #e2e8f0;background:#f8fafc;">' +
-    (urlJira ? '<a href="' + esc(urlJira) + '" target="_blank" rel="noopener" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white" style="text-decoration:none;color:#0f766e;">↗ Apri ' + esc(G.key) + ' su Jira</a>' : '') +
+    (urlJira ? '<a href="' + esc(urlJira) + '" target="_blank" rel="noopener" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white" style="text-decoration:none;color:var(--accent-dark);">↗ Apri ' + esc(G.key) + ' su Jira</a>' : '') +
     '<div class="flex-1"></div>' +
     '<button type="button" onclick="cpGsChiudi()" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white">Chiudi</button>' + (btn || '') + '</div>';
 
   // Durante «Applica su Jira»: i passi uno per uno, quello in corso con spinner e secondi
   if (G.passi) {
-    const ico = { ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: '#0f766e', ko: '#b91c1c', warn: '#b45309' };
+    const ico = { ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: 'var(--accent-dark)', ko: '#b91c1c', warn: '#b45309' };
     root.innerHTML = '<div style="padding:16px 20px 14px;">' + titolo +
-      '<div class="text-sm font-semibold mb-2" style="color:#0f766e">' +
+      '<div class="text-sm font-semibold mb-2" style="color:var(--accent-dark)">' +
         (G.salvando ? 'Sto lavorando su Jira: non chiudere la pagina, la finestra si chiude da sola alla fine.' : 'Finito.') + '</div>' +
       G.passi.map(p => '<div class="text-xs mb-1.5" style="color:' + col[p.esito] + '">' +
         (p.esito ? ico[p.esito] + ' ' + esc(p.testo.replace(/…$/, '')) : cpAttesaHtml(p.testo, p.t0)) +
@@ -339,7 +339,7 @@ function _cpGsRender() {
   const righe = G.tratti.map((t, i) => {
     const barrato = t.elimina ? 'text-decoration:line-through;opacity:.5;' : '';
     const tag = t.id ? '<span class="text-[10px] text-slate-500" title="Worklog su Jira' + (t.orig && t.orig.autore ? ' di ' + esc(t.orig.autore) : '') + '">Jira</span>'
-      : '<span class="text-[10px] font-semibold" style="color:#0f766e">nuovo</span>';
+      : '<span class="text-[10px] font-semibold" style="color:var(--accent-dark)">nuovo</span>';
     const azione = t.id
       ? '<button type="button" onclick="cpGsElimina(' + i + ')" class="text-xs px-1.5" title="' + (t.elimina ? 'Non eliminare' : 'Elimina questo worklog da Jira') + '">' + (t.elimina ? '↺' : '🗑') + '</button>'
       : '<button type="button" onclick="cpGsTogli(' + i + ')" class="text-xs px-1.5" title="Togli questo tratto">✕</button>';
@@ -368,7 +368,7 @@ function _cpGsRender() {
       altri +
       '<div id="cpgs-check" class="text-xs mt-3 mb-1" style="min-height:18px;"></div>' +
     '</div>' +
-    piede('<button type="button" id="cpgs-applica" onclick="cpGsApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Applica su Jira</button>');
+    piede('<button type="button" id="cpgs-applica" onclick="cpGsApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Applica su Jira</button>');
   cpGsControlla();
 }
 

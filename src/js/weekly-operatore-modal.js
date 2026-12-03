@@ -224,9 +224,9 @@ function pwOpenOpModal(cidx, sidx, oidx) {
   skillRow.innerHTML = SKILLS.map(s => '<button type="button" class="op-modal-skill-btn" data-help-key="pw-opmodal-skill" data-skill="' + esc(s) + '">' + esc(s) + '</button>').join('');
   modal.appendChild(skillRow);
   function paintSkillBtn(btn, on) {
-    btn.style.background = on ? '#ccfbf1' : '#fff';
-    btn.style.borderColor = on ? '#14b8a6' : '#cbd5e1';
-    btn.style.color = on ? '#0f766e' : '#475569';
+    btn.style.background = on ? 'var(--accent-soft)' : '#fff';
+    btn.style.borderColor = on ? 'rgb(var(--acc-500))' : '#cbd5e1';
+    btn.style.color = on ? 'var(--accent-dark)' : '#475569';
     btn.style.fontWeight = on ? '700' : '400';
   }
   skillRow.querySelectorAll('.op-modal-skill-btn').forEach(btn => {

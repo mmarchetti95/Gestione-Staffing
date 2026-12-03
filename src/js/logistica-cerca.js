@@ -271,7 +271,7 @@ function _lgCMappaDisegna(centra) {
   if (!_lgCMap || !_lgCLayer || !_lgC) return;
   _lgCLayer.clearLayers();
   const p = _lgCPunto();
-  const cerchio = L.circle([p.lat, p.lng], { radius: _lgC.raggio * 1000, color: '#0d9488', weight: 1, fillOpacity: 0.04 }).addTo(_lgCLayer);
+  const cerchio = L.circle([p.lat, p.lng], { radius: _lgC.raggio * 1000, color: temaColore('--accent'), weight: 1, fillOpacity: 0.04 }).addTo(_lgCLayer);
   L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#dc2626', fillOpacity: 1 })
     .bindTooltip('🏗 ' + esc(p.nome), { permanent: true, direction: 'top', offset: [0, -8] }).addTo(_lgCLayer);
   (_lgC.ultimi || []).forEach((r, i) => {

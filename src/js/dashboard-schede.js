@@ -127,7 +127,7 @@ function renderDbCarico() {
   const max = Math.max(1, ...mesi.map(m => m.fte));
   const barre = mesi.map(m => {
     const h = Math.max(3, Math.round(m.fte / max * 100));
-    const colore = m.i === mc ? 'var(--accent)' : (m.i < mc ? '#cbd5e1' : '#99f6e4');
+    const colore = m.i === mc ? 'var(--accent)' : (m.i < mc ? '#cbd5e1' : 'rgb(var(--acc-200))');
     return '<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;" title="' +
       esc(MESI_LONG[m.i]) + ': ' + m.fte.toFixed(1) + ' FTE' + (m.i < mc ? ' (mese passato)' : '') + '">' +
       '<span style="font-size:11px;font-weight:600;color:' + (m.i < mc ? '#64748b' : '#334155') + ';">' + m.fte.toFixed(1).replace('.', ',') + '</span>' +

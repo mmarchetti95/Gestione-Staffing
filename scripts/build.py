@@ -21,6 +21,7 @@ JS_FILES = [
     'config.js',
     'sb-admin.js',
     'sb-funzioni.js',
+    'sb-tema.js',
     'storage-utils.js',
     'undo-history.js',
     'dashboard-undo.js',

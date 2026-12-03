@@ -464,7 +464,7 @@ function rsRenderTappe() {
     const skillsLine = t.skills.length
       ? '<div style="color:#475569;margin-top:2px;">🎓 ' + esc(t.skills.join(', ')) + '</div>' : '';
     const strLine = t.strumenti.length
-      ? '<div style="color:#0d9488;margin-top:2px;">🔧 ' + esc(t.strumenti.map(k => pwStrLabel(k)).join(', ')) + '</div>' : '';
+      ? '<div style="color:var(--accent);margin-top:2px;">🔧 ' + esc(t.strumenti.map(k => pwStrLabel(k)).join(', ')) + '</div>' : '';
     const priorLine = t.dataPriorita
       ? '<div style="margin-top:2px;font-weight:700;color:' + (t.dataPriorita < oggi ? '#e11d48' : '#b45309') + ';">⏰ Entro il ' +
         esc(_rsFormatDataIt(t.dataPriorita)) + (t.dataPriorita < oggi ? ' (scaduta)' : '') + '</div>' : '';
@@ -676,7 +676,7 @@ function _rsChipsHtml(stati, consigliato, startDay) {
     if (d < startDay) return '';
     const c = RS_STATI[s];
     const isCons = consigliato != null && d === consigliato;
-    const ring = isCons ? ';outline:2px solid #0d9488;outline-offset:1px' : '';
+    const ring = isCons ? ';outline:2px solid var(--accent);outline-offset:1px' : '';
     const tip = PW_MAP_DAY_SHORT[d] + ': ' + c.t + (isCons ? ' — consigliato' : '');
     return '<span title="' + esc(tip) + '" style="background:' + c.bg + ';color:' + c.fg +
       ';font-size:9px;font-weight:700;padding:2px 4px;border-radius:3px;line-height:1.2' + ring + ';">' +
@@ -717,7 +717,7 @@ function _rsConsiglioHtml(r) {
   let scadenzaHtml = '';
   if (scadenza) {
     const inRitardo = _rsGiornoISO(c.giorno) > scadenza;
-    scadenzaHtml = '<div style="font-size:10px;font-weight:700;color:' + (inRitardo ? '#e11d48' : '#0d9488') + ';">' +
+    scadenzaHtml = '<div style="font-size:10px;font-weight:700;color:' + (inRitardo ? '#e11d48' : 'var(--accent)') + ';">' +
       (inRitardo ? '⚠️ oltre la scadenza (' : '⏰ entro la scadenza (') + esc(_rsFormatDataIt(scadenza)) + ')</div>';
   }
 
@@ -828,7 +828,7 @@ function _rsRenderRisultatiBody() {
     '<span style="width:9px;height:9px;border-radius:2px;background:' + RS_STATI[k].bg + ';border:1px solid ' + RS_STATI[k].fg + ';"></span>' +
     RS_STATI[k].t + '</span>').join('') +
     '<span style="display:inline-flex;align-items:center;gap:4px;">' +
-    '<span style="width:9px;height:9px;border-radius:2px;background:#dcfce7;outline:2px solid #0d9488;outline-offset:1px;margin:2px;"></span>' +
+    '<span style="width:9px;height:9px;border-radius:2px;background:#dcfce7;outline:2px solid var(--accent);outline-offset:1px;margin:2px;"></span>' +
     'Giorno consigliato</span>';
 
   container.innerHTML =
@@ -986,7 +986,7 @@ function _rsDisegna(inquadra) {
       .bindTooltip('<div style="font-family:system-ui;font-size:12px;min-width:170px;">' +
         '<b>' + (i + 1) + '. 👥 ' + esc(r.sq.nome) + '</b>' +
         '<div style="color:#475569;font-size:11px;">📋 ' + esc(r.sq.commessa) + '</div>' +
-        '<div style="color:#0d9488;font-weight:600;margin:3px 0;">📍 parte da ' + esc(r.origine || '') + (giorni ? ' (' + esc(giorni) + ')' : '') + '</div>' +
+        '<div style="color:var(--accent);font-weight:600;margin:3px 0;">📍 parte da ' + esc(r.origine || '') + (giorni ? ' (' + esc(giorni) + ')' : '') + '</div>' +
         '<div style="color:#64748b;font-size:11px;">👷 ' + esc(r.sq.operatori.join(', ')) + '</div>' +
         '<div style="color:#4f46e5;font-weight:700;font-size:12px;margin-top:4px;">' +
           (r.stradale ? '' : '≈ ') + _rsKm(r.dist) + (r.durata != null ? ' · 🚗 ' + _rsDur(r.durata) : '') +

@@ -743,6 +743,9 @@ async function sbOnLoggedIn() {
   await sbFnLoad();
   sbFnApply(); // chiama anche sbApplyPageVisibility()
   sbFnSubscribe();
+  // Stile dell'app scelto dall'admin (tabella app_impostazioni), non blocca il login.
+  sbTemaLoad();
+  sbTemaSubscribe();
   sbApplyReadOnlyBanner();
   sbUpdateUI('syncing', 'Sync: caricamento dati…');
   // Sottotask Jira giornalieri (tabella pw_jira_subtask) prima del primo render della Griglia.
@@ -794,6 +797,7 @@ async function sbLogout() {
   pwJsubUnsubscribe();
   cpaIgnUnsubscribe();
   sbFnUnsubscribe();
+  sbTemaUnsubscribe();
   await sbStopHeartbeat();
   await _sbClient.auth.signOut();
   _sbUser = null;

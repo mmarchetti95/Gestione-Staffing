@@ -239,7 +239,7 @@ function pwOpenSearchResultsModal() {
           title="Vai alla cella nella Griglia">
         <span class="pw-meteo-modal-giorno-label">${esc(m.operatore || '(senza nome)')}</span>
         ${m.squadra ? `<span class="pw-meteo-modal-sq">(${esc(m.squadra)})</span>` : ''}
-        — <span style="color:#0f766e;">${tagLabel}</span>${dettaglioHtml}
+        — <span style="color:var(--accent-dark);">${tagLabel}</span>${dettaglioHtml}
       </div>`;
     }).join('');
     return `<div class="pw-meteo-modal-section">

@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.360.0
+
+- **Stile «Eagleprojects» scelto dall'admin.** Nuovo pulsante admin **🎨 Stile** nella barra in alto: «Attuale» (header scuro, teal) oppure «Eagleprojects» (colori e caratteri del sito aziendale: header blu #003C97 con filo ciano del logo, accento blu al posto del teal ovunque, pulsanti «scrive su Jira» in ciano, titoli in Figtree, pulsanti a pillola). La scelta vale **per tutti gli utenti** e cambia subito anche a chi ha l'app aperta; verde/rosso/giallo restano com'erano perché hanno un significato. Lo stile attuale non cambia di un pixel.
+- **Supabase**: nuova tabella `app_impostazioni` (migrazione `supabase/migrations/20261203_app_impostazioni.sql`: tutti leggono, solo admin scrive, Realtime). Senza la tabella l'app funziona come prima, solo con lo stile attuale.
+
 ## v18.359.0
 - **Doppia Week: cella evidenziata al passaggio del mouse.** La cella della griglia sotto il cursore si scurisce leggermente e prende un bordo indaco, su qualunque colore (libera, doppia week ➊/➋, ferie, conflitto), così si vede subito su quale operatore e settimana si sta per cliccare.
 

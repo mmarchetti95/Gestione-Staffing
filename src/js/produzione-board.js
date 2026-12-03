@@ -87,8 +87,8 @@ function cpBrdAggBtnHtml(commessa, nelModal) {
   if (!fonte || !fonte.repo) return '';
   const inCorso = !!(_cpBrdAgg[fonte.repo] || {}).testo;
   const stile = nelModal
-    ? 'font-size:12px;font-weight:600;border-radius:6px;padding:5px 10px;border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;'
-    : 'margin-left:8px;font-size:11px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;';
+    ? 'font-size:12px;font-weight:600;border-radius:6px;padding:5px 10px;border:1px solid rgb(var(--acc-200));background:rgb(var(--acc-50));color:var(--accent-dark);'
+    : 'margin-left:8px;font-size:11px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid rgb(var(--acc-200));background:rgb(var(--acc-50));color:var(--accent-dark);';
   return '<button class="no-print cp-brd-agg-btn" data-commessa="' + esc(commessa) + '" data-help-key="cp-board-aggiorna" title="Click destro per la guida"'
     + (inCorso ? ' disabled' : '') + ' style="' + stile + 'cursor:' + (inCorso ? 'default' : 'pointer') + ';"'
     + ' onclick="event.stopPropagation();cpBrdAggiornaDa(this)">' + cpBrdAggEtichetta(fonte) + '</button>';
@@ -161,7 +161,7 @@ async function cpBrdAggiorna(commessa) {
 
 function cpBrdBtnHtml(commessa, squadra) {
   if (!cpBrdFonte(commessa)) return '';
-  return '<button class="no-print pw-write-action cp-brd-btn" style="margin-left:6px;font-size:11px;font-weight:600;background:#0d9488;color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" data-help-key="cp-board-import" title="Click destro per la guida" onclick="event.stopPropagation();cpBrdApri(\'' + jsAttr(commessa) + '\',\'' + jsAttr(squadra) + '\')">📡 Importa da board</button>';
+  return '<button class="no-print pw-write-action cp-brd-btn" style="margin-left:6px;font-size:11px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:5px;padding:2px 8px;cursor:pointer;" data-help-key="cp-board-import" title="Click destro per la guida" onclick="event.stopPropagation();cpBrdApri(\'' + jsAttr(commessa) + '\',\'' + jsAttr(squadra) + '\')">📡 Importa da board</button>';
 }
 
 function cpBrdCompatta(s) { return caNorm(s).replace(/[^a-z0-9]/g, ''); }
@@ -562,14 +562,14 @@ function cpBrdRender() {
   const btn = 'font-size:12px;font-weight:600;border-radius:6px;padding:5px 12px;cursor:pointer;';
   let h = '<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e2e8f0;background:#fff;">'
     + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">📡 Importa da board — ' + esc(st.squadra) + '</div>'
-    + '<div style="font-size:12px;color:#64748b;">' + esc(st.commessa) + ' · Week ' + st.week + ' ' + st.anno + ' · <a href="' + esc(st.fonte.link) + '" target="_blank" rel="noopener" style="color:#0d9488;">' + esc(st.fonte.nome) + '</a>'
+    + '<div style="font-size:12px;color:#64748b;">' + esc(st.commessa) + ' · Week ' + st.week + ' ' + st.anno + ' · <a href="' + esc(st.fonte.link) + '" target="_blank" rel="noopener" style="color:var(--accent);">' + esc(st.fonte.nome) + '</a>'
     + (st.dati && st.dati.aggiornato ? ' · dati aggiornati al ' + esc(new Date(st.dati.aggiornato).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : '')
     + '</div></div>'
     + cpBrdAggBtnHtml(st.commessa, true)
     + '<button onclick="cpBrdChiudi()" style="' + btn + 'border:1px solid #cbd5e1;background:#fff;">✕</button></div>';
   const agg = (st.fonte.repo && _cpBrdAgg[st.fonte.repo]) || {};
   if (agg.errore && !agg.testo) h += '<div style="padding:6px 16px;background:#fef2f2;border-bottom:1px solid #fecaca;color:#b91c1c;font-size:12px;">🔄 Aggiorna board: ' + esc(agg.errore) + '</div>';
-  else if (agg.testo) h += '<div style="padding:6px 16px;background:#f0fdfa;border-bottom:1px solid #99f6e4;color:#0f766e;font-size:12px;">Aggiornamento della board in corso (2-3 minuti): quando finisce i dati qui sotto si rileggono da soli, le scelte di abbinamento restano.</div>';
+  else if (agg.testo) h += '<div style="padding:6px 16px;background:rgb(var(--acc-50));border-bottom:1px solid rgb(var(--acc-200));color:var(--accent-dark);font-size:12px;">Aggiornamento della board in corso (2-3 minuti): quando finisce i dati qui sotto si rileggono da soli, le scelte di abbinamento restano.</div>';
   h += '<div style="flex:1;overflow:auto;padding:14px 16px;font-size:13px;">';
   if (st.stato === 'carica') {
     h += '<div style="color:#64748b;padding:30px;text-align:center;">⏳ Lettura dati della board…</div></div>';
@@ -605,7 +605,7 @@ function cpBrdRender() {
       opz.forEach(o => { sel += '<option value="' + esc(o.value) + '"' + (val === o.value ? ' selected' : '') + '>' + esc(o.label) + '</option>'; });
       sel += '<option value="-"' + (val === '-' ? ' selected' : '') + '>Ignora (non è di questa squadra)</option></select>';
       const tag = p.ricordata != null && val === p.ricordata ? ' <span style="font-size:10px;color:#64748b;">ricordata</span>'
-        : (val && val === p.proposta ? ' <span style="font-size:10px;color:#0d9488;">proposta</span>' : '');
+        : (val && val === p.proposta ? ' <span style="font-size:10px;color:var(--accent);">proposta</span>' : '');
       h += '<tr><td style="font-weight:600;">' + esc(p.nome) + '</td><td style="font-size:12px;color:#475569;">' + esc(gg) + '</td>'
         + '<td style="text-align:right;">' + cpBrdKm(p.km) + '</td><td>' + sel + tag + '</td></tr>';
     });
@@ -649,7 +649,7 @@ function cpBrdRender() {
           const kP = v.ticket && prima.km_by_ticket ? prima.km_by_ticket[v.ticket] : null;
           const kD = v.ticket && dopo.km_by_ticket ? dopo.km_by_ticket[v.ticket] : null;
           const cambia = (kP == null ? null : Number(kP)) !== (kD == null ? null : Number(kD));
-          const col = cambia ? 'color:#0f766e;font-weight:700;' : 'color:#94a3b8;';
+          const col = cambia ? 'color:var(--accent-dark);font-weight:700;' : 'color:#94a3b8;';
           // Correzione a mano: valore tenuto, valore della board e scelta «usa board».
           const mk = r && v.ticket ? r.k + '|||' + v.ticket : '';
           const man = mk ? piano.manuali.get(mk) : null;
@@ -666,7 +666,7 @@ function cpBrdRender() {
             + '<td style="text-align:right;">' + (kP == null ? '—' : cpBrdKm(kP)) + '</td>'
             + '<td style="text-align:right;' + col + '">' + (kD == null ? '—' : cpBrdKm(kD)) + manHtml + '</td>'
             + (vi === 0 ? '<td rowspan="' + vv.length + '" style="text-align:right;">' + cpBrdOre(oreP) + '</td>'
-              + '<td rowspan="' + vv.length + '" style="text-align:right;' + (oreCambia ? 'color:#0f766e;font-weight:700;' : 'color:#94a3b8;') + '">' + cpBrdOre(oreD) + '</td>' : '')
+              + '<td rowspan="' + vv.length + '" style="text-align:right;' + (oreCambia ? 'color:var(--accent-dark);font-weight:700;' : 'color:#94a3b8;') + '">' + cpBrdOre(oreD) + '</td>' : '')
             + '</tr>';
         });
       });
@@ -681,7 +681,7 @@ function cpBrdRender() {
   h += '<div style="display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #e2e8f0;background:#fff;">'
     + '<div style="flex:1;font-size:12px;color:#64748b;">' + (nCambi ? nCambi + ' righe di Controllo Produzione cambiano. Su Jira non va niente finché non premi «🔄 Sincronizza squadra».' : 'Niente da cambiare: i valori sono già allineati alla board.') + '</div>'
     + '<button onclick="cpBrdChiudi()" style="' + btn + 'border:1px solid #cbd5e1;background:#fff;">Annulla</button>'
-    + '<button class="pw-write-action" onclick="cpBrdApplica()" ' + (nCambi ? '' : 'disabled ') + 'style="' + btn + 'border:none;background:' + (nCambi ? '#0d9488' : '#94a3b8') + ';color:#fff;">Applica</button></div>';
+    + '<button class="pw-write-action" onclick="cpBrdApplica()" ' + (nCambi ? '' : 'disabled ') + 'style="' + btn + 'border:none;background:' + (nCambi ? 'var(--accent)' : '#94a3b8') + ';color:#fff;">Applica</button></div>';
   root.innerHTML = h;
 }
 

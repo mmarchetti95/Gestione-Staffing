@@ -905,7 +905,7 @@ function _avBadge(stato, testo) {
 
 function _avBarra(pct) {
   const p = Math.max(0, Math.min(100, pct));
-  const col = pct >= 100 ? '#10b981' : '#0d9488';
+  const col = pct >= 100 ? '#10b981' : 'var(--accent)';
   return '<div class="av-bar"><div style="width:' + p.toFixed(1) + '%;background:' + col + '"></div></div>';
 }
 

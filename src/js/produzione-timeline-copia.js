@@ -335,9 +335,9 @@ function _cpTlCpRender() {
     '<button type="button" onclick="cpTlCpChiudi()" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white">Chiudi</button>' + (btn || '') + '</div>';
 
   if (C.passi) {
-    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: '#0f766e', ko: '#b91c1c', warn: '#b45309' };
+    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: 'var(--accent-dark)', ko: '#b91c1c', warn: '#b45309' };
     root.innerHTML = '<div style="padding:16px 20px 12px;">' + titolo +
-      '<div class="text-sm font-semibold mb-2" style="color:#0f766e">' + (C.salvando ? 'Scrivo su Jira: non chiudere la pagina…' : 'Finito') + '</div>' +
+      '<div class="text-sm font-semibold mb-2" style="color:var(--accent-dark)">' + (C.salvando ? 'Scrivo su Jira: non chiudere la pagina…' : 'Finito') + '</div>' +
       C.passi.map(p => '<div class="text-xs mb-1" style="color:' + col[p.esito] + '">' +
         (p.esito ? ico[p.esito] + ' ' + esc(p.testo) : cpAttesaHtml(p.testo, p.t0)) +
         (p.nota ? '<div class="text-[11px] text-slate-500" style="margin-left:16px">' + esc(p.nota) + '</div>' : '') + '</div>').join('') +
@@ -389,7 +389,7 @@ function _cpTlCpRender() {
       '<div id="cptl-cp-stati" class="mt-3"></div>' +
       '<div id="cptl-cp-check" class="text-xs mt-3 mb-1" style="min-height:18px;"></div>' +
     '</div>' +
-    piede('<button type="button" id="cptl-cp-applica" onclick="cpTlCpApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Incolla su Jira</button>');
+    piede('<button type="button" id="cptl-cp-applica" onclick="cpTlCpApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Incolla su Jira</button>');
   _cpTlCpRenderDettagli();
 }
 

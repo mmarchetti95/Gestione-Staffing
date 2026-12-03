@@ -55,7 +55,7 @@ function cpCwBtnHtml(commessa, squadra, g, nOperatori, dateISO) {
   if (nOperatori < 2 || dateISO > _cpaOggiISO() || !cpCwPuo()) return '';
   return '<button type="button" class="no-print cp-cw-btn" data-help-key="cp-copia-worklog" data-commessa="' + esc(commessa) +
     '" data-squadra="' + esc(squadra) + '" data-g="' + g + '" title="Copia i worklog Jira di un operatore della squadra su un compagno che si è dimenticato di farli (click destro per la guida)" ' +
-    'style="margin-left:10px;font-size:11px;font-weight:600;background:#fff;color:#0f766e;border:1px solid #5eead4;border-radius:5px;padding:1px 8px;cursor:pointer;" ' +
+    'style="margin-left:10px;font-size:11px;font-weight:600;background:#fff;color:var(--accent-dark);border:1px solid rgb(var(--acc-300));border-radius:5px;padding:1px 8px;cursor:pointer;" ' +
     'onclick="event.stopPropagation();cpCwApri(this)">⧉ Copia worklog</button>';
 }
 
@@ -364,9 +364,9 @@ function _cpCwRender() {
   const avvisi = C.avvisi.length ? '<div class="text-[11px] text-amber-700 mb-2">⚠ ' + C.avvisi.map(esc).join('<br>⚠ ') + '</div>' : '';
 
   if (C.passi) {
-    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: '#0f766e', ko: '#b91c1c', warn: '#b45309' };
+    const ico = { '': '⏳', ok: '✓', ko: '✕', warn: '⚠' }, col = { '': '#334155', ok: 'var(--accent-dark)', ko: '#b91c1c', warn: '#b45309' };
     root.innerHTML = '<div style="padding:16px 20px 12px;">' + titolo +
-      '<div class="text-sm font-semibold mb-2" style="color:#0f766e">' + (C.salvando ? '⏳ Copia dei worklog in corso: non chiudere la pagina…' : 'Copia finita') + '</div>' +
+      '<div class="text-sm font-semibold mb-2" style="color:var(--accent-dark)">' + (C.salvando ? '⏳ Copia dei worklog in corso: non chiudere la pagina…' : 'Copia finita') + '</div>' +
       C.passi.map(p => '<div class="text-xs mb-1" style="color:' + col[p.esito] + '">' + ico[p.esito] + ' ' + esc(p.testo) +
         (p.nota ? '<div class="text-[11px] text-slate-500" style="margin-left:16px">' + esc(p.nota) + '</div>' : '') + '</div>').join('') +
       '</div>';
@@ -386,7 +386,7 @@ function _cpCwRender() {
     let txt, col;
     if (!l) { txt = 'non letto'; col = '#94a3b8'; }
     else if (!l.minuti) { txt = 'nessun worklog'; col = '#b91c1c'; }
-    else { txt = _cpOjDurata(l.minuti) + ' (' + l.interventi.length + ')'; col = '#0f766e'; }
+    else { txt = _cpOjDurata(l.minuti) + ' (' + l.interventi.length + ')'; col = 'var(--accent-dark)'; }
     return '<span class="inline-block text-[11px] rounded px-2 py-0.5 mr-1 mb-1" style="background:#f1f5f9;">' + esc(m.nome) +
       (m.fornitore ? ' <span class="text-slate-400">· fornitore</span>' : '') + ' · <b style="color:' + col + '">' + txt + '</b></span>';
   };
@@ -451,7 +451,7 @@ function _cpCwRender() {
       '<div class="mb-2">' + C.membri.map(chip).join('') + '</div>' + avvisi + corpo +
       '<div id="cpcw-check" class="text-xs mt-3 mb-1" style="min-height:18px;"></div>' +
     '</div>' +
-    piede('<button type="button" id="cpcw-applica" onclick="cpCwApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Copia su Jira</button>');
+    piede('<button type="button" id="cpcw-applica" onclick="cpCwApplica()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Copia su Jira</button>');
   _cpCwRenderStati();
   cpCwControlla();
 }

@@ -176,7 +176,7 @@ function _cpTlWlRender() {
         esc(W.t.key) + ' di questo giorno, per incollarli con «📋» su un altro sottotask">⧉ Copia worklog del sottotask</button>' : '') +
       '<div class="flex-1"></div>' +
       '<button type="button" onclick="cpTlWlChiudi()" class="text-xs px-3 py-1.5 rounded border border-slate-300 bg-white">Annulla</button>' +
-      '<button type="button" id="cptl-wl-salva" onclick="cpTlWlSalva()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:#0f766e;">Salva su Jira</button>' +
+      '<button type="button" id="cptl-wl-salva" onclick="cpTlWlSalva()" class="text-xs px-3 py-1.5 rounded font-semibold text-white" style="background:var(--accent-dark);">Salva su Jira</button>' +
     '</div>';
   cpTlWlControlla();
 }

@@ -330,7 +330,7 @@ function _cpTwRender() {
       : 'I worklog vanno su Jira a nome dell\'assegnatario del sottotask. Prima di scrivere rileggo da Jira il sottotask e la giornata dell\'operatore: se nel frattempo in quell\'orario ci sono ore, su qualunque sottotask, la riga viene saltata.') + '</div>' +
     '<button type="button" onclick="cpTwChiudi()" style="font-size:12px;font-weight:600;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;">Chiudi</button>' +
     (puo && T.finito ? '<button type="button" data-help-key="cp-tw-risincronizza" onclick="cpTwRisincronizza()" style="font-size:12px;font-weight:600;border:none;background:#4f46e5;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;">🔄 Risincronizza</button>' : '') +
-    (puo && !T.finito ? '<button type="button" id="cptw-inserisci" class="pw-write-action" data-help-key="cp-tw-inserisci" onclick="cpTwInserisci()" style="font-size:12px;font-weight:600;border:none;background:#0d9488;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;"></button>' : '') +
+    (puo && !T.finito ? '<button type="button" id="cptw-inserisci" class="pw-write-action" data-help-key="cp-tw-inserisci" onclick="cpTwInserisci()" style="font-size:12px;font-weight:600;border:none;background:var(--accent);color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;"></button>' : '') +
     '</div>';
   root.innerHTML = h;
   _cpTwPiede();

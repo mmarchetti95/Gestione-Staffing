@@ -766,7 +766,7 @@ function _cpaColonna(titolo, colore, contenuto) {
 
 function _cpaConfronto(sx, dx, titoloSx) {
   return '<div class="grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">' +
-    _cpaColonna(titoloSx || '📅 In Griglia', '#0f766e', sx) + _cpaColonna('🎫 Su Jira', '#4f46e5', dx) + '</div>';
+    _cpaColonna(titoloSx || '📅 In Griglia', 'var(--accent-dark)', sx) + _cpaColonna('🎫 Su Jira', '#4f46e5', dx) + '</div>';
 }
 
 /* Colonna MySond: voci del giorno (viaggio e non lavorate in tinta, fuori dal confronto) */
@@ -797,7 +797,7 @@ function _cpaVoceG(v, extra) {
 
 function _cpaTicketJ(t, evidenzia) {
   const dove = t.dove
-    ? '<div class="text-[11px]" style="color:#0f766e;">→ in Griglia è il cantiere <b>' + _cpaS(t.dove.cantiere) + '</b>' +
+    ? '<div class="text-[11px]" style="color:var(--accent-dark);">→ in Griglia è il cantiere <b>' + _cpaS(t.dove.cantiere) + '</b>' +
         (t.dove.attivita ? ' (' + _cpaS(t.dove.attivita) + ')' : '') + ', commessa ' + _cpaS(t.dove.commessa) +
         (t.dove.fonte === 'task' ? ' <span class="text-slate-400">(Task padre)</span>' : '') +
         (t.dove.week && (t.dove.week !== _cpa.week || t.dove.anno !== _cpa.anno) ? ' <span class="text-slate-400">(sottotask della sett. ' + _cpaS(t.dove.week) + ')</span>' : '') + '</div>'
@@ -835,16 +835,16 @@ function _cpaPropostaHtml(a, r) {
       '<input type="text" list="cpa-dl-attivita" placeholder="Attività" data-i="' + i + '" data-f="attivita" oninput="cpaPropEdit(this)" value="' + _cpaS(v.attivita) + '" class="' + inp + '">' +
       '<button type="button" data-i="' + i + '" onclick="cpaPropTogli(this)" class="text-xs px-1.5 text-slate-400 hover:text-rose-600" title="Togli questa riga">✕</button>' +
     '</div>').join('');
-  return '<div class="rounded-md border mt-2 p-2" style="border-color:#99f6e4;background:#f0fdfa;">' +
+  return '<div class="rounded-md border mt-2 p-2" style="border-color:rgb(var(--acc-200));background:rgb(var(--acc-50));">' +
     '<div class="flex flex-wrap items-center gap-2">' +
-      '<span class="text-xs font-bold" style="color:#0f766e;">✏️ Modifica proposta in Griglia · ' + _cpaS(r.giorniLabel[az.giorno]) + '</span>' +
+      '<span class="text-xs font-bold" style="color:var(--accent-dark);">✏️ Modifica proposta in Griglia · ' + _cpaS(r.giorniLabel[az.giorno]) + '</span>' +
       '<span class="text-[11px] font-semibold rounded-full px-2" style="background:#fff;color:' + C.colore + ';border:1px solid ' + C.colore + '55;">' + C.testo + '</span>' +
       '<span class="text-[11px] text-slate-500">' + _cpaS(az.fonte) + '</span>' +
     '</div>' +
     '<div class="grid gap-1 mt-1.5 text-[10px] font-semibold uppercase text-slate-400" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) auto;"><span>Commessa</span><span>Cantiere</span><span>Attività</span><span style="width:22px;"></span></div>' +
     righe +
     '<div class="flex flex-wrap items-center gap-2 mt-2">' +
-      '<button type="button" onclick="cpaAzione(this)" class="pw-write-action text-xs px-3 py-1 rounded font-semibold text-white" style="background:#0f766e;">✓ ' +
+      '<button type="button" onclick="cpaAzione(this)" class="pw-write-action text-xs px-3 py-1 rounded font-semibold text-white" style="background:var(--accent-dark);">✓ ' +
         (az.togliAssenza ? 'Togli assenza e aggiungi in Griglia' : 'Aggiungi in Griglia') + '</button>' +
       '<button type="button" onclick="cpaPropAggiungi(this)" class="text-xs px-2 py-0.5 border border-slate-300 rounded bg-white hover:bg-slate-50">＋ altro cantiere</button>' +
       (_cpa.propMod.has(a.id) ? '<button type="button" onclick="cpaPropRipristina(this)" class="text-xs text-slate-500 hover:text-slate-800">↺ proposta iniziale</button>' : '') +
@@ -905,7 +905,7 @@ function _cpaCorpo(a, r) {
     const max = C.max || 1;
     return '<div class="rounded-md border border-slate-200 bg-white p-2 mt-2">' + (C.membri || []).map(m => {
       const w = m.escluso ? 0 : Math.max(2, Math.round(m.ore / max * 100));
-      const col = m.basso ? '#d97706' : '#0f766e';
+      const col = m.basso ? '#d97706' : 'var(--accent-dark)';
       const nota = m.piuSquadre ? 'su più squadre quel giorno: escluso dal confronto'
         : (m.escluso ? 'nessuna ora: vedi ⏱ Pianificati senza worklog' : (m.basso ? '−' + _cpaFmt(Math.round((C.max - m.ore) * 100) / 100) + ' h rispetto al più alto' +
           (m.meteo ? ' · ' + (m.meteo.livello === 'probabile' ? '🌧 probabile' : '🌦 possibile') + ' maltempo (' + m.meteo.cantiere + ')' : '') : ''));
@@ -922,7 +922,7 @@ function _cpaCorpo(a, r) {
 
 const CPA_METEO_STILE = {
   probabile: { colore: '#1d4ed8', sfondo: '#eff6ff', bordo: '#bfdbfe', testo: '🌧 probabile maltempo' },
-  possibile: { colore: '#0e7490', sfondo: '#f0fdfa', bordo: '#a5f3fc', testo: '🌦 possibile maltempo' },
+  possibile: { colore: '#0e7490', sfondo: 'rgb(var(--acc-50))', bordo: '#a5f3fc', testo: '🌦 possibile maltempo' },
 };
 
 function _cpaTagMeteo(a) {
@@ -1007,7 +1007,7 @@ function _cpaSchedaHtml(a, r, ignorata) {
         (dove ? '<div class="text-[11px] text-slate-500">' + dove + '</div>' : '') +
         (ignorata ? '<div class="text-[11px] mt-0.5" style="color:#64748b;">🗄 ' + _cpaS(_cpaIgnChiQuando(a.id)) + '</div>' : '') +
         (ignorata ? '' : _cpaCorpo(a, r) + _cpaMeteoHtml(a.meteo)) +
-        '<div class="text-xs mt-2" style="color:#0f766e;">💡 ' + _cpaS(a.correzione) + '</div>' +
+        '<div class="text-xs mt-2" style="color:var(--accent-dark);">💡 ' + _cpaS(a.correzione) + '</div>' +
         (bottoni ? '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' + bottoni + '</div>' : '') +
       '</div>' +
     '</div></div>';
