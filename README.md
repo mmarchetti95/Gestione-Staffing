@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.359.0
+- **Doppia Week: cella evidenziata al passaggio del mouse.** La cella della griglia sotto il cursore si scurisce leggermente e prende un bordo indaco, su qualunque colore (libera, doppia week ➊/➋, ferie, conflitto), così si vede subito su quale operatore e settimana si sta per cliccare.
+
 ## v18.358.0
 - **Festivi nazionali in Ferie.** Dalla settimana corrente in avanti i festivi del calendario (Capodanno, Epifania, Pasquetta, 25 aprile, 1° maggio, 2 giugno, Ferragosto, San Francesco dal 2026, Ognissanti, Immacolata, Natale, Santo Stefano) sono messi in automatico come assenza su tutti gli operatori, in color oro, con il nome della festa in testata e nel riepilogo. Chi lavora: si toglie la spunta (o click destro → «💼 Lavora nel festivo») e il festivo non viene più rimesso; la cella resta bianca con bordo oro e 💼. Click destro → «🎉 Festivo» lo rimette. Non si mette a chi ha già un cantiere in Griglia quel giorno. In Griglia il giorno festivo è oro con 🎉 e blocca l'assegnazione come le ferie; non conta come ferie della persona (badge «Ferie», Doppia week, banner statistiche); la mail settimanale ha una sezione «🎉 FESTIVI» invece di elencare tutti in ferie. Nessuna modifica Supabase: il valore `festivo` vive in `pw_ferie`.
 - **«Ferie alcuni giorni» in azzurro** (badge, scelta operatore, legenda): l'arancio di prima era troppo simile al rosso delle ferie.
