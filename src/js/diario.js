@@ -592,7 +592,8 @@ function dioAperto() {
   return !!(m && m.style.display === 'flex');
 }
 
-/* opts: { op, cant, iso } — op/cant = nome (cant anche testo libero, risolto sull'indice) */
+/* opts: { op, cant, iso, dal, al } — op/cant = nome (cant anche testo libero, risolto sull'indice);
+   dal/al (aaaa-mm-gg) impostano il periodo, altrimenti resta quello di prima. */
 function dioApri(opts) {
   if (!dioPuo()) return;
   opts = opts || {};
@@ -601,7 +602,8 @@ function dioApri(opts) {
   if (opts.op) { _dio.modo = 'op'; _dio.op = opts.op; }
   if (opts.cant) { _dio.modo = 'cant'; _dio.cant = _dioTrovaCantiere(opts.cant) || caNorm(opts.cant); }
   _dio.sel = opts.iso || null;
-  if (opts.iso && !_dioNelPeriodo(opts.iso)) { _dio.dal = ''; _dio.al = ''; }
+  if (opts.dal !== undefined || opts.al !== undefined) { _dio.dal = opts.dal || ''; _dio.al = opts.al || ''; }
+  else if (opts.iso && !_dioNelPeriodo(opts.iso)) { _dio.dal = ''; _dio.al = ''; }
   _dio.msg = '';
   m.style.display = 'flex';
   _dioRiempiElenchi();
@@ -618,6 +620,13 @@ function dioApri(opts) {
 
 function dioApriOperatore(nome, iso) { dioApri({ op: nome, iso: iso || null }); }
 function dioApriCantiere(nome, iso) { dioApri({ cant: nome, iso: iso || null }); }
+
+/* Diario dell'operatore filtrato su un mese (mese 0..11), dal 1° all'ultimo giorno. */
+function dioApriOperatoreMese(nome, anno, mese) {
+  const mm = String(mese + 1).padStart(2, '0');
+  const ultimo = new Date(Date.UTC(anno, mese + 1, 0)).getUTCDate();
+  dioApri({ op: nome, dal: anno + '-' + mm + '-01', al: anno + '-' + mm + '-' + String(ultimo).padStart(2, '0') });
+}
 
 function dioChiudi() {
   const m = document.getElementById('dio-modal');

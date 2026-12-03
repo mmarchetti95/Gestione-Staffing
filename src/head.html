@@ -564,6 +564,9 @@
   /* Nome cliccabile: operatore nello staffing della commessa, commessa negli Impegni. */
   .cm-op-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
   .cm-op-link:hover { color: var(--accent-dark); text-decoration: underline; }
+  /* Mesi della scheda operatore: clic = Diario su quel mese */
+  .op-dio-mese { cursor: pointer; border-radius: 3px; }
+  .op-dio-mese:hover { background: rgb(var(--acc-50)); box-shadow: inset 0 0 0 1px rgb(var(--acc-300)); }
   #db-torna-btn { position: fixed; left: 20px; bottom: 20px; z-index: 4400; background: var(--accent-dark); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #db-torna-btn:hover { filter: brightness(1.1); }
   /* Staffing della commessa: separatore della sezione «Ex colleghi». */
@@ -1249,11 +1252,10 @@
     display: grid;
     background: #fff1f2;
     border-bottom: 2px solid #fecdd3;
-    position: sticky; top: 0; z-index: 3;
   }
-  /* Ferie & Permessi: la tabella scorre dentro il riquadro alto quanto la finestra
-     (--fit-alto, fit-finestra.js), così titolo, legenda, ricerca e giorni restano fermi. */
-  #pw-ferie-scroll { overflow: auto; max-height: var(--fit-alto, 70vh); }
+  /* Ferie & Permessi: scorre la pagina (nessun riquadro interno); titolo, legenda, ricerca,
+     barra della modifica massiva e riga dei giorni restano fermi sotto l'header. */
+  #pw-ferie-top { position: sticky; top: var(--pw-toolbar-top, 64px); z-index: 20; background: #fff; border-radius: 8px 8px 0 0; }
   .pw-ferie-row {
     display: grid;
     border-bottom: 1px solid #f1f5f9;
@@ -3719,7 +3721,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.367.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.368.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4605,8 +4607,9 @@
 
   <!-- Vista Ferie -->
   <div id="pw-view-ferie" class="hidden">
-    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-      <div class="bg-rose-600 text-white px-4 py-3 flex items-center justify-between">
+    <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
+      <div id="pw-ferie-top">
+      <div class="bg-rose-600 text-white px-4 py-3 flex items-center justify-between rounded-t-lg">
         <div>
           <span class="font-semibold" style="font-family:var(--font-display);">🏖 Ferie &amp; Permessi</span>
           <span class="ml-3 text-rose-200 text-sm" id="pw-ferie-week-label"></span>
@@ -4643,14 +4646,9 @@
         </label>
       </div>
       <div id="pw-ferie-bulkbar" class="hidden px-4 py-2 bg-rose-50 border-b border-rose-200 flex flex-wrap items-center gap-2 text-xs text-slate-700 no-print"></div>
-      <div id="pw-ferie-scroll">
-        <div id="pw-ferie-grid"></div>
+      <div id="pw-ferie-grid-head"></div>
       </div>
-    </div>
-    <!-- Riepilogo disponibili -->
-    <div class="mt-4 bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
-      <div class="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wide">Operatori disponibili per giorno</div>
-      <div id="pw-ferie-summary" class="overflow-x-auto"></div>
+      <div id="pw-ferie-grid"></div>
     </div>
   </div>
 

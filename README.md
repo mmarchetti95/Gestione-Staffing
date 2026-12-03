@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.368.0
+
+- **Operatori: dal mese al Diario.** Nella scheda operatore (scheda «Impegni») un clic su un mese della «Saturazione mensile» o sulle caselle «Eff.» delle commesse apre il Diario di quell'operatore già filtrato dal primo all'ultimo giorno del mese (anno della dashboard). Solo admin e responsabili, come il Diario. Nessuna modifica Supabase.
+- **Ferie & Permessi: niente più riquadro che scorre dentro la pagina.** Scorre la pagina; titolo, legenda, ricerca, barra della modifica massiva e riga dei giorni restano fermi sotto l'header. Tolto il riepilogo «Operatori disponibili per giorno».
+
 ## v18.367.0
 
 - **Ferie & Permessi: parte superiore ferma.** Titolo rosso, legenda, ricerca/ordinamento e la riga dei giorni restano fermi; scorre solo l'elenco degli operatori, dentro un riquadro alto quanto la finestra (il riepilogo «Operatori disponibili per giorno» resta visibile sotto). Nessuna modifica Supabase.

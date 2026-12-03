@@ -680,6 +680,10 @@ function renderVistaOperatore(opId, containerEl) {
     if (!c) return;
     monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
   });
+  // Clic su un mese = Diario dell'operatore su quel mese (solo chi vede il Diario)
+  const dioOk = typeof dioPuo === 'function' && dioPuo();
+  const dioAttr = i => dioOk ? ' data-dio-mese="' + i + '" data-dio-anno="' + ANNO + '" data-dio-op="' + encodeURIComponent(op.nome_esteso || '') + '"' : '';
+  const dioTit = i => dioOk ? ' — clic: Diario di ' + MESI_LONG[i].toLowerCase() : '';
   const satBarExpHtml = MESI.map((m, i) => {
     const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
     const alloc = op.alloc_mensile[i] + extraPerMese[i];
@@ -687,7 +691,7 @@ function renderVistaOperatore(opId, containerEl) {
     const pct = Math.min(100, Math.round(s * 100));
     const isPast = i < mc;
     const barCls = s <= 0.80 ? 'bg-emerald-500' : s <= 0.95 ? 'bg-amber-400' : s <= 1.05 ? 'bg-orange-500' : 'bg-red-500';
-    return `<div class="flex flex-col items-center gap-0.5 flex-1" title="${m}: ${pct}% sat (${Math.round(alloc)}/${gl} gg)" style="${isPast?'opacity:0.4':''}">
+    return `<div class="flex flex-col items-center gap-0.5 flex-1${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': ' + pct + '% sat (' + Math.round(alloc) + '/' + gl + ' gg)' + dioTit(i))}" style="${isPast?'opacity:0.4':''}">
       <div class="text-[8px] text-slate-500 font-medium">${pct}%</div>
       <div class="w-full bg-slate-100 rounded-sm" style="height:32px;position:relative;">
         <div class="${barCls} rounded-sm" style="position:absolute;bottom:0;width:100%;height:${pct}%;transition:height .2s;"></div>
@@ -731,12 +735,12 @@ function renderVistaOperatore(opId, containerEl) {
           const confronto = calcolaConfrontoCommessa(ca.nome, i);
           const rigaOp = confronto.righe.find(r => r.nome === op.nome_esteso);
           if (confronto.datiGrigliaAssenti) {
-            return `<td class="text-center text-[10px] py-0.5 text-slate-300" title="${m}: nessun dato dalla Griglia settimanale">·</td>`;
+            return `<td class="text-center text-[10px] py-0.5 text-slate-300${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': nessun dato dalla Griglia settimanale' + dioTit(i))}">·</td>`;
           }
           const eff = rigaOp ? rigaOp.eff : 0;
           const stato = rigaOp ? rigaOp.stato : 'assente';
           const clsByStato = { ok: 'text-emerald-600 font-medium', scostamento: 'text-amber-600 font-semibold', assente: 'text-red-400', extra: 'text-blue-600 font-semibold' };
-          return `<td class="text-center text-[10px] py-0.5 ${clsByStato[stato]||'text-slate-300'} ${isPast?'opacity-50':''}" title="${m}: ${eff} gg effettivi da Griglia settimanale (${stato})">${eff || '·'}</td>`;
+          return `<td class="text-center text-[10px] py-0.5 ${clsByStato[stato]||'text-slate-300'} ${isPast?'opacity-50':''}${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': ' + eff + ' gg effettivi da Griglia settimanale (' + stato + ')' + dioTit(i))}">${eff || '·'}</td>`;
         }).join('');
         return `<div class="border border-slate-200 rounded p-2 mb-2">
           <div class="flex items-center justify-between mb-1">
@@ -775,7 +779,7 @@ function renderVistaOperatore(opId, containerEl) {
           const effRow = MESI.map((m, i) => {
             const isPast = i < mc;
             const v = ca.mesi[i] || 0;
-            return `<td class="text-center text-[10px] py-0.5 ${v>0?'text-blue-700 font-semibold':'text-slate-300'} ${isPast?'opacity-50':''}" title="${m}: ${v} gg effettivi da Griglia settimanale, mai preventivati">${v || '·'}</td>`;
+            return `<td class="text-center text-[10px] py-0.5 ${v>0?'text-blue-700 font-semibold':'text-slate-300'} ${isPast?'opacity-50':''}${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': ' + v + ' gg effettivi da Griglia settimanale, mai preventivati' + dioTit(i))}">${v || '·'}</td>`;
           }).join('');
           return `<div class="border border-amber-300 bg-amber-50 rounded p-2 mb-2">
             <div class="flex items-center justify-between mb-1">

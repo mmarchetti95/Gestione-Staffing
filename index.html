@@ -564,6 +564,9 @@
   /* Nome cliccabile: operatore nello staffing della commessa, commessa negli Impegni. */
   .cm-op-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
   .cm-op-link:hover { color: var(--accent-dark); text-decoration: underline; }
+  /* Mesi della scheda operatore: clic = Diario su quel mese */
+  .op-dio-mese { cursor: pointer; border-radius: 3px; }
+  .op-dio-mese:hover { background: rgb(var(--acc-50)); box-shadow: inset 0 0 0 1px rgb(var(--acc-300)); }
   #db-torna-btn { position: fixed; left: 20px; bottom: 20px; z-index: 4400; background: var(--accent-dark); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #db-torna-btn:hover { filter: brightness(1.1); }
   /* Staffing della commessa: separatore della sezione «Ex colleghi». */
@@ -1249,11 +1252,10 @@
     display: grid;
     background: #fff1f2;
     border-bottom: 2px solid #fecdd3;
-    position: sticky; top: 0; z-index: 3;
   }
-  /* Ferie & Permessi: la tabella scorre dentro il riquadro alto quanto la finestra
-     (--fit-alto, fit-finestra.js), così titolo, legenda, ricerca e giorni restano fermi. */
-  #pw-ferie-scroll { overflow: auto; max-height: var(--fit-alto, 70vh); }
+  /* Ferie & Permessi: scorre la pagina (nessun riquadro interno); titolo, legenda, ricerca,
+     barra della modifica massiva e riga dei giorni restano fermi sotto l'header. */
+  #pw-ferie-top { position: sticky; top: var(--pw-toolbar-top, 64px); z-index: 20; background: #fff; border-radius: 8px 8px 0 0; }
   .pw-ferie-row {
     display: grid;
     border-bottom: 1px solid #f1f5f9;
@@ -3719,7 +3721,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.367.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.368.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -4605,8 +4607,9 @@
 
   <!-- Vista Ferie -->
   <div id="pw-view-ferie" class="hidden">
-    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-      <div class="bg-rose-600 text-white px-4 py-3 flex items-center justify-between">
+    <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
+      <div id="pw-ferie-top">
+      <div class="bg-rose-600 text-white px-4 py-3 flex items-center justify-between rounded-t-lg">
         <div>
           <span class="font-semibold" style="font-family:var(--font-display);">🏖 Ferie &amp; Permessi</span>
           <span class="ml-3 text-rose-200 text-sm" id="pw-ferie-week-label"></span>
@@ -4643,14 +4646,9 @@
         </label>
       </div>
       <div id="pw-ferie-bulkbar" class="hidden px-4 py-2 bg-rose-50 border-b border-rose-200 flex flex-wrap items-center gap-2 text-xs text-slate-700 no-print"></div>
-      <div id="pw-ferie-scroll">
-        <div id="pw-ferie-grid"></div>
+      <div id="pw-ferie-grid-head"></div>
       </div>
-    </div>
-    <!-- Riepilogo disponibili -->
-    <div class="mt-4 bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
-      <div class="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wide">Operatori disponibili per giorno</div>
-      <div id="pw-ferie-summary" class="overflow-x-auto"></div>
+      <div id="pw-ferie-grid"></div>
     </div>
   </div>
 
@@ -8519,6 +8517,10 @@ function renderVistaOperatore(opId, containerEl) {
     if (!c) return;
     monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
   });
+  // Clic su un mese = Diario dell'operatore su quel mese (solo chi vede il Diario)
+  const dioOk = typeof dioPuo === 'function' && dioPuo();
+  const dioAttr = i => dioOk ? ' data-dio-mese="' + i + '" data-dio-anno="' + ANNO + '" data-dio-op="' + encodeURIComponent(op.nome_esteso || '') + '"' : '';
+  const dioTit = i => dioOk ? ' — clic: Diario di ' + MESI_LONG[i].toLowerCase() : '';
   const satBarExpHtml = MESI.map((m, i) => {
     const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
     const alloc = op.alloc_mensile[i] + extraPerMese[i];
@@ -8526,7 +8528,7 @@ function renderVistaOperatore(opId, containerEl) {
     const pct = Math.min(100, Math.round(s * 100));
     const isPast = i < mc;
     const barCls = s <= 0.80 ? 'bg-emerald-500' : s <= 0.95 ? 'bg-amber-400' : s <= 1.05 ? 'bg-orange-500' : 'bg-red-500';
-    return `<div class="flex flex-col items-center gap-0.5 flex-1" title="${m}: ${pct}% sat (${Math.round(alloc)}/${gl} gg)" style="${isPast?'opacity:0.4':''}">
+    return `<div class="flex flex-col items-center gap-0.5 flex-1${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': ' + pct + '% sat (' + Math.round(alloc) + '/' + gl + ' gg)' + dioTit(i))}" style="${isPast?'opacity:0.4':''}">
       <div class="text-[8px] text-slate-500 font-medium">${pct}%</div>
       <div class="w-full bg-slate-100 rounded-sm" style="height:32px;position:relative;">
         <div class="${barCls} rounded-sm" style="position:absolute;bottom:0;width:100%;height:${pct}%;transition:height .2s;"></div>
@@ -8570,12 +8572,12 @@ function renderVistaOperatore(opId, containerEl) {
           const confronto = calcolaConfrontoCommessa(ca.nome, i);
           const rigaOp = confronto.righe.find(r => r.nome === op.nome_esteso);
           if (confronto.datiGrigliaAssenti) {
-            return `<td class="text-center text-[10px] py-0.5 text-slate-300" title="${m}: nessun dato dalla Griglia settimanale">·</td>`;
+            return `<td class="text-center text-[10px] py-0.5 text-slate-300${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': nessun dato dalla Griglia settimanale' + dioTit(i))}">·</td>`;
           }
           const eff = rigaOp ? rigaOp.eff : 0;
           const stato = rigaOp ? rigaOp.stato : 'assente';
           const clsByStato = { ok: 'text-emerald-600 font-medium', scostamento: 'text-amber-600 font-semibold', assente: 'text-red-400', extra: 'text-blue-600 font-semibold' };
-          return `<td class="text-center text-[10px] py-0.5 ${clsByStato[stato]||'text-slate-300'} ${isPast?'opacity-50':''}" title="${m}: ${eff} gg effettivi da Griglia settimanale (${stato})">${eff || '·'}</td>`;
+          return `<td class="text-center text-[10px] py-0.5 ${clsByStato[stato]||'text-slate-300'} ${isPast?'opacity-50':''}${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': ' + eff + ' gg effettivi da Griglia settimanale (' + stato + ')' + dioTit(i))}">${eff || '·'}</td>`;
         }).join('');
         return `<div class="border border-slate-200 rounded p-2 mb-2">
           <div class="flex items-center justify-between mb-1">
@@ -8614,7 +8616,7 @@ function renderVistaOperatore(opId, containerEl) {
           const effRow = MESI.map((m, i) => {
             const isPast = i < mc;
             const v = ca.mesi[i] || 0;
-            return `<td class="text-center text-[10px] py-0.5 ${v>0?'text-blue-700 font-semibold':'text-slate-300'} ${isPast?'opacity-50':''}" title="${m}: ${v} gg effettivi da Griglia settimanale, mai preventivati">${v || '·'}</td>`;
+            return `<td class="text-center text-[10px] py-0.5 ${v>0?'text-blue-700 font-semibold':'text-slate-300'} ${isPast?'opacity-50':''}${dioOk ? ' op-dio-mese' : ''}"${dioAttr(i)} title="${esc(m + ': ' + v + ' gg effettivi da Griglia settimanale, mai preventivati' + dioTit(i))}">${v || '·'}</td>`;
           }).join('');
           return `<div class="border border-amber-300 bg-amber-50 rounded p-2 mb-2">
             <div class="flex items-center justify-between mb-1">
@@ -16136,7 +16138,7 @@ else snIndicatoreInit();
    riquadro non si accorcia più: su finestre molto basse la pagina torna a scorrere.
    La Mappa ha il suo calcolo (mlAdattaAltezza in mappa-cerca.js) e qui è esclusa. */
 
-const FIT_RIQUADRI = ['#cp-table-container', '#pw-ferie-scroll', '#prg-scroll', '#pw-dw-scroll', '.prf-tw', '.lg-wrap', '.att-scroll', '.db-split', '.adm-split', '.adm-reg-scroll'];
+const FIT_RIQUADRI = ['#cp-table-container', '#prg-scroll', '#pw-dw-scroll', '.prf-tw', '.lg-wrap', '.att-scroll', '.db-split', '.adm-split', '.adm-reg-scroll'];
 const FIT_SCHERMATE = ['main', '#screen-weekly', '#screen-programmazione', '#screen-logistica', '#screen-admin'];
 const FIT_MIN = 360;
 let _fitRaf = 0;
@@ -16473,6 +16475,8 @@ document.addEventListener('click', e => {
   if (esp) { e.preventDefault(); e.stopPropagation(); dbEspandi(esp.dataset.dbEspandi, !dbEspanso(esp.dataset.dbEspandi)); return; }
   const aOp = t.closest('[data-db-apri-op]');
   if (aOp) { e.preventDefault(); e.stopPropagation(); dbVaiOperatoreDaCommessa(aOp.dataset.dbApriOp); return; }
+  const dMese = t.closest('[data-dio-mese]');
+  if (dMese) { e.preventDefault(); e.stopPropagation(); dioApriOperatoreMese(decodeURIComponent(dMese.dataset.dioOp || ''), Number(dMese.dataset.dioAnno), Number(dMese.dataset.dioMese)); return; }
   const aCm = t.closest('[data-db-apri-cm]');
   if (aCm) { e.preventDefault(); e.stopPropagation(); dbVaiCommessaDaOperatore(decodeURIComponent(aCm.dataset.dbApriCm)); }
 });
@@ -18124,7 +18128,7 @@ function pwFerieRender() {
   if (sortEl) sortEl.value = pwFerieSortMode();
   const cols = `200px repeat(6, 1fr) 130px`;
 
-  // Header
+  // Riga dei giorni: sta nel blocco fermo in alto (#pw-ferie-top), fuori dall'elenco.
   let html = `<div class="pw-ferie-header-row" style="grid-template-columns:${cols};">
     <div class="pw-ferie-op-cell text-[10px] text-rose-700 uppercase font-bold">
       <input type="checkbox" class="pw-ferie-sel-cb pw-ferie-sel-all no-print" title="Seleziona / deseleziona tutti" onclick="pwFerieSelAll(this.checked)">Cognome Nome</div>
@@ -18139,6 +18143,9 @@ function pwFerieRender() {
     }).join('')}
     <div class="pw-ferie-day-header text-[10px] text-rose-700 uppercase font-bold">Settimana</div>
   </div>`;
+  const headEl = document.getElementById('pw-ferie-grid-head');
+  if (headEl) headEl.innerHTML = html;
+  html = '';
 
   // Righe operatori: prima il pool interno, poi la sezione separata dei dipendenti dei
   // fornitori (un sotto-titolo per fornitore). Stesse celle, stesso salvataggio per nome.
@@ -18202,49 +18209,6 @@ function pwFerieRender() {
   gridEl.innerHTML = html;
   pwFerieSelSync();
   pwFerieSearchApply(false);
-
-  // Riepilogo disponibili
-  pwFerieSummaryRender(days, DAY_NAMES, today);
-}
-
-// Riepilogo "disponibili per giorno": conta il pool interno come prima; i dipendenti dei
-// fornitori (sezione separata) hanno una riga a parte sotto, solo se ce ne sono.
-function pwFerieSummaryRender(days, DAY_NAMES, today) {
-  const fw = pwGetFerieWeek();
-  const sumEl = document.getElementById('pw-ferie-summary');
-  if (!sumEl) return;
-  const allOps = _pwFerieNomiInterni;
-  const fornOps = _pwFerieNomiFornitori;
-
-  const cols = `repeat(6, 1fr)`;
-  let html = `<div style="display:grid;grid-template-columns:${cols};gap:8px;">`;
-  days.forEach((d, i) => {
-    const ds = d.toISOString().slice(0, 10);
-    const isSab = i === 5;
-    const isTod = ds === today;
-    const inFerie = allOps.filter(nome => pwFerieTipo((fw[nome] || {})[i]));
-    const disponibili = allOps.length - inFerie.length;
-    const fest = pwFestivoDi(pwAnno, pwWeek, i);
-    const borderColor = isTod ? '#f59e0b' : fest ? '#d97706' : isSab ? '#fb923c' : '#e2e8f0';
-    html += `<div style="border:1px solid ${borderColor};border-radius:8px;padding:10px 8px;text-align:center;background:${isTod ? '#fef9c7' : fest ? '#fef3c7' : isSab ? '#fff7ed' : '#f8fafc'}">
-      <div style="font-size:11px;font-weight:700;color:#475569;">${DAY_NAMES[i]}</div>
-      <div style="font-size:9px;color:#94a3b8;margin-bottom:${fest ? 2 : 6}px;">${formatDate(d)}</div>
-      ${fest ? '<div style="font-size:9px;font-weight:700;color:#92400e;margin-bottom:4px;">🎉 ' + esc(fest) + '</div>' : ''}
-      <div style="font-size:22px;font-weight:800;color:${disponibili === 0 ? '#ef4444' : '#10b981'};">${disponibili}</div>
-      <div style="font-size:9px;color:#64748b;">disponibili</div>
-      ${inFerie.length > 0 ? `<div style="font-size:9px;color:#be123c;margin-top:4px;border-top:1px solid #fecdd3;padding-top:4px;">${inFerie.length} assente/i</div>` : ''}
-      ${fornOps.length ? '<div style="font-size:9px;color:#475569;margin-top:4px;border-top:1px dashed #cbd5e1;padding-top:4px;" title="Dipendenti dei fornitori disponibili / totale">🏢 ' +
-        fornOps.filter(nome => !pwFerieTipo((fw[nome] || {})[i])).length + '/' + fornOps.length + ' fornitori</div>' : ''}
-    </div>`;
-  });
-  html += '</div>';
-
-  if (allOps.length === 0 && fornOps.length === 0) {
-    sumEl.innerHTML = '<div class="text-xs text-slate-400 italic">Nessun operatore presente.</div>';
-    return;
-  }
-
-  sumEl.innerHTML = html;
 }
 
 // Toggle rapido (checkbox, click sinistro): spunta = tipo 'ferie', deseleziona = libero.
@@ -18288,13 +18252,6 @@ async function pwToggleFeria(cb) {
     if (badgeEl) badgeEl.remove();
   }
   await pwFerieSave();
-  // Aggiorna summary senza re-render completo (nomi delle due sezioni dall'ultimo render)
-  const monday = isoWeekToMonday(pwAnno, pwWeek);
-  const days = [];
-  for (let i = 0; i < 6; i++) {
-    const d = new Date(monday); d.setUTCDate(monday.getUTCDate() + i); days.push(d);
-  }
-  pwFerieSummaryRender(days, ['Lun','Mar','Mer','Gio','Ven','Sab'], new Date().toISOString().slice(0,10));
 }
 
 // Applica o rimuove le ferie a tutta la settimana (6 giorni) per un operatore.
@@ -18942,7 +18899,7 @@ function pwFerieSelSync() {
       const cb = row.querySelector('.pw-ferie-sel-cb');
       if (cb) cb.checked = on;
     });
-    const all = grid.querySelector('.pw-ferie-sel-all');
+    const all = document.querySelector('#pw-ferie-grid-head .pw-ferie-sel-all');
     if (all) {
       const n = _pwFerieOrdine.filter(x => _pwFerieSel.has(x)).length;
       all.checked = n > 0 && n === _pwFerieOrdine.length;
@@ -48173,7 +48130,7 @@ HELP_TEXTS['#pw-today'] = 'Torna alla settimana corrente, cioè quella che conti
 // 📋 Griglia settimanale
 HELP_TEXTS['#pw-tab-griglia'] = 'Mostra la Griglia della settimana selezionata: commesse, squadre e operatori, con cantiere e attività giorno per giorno (lunedì–sabato).\n\nLe modifiche fatte in Griglia vengono salvate e condivise con i colleghi in tempo reale. Per modificare serve il ruolo admin o responsabile; gli altri ruoli la consultano in sola lettura.';
 // 🏖 Ferie / Permessi
-HELP_TEXTS['#pw-tab-ferie'] = 'Mostra il prospetto Ferie / Permessi della settimana selezionata. Per ogni operatore e giorno si segna Ferie o Non disponibile; sotto c\'è il riepilogo degli operatori disponibili per giorno.\n\nLe assenze sono condivise con i colleghi e vengono usate anche dalla Doppia Week. Per modificarle serve il ruolo admin o responsabile.';
+HELP_TEXTS['#pw-tab-ferie'] = 'Mostra il prospetto Ferie / Permessi della settimana selezionata. Per ogni operatore e giorno si segna Ferie o Non disponibile. Titolo, legenda, ricerca e riga dei giorni restano fermi in alto mentre si scorre l\'elenco.\n\nLe assenze sono condivise con i colleghi e vengono usate anche dalla Doppia Week. Per modificarle serve il ruolo admin o responsabile.';
 // 🏠 Mappa → Domicilio operatori (dal v18.334.0 al posto della vecchia «Mappa squadre»)
 HELP_TEXTS['ml-geo-fix-dettaglio'] = 'Corregge la posizione di questo cantiere o comune sulla mappa: scrivi il comune giusto (anche «Comune (PR)» per gli omonimi) oppure le coordinate «45.123, 7.456», poi Correggi. Prima di salvare chiede conferma mostrando il punto trovato.\n\nLa correzione entra nella rubrica luoghi condivisa: vale per tutte le settimane, per la Griglia (meteo, regione) e per tutti i colleghi. Prende il posto della matita ✏️ della vecchia «Mappa squadre».';
 HELP_TEXTS['#ml-filtri-btn'] = 'Apre o chiude i filtri della Mappa: commessa, operatore, regione, cantiere e stato (in Programmazione anche tipo attività). I filtri scelti restano attivi anche a pannello chiuso e compaiono accanto a questo pulsante: la ✕ su ciascuno lo toglie, «Azzera filtri» li toglie tutti.\n\nSolo vista: non modifica nessun dato. Se il pannello è aperto o chiuso viene ricordato da questo browser.';
@@ -65574,7 +65531,8 @@ function dioAperto() {
   return !!(m && m.style.display === 'flex');
 }
 
-/* opts: { op, cant, iso } — op/cant = nome (cant anche testo libero, risolto sull'indice) */
+/* opts: { op, cant, iso, dal, al } — op/cant = nome (cant anche testo libero, risolto sull'indice);
+   dal/al (aaaa-mm-gg) impostano il periodo, altrimenti resta quello di prima. */
 function dioApri(opts) {
   if (!dioPuo()) return;
   opts = opts || {};
@@ -65583,7 +65541,8 @@ function dioApri(opts) {
   if (opts.op) { _dio.modo = 'op'; _dio.op = opts.op; }
   if (opts.cant) { _dio.modo = 'cant'; _dio.cant = _dioTrovaCantiere(opts.cant) || caNorm(opts.cant); }
   _dio.sel = opts.iso || null;
-  if (opts.iso && !_dioNelPeriodo(opts.iso)) { _dio.dal = ''; _dio.al = ''; }
+  if (opts.dal !== undefined || opts.al !== undefined) { _dio.dal = opts.dal || ''; _dio.al = opts.al || ''; }
+  else if (opts.iso && !_dioNelPeriodo(opts.iso)) { _dio.dal = ''; _dio.al = ''; }
   _dio.msg = '';
   m.style.display = 'flex';
   _dioRiempiElenchi();
@@ -65600,6 +65559,13 @@ function dioApri(opts) {
 
 function dioApriOperatore(nome, iso) { dioApri({ op: nome, iso: iso || null }); }
 function dioApriCantiere(nome, iso) { dioApri({ cant: nome, iso: iso || null }); }
+
+/* Diario dell'operatore filtrato su un mese (mese 0..11), dal 1° all'ultimo giorno. */
+function dioApriOperatoreMese(nome, anno, mese) {
+  const mm = String(mese + 1).padStart(2, '0');
+  const ultimo = new Date(Date.UTC(anno, mese + 1, 0)).getUTCDate();
+  dioApri({ op: nome, dal: anno + '-' + mm + '-01', al: anno + '-' + mm + '-' + String(ultimo).padStart(2, '0') });
+}
 
 function dioChiudi() {
   const m = document.getElementById('dio-modal');

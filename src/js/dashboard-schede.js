@@ -263,6 +263,8 @@ document.addEventListener('click', e => {
   if (esp) { e.preventDefault(); e.stopPropagation(); dbEspandi(esp.dataset.dbEspandi, !dbEspanso(esp.dataset.dbEspandi)); return; }
   const aOp = t.closest('[data-db-apri-op]');
   if (aOp) { e.preventDefault(); e.stopPropagation(); dbVaiOperatoreDaCommessa(aOp.dataset.dbApriOp); return; }
+  const dMese = t.closest('[data-dio-mese]');
+  if (dMese) { e.preventDefault(); e.stopPropagation(); dioApriOperatoreMese(decodeURIComponent(dMese.dataset.dioOp || ''), Number(dMese.dataset.dioAnno), Number(dMese.dataset.dioMese)); return; }
   const aCm = t.closest('[data-db-apri-cm]');
   if (aCm) { e.preventDefault(); e.stopPropagation(); dbVaiCommessaDaOperatore(decodeURIComponent(aCm.dataset.dbApriCm)); }
 });
