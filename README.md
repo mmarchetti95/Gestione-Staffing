@@ -116,6 +116,12 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.363.0
+- **Nuovo «📜 Diario» (solo admin e responsabili).** Una finestra apribile da ovunque (pulsante «📜 Diario» in alto, Ctrl+K, scheda dell'operatore in Dashboard, cassetto del cantiere in Mappa «📜 Chi c'è stato») con due modi:
+  - **👷 Operatore**: su tutto lo storico, giorno per giorno, dove era in Griglia (commessa, squadra, cantieri, attività, sottotask, compagni di squadra), assenze, ore Jira con la barra oraria dei worklog, produzione per ticket (✓ verificata / 👁 da Jira), ore MySond, alloggio, meteo osservato e note/variazioni della settimana che lo citano. Calendario a quadretti colorato per stato e un **controllo di coerenza** fra le fonti: 🔴 in Griglia senza ore Jira, ore Jira senza Griglia; 🟠 Jira diverso da MySond, ore su un sottotask di un altro giorno o di un cantiere non in Griglia, in Griglia ma segnato assente. Una giornata «ORE NON LAVORATE» su MySond (es. maltempo) giustifica l'assenza di ore Jira.
+  - **📍 Cantiere** (ricerca al contrario): chi c'era su un cantiere/comune ogni giorno, con le ore Jira registrate sui sottotask di quel cantiere e la produzione; segnala chi quel giorno ha caricato le ore su un altro cantiere.
+  - Filtri per periodo (30 gg, 3 mesi, 12 mesi, tutto, dal/al), commessa, tipo di giorno e testo; export Excel. **Sola lettura**: «↻ Rileggi da Jira» rilegge i worklog della settimana del giorno solo dentro la finestra (non salva niente). Si può nascondere da «🧩 Funzioni». Nessuna modifica Supabase.
+
 ## v18.362.0
 - **Nuova schermata «⚙️ Amministrazione» (solo admin).** I sette pulsanti admin della barra in alto (Log attività, Sessioni attive, Backup dati, Gestione utenti, Assistente AI, Storico Assistente AI, Funzioni), ognuno con la sua finestra, diventano una schermata con il menu laterale come le altre: Panoramica, Utenti e accessi, Registro attività, Funzioni visibili, Backup e ripristino, Assistente AI, Manutenzione dati. Ogni sezione si trova anche con Ctrl+K.
 - **Panoramica**: chi è collegato, utenti per ruolo, attività delle ultime 24 ore, ultimo backup notturno, ultimo giro automatico dei worklog fornitori, stato della sincronizzazione, più l'elenco «Da sistemare» (backup fermo, controllo fornitori fermo, guest senza pagine, utenti mai entrati, un solo admin). Se c'è qualcosa da sistemare compare un pallino rosso su «⚙️ Amministrazione».

@@ -42,6 +42,8 @@ function _cgTutteLeVoci() {
   if (_cgPuo('mappa')) out.push({ tipo: 'Sezione', icona: '🗺', titolo: 'Mappa', sub: 'chi lavora dove', vai: () => switchScreen('mappa') });
   if (_cgPuo('programmazione')) out.push({ tipo: 'Sezione', icona: '📋', titolo: 'Programmazione', sub: 'board dei comuni', vai: () => switchScreen('programmazione') });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Logistica', sub: 'alloggi delle squadre', vai: () => switchScreen('logistica') });
+  const dio = _cgPuo('diario') && typeof dioApri === 'function';
+  if (dio) out.push({ tipo: 'Sezione', icona: '📜', titolo: 'Diario operatore / cantiere', sub: 'dove è stato qualcuno, chi c\'era su un cantiere', vai: () => dioApri() });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Strutture (alberghi)', sub: 'Logistica · anagrafica', vai: () => { switchScreen('logistica'); lgApriStrutture(); } });
   // Amministrazione (v18.362.0): solo admin, una voce per sezione.
   if (typeof sbIsAdmin === 'function' && sbIsAdmin()) {
@@ -69,6 +71,13 @@ function _cgTutteLeVoci() {
       vai: () => { if (ex) opImpostaVista('ex'); dbApriOperatore(op.id); },
     });
   });
+  // Diario (v18.363.0): stessa persona → storico giorno per giorno; cantieri della Griglia →
+  // chi c'era (ricerca al contrario). Compaiono solo scrivendo, vedi _cgFiltra.
+  if (dio) {
+    _dioNomiOperatori().forEach(n => out.push({ tipo: 'Diario operatore', icona: '📜', titolo: n, sub: 'dove è stato, giorno per giorno', vai: () => dioApriOperatore(n) }));
+    const idx = _dioIndice();
+    Object.keys(idx.perCant).forEach(k => out.push({ tipo: 'Diario cantiere', icona: '📍', titolo: idx.nomeCant[k], sub: 'chi c\'era · ' + idx.perCant[k].length + ' giornate-persona', vai: () => dioApriCantiere(idx.nomeCant[k]) }));
+  }
   // Commesse
   getNomiCommesseAttive().forEach(n => {
     const meta = (state.commesse_attive_meta || {})[n] || {};
@@ -118,6 +127,7 @@ function _cgFiltra(q) {
     if (parole.every(p => t.includes(p))) s += 2;
     if (t.split(/[\s'·-]+/).some(w => w.startsWith(parole[0]))) s += 1;
     if (v.tipo === 'Ex collega' || v.tipo === 'Commessa chiusa') s -= 1;
+    if ((v.tipo === 'Diario operatore' || v.tipo === 'Diario cantiere') && s >= 1) s -= 0.5;
     return s;
   };
   return tutte.map(v => ({ v: v, s: punteggio(v) })).filter(x => x.s >= 0)

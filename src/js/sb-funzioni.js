@@ -20,6 +20,7 @@ const SB_FN_FUNZIONI = [
   { gruppo: 'Schermate', chiave: 'weekly:spostamenti', label: '🧭 Pianifica spostamenti (dalla Mappa, «Distanze in auto»)', sel: '[data-help-key="ml-per-apri"], #pw-spost-modal' },
   { gruppo: 'Schermate', chiave: 'programmazione', label: '📋 Programmazione (board tipo Monday)', sel: '#nav-programmazione' },
   { gruppo: 'Schermate', chiave: 'logistica', label: '🏨 Logistica (alloggi delle squadre)', sel: '#nav-logistica' },
+  { gruppo: 'Schermate', chiave: 'diario', label: '📜 Diario operatore / cantiere (già solo admin/responsabili)', sel: '#dio-btn, #dio-modal, .dio-apri' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:griglia', label: '📋 Griglia settimanale', sel: '#pw-tab-griglia' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:ferie', label: '🏖 Ferie / Permessi', sel: '#pw-tab-ferie' },
   { gruppo: 'Pianificazione settimanale', chiave: 'weekly:autoplan', label: '🤖 Auto-pianifica', sel: '#pw-tab-autoplan' },

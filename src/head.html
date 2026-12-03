@@ -636,6 +636,109 @@
   .cg-vuoto { padding: 24px 16px; text-align: center; color: #64748b; font-size: 13px; }
   .cg-foot { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 11.5px; color: #64748b; background: #f8fafc; }
 
+  /* ----- Diario operatore / cantiere (diario.js, dal v18.363.0): un solo riquadro che non
+     scorre; scorrono solo elenco dei giorni e dettaglio, affiancati. ----- */
+  #dio-modal { display: none; position: fixed; inset: 0; z-index: 99962; background: var(--backdrop); align-items: center; justify-content: center; padding: 12px; }
+  .dio-box { width: 1500px; max-width: 100%; height: 94vh; display: flex; flex-direction: column; background: var(--bg, #f8fafc); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
+  .dio-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .dio-head-tit { flex: 1; min-width: 0; }
+  .dio-tit { font-weight: 700; font-size: 16px; color: #0f172a; font-family: var(--font-display); }
+  .dio-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .dio-seg { display: inline-flex; border: 1px solid var(--border-strong, #cbd5e1); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+  .dio-seg button { padding: 5px 12px; font-size: 13px; background: #fff; color: #334155; border: 0; cursor: pointer; }
+  .dio-seg button + button { border-left: 1px solid var(--border-strong, #cbd5e1); }
+  .dio-seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .dio-chiudi { padding: 5px 12px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; color: #475569; flex-shrink: 0; }
+  .dio-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .dio-pick { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong, #cbd5e1); border-radius: 8px; padding: 3px 8px; background: #fff; }
+  .dio-pick input { border: 0; outline: none; width: 240px; font-size: 14px; font-weight: 600; color: #0f172a; font-family: inherit; }
+  .dio-lab { font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+  .dio-bar input[type=date], .dio-bar select, .dio-cerca { padding: 4px 8px; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #0f172a; }
+  .dio-bar select { max-width: 200px; }
+  .dio-cerca { flex: 1; min-width: 180px; }
+  .dio-rng { display: inline-flex; gap: 3px; }
+  .dio-rng button { padding: 3px 8px; font-size: 12px; border: 1px solid var(--border-strong, #cbd5e1); border-radius: 6px; background: #fff; cursor: pointer; color: #334155; }
+  .dio-rng button.on { background: rgb(var(--acc-50)); border-color: var(--accent); color: var(--accent-dark); font-weight: 600; }
+  .dio-btn { padding: 4px 10px; font-size: 12.5px; border-radius: 6px; }
+  .dio-status { display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 18px; font-size: 12px; color: #475569; background: #fffbeb; border-bottom: 1px solid #fde68a; flex-shrink: 0; }
+  .dio-kpi { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px 0; flex-shrink: 0; }
+  .dio-k { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; min-width: 96px; }
+  .dio-k-v { font-size: 16px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dio-k-v small { font-size: 11px; font-weight: 500; color: #64748b; }
+  .dio-k-l { font-size: 11px; color: #64748b; }
+  .dio-cal { padding: 8px 18px 0; flex-shrink: 0; overflow-x: auto; }
+  .dio-cal-in { display: flex; gap: 2px; width: max-content; }
+  .dio-ccol { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  .dio-cm { height: 13px; font-size: 10px; color: #64748b; white-space: nowrap; width: 12px; overflow: visible; }
+  .dio-cw { font-size: 8.5px; color: #94a3b8; height: 11px; }
+  .dio-cgg span { width: 12px; height: 12px; font-size: 9px; line-height: 12px; color: #94a3b8; text-align: center; }
+  .dio-cc { width: 12px; height: 12px; border-radius: 2px; background: #eef2f6; border: 0; padding: 0; display: block; }
+  .dio-cc.we { background: #f6f8fa; }
+  .dio-cc.fuori { opacity: .25; }
+  button.dio-cc { cursor: pointer; }
+  button.dio-cc:hover { outline: 2px solid #0f172a; outline-offset: 0; }
+  .dio-cc.sel { outline: 2px solid #0f172a; outline-offset: 1px; }
+  .dio-leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: #64748b; margin: 6px 0 0; }
+  .dio-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .dio-chi { font-size: 12px; color: #334155; margin-top: 6px; line-height: 1.7; }
+  .dio-chi-altri { display: inline; }
+  .dio-chi-altri summary { display: inline; cursor: pointer; color: var(--accent-dark); font-weight: 600; }
+  .dio-av-inline { margin-top: 4px; padding: 3px 6px; border-radius: 4px; background: #fffbeb; color: #92400e; }
+  .dio-s-ok { background: #22c55e !important; } .dio-chip.dio-s-ok { background: #dcfce7 !important; color: #166534; }
+  .dio-s-warn { background: #f59e0b !important; } .dio-chip.dio-s-warn { background: #fef3c7 !important; color: #92400e; }
+  .dio-s-ko { background: #ef4444 !important; } .dio-chip.dio-s-ko { background: #fee2e2 !important; color: #991b1b; }
+  .dio-s-ignoto { background: #94a3b8 !important; } .dio-chip.dio-s-ignoto { background: #e2e8f0 !important; color: #334155; }
+  .dio-s-futuro { background: rgb(var(--acc-300)) !important; } .dio-chip.dio-s-futuro { background: rgb(var(--acc-50)) !important; color: var(--accent-dark); }
+  .dio-s-assente { background: #a78bfa !important; } .dio-chip.dio-s-assente { background: #ede9fe !important; color: #5b21b6; }
+  .dio-s-festivo { background: #67e8f9 !important; } .dio-chip.dio-s-festivo { background: #cffafe !important; color: #155e75; }
+  .dio-chip { display: inline-block; padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .dio-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; padding: 10px 18px 14px; }
+  .dio-lista, .dio-dett { min-height: 0; overflow: auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+  .dio-dett { padding: 12px 14px; background: #f8fafc; }
+  .dio-vuoto { padding: 40px 16px; text-align: center; color: #64748b; font-size: 13px; }
+  .dio-tab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .dio-tab th { position: sticky; top: 0; z-index: 1; background: var(--head-bg, #f1f5f9); color: var(--head-ink, #334155); text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 6px 8px !important; border-bottom: 1px solid var(--border-strong, #cbd5e1); }
+  .dio-tab td { padding: 5px 8px !important; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .dio-tab tbody tr[data-dio-giorno] { cursor: pointer; }
+  .dio-tab tbody tr[data-dio-giorno]:hover { background: var(--row-hover, #f8fafc); }
+  .dio-tab tbody tr.sel { background: var(--row-sel, rgb(var(--acc-50))) !important; box-shadow: inset 3px 0 0 var(--accent); }
+  .dio-tab tr.dio-mese td { background: var(--grp, #f1f5f9); font-weight: 700; font-size: 11.5px; color: var(--grp-ink, #334155); text-transform: capitalize; padding: 3px 8px !important; }
+  .dio-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dio-nw { white-space: nowrap; }
+  .dio-mut { color: #64748b; }
+  .dio-dett-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .dio-dett-tit { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .dio-avvisi { list-style: none; margin: 0 0 10px; padding: 0; font-size: 12.5px; }
+  .dio-avvisi li { padding: 4px 8px; border-radius: 6px; margin-bottom: 3px; background: #fff; border: 1px solid var(--border); }
+  .dio-avvisi li.dio-av-ko { background: #fef2f2; border-color: #fecaca; }
+  .dio-avvisi li.dio-av-warn { background: #fffbeb; border-color: #fde68a; }
+  .dio-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+  .dio-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 700; color: #0f172a; }
+  .dio-card-b { padding: 8px 10px; font-size: 12.5px; color: #1e293b; }
+  .dio-gr + .dio-gr { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .dio-gr-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dio-gr-h .dio-link { margin-left: auto; }
+  .dio-voci { list-style: none; margin: 4px 0 0; padding: 0; }
+  .dio-voci li { padding: 2px 0; }
+  .dio-comp { margin-top: 4px; color: #475569; }
+  .dio-link { background: none; border: 0; padding: 0; color: var(--accent-dark); cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: rgb(var(--acc-300)); text-underline-offset: 2px; }
+  .dio-link:hover { color: var(--accent); }
+  .dio-cant { font-weight: 600; text-decoration: none; }
+  .dio-op-tit { font-weight: 700; text-decoration: none; }
+  .dio-tk { font-weight: 600; color: var(--jira, #1d4ed8); }
+  .dio-tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11px; background: #f1f5f9; color: #475569; }
+  .dio-tag.ok { background: #dcfce7; color: #166534; } .dio-tag.warn { background: #fef3c7; color: #92400e; }
+  .dio-tot { margin-bottom: 6px; }
+  .dio-oj { margin: 6px 0; }
+  .dio-nota { margin-top: 4px; padding: 4px 6px; background: #f8fafc; border-radius: 4px; white-space: pre-wrap; }
+  .dio-btn-s { padding: 2px 8px; font-size: 11.5px; border-radius: 6px; }
+  @media (max-width: 900px) {
+    .dio-box { height: auto; max-height: 96vh; overflow: auto; }
+    .dio-main { grid-template-columns: minmax(0, 1fr); }
+    .dio-lista, .dio-dett { overflow: visible; }
+    .dio-pick input { width: 160px; }
+  }
+
   /* Conformità: una sezione alla volta, già aperta (il titolo resta come intestazione) */
   body:not(.present-mode) .db-conf-sez:not(.on) { display: none; }
   .db-conf-sez > details > summary { list-style: none; pointer-events: none; cursor: default; }
@@ -3555,9 +3658,10 @@
         <button id="nav-admin" class="topnav-btn" style="display:none;" title="Utenti, registro attività, backup e impostazioni (solo admin)">⚙️ Amministrazione</button>
     </div>
     <div class="hdr-dx flex items-center gap-2 flex-shrink-0">
+      <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.362.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.363.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>

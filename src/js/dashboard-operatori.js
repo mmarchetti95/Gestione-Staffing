@@ -390,6 +390,9 @@ function _opRenderDrawer() {
       (isEx
         ? '<button type="button" class="db-btn" onclick="riattivaOperatore(\'' + idA + '\')" title="Riattiva (rimuovi stato ex collega)">↩ Riattiva</button>'
         : '<button type="button" class="db-btn" onclick="openLicenziaModal(\'' + idA + '\')" title="Segna come ex collega, sposta in un fornitore o elimina">🚪 Gestisci</button>') +
+      (typeof dioPuo === 'function' && dioPuo()
+        ? '<button type="button" class="db-btn dio-apri" onclick="dioApriOperatore(\'' + jsAttr(op.nome_esteso || '') + '\')" data-help-key="dio-btn" title="Dove è stato, giorno per giorno: Griglia, Jira, produzione, MySond, alloggi">📜 Diario</button>'
+        : '') +
     '</div>';
   const tabs = [['impegni', 'Impegni'], ['skill', 'Skill e attestati'], ['conformita', 'Limitazioni e DPI']];
   if (!tabs.some(t => t[0] === _opDTab)) _opDTab = 'impegni';

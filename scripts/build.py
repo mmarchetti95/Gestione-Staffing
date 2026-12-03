@@ -122,6 +122,7 @@ JS_FILES = [
     'admin-utenti.js',
     'admin-registro.js',
     'admin-manutenzione.js',
+    'diario.js',
     'ai-assistant.js',
 ]
 

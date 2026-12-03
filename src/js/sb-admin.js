@@ -46,7 +46,7 @@ const PW_TAB_KEYS = ['griglia', 'ferie', 'autoplan', 'controllo', 'avanzamento',
 // Pagine riservate ad admin/responsabile (mai visibili a operatore/guest, nemmeno se assegnate).
 // 'weekly:mappa' = vista «🏠 Domicilio operatori» della Mappa (v18.334.0): comuni di
 // residenza, dato personale (scelta dell'utente: solo admin/responsabile).
-const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni', 'weekly:mappa'];
+const SB_PAGINE_RESPONSABILI = ['weekly:prestazioni', 'weekly:mappa', 'diario'];
 
 // Mostra/nasconde nav Dashboard/Pianificazione e le singole tab in base alle pagine
 // visibili per il ruolo corrente (rilevante solo per il ruolo 'guest'); se lo schermo/tab
@@ -76,6 +76,11 @@ function sbApplyPageVisibility() {
   const msBtn = document.getElementById('ms-btn');
   if (msBtn) msBtn.style.display = canMs ? '' : 'none';
   if (!canMs && typeof msAperto === 'function' && msAperto()) msChiudi();
+  // Diario operatore/cantiere (v18.363.0): solo admin/responsabili (SB_PAGINE_RESPONSABILI)
+  const canDio = sbCanSeePage('diario');
+  const dioBtn = document.getElementById('dio-btn');
+  if (dioBtn) dioBtn.style.display = canDio ? '' : 'none';
+  if (!canDio && typeof dioAperto === 'function' && dioAperto()) dioChiudi();
   const weeklyEl = document.getElementById('screen-weekly');
   const mappaEl = document.getElementById('screen-mappa');
   const prgScr = document.getElementById('screen-programmazione');

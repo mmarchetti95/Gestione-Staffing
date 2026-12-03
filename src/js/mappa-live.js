@@ -2181,6 +2181,9 @@ function mlOpenDettaglio(idx, silent) {
   body.querySelectorAll('[data-ml-storico]').forEach(b => {
     b.onclick = () => msOpenStoricoCantiere(g.cantiere);
   });
+  body.querySelectorAll('[data-ml-diario]').forEach(b => {
+    b.onclick = () => dioApriCantiere(g.cantiere, _mlDay >= 0 && _mlDay <= 5 ? _dioIso(_mlAnno, _mlWeek, _mlDay) : null);
+  });
   if (!silent) body.scrollTop = 0;
   mlEnsureStrumenti(g.items.reduce((acc, it) => acc.concat(it.strumenti || []), []));
 }
@@ -2278,9 +2281,13 @@ function mlDettaglioHtml(g) {
 
 function mlMeteoHtml(g, dateISO) {
   const puoStorico = typeof sbCanSeePage !== 'function' || sbCanSeePage('weekly:meteo-storico');
-  const linkStorico = puoStorico
+  let linkStorico = puoStorico
     ? '<button class="ml-link" data-ml-storico="1" title="Meteo osservato di questo cantiere in tutti i giorni in cui è stato pianificato">🌦️ Storico meteo del cantiere</button>'
     : '';
+  // Diario del cantiere (v18.363.0): chi c'era, giorno per giorno — solo admin/responsabili
+  if (typeof dioPuo === 'function' && dioPuo()) {
+    linkStorico += ' <button class="ml-link dio-apri" data-ml-diario="1" title="Chi c\'era su questo cantiere, giorno per giorno, con le ore Jira">📜 Chi c\'è stato</button>';
+  }
   if (!dateISO) return '<div class="ml-note">Seleziona un giorno per vedere la previsione.</div>' + linkStorico;
   const info = pwMeteoInfoFor(g.cantiere, dateISO);
   if (!info) return '<div class="ml-note">' + esc(pwMeteoMissingReason(g.cantiere, dateISO)) + '</div>' + linkStorico;
