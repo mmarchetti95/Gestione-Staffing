@@ -1211,7 +1211,7 @@ Deno.serve(async (req: Request) => {
       admin.from("ai_assistant_settings").select("enabled, provider, model, custom_instructions").eq("id", 1).maybeSingle(),
     ]);
     if (callerErr || !callerData?.user) return json({ error: "Sessione non valida" }, 401);
-    const role = callerData.user.user_metadata?.role || "responsabile";
+    const role = callerData.user.app_metadata?.role || "operatore";
     if (role === "guest") return json({ error: "Funzione non disponibile per il tuo ruolo" }, 403);
     if (sErr) throw sErr;
     const enabled = !!(settings as any)?.enabled;

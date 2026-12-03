@@ -10,7 +10,7 @@
    I permessi veri restano lato server: RLS admin su activity_log/active_sessions/data_backups,
    ruolo ricontrollato da admin-users e da restore_backup. */
 
-const ADM_SEZIONI = ['panoramica', 'utenti', 'registro', 'funzioni', 'aspetto', 'backup', 'ai', 'manutenzione'];
+const ADM_SEZIONI = ['panoramica', 'utenti', 'aree', 'registro', 'funzioni', 'aspetto', 'backup', 'ai', 'manutenzione'];
 const ADM_AZIONI = {};
 const ADM_ONLINE_S = 90;            // una sessione è «collegata» se ha dato segnale da meno di 90 s
 const ADM_BACKUP_VECCHIO_H = 26;    // backup notturno: oltre 26 h dall'ultimo = qualcosa non va
@@ -65,6 +65,7 @@ function admMostraSezione(sez, anima) {
   });
   if (sez === 'panoramica') { admPanoRender(); if (Date.now() - _adm.panoTs > 60000) admPanoCarica(); }
   else if (sez === 'utenti') admUtApri();
+  else if (sez === 'aree') admAreeApri();
   else if (sez === 'registro') admRegApri();
   else if (sez === 'funzioni') { sbFnRender(); sbFnLoad().then(() => { sbFnApply(); sbFnRender(); }); }
   else if (sez === 'backup') { admBkRender(); admBkCarica(false); }

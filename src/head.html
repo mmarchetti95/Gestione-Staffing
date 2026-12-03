@@ -3657,6 +3657,17 @@
   .adm-det td.diverso { background: #fef9c3 !important; }
   .adm-det pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 11.5px; }
 
+  /* Aree aziendali (v18.367.0) */
+  .adm-area-chip { display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; white-space: nowrap; margin: 0 2px 2px 0; }
+  .adm-aree-gr { margin-top: 10px; }
+  .adm-aree-gr-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #0f172a; }
+  .adm-aree-gr-h .adm-muto { margin-right: auto; font-size: 11.5px; }
+  .adm-aree-salva { position: sticky; bottom: 0; background: #fcfdfd; padding: 10px 0 4px; border-top: 1px solid var(--border); margin-top: 14px; }
+  .sb-aree-ant { position: fixed; left: 16px; bottom: 16px; z-index: 9000; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: calc(100vw - 32px);
+    background: #fffbeb; color: #78350f; border: 2px dashed #f59e0b; border-radius: 12px; padding: 8px 10px 8px 14px; font-size: 13px; box-shadow: var(--shadow-md); }
+  .sb-aree-ant button { font: inherit; font-size: 12px; font-weight: 600; border: 1px solid #f59e0b; background: #fff; color: #78350f; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+  .sb-aree-ant button:hover { background: #fef3c7; }
+
   /* Funzioni visibili */
   .adm-fn-lista { border-top: 1px solid var(--border); padding: 4px 16px 14px; }
 
@@ -3721,7 +3732,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.368.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.369.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -5053,6 +5064,7 @@
     <nav id="adm-nav" class="sn-nav" aria-label="Sezioni dell'amministrazione">
       <button type="button" class="sn-item" data-adm-sez="panoramica" title="Panoramica"><span class="sn-ico">🧭</span><span class="sn-lbl">Panoramica</span><span class="adm-nav-n" data-adm-n="panoramica"></span></button>
       <button type="button" class="sn-item" data-adm-sez="utenti" title="Utenti e accessi"><span class="sn-ico">👥</span><span class="sn-lbl">Utenti e accessi</span><span class="adm-nav-n" data-adm-n="utenti"></span></button>
+      <button type="button" class="sn-item" data-adm-sez="aree" title="Aree aziendali"><span class="sn-ico">🏢</span><span class="sn-lbl">Aree aziendali</span></button>
       <button type="button" class="sn-item" data-adm-sez="registro" title="Registro attività"><span class="sn-ico">📋</span><span class="sn-lbl">Registro attività</span></button>
       <button type="button" class="sn-item" data-adm-sez="funzioni" title="Funzioni visibili"><span class="sn-ico">🧩</span><span class="sn-lbl">Funzioni visibili</span><span class="adm-nav-n" data-adm-n="funzioni"></span></button>
       <button type="button" class="sn-item" data-adm-sez="aspetto" title="Stile dell'app"><span class="sn-ico">🎨</span><span class="sn-lbl">Stile dell'app</span></button>
@@ -5080,6 +5092,13 @@
         <button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-nuovo">＋ Nuovo utente</button>
       </div></div>
     <div id="adm-ut"></div>
+  </div>
+
+  <!-- ===== AREE AZIENDALI (admin-aree.js, v18.367.0) ===== -->
+  <div class="adm-pane" data-adm-sez="aree">
+    <div class="sn-tit"><h2>Aree aziendali</h2><span id="adm-aree-n" class="sn-tit-n"></span>
+      <div class="adm-tit-az"><button type="button" class="adm-btn adm-btn-pri" data-adm-az="aree-nuova">＋ Nuova area</button></div></div>
+    <div id="adm-aree"></div>
   </div>
 
   <!-- ===== REGISTRO ATTIVITÀ ===== -->

@@ -36,9 +36,9 @@ Per richiedere un account contattare l'amministratore.
 | Utente standard | Dashboard completo, modifica dati, cambio password |
 | Admin | Come sopra + log attività + sezione riconciliazione nomi |
 
-Per assegnare il ruolo admin — SQL Editor su Supabase:
+Ruoli (admin / responsabile / operatore / guest), pagine guest e aree aziendali si gestiscono da Amministrazione → «Utenti e accessi» e «Aree aziendali». Stanno in `app_metadata` (dalla v18.369.0), che l'utente non può modificare da sé. Solo se non c'è più nessun admin — SQL Editor su Supabase:
 ```sql
-UPDATE auth.users SET raw_user_meta_data = raw_user_meta_data || '{"role": "admin"}'::jsonb WHERE email = 'email@esempio.it';
+UPDATE auth.users SET raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'::jsonb WHERE email = 'email@esempio.it';
 ```
 
 ---
@@ -108,13 +108,19 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 - Sempre scaricare `index.html` via GitHub API prima di modificare (per avere SHA aggiornato)
 - Workflow per ogni modifica: backup in `backups/` → modifica → push `index.html` → aggiorna README
 - Credenziali Supabase: URL e anon key già inserite nel file `index.html`
-- Admin role: assegnato via SQL su `auth.users.raw_user_meta_data`, letto con `auth.jwt() -> 'user_metadata' ->> 'role'`
+- Ruolo: in `auth.users.raw_app_meta_data` (dalla v18.369.0; prima `raw_user_meta_data`, modificabile dall'utente), letto con `auth.jwt() -> 'app_metadata' ->> 'role'`
 - `window.confirm()` non funziona in iframe — usare sempre `showConfirm()` custom
 - Nested template literals causano errori JS — usare concatenazione + attributi `data-`
 
 ---
 
 ## Changelog
+
+## v18.369.0
+
+- **Aree aziendali** (Amministrazione → «🏢 Aree aziendali», solo admin). Ogni utente può stare in una o più aree (Rilievi, Logistica, Direzione Lavori, Amministrazione / HR, o altre create dall'admin); un'area dice quali schermate, schede e strumenti si vedono (stesso elenco di «Funzioni visibili», oppure «Tutta l'app») e da quale pagina si parte all'apertura dell'app (una volta per scheda del browser). Chi sta in più aree vede l'unione; chi non sta in nessuna area vede tutto come prima; gli admin vedono sempre tutto e possono provare un'area con «👁 Anteprima». Le aree decidono solo cosa si vede: modificare resta deciso dal ruolo. I membri si scelgono dall'area o dal pannello dell'utente in «Utenti e accessi» (nuova colonna «Aree»). Ctrl+K: «Amministrazione · Aree aziendali».
+- **Sicurezza: ruolo in `app_metadata`.** Ruolo e pagine guest erano in `user_metadata`, che ogni utente può modificare da sé: un operatore poteva darsi il ruolo admin dalla console del browser, e RLS ed Edge Function se ne fidavano. Ora stanno (con le aree) in `app_metadata`, scritto solo dalla Edge Function `admin-users`. Al login l'app rinnova il token se non contiene ancora il ruolo.
+- **Supabase:** migrazione `20261204_aree_aziendali.sql` (copia ruoli in `app_metadata`, tabella `app_aree` con RLS e Realtime, 4 aree iniziali); Edge Function aggiornate: `admin-users` (azione `setAree`, ruolo in `app_metadata`), `admin-salute`, `ai-assistant`, `ai-assistant-config`, `ai-autoplan`, `jira-create-subtask`, `jira-fornitori-worklog`, `jira-strumento-assegna`, `jira-struttura-comune`, `jira-subtask-delete`, `jira-worklog-edit` (ruolo da `app_metadata`; senza ruolo = operatore). Da applicare almeno un'ora dopo il rilascio: `20261204_ruoli_app_metadata.sql` (tutte le RLS e le funzioni SQL passano da `user_metadata` ad `app_metadata`).
 
 ## v18.368.0
 

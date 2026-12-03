@@ -72,7 +72,7 @@ function sbFnNascosta(chiave) {
 // True se le funzioni nascoste vanno davvero tolte all'utente corrente: sempre per i
 // non-admin, per l'admin solo in modalità "anteprima come non-admin".
 function sbFnApplicaNascoste() {
-  return !sbIsAdmin() || _sbFn.anteprima;
+  return !sbIsAdmin() || _sbFn.anteprima || (typeof sbAreeInAnteprima === 'function' && sbAreeInAnteprima());
 }
 
 // Usata da sbCanSeePage(): una pagina nascosta sparisce dalla navigazione.
@@ -102,9 +102,16 @@ function sbFnApply() {
     document.head.appendChild(st);
   }
   const sel = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).map(f => f.sel).join(', ');
-  if (!sel) st.textContent = '';
-  else if (sbFnApplicaNascoste()) st.textContent = sel + ' { display: none !important; }';
-  else st.textContent = sel + ' { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }';
+  // Voci fuori dalle aree aziendali dell'utente (sb-aree.js): sempre tolte, anche all'admin in
+  // anteprima di un'area (per l'admin senza anteprima sbAreaVisibile è sempre vero).
+  const selArea = typeof sbAreaVisibile === 'function'
+    ? SB_FN_FUNZIONI.filter(f => !sbFnNascosta(f.chiave) && !sbAreaVisibile(f.chiave)).map(f => f.sel).join(', ')
+    : '';
+  let css = '';
+  if (sel && sbFnApplicaNascoste()) css += sel + ' { display: none !important; } ';
+  else if (sel) css += sel + ' { outline: 2px dashed #f59e0b !important; outline-offset: 2px; } ';
+  if (selArea) css += selArea + ' { display: none !important; }';
+  st.textContent = css;
   // Contatore accanto a «Funzioni visibili» nel menu dell'Amministrazione
   const nNasc = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).length;
   if (typeof admNavN === 'function') admNavN('funzioni', nNasc || '');

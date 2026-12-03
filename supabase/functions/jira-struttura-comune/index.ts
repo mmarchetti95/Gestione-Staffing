@@ -400,7 +400,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: callerData, error: callerErr } = await admin.auth.getUser(authz.slice("Bearer ".length));
   if (callerErr || !callerData?.user) return json({ error: "Sessione non valida" }, 401);
-  const role = callerData.user.user_metadata?.role || "responsabile";
+  const role = callerData.user.app_metadata?.role || "operatore";
   if (role !== "admin" && role !== "responsabile") return json({ error: "Solo admin e responsabili possono creare strutture Jira" }, 403);
 
   let p: any;

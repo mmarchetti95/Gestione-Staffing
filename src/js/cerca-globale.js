@@ -49,6 +49,7 @@ function _cgTutteLeVoci() {
   if (typeof sbIsAdmin === 'function' && sbIsAdmin()) {
     [['panoramica', '🧭', 'Panoramica', 'stato del sistema, cose da sistemare'],
      ['utenti', '👥', 'Utenti e accessi', 'ruoli, pagine guest, chi è collegato'],
+     ['aree', '🏢', 'Aree aziendali', 'chi vede cosa: schermate e strumenti per area, pagina iniziale'],
      ['registro', '📋', 'Registro attività', 'chi ha fatto cosa'],
      ['funzioni', '🧩', 'Funzioni visibili', 'nascondi pagine e pulsanti ai non admin'],
      ['backup', '🗄️', 'Backup e ripristino', 'snapshot notturni'],

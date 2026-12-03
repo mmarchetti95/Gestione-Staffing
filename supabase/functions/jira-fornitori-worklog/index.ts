@@ -464,7 +464,7 @@ Deno.serve(async (req: Request) => {
     if (!authz.startsWith("Bearer ")) return json({ error: "Non autenticato" }, 401);
     const { data: u, error: uErr } = await admin.auth.getUser(authz.slice("Bearer ".length));
     if (uErr || !u?.user) return json({ error: "Sessione non valida" }, 401);
-    const role = u.user.user_metadata?.role || "responsabile";
+    const role = u.user.app_metadata?.role || "operatore";
     if (role !== "admin" && role !== "responsabile") return json({ error: "Solo admin e responsabili" }, 403);
     chi = u.user.email || "";
   }

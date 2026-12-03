@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: callerData, error: callerErr } = await admin.auth.getUser(authz.slice("Bearer ".length));
   if (callerErr || !callerData?.user) return json({ error: "Sessione non valida" }, 401);
-  if (callerData.user.user_metadata?.role !== "admin") return json({ error: "Solo un amministratore può leggere lo stato dei collegamenti" }, 403);
+  if (callerData.user.app_metadata?.role !== "admin") return json({ error: "Solo un amministratore può leggere lo stato dei collegamenti" }, 403);
 
   const verificaJira = async () => {
     if (!JIRA_BASE_URL || !JIRA_EMAIL || !JIRA_API_TOKEN) return { configurato: false, ok: false, errore: "Secret Jira non configurati" };

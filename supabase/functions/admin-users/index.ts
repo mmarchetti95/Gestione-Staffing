@@ -16,7 +16,7 @@
 //
 // Gerarchia ruoli: admin (tutto) / responsabile (RW, no funzioni admin-only) /
 // operatore (sola lettura) / guest (sola lettura, solo sulle pagine elencate
-// in user_metadata.guest_pages). Il RW effettivo e' applicato dalla RLS su
+// in app_metadata.guest_pages). Il RW effettivo e' applicato dalla RLS su
 // staffing_state (solo admin/responsabile scrivono), qui si valida solo che
 // il ruolo richiesto sia uno dei 4 e si gestisce guest_pages.
 //
@@ -27,11 +27,17 @@
 //   { action: 'delete', userId }
 //   { action: 'setPassword', userId, password }        (v18.362.0)
 //   { action: 'disattiva', userId } | { action: 'riattiva', userId }   (v18.362.0)
+//   { action: 'setAree', userId, aree: string[] }      (v18.367.0, Aree aziendali)
 //     Disattivato = ban di Supabase Auth: non può più entrare né rinnovare la sessione; chi è
 //     collegato esce al più tardi alla scadenza del token (un'ora). Riattivabile, a differenza
 //     dell'eliminazione, e il registro attività resta legato alla stessa email.
 //
 // Contratto risposta (JSON): { users: [...] } | { user: {...} } | { ok: true } | { error }
+//
+// Dove sta il ruolo (v18.367.0): in app_metadata { role, guest_pages, aree }, che solo la
+// service_role può scrivere. Prima era in user_metadata, che ogni utente può cambiarsi da solo
+// con auth.updateUser() — e le RLS se ne fidavano. user_metadata.role resta scritto come copia
+// per i client vecchi ancora aperti, ma nessuna regola lo legge più.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -54,14 +60,22 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+// Ruolo letto da app_metadata; senza ruolo = operatore (sola lettura), come le RLS.
+function ruoloDi(u: any): string {
+  const r = u?.app_metadata?.role;
+  return ROLES.includes(r) ? r : "operatore";
+}
+
 function summarizeUser(u: any) {
-  const role = ROLES.includes(u.user_metadata?.role) ? u.user_metadata.role : "responsabile";
+  const role = ruoloDi(u);
+  const am = u.app_metadata || {};
   const bannedUntil = u.banned_until || null;
   return {
     id: u.id,
     email: u.email,
     role,
-    guest_pages: role === "guest" && Array.isArray(u.user_metadata?.guest_pages) ? u.user_metadata.guest_pages : [],
+    guest_pages: role === "guest" && Array.isArray(am.guest_pages) ? am.guest_pages : [],
+    aree: Array.isArray(am.aree) ? am.aree : [],
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at,
     email_confirmed_at: u.email_confirmed_at,
@@ -89,7 +103,7 @@ Deno.serve(async (req: Request) => {
   const { data: callerData, error: callerErr } = await admin.auth.getUser(jwt);
   if (callerErr || !callerData?.user) return json({ error: "Sessione non valida" }, 401);
   const caller = callerData.user;
-  if (caller.user_metadata?.role !== "admin") {
+  if (ruoloDi(caller) !== "admin") {
     return json({ error: "Solo un amministratore può gestire gli utenti" }, 403);
   }
 
@@ -102,6 +116,10 @@ Deno.serve(async (req: Request) => {
     if (role !== "guest") return [];
     const raw = Array.isArray(payload?.guestPages) ? payload.guestPages : [];
     return Array.from(new Set(raw.map((p: unknown) => String(p)).filter(Boolean)));
+  }
+  function areeDa(raw: unknown): string[] {
+    const a = Array.isArray(raw) ? raw : [];
+    return Array.from(new Set(a.map((p: unknown) => String(p).trim()).filter((p) => /^[a-z0-9_-]{1,40}$/.test(p))));
   }
 
   try {
@@ -127,9 +145,11 @@ Deno.serve(async (req: Request) => {
       if (!email || !password) return json({ error: "Email e password sono obbligatorie" }, 400);
       if (password.length < 6) return json({ error: "La password deve essere di almeno 6 caratteri" }, 400);
       if (!ROLES.includes(role)) return json({ error: "Ruolo non valido" }, 400);
+      const gp = guestPagesFor(role);
       const { data, error } = await admin.auth.admin.createUser({
         email, password, email_confirm: true,
-        user_metadata: { role, guest_pages: guestPagesFor(role) },
+        app_metadata: { role, guest_pages: gp, aree: areeDa(payload?.aree) },
+        user_metadata: { role, guest_pages: gp },
       });
       if (error) throw error;
       return json({ user: summarizeUser(data.user) });
@@ -145,8 +165,22 @@ Deno.serve(async (req: Request) => {
       }
       const { data: target, error: getErr } = await admin.auth.admin.getUserById(userId);
       if (getErr || !target?.user) return json({ error: "Utente non trovato" }, 404);
+      const gp = guestPagesFor(role);
       const { data, error } = await admin.auth.admin.updateUserById(userId, {
-        user_metadata: { ...target.user.user_metadata, role, guest_pages: guestPagesFor(role) },
+        app_metadata: { ...(target.user.app_metadata || {}), role, guest_pages: gp },
+        user_metadata: { ...(target.user.user_metadata || {}), role, guest_pages: gp },
+      });
+      if (error) throw error;
+      return json({ user: summarizeUser(data.user) });
+    }
+
+    if (action === "setAree") {
+      const userId = String(payload?.userId || "");
+      if (!userId) return json({ error: "userId mancante" }, 400);
+      const { data: target, error: getErr } = await admin.auth.admin.getUserById(userId);
+      if (getErr || !target?.user) return json({ error: "Utente non trovato" }, 404);
+      const { data, error } = await admin.auth.admin.updateUserById(userId, {
+        app_metadata: { ...(target.user.app_metadata || {}), aree: areeDa(payload?.aree) },
       });
       if (error) throw error;
       return json({ user: summarizeUser(data.user) });

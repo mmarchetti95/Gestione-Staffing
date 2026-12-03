@@ -2,10 +2,19 @@
 /* ===================== RUOLI & PERMESSI ===================== */
 // Gerarchia: admin (tutto) / responsabile (RW, no funzioni admin-only) /
 // operatore (sola lettura su tutto) / guest (sola lettura, solo sulle pagine
-// in user_metadata.guest_pages). Il blocco in scrittura per operatore/guest è
+// in guest_pages). Il blocco in scrittura per operatore/guest è
 // applicato anche via RLS su staffing_state (non è solo un vincolo client-side).
+// Dalla v18.369.0 ruolo, pagine guest e aree aziendali stanno in app_metadata, che solo la
+// service_role (Edge Function admin-users) può scrivere: user_metadata l'utente se lo può
+// riscrivere da solo con auth.updateUser. user_metadata resta solo come ripiego per gli
+// account non ancora migrati (nessuna RLS lo legge più dopo 20261204_ruoli_app_metadata.sql).
+function _sbMetaRuolo() {
+  const am = _sbUser && _sbUser.app_metadata;
+  if (am && am.role) return am;
+  return (_sbUser && _sbUser.user_metadata) || {};
+}
 function sbRole() {
-  return _sbUser?.user_metadata?.role || 'responsabile';
+  return _sbMetaRuolo().role || 'responsabile';
 }
 function sbIsAdmin() {
   return sbRole() === 'admin';
@@ -14,13 +23,16 @@ function sbCanWrite() {
   return sbRole() === 'admin' || sbRole() === 'responsabile';
 }
 function sbGuestPages() {
-  return Array.isArray(_sbUser?.user_metadata?.guest_pages) ? _sbUser.user_metadata.guest_pages : [];
+  const gp = _sbMetaRuolo().guest_pages;
+  return Array.isArray(gp) ? gp : [];
 }
 function sbCanSeePage(pageKey) {
   // Pagine nascoste dall'admin nel pannello "🧩 Funzioni" (src/js/sb-funzioni.js)
   if (typeof sbFnPaginaVisibile === 'function' && !sbFnPaginaVisibile(pageKey)) return false;
   // Rendimento degli operatori: solo chi pianifica (admin/responsabile).
   if (SB_PAGINE_RESPONSABILI.includes(pageKey) && !sbCanWrite()) return false;
+  // Aree aziendali (src/js/sb-aree.js, v18.369.0): restringono sempre, sopra al ruolo.
+  if (typeof sbAreaVisibile === 'function' && !sbAreaVisibile(pageKey)) return false;
   return sbRole() !== 'guest' || sbGuestPages().includes(pageKey);
 }
 // Guard da chiamare in cima alle azioni di modifica: blocca l'azione se il ruolo
@@ -124,7 +136,8 @@ function sbApplyReadOnlyBanner() {
   const badge = document.getElementById('sb-role-badge');
   if (badge) {
     const labels = { admin: 'Admin', responsabile: 'Responsabile', operatore: 'Operatore · sola lettura', guest: 'Guest · sola lettura' };
-    badge.textContent = labels[sbRole()] || '';
+    const aree = typeof sbAreeEtichetta === 'function' ? sbAreeEtichetta() : '';
+    badge.textContent = (labels[sbRole()] || '') + (aree ? ' · ' + aree : '');
   }
 }
 
@@ -326,14 +339,17 @@ async function sbOnLoggedIn() {
     const { data: { user } } = await _sbClient.auth.getUser();
     if (user) _sbUser = user;
   } catch(e) { console.warn('getUser error:', e); }
+  // Il token usato dalle RLS deve contenere il ruolo in app_metadata (v18.369.0).
+  await sbRuoloTokenAllinea();
   // Barra utente: stato sync, «Sincronizza» e strumenti admin (.sb-solo-admin) solo agli
   // admin; gli altri vedono nome al centro + Cambia password / Esci (CSS su .sb-banner-admin).
   const banner = document.getElementById('sb-banner');
   if (banner) banner.classList.toggle('sb-banner-admin', sbIsAdmin());
   if (typeof aiApplyWidgetVisibility === 'function') aiApplyWidgetVisibility();
-  await sbFnLoad();
+  await Promise.all([sbFnLoad(), sbAreeLoad()]);
   sbFnApply(); // chiama anche sbApplyPageVisibility()
   sbFnSubscribe();
+  sbAreeSubscribe();
   // Stile dell'app scelto dall'admin (tabella app_impostazioni), non blocca il login.
   sbTemaLoad();
   sbTemaSubscribe();
@@ -355,6 +371,26 @@ async function sbOnLoggedIn() {
   if (typeof prgDopoLogin === 'function') prgDopoLogin();
   // Amministrazione (solo admin): voce di menu, avvisi in background, ultima schermata.
   if (typeof admDopoLogin === 'function') admDopoLogin();
+  // Aree aziendali: pagina iniziale dell'area, una volta per scheda del browser.
+  sbAreeDopoLogin();
+}
+
+// Il JWT con cui girano le RLS porta app_metadata com'era quando è stato emesso. Se il ruolo
+// (o le pagine guest) letti ora dal server sono diversi — migrazione appena fatta, ruolo cambiato
+// dall'admin — si chiede subito un token nuovo invece di aspettare il rinnovo orario.
+async function sbRuoloTokenAllinea() {
+  try {
+    const am = (_sbUser && _sbUser.app_metadata) || {};
+    if (!am.role) return;
+    const { data } = await _sbClient.auth.getSession();
+    const tok = data && data.session && data.session.access_token;
+    if (!tok) return;
+    const b64 = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const tam = claims.app_metadata || {};
+    if (tam.role === am.role && JSON.stringify(tam.guest_pages || []) === JSON.stringify(am.guest_pages || [])) return;
+    await _sbClient.auth.refreshSession();
+  } catch (e) { console.warn('Rinnovo token ruolo:', e); }
 }
 
 function sbSubscribeRealtime() {
@@ -390,6 +426,7 @@ async function sbLogout() {
   pwJsubUnsubscribe();
   cpaIgnUnsubscribe();
   sbFnUnsubscribe();
+  sbAreeUnsubscribe();
   sbTemaUnsubscribe();
   await sbStopHeartbeat();
   await _sbClient.auth.signOut();

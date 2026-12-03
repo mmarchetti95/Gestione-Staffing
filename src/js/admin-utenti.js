@@ -16,7 +16,13 @@ const _admUt = {
   errore: '',
   pwd: null,            // { id, password } nuova password in preparazione nel pannello
   pwdFatta: null,       // { email, password } appena impostata, da comunicare
+  aree: null,           // Set degli id delle aree scelte nel pannello e non ancora salvate
 };
+
+/* Icone + nomi delle aree di un utente (sb-aree.js), per elenco e pannello. */
+function _admUtAreeDi(u) {
+  return (Array.isArray(u.aree) ? u.aree : []).map(id => _sbAree.elenco.find(a => a.id === id)).filter(Boolean);
+}
 
 /* Le azioni nuove di admin-users (setPassword, disattiva, riattiva: v18.362.0) rispondono
    «Azione non riconosciuta» finché la Edge Function non è aggiornata su Supabase. */
@@ -124,7 +130,7 @@ function _admUtRenderLista() {
   if (n) n.textContent = _adm.utenti.length + ' utenti · ' + nOnline + ' collegati ora';
   if (!lista.length) { box.innerHTML = '<div class="adm-vuoto">Nessun utente corrisponde ai filtri.</div>'; return; }
   const io = _sbUser && _sbUser.id;
-  box.innerHTML = '<table class="adm-tab"><thead><tr><th style="width:22px;"></th><th>Utente</th><th>Ruolo</th><th>Operatore</th><th>Ultimo accesso</th></tr></thead><tbody>' +
+  box.innerHTML = '<table class="adm-tab"><thead><tr><th style="width:22px;"></th><th>Utente</th><th>Ruolo</th><th>Aree</th><th>Operatore</th><th>Ultimo accesso</th></tr></thead><tbody>' +
     lista.map(u => {
       const st = _admUtOnlineDi(u);
       const op = admOperatoreDiEmail(u.email);
@@ -136,6 +142,8 @@ function _admUtRenderLista() {
         '<td>' + dot + '</td>' +
         '<td><b>' + esc(u.email) + '</b>' + (u.id === io ? ' <span class="adm-muto" style="font-size:11px;">(tu)</span>' : '') + '</td>' +
         '<td>' + admRuoloBadge(u.role) + pag + (u.disattivato ? ' <span class="adm-ruolo adm-ruolo-off">disattivato</span>' : '') + '</td>' +
+        '<td>' + (u.role === 'admin' ? '<span class="adm-muto">tutte</span>'
+          : (_admUtAreeDi(u).map(a => '<span class="adm-area-chip" title="' + esc(a.nome) + '">' + esc(a.icona + ' ' + a.nome) + '</span>').join(' ') || '<span class="adm-muto">—</span>')) + '</td>' +
         '<td>' + (op ? esc(op.nome) + (op.fornitore ? ' <span class="adm-muto" style="font-size:11.5px;">· ' + esc(op.fornitore) + '</span>' : '') : '<span class="adm-muto">—</span>') + '</td>' +
         '<td class="adm-muto" title="' + esc(u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('it-IT') : '') + '">' +
           (st.online ? '<b style="color:#15803d;">collegato ora</b>' : esc(u.last_sign_in_at ? admQuando(u.last_sign_in_at) : 'mai')) + '</td>' +
@@ -154,10 +162,11 @@ ADM_AZIONI['ut-sel'] = el => {
   _admUt.msg = null;
   _admUt.pwd = null;
   _admUt.pwdFatta = null;
+  _admUt.aree = null;
   _admUtRenderLista();
   _admUtRenderDrawer();
 };
-ADM_AZIONI['ut-chiudi'] = () => { _admUt.sel = null; _admUt.bozza = null; _admUt.msg = null; _admUt.pwd = null; _admUt.pwdFatta = null; _admUtRenderLista(); _admUtRenderDrawer(); };
+ADM_AZIONI['ut-chiudi'] = () => { _admUt.sel = null; _admUt.bozza = null; _admUt.msg = null; _admUt.pwd = null; _admUt.pwdFatta = null; _admUt.aree = null; _admUtRenderLista(); _admUtRenderDrawer(); };
 
 /* Mostra un utente: da fuori (Panoramica, collegamenti) o dopo la creazione. */
 function admUtMostra(email) {
@@ -236,6 +245,7 @@ function _admUtRenderDrawer() {
           : '<span class="adm-muto">nessun operatore del Pool con questa email</span>') + '</dd>' +
       '</dl></div>' +
       '<div class="adm-dr-sez"><h4>Ruolo</h4><div class="adm-ruoli">' + ruoli + '</div>' + pagine + salva + '</div>' +
+      _admUtAreeHtml(u) +
       '<div class="adm-dr-sez"><h4>Pagine aperte</h4>' + sess + '</div>' +
       '<div class="adm-dr-sez"><h4 style="display:flex;align-items:center;">Ultime azioni' +
         '<button type="button" class="adm-btn adm-btn-sm" style="margin-left:auto;text-transform:none;letter-spacing:0;" data-adm-az="ut-registro">Apri nel registro →</button></h4>' + attHtml + '</div>' +
@@ -512,3 +522,55 @@ async function _admUtSospendi(attiva) {
 }
 ADM_AZIONI['ut-disattiva'] = () => _admUtSospendi(false);
 ADM_AZIONI['ut-riattiva'] = () => _admUtSospendi(true);
+
+/* ---------- Aree aziendali dell'utente (sb-aree.js, admin-users setAree) ---------- */
+function _admUtAreeHtml(u) {
+  const elenco = _sbAree.elenco;
+  const salvate = Array.isArray(u.aree) ? u.aree : [];
+  const scelte = _admUt.aree || new Set(salvate);
+  const cambiate = [...scelte].sort().join('|') !== salvate.filter(id => elenco.some(a => a.id === id)).sort().join('|');
+  let corpo;
+  if (!elenco.length) {
+    corpo = '<div class="adm-nota" style="margin:0;">Nessuna area aziendale. ' +
+      '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="vai" data-sez="aree">Crea le aree →</button></div>';
+  } else {
+    corpo = '<div class="adm-pagine">' + elenco.map(a =>
+      '<label><input type="checkbox" data-adm-in="ut-area" value="' + esc(a.id) + '"' + (scelte.has(a.id) ? ' checked' : '') + '>' +
+      '<span>' + esc(a.icona + ' ' + a.nome) + '</span></label>').join('') + '</div>' +
+      '<div class="adm-nota">' + (u.role === 'admin' ? 'Un admin vede comunque tutto.'
+        : scelte.size ? 'Vede solo le schermate e gli strumenti delle aree scelte (di tutte insieme, se più di una).'
+        : 'In nessuna area: vede tutto ciò che il ruolo gli consente.') + '</div>';
+    if (cambiate) {
+      corpo += '<div class="adm-form-az"><button type="button" class="adm-btn" data-adm-az="ut-aree-annulla">Annulla</button>' +
+        '<button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-aree-salva">Salva aree</button></div>';
+    }
+  }
+  return '<div class="adm-dr-sez"><h4>Aree aziendali</h4>' + corpo + '</div>';
+}
+
+ADM_AZIONI['ut-area'] = el => {
+  const u = _admUtSel();
+  if (!u) return;
+  const set = _admUt.aree || new Set((u.aree || []).filter(id => _sbAree.elenco.some(a => a.id === id)));
+  if (el.checked) set.add(el.value); else set.delete(el.value);
+  _admUt.aree = set;
+  _admUtRenderDrawer();
+};
+ADM_AZIONI['ut-aree-annulla'] = () => { _admUt.aree = null; _admUtRenderDrawer(); };
+ADM_AZIONI['ut-aree-salva'] = async (btn) => {
+  const u = _admUtSel();
+  if (!u || !_admUt.aree) return;
+  const aree = _sbAree.elenco.map(a => a.id).filter(id => _admUt.aree.has(id));
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio…';
+  try {
+    await sbCallAdminUsers('setAree', { userId: u.id, aree });
+    sbLogActivity('Aree utente modificate', { email: u.email, aree: aree.map(id => (_sbAree.elenco.find(a => a.id === id) || {}).nome || id) });
+    _admUt.aree = null;
+    _admUt.msg = { tipo: 'ok', testo: aree.length ? 'Aree salvate.' : 'Tolto da tutte le aree: vede tutto ciò che il ruolo gli consente.' };
+    await admUtenti(true);
+  } catch (e) {
+    _admUt.msg = { tipo: 'ko', testo: 'Errore: ' + _admUtErrore(e) };
+  }
+  admUtRender();
+};

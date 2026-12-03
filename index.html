@@ -3657,6 +3657,17 @@
   .adm-det td.diverso { background: #fef9c3 !important; }
   .adm-det pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 11.5px; }
 
+  /* Aree aziendali (v18.367.0) */
+  .adm-area-chip { display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; white-space: nowrap; margin: 0 2px 2px 0; }
+  .adm-aree-gr { margin-top: 10px; }
+  .adm-aree-gr-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #0f172a; }
+  .adm-aree-gr-h .adm-muto { margin-right: auto; font-size: 11.5px; }
+  .adm-aree-salva { position: sticky; bottom: 0; background: #fcfdfd; padding: 10px 0 4px; border-top: 1px solid var(--border); margin-top: 14px; }
+  .sb-aree-ant { position: fixed; left: 16px; bottom: 16px; z-index: 9000; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: calc(100vw - 32px);
+    background: #fffbeb; color: #78350f; border: 2px dashed #f59e0b; border-radius: 12px; padding: 8px 10px 8px 14px; font-size: 13px; box-shadow: var(--shadow-md); }
+  .sb-aree-ant button { font: inherit; font-size: 12px; font-weight: 600; border: 1px solid #f59e0b; background: #fff; color: #78350f; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+  .sb-aree-ant button:hover { background: #fef3c7; }
+
   /* Funzioni visibili */
   .adm-fn-lista { border-top: 1px solid var(--border); padding: 4px 16px 14px; }
 
@@ -3721,7 +3732,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.368.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.369.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -5053,6 +5064,7 @@
     <nav id="adm-nav" class="sn-nav" aria-label="Sezioni dell'amministrazione">
       <button type="button" class="sn-item" data-adm-sez="panoramica" title="Panoramica"><span class="sn-ico">🧭</span><span class="sn-lbl">Panoramica</span><span class="adm-nav-n" data-adm-n="panoramica"></span></button>
       <button type="button" class="sn-item" data-adm-sez="utenti" title="Utenti e accessi"><span class="sn-ico">👥</span><span class="sn-lbl">Utenti e accessi</span><span class="adm-nav-n" data-adm-n="utenti"></span></button>
+      <button type="button" class="sn-item" data-adm-sez="aree" title="Aree aziendali"><span class="sn-ico">🏢</span><span class="sn-lbl">Aree aziendali</span></button>
       <button type="button" class="sn-item" data-adm-sez="registro" title="Registro attività"><span class="sn-ico">📋</span><span class="sn-lbl">Registro attività</span></button>
       <button type="button" class="sn-item" data-adm-sez="funzioni" title="Funzioni visibili"><span class="sn-ico">🧩</span><span class="sn-lbl">Funzioni visibili</span><span class="adm-nav-n" data-adm-n="funzioni"></span></button>
       <button type="button" class="sn-item" data-adm-sez="aspetto" title="Stile dell'app"><span class="sn-ico">🎨</span><span class="sn-lbl">Stile dell'app</span></button>
@@ -5080,6 +5092,13 @@
         <button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-nuovo">＋ Nuovo utente</button>
       </div></div>
     <div id="adm-ut"></div>
+  </div>
+
+  <!-- ===== AREE AZIENDALI (admin-aree.js, v18.367.0) ===== -->
+  <div class="adm-pane" data-adm-sez="aree">
+    <div class="sn-tit"><h2>Aree aziendali</h2><span id="adm-aree-n" class="sn-tit-n"></span>
+      <div class="adm-tit-az"><button type="button" class="adm-btn adm-btn-pri" data-adm-az="aree-nuova">＋ Nuova area</button></div></div>
+    <div id="adm-aree"></div>
   </div>
 
   <!-- ===== REGISTRO ATTIVITÀ ===== -->
@@ -5565,10 +5584,19 @@ let state = {
 /* ===================== RUOLI & PERMESSI ===================== */
 // Gerarchia: admin (tutto) / responsabile (RW, no funzioni admin-only) /
 // operatore (sola lettura su tutto) / guest (sola lettura, solo sulle pagine
-// in user_metadata.guest_pages). Il blocco in scrittura per operatore/guest è
+// in guest_pages). Il blocco in scrittura per operatore/guest è
 // applicato anche via RLS su staffing_state (non è solo un vincolo client-side).
+// Dalla v18.369.0 ruolo, pagine guest e aree aziendali stanno in app_metadata, che solo la
+// service_role (Edge Function admin-users) può scrivere: user_metadata l'utente se lo può
+// riscrivere da solo con auth.updateUser. user_metadata resta solo come ripiego per gli
+// account non ancora migrati (nessuna RLS lo legge più dopo 20261204_ruoli_app_metadata.sql).
+function _sbMetaRuolo() {
+  const am = _sbUser && _sbUser.app_metadata;
+  if (am && am.role) return am;
+  return (_sbUser && _sbUser.user_metadata) || {};
+}
 function sbRole() {
-  return _sbUser?.user_metadata?.role || 'responsabile';
+  return _sbMetaRuolo().role || 'responsabile';
 }
 function sbIsAdmin() {
   return sbRole() === 'admin';
@@ -5577,13 +5605,16 @@ function sbCanWrite() {
   return sbRole() === 'admin' || sbRole() === 'responsabile';
 }
 function sbGuestPages() {
-  return Array.isArray(_sbUser?.user_metadata?.guest_pages) ? _sbUser.user_metadata.guest_pages : [];
+  const gp = _sbMetaRuolo().guest_pages;
+  return Array.isArray(gp) ? gp : [];
 }
 function sbCanSeePage(pageKey) {
   // Pagine nascoste dall'admin nel pannello "🧩 Funzioni" (src/js/sb-funzioni.js)
   if (typeof sbFnPaginaVisibile === 'function' && !sbFnPaginaVisibile(pageKey)) return false;
   // Rendimento degli operatori: solo chi pianifica (admin/responsabile).
   if (SB_PAGINE_RESPONSABILI.includes(pageKey) && !sbCanWrite()) return false;
+  // Aree aziendali (src/js/sb-aree.js, v18.369.0): restringono sempre, sopra al ruolo.
+  if (typeof sbAreaVisibile === 'function' && !sbAreaVisibile(pageKey)) return false;
   return sbRole() !== 'guest' || sbGuestPages().includes(pageKey);
 }
 // Guard da chiamare in cima alle azioni di modifica: blocca l'azione se il ruolo
@@ -5687,7 +5718,8 @@ function sbApplyReadOnlyBanner() {
   const badge = document.getElementById('sb-role-badge');
   if (badge) {
     const labels = { admin: 'Admin', responsabile: 'Responsabile', operatore: 'Operatore · sola lettura', guest: 'Guest · sola lettura' };
-    badge.textContent = labels[sbRole()] || '';
+    const aree = typeof sbAreeEtichetta === 'function' ? sbAreeEtichetta() : '';
+    badge.textContent = (labels[sbRole()] || '') + (aree ? ' · ' + aree : '');
   }
 }
 
@@ -5889,14 +5921,17 @@ async function sbOnLoggedIn() {
     const { data: { user } } = await _sbClient.auth.getUser();
     if (user) _sbUser = user;
   } catch(e) { console.warn('getUser error:', e); }
+  // Il token usato dalle RLS deve contenere il ruolo in app_metadata (v18.369.0).
+  await sbRuoloTokenAllinea();
   // Barra utente: stato sync, «Sincronizza» e strumenti admin (.sb-solo-admin) solo agli
   // admin; gli altri vedono nome al centro + Cambia password / Esci (CSS su .sb-banner-admin).
   const banner = document.getElementById('sb-banner');
   if (banner) banner.classList.toggle('sb-banner-admin', sbIsAdmin());
   if (typeof aiApplyWidgetVisibility === 'function') aiApplyWidgetVisibility();
-  await sbFnLoad();
+  await Promise.all([sbFnLoad(), sbAreeLoad()]);
   sbFnApply(); // chiama anche sbApplyPageVisibility()
   sbFnSubscribe();
+  sbAreeSubscribe();
   // Stile dell'app scelto dall'admin (tabella app_impostazioni), non blocca il login.
   sbTemaLoad();
   sbTemaSubscribe();
@@ -5918,6 +5953,26 @@ async function sbOnLoggedIn() {
   if (typeof prgDopoLogin === 'function') prgDopoLogin();
   // Amministrazione (solo admin): voce di menu, avvisi in background, ultima schermata.
   if (typeof admDopoLogin === 'function') admDopoLogin();
+  // Aree aziendali: pagina iniziale dell'area, una volta per scheda del browser.
+  sbAreeDopoLogin();
+}
+
+// Il JWT con cui girano le RLS porta app_metadata com'era quando è stato emesso. Se il ruolo
+// (o le pagine guest) letti ora dal server sono diversi — migrazione appena fatta, ruolo cambiato
+// dall'admin — si chiede subito un token nuovo invece di aspettare il rinnovo orario.
+async function sbRuoloTokenAllinea() {
+  try {
+    const am = (_sbUser && _sbUser.app_metadata) || {};
+    if (!am.role) return;
+    const { data } = await _sbClient.auth.getSession();
+    const tok = data && data.session && data.session.access_token;
+    if (!tok) return;
+    const b64 = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const tam = claims.app_metadata || {};
+    if (tam.role === am.role && JSON.stringify(tam.guest_pages || []) === JSON.stringify(am.guest_pages || [])) return;
+    await _sbClient.auth.refreshSession();
+  } catch (e) { console.warn('Rinnovo token ruolo:', e); }
 }
 
 function sbSubscribeRealtime() {
@@ -5953,6 +6008,7 @@ async function sbLogout() {
   pwJsubUnsubscribe();
   cpaIgnUnsubscribe();
   sbFnUnsubscribe();
+  sbAreeUnsubscribe();
   sbTemaUnsubscribe();
   await sbStopHeartbeat();
   await _sbClient.auth.signOut();
@@ -6401,7 +6457,7 @@ function sbFnNascosta(chiave) {
 // True se le funzioni nascoste vanno davvero tolte all'utente corrente: sempre per i
 // non-admin, per l'admin solo in modalità "anteprima come non-admin".
 function sbFnApplicaNascoste() {
-  return !sbIsAdmin() || _sbFn.anteprima;
+  return !sbIsAdmin() || _sbFn.anteprima || (typeof sbAreeInAnteprima === 'function' && sbAreeInAnteprima());
 }
 
 // Usata da sbCanSeePage(): una pagina nascosta sparisce dalla navigazione.
@@ -6431,9 +6487,16 @@ function sbFnApply() {
     document.head.appendChild(st);
   }
   const sel = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).map(f => f.sel).join(', ');
-  if (!sel) st.textContent = '';
-  else if (sbFnApplicaNascoste()) st.textContent = sel + ' { display: none !important; }';
-  else st.textContent = sel + ' { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }';
+  // Voci fuori dalle aree aziendali dell'utente (sb-aree.js): sempre tolte, anche all'admin in
+  // anteprima di un'area (per l'admin senza anteprima sbAreaVisibile è sempre vero).
+  const selArea = typeof sbAreaVisibile === 'function'
+    ? SB_FN_FUNZIONI.filter(f => !sbFnNascosta(f.chiave) && !sbAreaVisibile(f.chiave)).map(f => f.sel).join(', ')
+    : '';
+  let css = '';
+  if (sel && sbFnApplicaNascoste()) css += sel + ' { display: none !important; } ';
+  else if (sel) css += sel + ' { outline: 2px dashed #f59e0b !important; outline-offset: 2px; } ';
+  if (selArea) css += selArea + ' { display: none !important; }';
+  st.textContent = css;
   // Contatore accanto a «Funzioni visibili» nel menu dell'Amministrazione
   const nNasc = SB_FN_FUNZIONI.filter(f => sbFnNascosta(f.chiave)).length;
   if (typeof admNavN === 'function') admNavN('funzioni', nNasc || '');
@@ -6532,6 +6595,198 @@ function sbFnSetAnteprima(on) {
   if (!sbIsAdmin()) return;
   _sbFn.anteprima = !!on;
   sbFnApply();
+}
+/* ===================== AREE AZIENDALI ===================== */
+/* Dalla v18.369.0 ogni utente può stare in una o più aree aziendali (Rilievi, Logistica,
+   Direzione Lavori, Amministrazione/HR…). Un'area dice quali schermate, schede e strumenti si
+   vedono e da quale pagina si parte; chi sta in più aree vede l'unione.
+   - Aree: tabella Supabase app_aree (tutti leggono, solo admin scrive; Realtime proprio), voci =
+     chiavi del catalogo SB_FN_FUNZIONI (sb-funzioni.js), le stesse di sbCanSeePage.
+   - Membri: auth.users.app_metadata.aree (array di id), scritto solo da admin-users (setAree).
+   - Le aree restringono sempre, sopra al ruolo e a «🧩 Funzioni»; non decidono la scrittura
+     (scelta dell'utente: lettura/scrittura resta al ruolo). È solo interfaccia, non un permesso
+     sui dati.
+   - Senza aree (o con aree tutte cancellate) si vede tutto come prima. L'admin vede sempre
+     tutto, tranne in «Anteprima» di un'area (memoria di sessione).
+   - Voci non nel catalogo (es. la schermata Amministrazione) non sono toccate dalle aree.
+   Amministrazione → «🏢 Aree aziendali» (admin-aree.js) le modifica. */
+
+const SB_AREE_TABLE = 'app_aree';
+// Pagine iniziali possibili: chiave di pagina → etichetta. 'weekly:<tab>' apre quella scheda.
+const SB_AREE_HOME = [
+  ['', '— come l\'ultima volta —'],
+  ['dashboard', '📊 Dashboard'],
+  ['weekly:griglia', '📋 Pianificazione · Griglia'],
+  ['weekly:ferie', '🏖 Pianificazione · Ferie'],
+  ['weekly:controllo', '📊 Pianificazione · Controllo produzione'],
+  ['weekly:avanzamento', '📍 Pianificazione · Avanzamento comuni'],
+  ['mappa', '🗺 Mappa'],
+  ['programmazione', '📋 Programmazione'],
+  ['logistica', '🏨 Logistica'],
+];
+
+const _sbAree = { elenco: [], caricate: false, channel: null, anteprima: '', rev: 0, cache: null };
+
+function sbAreeMie() {
+  const ids = _sbUser && _sbUser.app_metadata && _sbUser.app_metadata.aree;
+  return Array.isArray(ids) ? ids : [];
+}
+
+function sbAreeInAnteprima() {
+  return !!_sbAree.anteprima && typeof sbIsAdmin === 'function' && sbIsAdmin();
+}
+
+/* Aree che contano adesso per l'utente collegato; null = nessuna restrizione. */
+function sbAreeAttive() {
+  if (!_sbUser) return null;
+  if (sbIsAdmin()) {
+    if (!_sbAree.anteprima) return null;
+    const a = _sbAree.elenco.find(x => x.id === _sbAree.anteprima);
+    return a ? [a] : null;
+  }
+  const mie = sbAreeMie();
+  if (!mie.length) return null;
+  const aree = _sbAree.elenco.filter(a => mie.includes(a.id));
+  return aree.length ? aree : null;
+}
+
+/* Insieme delle chiavi visibili (null = tutto). Memoizzato su elenco + utente + anteprima. */
+function sbAreeVoci() {
+  const chiave = _sbAree.rev + '|' + (_sbUser ? _sbUser.id : '') + '|' + _sbAree.anteprima + '|' + sbAreeMie().join(',');
+  if (_sbAree.cache && _sbAree.cache.k === chiave) return _sbAree.cache.v;
+  const aree = sbAreeAttive();
+  let v = null;
+  if (aree && !aree.some(a => a.tutte)) {
+    v = new Set();
+    aree.forEach(a => (a.voci || []).forEach(x => v.add(x)));
+  }
+  _sbAree.cache = { k: chiave, v };
+  return v;
+}
+
+function sbAreaVisibile(chiave) {
+  const v = sbAreeVoci();
+  if (!v) return true;
+  if (typeof SB_FN_FUNZIONI === 'undefined' || !SB_FN_FUNZIONI.some(f => f.chiave === chiave)) return true;
+  return v.has(chiave);
+}
+
+/* Nomi delle aree dell'utente, per il badge accanto al ruolo. */
+function sbAreeEtichetta() {
+  const aree = sbAreeAttive();
+  if (!aree) return '';
+  return aree.map(a => a.nome).join(', ') + (sbAreeInAnteprima() ? ' (anteprima)' : '');
+}
+
+async function sbAreeLoad() {
+  if (!_sbClient) return;
+  try {
+    const { data, error } = await _sbClient.from(SB_AREE_TABLE)
+      .select('id, nome, icona, descrizione, tutte, voci, home, ordine, aggiornato_da, aggiornato_il')
+      .order('ordine').order('nome');
+    if (error) throw error;
+    _sbAree.elenco = (data || []).map(a => Object.assign({}, a, { voci: Array.isArray(a.voci) ? a.voci : [] }));
+    _sbAree.caricate = true;
+  } catch (e) {
+    // Tabella assente (migrazione non applicata) o rete: nessuna area, si vede tutto.
+    console.warn('Aree aziendali: caricamento fallito', e);
+  }
+  _sbAree.rev++;
+  if (_sbAree.anteprima && !_sbAree.elenco.some(a => a.id === _sbAree.anteprima)) _sbAree.anteprima = '';
+}
+
+function sbAreeSubscribe() {
+  if (_sbAree.channel || !_sbClient) return;
+  try {
+    _sbAree.channel = _sbClient.channel('app-aree')
+      .on('postgres_changes', { event: '*', schema: 'public', table: SB_AREE_TABLE }, async () => {
+        await sbAreeLoad();
+        sbAreeApplica();
+        if (typeof admAreeOnDataChanged === 'function') admAreeOnDataChanged();
+      })
+      .subscribe();
+  } catch (e) { console.warn('Realtime aree aziendali:', e); }
+}
+
+function sbAreeUnsubscribe() {
+  if (_sbAree.channel) {
+    try { _sbClient.removeChannel(_sbAree.channel); } catch (e) {}
+    _sbAree.channel = null;
+  }
+  _sbAree.elenco = [];
+  _sbAree.anteprima = '';
+  _sbAree.rev++;
+  try { sessionStorage.removeItem('aree_home'); } catch (_) {}
+  sbAreeAnteprimaUi();
+}
+
+/* Ridisegna tutto ciò che dipende dalle aree: foglio di stile delle funzioni (che richiama
+   sbApplyPageVisibility) e badge del ruolo. */
+function sbAreeApplica() {
+  if (typeof sbFnApply === 'function') sbFnApply();
+  else if (typeof sbApplyPageVisibility === 'function') sbApplyPageVisibility();
+  if (typeof sbApplyReadOnlyBanner === 'function') sbApplyReadOnlyBanner();
+  sbAreeAnteprimaUi();
+}
+
+/* ---------- Pagina iniziale ---------- */
+function sbAreeHome() {
+  const aree = sbAreeAttive();
+  if (!aree) return '';
+  for (const a of aree) if (a.home && sbCanSeePage(a.home)) return a.home;
+  return '';
+}
+
+function sbAreeVaiHome(home) {
+  if (!home) return;
+  if (home.indexOf('weekly:') === 0) {
+    switchScreen('weekly');
+    if (typeof pwSwitchTab === 'function') pwSwitchTab(home.slice(7));
+  } else {
+    switchScreen(home);
+  }
+}
+
+/* Dopo il login: la pagina iniziale dell'area, una sola volta per scheda del browser (un
+   ricaricamento resta dov'era). */
+function sbAreeDopoLogin() {
+  let fatta = false;
+  try { fatta = sessionStorage.getItem('aree_home') === '1'; sessionStorage.setItem('aree_home', '1'); } catch (_) {}
+  if (fatta) return;
+  const h = sbAreeHome();
+  if (h) { try { sbAreeVaiHome(h); } catch (e) { console.warn('Pagina iniziale area:', e); } }
+}
+
+/* ---------- Anteprima (solo admin, memoria di sessione) ---------- */
+function sbAreeAnteprima(id) {
+  if (!sbIsAdmin()) return;
+  _sbAree.anteprima = id || '';
+  _sbAree.rev++;
+  sbAreeApplica();
+  if (id) {
+    const h = sbAreeHome();
+    if (h) sbAreeVaiHome(h);
+  }
+}
+
+function sbAreeAnteprimaUi() {
+  let el = document.getElementById('sb-aree-anteprima');
+  const on = sbAreeInAnteprima();
+  if (!on) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sb-aree-anteprima';
+    el.className = 'sb-aree-ant';
+    el.addEventListener('click', ev => {
+      if (ev.target.closest('[data-sb-aree-fine]')) sbAreeAnteprima('');
+      else if (ev.target.closest('[data-sb-aree-admin]') && typeof admVai === 'function') admVai('aree');
+    });
+    document.body.appendChild(el);
+  }
+  const a = _sbAree.elenco.find(x => x.id === _sbAree.anteprima);
+  el.innerHTML = '<span>👁 Stai vedendo l\'app come l\'area <b>' + esc(a ? (a.icona + ' ' + a.nome) : '') + '</b></span>' +
+    '<button type="button" data-sb-aree-admin title="Torna all\'elenco delle aree">Aree</button>' +
+    '<button type="button" data-sb-aree-fine title="Torna a vedere tutto">✕ Fine anteprima</button>';
 }
 /* ===================== STILE DELL'APP (admin) ===================== */
 // Dalla v18.360.0 l'admin sceglie lo stile grafico per tutti (dalla v18.362.0 in
@@ -16539,6 +16794,7 @@ function _cgTutteLeVoci() {
   if (typeof sbIsAdmin === 'function' && sbIsAdmin()) {
     [['panoramica', '🧭', 'Panoramica', 'stato del sistema, cose da sistemare'],
      ['utenti', '👥', 'Utenti e accessi', 'ruoli, pagine guest, chi è collegato'],
+     ['aree', '🏢', 'Aree aziendali', 'chi vede cosa: schermate e strumenti per area, pagina iniziale'],
      ['registro', '📋', 'Registro attività', 'chi ha fatto cosa'],
      ['funzioni', '🧩', 'Funzioni visibili', 'nascondi pagine e pulsanti ai non admin'],
      ['backup', '🗄️', 'Backup e ripristino', 'snapshot notturni'],
@@ -63215,7 +63471,7 @@ Object.assign(HELP_TEXTS, {
    I permessi veri restano lato server: RLS admin su activity_log/active_sessions/data_backups,
    ruolo ricontrollato da admin-users e da restore_backup. */
 
-const ADM_SEZIONI = ['panoramica', 'utenti', 'registro', 'funzioni', 'aspetto', 'backup', 'ai', 'manutenzione'];
+const ADM_SEZIONI = ['panoramica', 'utenti', 'aree', 'registro', 'funzioni', 'aspetto', 'backup', 'ai', 'manutenzione'];
 const ADM_AZIONI = {};
 const ADM_ONLINE_S = 90;            // una sessione è «collegata» se ha dato segnale da meno di 90 s
 const ADM_BACKUP_VECCHIO_H = 26;    // backup notturno: oltre 26 h dall'ultimo = qualcosa non va
@@ -63270,6 +63526,7 @@ function admMostraSezione(sez, anima) {
   });
   if (sez === 'panoramica') { admPanoRender(); if (Date.now() - _adm.panoTs > 60000) admPanoCarica(); }
   else if (sez === 'utenti') admUtApri();
+  else if (sez === 'aree') admAreeApri();
   else if (sez === 'registro') admRegApri();
   else if (sez === 'funzioni') { sbFnRender(); sbFnLoad().then(() => { sbFnApply(); sbFnRender(); }); }
   else if (sez === 'backup') { admBkRender(); admBkCarica(false); }
@@ -63813,7 +64070,13 @@ const _admUt = {
   errore: '',
   pwd: null,            // { id, password } nuova password in preparazione nel pannello
   pwdFatta: null,       // { email, password } appena impostata, da comunicare
+  aree: null,           // Set degli id delle aree scelte nel pannello e non ancora salvate
 };
+
+/* Icone + nomi delle aree di un utente (sb-aree.js), per elenco e pannello. */
+function _admUtAreeDi(u) {
+  return (Array.isArray(u.aree) ? u.aree : []).map(id => _sbAree.elenco.find(a => a.id === id)).filter(Boolean);
+}
 
 /* Le azioni nuove di admin-users (setPassword, disattiva, riattiva: v18.362.0) rispondono
    «Azione non riconosciuta» finché la Edge Function non è aggiornata su Supabase. */
@@ -63921,7 +64184,7 @@ function _admUtRenderLista() {
   if (n) n.textContent = _adm.utenti.length + ' utenti · ' + nOnline + ' collegati ora';
   if (!lista.length) { box.innerHTML = '<div class="adm-vuoto">Nessun utente corrisponde ai filtri.</div>'; return; }
   const io = _sbUser && _sbUser.id;
-  box.innerHTML = '<table class="adm-tab"><thead><tr><th style="width:22px;"></th><th>Utente</th><th>Ruolo</th><th>Operatore</th><th>Ultimo accesso</th></tr></thead><tbody>' +
+  box.innerHTML = '<table class="adm-tab"><thead><tr><th style="width:22px;"></th><th>Utente</th><th>Ruolo</th><th>Aree</th><th>Operatore</th><th>Ultimo accesso</th></tr></thead><tbody>' +
     lista.map(u => {
       const st = _admUtOnlineDi(u);
       const op = admOperatoreDiEmail(u.email);
@@ -63933,6 +64196,8 @@ function _admUtRenderLista() {
         '<td>' + dot + '</td>' +
         '<td><b>' + esc(u.email) + '</b>' + (u.id === io ? ' <span class="adm-muto" style="font-size:11px;">(tu)</span>' : '') + '</td>' +
         '<td>' + admRuoloBadge(u.role) + pag + (u.disattivato ? ' <span class="adm-ruolo adm-ruolo-off">disattivato</span>' : '') + '</td>' +
+        '<td>' + (u.role === 'admin' ? '<span class="adm-muto">tutte</span>'
+          : (_admUtAreeDi(u).map(a => '<span class="adm-area-chip" title="' + esc(a.nome) + '">' + esc(a.icona + ' ' + a.nome) + '</span>').join(' ') || '<span class="adm-muto">—</span>')) + '</td>' +
         '<td>' + (op ? esc(op.nome) + (op.fornitore ? ' <span class="adm-muto" style="font-size:11.5px;">· ' + esc(op.fornitore) + '</span>' : '') : '<span class="adm-muto">—</span>') + '</td>' +
         '<td class="adm-muto" title="' + esc(u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('it-IT') : '') + '">' +
           (st.online ? '<b style="color:#15803d;">collegato ora</b>' : esc(u.last_sign_in_at ? admQuando(u.last_sign_in_at) : 'mai')) + '</td>' +
@@ -63951,10 +64216,11 @@ ADM_AZIONI['ut-sel'] = el => {
   _admUt.msg = null;
   _admUt.pwd = null;
   _admUt.pwdFatta = null;
+  _admUt.aree = null;
   _admUtRenderLista();
   _admUtRenderDrawer();
 };
-ADM_AZIONI['ut-chiudi'] = () => { _admUt.sel = null; _admUt.bozza = null; _admUt.msg = null; _admUt.pwd = null; _admUt.pwdFatta = null; _admUtRenderLista(); _admUtRenderDrawer(); };
+ADM_AZIONI['ut-chiudi'] = () => { _admUt.sel = null; _admUt.bozza = null; _admUt.msg = null; _admUt.pwd = null; _admUt.pwdFatta = null; _admUt.aree = null; _admUtRenderLista(); _admUtRenderDrawer(); };
 
 /* Mostra un utente: da fuori (Panoramica, collegamenti) o dopo la creazione. */
 function admUtMostra(email) {
@@ -64033,6 +64299,7 @@ function _admUtRenderDrawer() {
           : '<span class="adm-muto">nessun operatore del Pool con questa email</span>') + '</dd>' +
       '</dl></div>' +
       '<div class="adm-dr-sez"><h4>Ruolo</h4><div class="adm-ruoli">' + ruoli + '</div>' + pagine + salva + '</div>' +
+      _admUtAreeHtml(u) +
       '<div class="adm-dr-sez"><h4>Pagine aperte</h4>' + sess + '</div>' +
       '<div class="adm-dr-sez"><h4 style="display:flex;align-items:center;">Ultime azioni' +
         '<button type="button" class="adm-btn adm-btn-sm" style="margin-left:auto;text-transform:none;letter-spacing:0;" data-adm-az="ut-registro">Apri nel registro →</button></h4>' + attHtml + '</div>' +
@@ -64309,6 +64576,454 @@ async function _admUtSospendi(attiva) {
 }
 ADM_AZIONI['ut-disattiva'] = () => _admUtSospendi(false);
 ADM_AZIONI['ut-riattiva'] = () => _admUtSospendi(true);
+
+/* ---------- Aree aziendali dell'utente (sb-aree.js, admin-users setAree) ---------- */
+function _admUtAreeHtml(u) {
+  const elenco = _sbAree.elenco;
+  const salvate = Array.isArray(u.aree) ? u.aree : [];
+  const scelte = _admUt.aree || new Set(salvate);
+  const cambiate = [...scelte].sort().join('|') !== salvate.filter(id => elenco.some(a => a.id === id)).sort().join('|');
+  let corpo;
+  if (!elenco.length) {
+    corpo = '<div class="adm-nota" style="margin:0;">Nessuna area aziendale. ' +
+      '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="vai" data-sez="aree">Crea le aree →</button></div>';
+  } else {
+    corpo = '<div class="adm-pagine">' + elenco.map(a =>
+      '<label><input type="checkbox" data-adm-in="ut-area" value="' + esc(a.id) + '"' + (scelte.has(a.id) ? ' checked' : '') + '>' +
+      '<span>' + esc(a.icona + ' ' + a.nome) + '</span></label>').join('') + '</div>' +
+      '<div class="adm-nota">' + (u.role === 'admin' ? 'Un admin vede comunque tutto.'
+        : scelte.size ? 'Vede solo le schermate e gli strumenti delle aree scelte (di tutte insieme, se più di una).'
+        : 'In nessuna area: vede tutto ciò che il ruolo gli consente.') + '</div>';
+    if (cambiate) {
+      corpo += '<div class="adm-form-az"><button type="button" class="adm-btn" data-adm-az="ut-aree-annulla">Annulla</button>' +
+        '<button type="button" class="adm-btn adm-btn-pri" data-adm-az="ut-aree-salva">Salva aree</button></div>';
+    }
+  }
+  return '<div class="adm-dr-sez"><h4>Aree aziendali</h4>' + corpo + '</div>';
+}
+
+ADM_AZIONI['ut-area'] = el => {
+  const u = _admUtSel();
+  if (!u) return;
+  const set = _admUt.aree || new Set((u.aree || []).filter(id => _sbAree.elenco.some(a => a.id === id)));
+  if (el.checked) set.add(el.value); else set.delete(el.value);
+  _admUt.aree = set;
+  _admUtRenderDrawer();
+};
+ADM_AZIONI['ut-aree-annulla'] = () => { _admUt.aree = null; _admUtRenderDrawer(); };
+ADM_AZIONI['ut-aree-salva'] = async (btn) => {
+  const u = _admUtSel();
+  if (!u || !_admUt.aree) return;
+  const aree = _sbAree.elenco.map(a => a.id).filter(id => _admUt.aree.has(id));
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio…';
+  try {
+    await sbCallAdminUsers('setAree', { userId: u.id, aree });
+    sbLogActivity('Aree utente modificate', { email: u.email, aree: aree.map(id => (_sbAree.elenco.find(a => a.id === id) || {}).nome || id) });
+    _admUt.aree = null;
+    _admUt.msg = { tipo: 'ok', testo: aree.length ? 'Aree salvate.' : 'Tolto da tutte le aree: vede tutto ciò che il ruolo gli consente.' };
+    await admUtenti(true);
+  } catch (e) {
+    _admUt.msg = { tipo: 'ko', testo: 'Errore: ' + _admUtErrore(e) };
+  }
+  admUtRender();
+};
+/* ===================== AMMINISTRAZIONE · AREE AZIENDALI ===================== */
+/* Sezione «🏢 Aree aziendali» (v18.369.0): elenco delle aree a sinistra, pannello a destra con
+   nome, icona, pagina iniziale, voci visibili (catalogo SB_FN_FUNZIONI, raggruppato come in
+   «Funzioni visibili») e membri. Tutto si sceglie in una bozza e si salva con «Salva area»:
+   riga in app_aree + per ogni utente aggiunto/tolto una chiamata admin-users setAree
+   (app_metadata.aree). Modello e regole in sb-aree.js. */
+
+const _admAree = {
+  sel: null,        // id dell'area aperta, '__nuova' per una nuova
+  bozza: null,      // { id, nome, icona, descrizione, tutte, voci: Set, home, ordine, membri: Set }
+  msg: null,        // { tipo, testo }
+  salva: false,
+};
+
+function admAreeApri() {
+  admAreeRender();
+  Promise.all([sbAreeLoad(), admUtenti(false)])
+    .catch(e => { _admAree.msg = { tipo: 'ko', testo: 'Errore: ' + ((e && e.message) || e) }; })
+    .then(() => admAreeRender());
+}
+
+/* Dal canale Realtime delle aree. Una bozza aperta non viene toccata. */
+function admAreeOnDataChanged() {
+  if (typeof admSezioneAperta === 'function' && admSezioneAperta('aree')) {
+    if (_admAree.bozza) _admAreeRenderLista();
+    else admAreeRender();
+  }
+}
+
+function _admAreeMembri(id) {
+  return (_adm.utenti || []).filter(u => Array.isArray(u.aree) && u.aree.includes(id));
+}
+
+function _admAreeHomeLabel(k) {
+  const h = SB_AREE_HOME.find(x => x[0] === (k || ''));
+  return h ? h[1] : k;
+}
+
+function admAreeRender() {
+  const root = document.getElementById('adm-aree');
+  if (!root) return;
+  if (!root.querySelector('#adm-aree-lista')) {
+    root.innerHTML =
+      '<div class="db-panel">' +
+        '<div class="adm-nota" style="padding:12px 16px 4px;margin:0;">Ogni area decide quali schermate, schede e strumenti vedono i suoi membri e da quale pagina partono. ' +
+          'Chi sta in più aree vede l\'unione; chi non sta in nessuna area vede tutto, come prima. Modificare resta deciso dal ruolo. ' +
+          'Gli admin vedono sempre tutto (usa «👁 Anteprima» per provare un\'area). È un filtro dell\'interfaccia, non un permesso sui dati.</div>' +
+        '<div id="adm-aree-split" class="adm-split no-drawer" style="margin-top:10px;">' +
+          '<div class="adm-split-list" id="adm-aree-lista"></div>' +
+          '<div class="adm-drawer" id="adm-aree-drawer"></div>' +
+        '</div>' +
+      '</div>';
+  }
+  _admAreeRenderLista();
+  _admAreeRenderDrawer();
+}
+
+function _admAreeRenderLista() {
+  const box = document.getElementById('adm-aree-lista');
+  if (!box) return;
+  const n = document.getElementById('adm-aree-n');
+  const aree = _sbAree.elenco;
+  if (n) n.textContent = aree.length ? aree.length + (aree.length === 1 ? ' area' : ' aree') : '';
+  if (!_sbAree.caricate) {
+    box.innerHTML = '<div class="adm-vuoto">Caricamento… Se resta così, la tabella app_aree non è ancora stata creata su Supabase.</div>';
+    return;
+  }
+  const tot = SB_FN_FUNZIONI.length;
+  const utenti = _adm.utenti || [];
+  const senza = utenti.filter(u => u.role !== 'admin' && !(u.aree || []).some(id => aree.some(a => a.id === id)));
+  let html = '<table class="adm-tab"><thead><tr><th>Area</th><th class="adm-n">Membri</th><th>Vede</th><th>Pagina iniziale</th></tr></thead><tbody>';
+  if (!aree.length) html += '<tr><td colspan="4" class="adm-muto" style="padding:20px 12px !important;">Nessuna area. Creane una con «＋ Nuova area».</td></tr>';
+  aree.forEach(a => {
+    const m = _admAreeMembri(a.id);
+    html += '<tr class="adm-cl' + (a.id === _admAree.sel ? ' adm-sel' : '') + '" data-adm-az="aree-sel" data-id="' + esc(a.id) + '">' +
+      '<td><b>' + esc(a.icona + ' ' + a.nome) + '</b>' + (a.descrizione ? '<div class="adm-muto" style="white-space:normal;font-size:12px;">' + esc(a.descrizione) + '</div>' : '') +
+        (_sbAree.anteprima === a.id ? ' <span class="adm-ruolo adm-ruolo-guest">in anteprima</span>' : '') + '</td>' +
+      '<td class="adm-n">' + (_adm.utenti ? m.length : '…') + '</td>' +
+      '<td class="adm-muto">' + (a.tutte ? 'tutta l\'app' : (a.voci || []).filter(v => SB_FN_FUNZIONI.some(f => f.chiave === v)).length + ' voci su ' + tot) + '</td>' +
+      '<td class="adm-muto">' + esc(_admAreeHomeLabel(a.home)) + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  if (_adm.utenti) {
+    html += '<div class="adm-nota" style="padding:10px 12px;margin:0;">' +
+      (senza.length ? '<b>' + senza.length + '</b> ' + (senza.length === 1 ? 'utente non admin non è' : 'utenti non admin non sono') + ' in nessuna area e ' + (senza.length === 1 ? 'vede' : 'vedono') + ' tutto: ' +
+        senza.slice(0, 8).map(u => esc(admNomeUtente(u.email))).join(', ') + (senza.length > 8 ? '…' : '') + '.'
+        : 'Tutti gli utenti non admin sono in almeno un\'area.') + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+ADM_AZIONI['aree-sel'] = el => {
+  const id = el.dataset.id;
+  if (_admAree.sel === id) return;
+  _admAree.sel = id;
+  _admAree.bozza = null;
+  _admAree.msg = null;
+  _admAreeRenderLista();
+  _admAreeRenderDrawer();
+};
+ADM_AZIONI['aree-chiudi'] = () => { _admAree.sel = null; _admAree.bozza = null; _admAree.msg = null; admAreeRender(); };
+ADM_AZIONI['aree-nuova'] = () => {
+  _admAree.sel = '__nuova';
+  _admAree.bozza = { id: '', nome: '', icona: '🏢', descrizione: '', tutte: false, voci: new Set(), home: '', ordine: (_sbAree.elenco.length + 1) * 10, membri: new Set(), nuova: true };
+  _admAree.msg = null;
+  admAreeRender();
+  setTimeout(() => document.getElementById('adm-aree-nome')?.focus(), 0);
+};
+
+function _admAreeSel() {
+  return _sbAree.elenco.find(a => a.id === _admAree.sel) || null;
+}
+
+function _admAreeBozza() {
+  if (_admAree.bozza) return _admAree.bozza;
+  const a = _admAreeSel();
+  if (!a) return null;
+  _admAree.bozza = {
+    id: a.id, nome: a.nome, icona: a.icona, descrizione: a.descrizione || '', tutte: !!a.tutte,
+    voci: new Set(a.voci || []), home: a.home || '', ordine: a.ordine || 0,
+    membri: new Set(_admAreeMembri(a.id).map(u => u.id)), nuova: false,
+  };
+  return _admAree.bozza;
+}
+
+/* La bozza differisce dall'area salvata? */
+function _admAreeCambiata(b) {
+  if (!b) return false;
+  if (b.nuova) return true;
+  const a = _admAreeSel();
+  if (!a) return false;
+  const vociA = (a.voci || []).slice().sort().join('|');
+  const vociB = [...b.voci].sort().join('|');
+  const memA = _admAreeMembri(a.id).map(u => u.id).sort().join('|');
+  const memB = [...b.membri].sort().join('|');
+  return a.nome !== b.nome || a.icona !== b.icona || (a.descrizione || '') !== b.descrizione || !!a.tutte !== b.tutte ||
+    (a.home || '') !== b.home || vociA !== vociB || memA !== memB;
+}
+
+function admAreeSlug(nome) {
+  return String(nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+
+function _admAreeRenderDrawer() {
+  const split = document.getElementById('adm-aree-split');
+  const box = document.getElementById('adm-aree-drawer');
+  if (!split || !box) return;
+  const b = _admAree.sel ? _admAreeBozza() : null;
+  split.classList.toggle('no-drawer', !b);
+  if (!b) { box.innerHTML = ''; return; }
+  const cambiata = _admAreeCambiata(b);
+  const msg = _admAree.msg ? '<div class="adm-msg adm-msg-' + (_admAree.msg.tipo === 'ok' ? 'ok' : 'ko') + '">' + esc(_admAree.msg.testo) + '</div>' : '';
+
+  // Voci, raggruppate come in «Funzioni visibili»
+  const gruppi = [];
+  SB_FN_FUNZIONI.forEach(f => {
+    let g = gruppi.find(x => x.nome === f.gruppo);
+    if (!g) { g = { nome: f.gruppo, voci: [] }; gruppi.push(g); }
+    g.voci.push(f);
+  });
+  const vociHtml = gruppi.map(g => {
+    const n = g.voci.filter(f => b.tutte || b.voci.has(f.chiave)).length;
+    return '<div class="adm-aree-gr">' +
+      '<div class="adm-aree-gr-h"><b>' + esc(g.nome) + '</b><span class="adm-muto">' + n + '/' + g.voci.length + '</span>' +
+        (b.tutte ? '' : '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="aree-gruppo" data-gr="' + esc(g.nome) + '" data-on="1">tutte</button>' +
+          '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="aree-gruppo" data-gr="' + esc(g.nome) + '" data-on="0">nessuna</button>') + '</div>' +
+      '<div class="adm-pagine" style="margin-top:4px;">' + g.voci.map(f =>
+        '<label' + (b.tutte ? ' style="opacity:.6;"' : '') + '><input type="checkbox" data-adm-in="aree-voce" value="' + esc(f.chiave) + '"' +
+          (b.tutte || b.voci.has(f.chiave) ? ' checked' : '') + (b.tutte ? ' disabled' : '') + '><span>' + esc(f.label) + '</span></label>').join('') +
+      '</div></div>';
+  }).join('');
+
+  // Membri
+  const utenti = (_adm.utenti || []).slice().sort((x, y) => admNomeUtente(x.email).localeCompare(admNomeUtente(y.email)));
+  const membriHtml = !_adm.utenti
+    ? '<div class="adm-nota" style="margin:0;">Caricamento utenti…</div>'
+    : '<div class="adm-pagine" style="grid-template-columns:1fr;">' + utenti.map(u => {
+        const altre = (u.aree || []).filter(id => id !== b.id).map(id => _sbAree.elenco.find(a => a.id === id)).filter(Boolean);
+        return '<label><input type="checkbox" data-adm-in="aree-membro" value="' + esc(u.id) + '"' + (b.membri.has(u.id) ? ' checked' : '') + '>' +
+          '<span style="flex:1;">' + esc(admNomeUtente(u.email)) + ' <span class="adm-muto" style="font-size:11.5px;">' + esc(u.email) + '</span>' +
+          (altre.length ? ' <span class="adm-muto" style="font-size:11.5px;">· anche ' + esc(altre.map(a => a.icona + ' ' + a.nome).join(', ')) + '</span>' : '') + '</span>' +
+          admRuoloBadge(u.role) + (u.role === 'admin' ? ' <span class="adm-muto" style="font-size:11px;">vede comunque tutto</span>' : '') + '</label>';
+      }).join('') + '</div>';
+
+  const homeOpz = SB_AREE_HOME.map(h => '<option value="' + esc(h[0]) + '"' + (h[0] === b.home ? ' selected' : '') + '>' + esc(h[1]) + '</option>').join('');
+  const inAnteprima = !b.nuova && _sbAree.anteprima === b.id;
+
+  box.innerHTML =
+    '<div class="adm-dr-head">' +
+      '<div style="flex:1;min-width:0;"><h3>' + esc(b.nuova ? 'Nuova area' : (b.icona + ' ' + b.nome)) + '</h3>' +
+        (b.nuova ? '' : '<div class="adm-muto" style="font-size:12px;margin-top:4px;">' + b.membri.size + (b.membri.size === 1 ? ' membro · ' : ' membri · ') + (b.tutte ? 'tutta l\'app' : b.voci.size + (b.voci.size === 1 ? ' voce' : ' voci')) + '</div>') + '</div>' +
+      (b.nuova ? '' : '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="aree-anteprima" title="Vedi l\'app come un membro di quest\'area (solo per te, fino a «Fine anteprima»)">' + (inAnteprima ? '✕ Fine anteprima' : '👁 Anteprima') + '</button>') +
+      '<button type="button" class="adm-btn adm-btn-sm" data-adm-az="aree-chiudi" title="Chiudi il pannello">✕</button>' +
+    '</div>' +
+    '<div class="adm-dr-body">' + msg +
+      '<div class="adm-dr-sez"><h4>Area</h4>' +
+        '<div class="adm-nuovo-riga">' +
+          '<div style="flex:0 0 70px;"><label class="adm-lbl" for="adm-aree-icona">Icona</label><input id="adm-aree-icona" class="adm-input" maxlength="4" value="' + esc(b.icona) + '" data-adm-in="aree-campo" data-campo="icona"></div>' +
+          '<div style="flex:1 1 200px;"><label class="adm-lbl" for="adm-aree-nome">Nome</label><input id="adm-aree-nome" class="adm-input" maxlength="60" value="' + esc(b.nome) + '" placeholder="es. Direzione Lavori" data-adm-in="aree-campo" data-campo="nome"></div>' +
+        '</div>' +
+        '<div style="margin-top:8px;"><label class="adm-lbl" for="adm-aree-desc">Descrizione</label><input id="adm-aree-desc" class="adm-input" style="width:100%;" maxlength="200" value="' + esc(b.descrizione) + '" data-adm-in="aree-campo" data-campo="descrizione"></div>' +
+        '<div style="margin-top:8px;"><label class="adm-lbl" for="adm-aree-home">Pagina iniziale</label><select id="adm-aree-home" class="adm-input" style="width:100%;" data-adm-in="aree-campo" data-campo="home">' + homeOpz + '</select>' +
+          '<div class="adm-nota">Si apre quando un membro entra nell\'app (una volta per scheda del browser; ricaricando resta dov\'era).</div></div>' +
+      '</div>' +
+      '<div class="adm-dr-sez"><h4>Cosa vede</h4>' +
+        '<label class="adm-check" style="margin-bottom:6px;"><input type="checkbox" data-adm-in="aree-tutte"' + (b.tutte ? ' checked' : '') + '> Tutta l\'app, anche le funzioni che verranno aggiunte in futuro</label>' +
+        vociHtml + '</div>' +
+      '<div class="adm-dr-sez"><h4>Membri (' + b.membri.size + ')</h4>' + membriHtml +
+        '<div class="adm-nota">Chi è collegato ora vede il cambio dopo aver ricaricato la pagina.</div></div>' +
+      (cambiata
+        ? '<div class="adm-form-az adm-aree-salva"><button type="button" class="adm-btn" data-adm-az="aree-annulla">Annulla</button>' +
+          '<button type="button" class="adm-btn adm-btn-pri" data-adm-az="aree-salva"' + (_admAree.salva ? ' disabled' : '') + '>' + (_admAree.salva ? 'Salvataggio…' : (b.nuova ? 'Crea area' : 'Salva area')) + '</button></div>'
+        : '') +
+      (b.nuova ? '' : '<div class="adm-dr-sez"><h4>Elimina</h4><div class="adm-nota" style="margin:0 0 8px;">I membri escono dall\'area; chi resta senza aree torna a vedere tutto.</div>' +
+        '<button type="button" class="adm-btn adm-btn-dan" data-adm-az="aree-elimina">Elimina area…</button></div>') +
+    '</div>';
+}
+
+/* Ridisegna solo l'intestazione/salva senza perdere il cursore nei campi di testo. */
+function _admAreeAggiornaSalva() {
+  const b = _admAree.bozza;
+  const box = document.getElementById('adm-aree-drawer');
+  if (!b || !box) return;
+  const c = _admAreeCambiata(b);
+  let bar = box.querySelector('.adm-aree-salva');
+  if (c && !bar) _admAreeRenderDrawerConservaFocus();
+  else if (!c && bar) bar.remove();
+}
+
+function _admAreeRenderDrawerConservaFocus() {
+  const att = document.activeElement;
+  const id = att && att.id;
+  const pos = att && typeof att.selectionStart === 'number' ? att.selectionStart : null;
+  _admAreeRenderDrawer();
+  if (id) {
+    const el = document.getElementById(id);
+    if (el) { el.focus(); if (pos !== null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (_) {} }
+  }
+}
+
+ADM_AZIONI['aree-campo'] = el => {
+  const b = _admAreeBozza();
+  if (!b) return;
+  b[el.dataset.campo] = el.value;
+  _admAreeAggiornaSalva();
+};
+ADM_AZIONI['aree-tutte'] = el => {
+  const b = _admAreeBozza();
+  if (!b) return;
+  b.tutte = el.checked;
+  _admAreeRenderDrawerConservaFocus();
+};
+ADM_AZIONI['aree-voce'] = el => {
+  const b = _admAreeBozza();
+  if (!b) return;
+  if (el.checked) b.voci.add(el.value); else b.voci.delete(el.value);
+  _admAreeRenderDrawerConservaFocus();
+};
+ADM_AZIONI['aree-gruppo'] = el => {
+  const b = _admAreeBozza();
+  if (!b) return;
+  const on = el.dataset.on === '1';
+  SB_FN_FUNZIONI.filter(f => f.gruppo === el.dataset.gr).forEach(f => { if (on) b.voci.add(f.chiave); else b.voci.delete(f.chiave); });
+  _admAreeRenderDrawerConservaFocus();
+};
+ADM_AZIONI['aree-membro'] = el => {
+  const b = _admAreeBozza();
+  if (!b) return;
+  if (el.checked) b.membri.add(el.value); else b.membri.delete(el.value);
+  _admAreeRenderDrawerConservaFocus();
+};
+ADM_AZIONI['aree-annulla'] = () => {
+  if (_admAree.bozza && _admAree.bozza.nuova) _admAree.sel = null;
+  _admAree.bozza = null;
+  _admAree.msg = null;
+  admAreeRender();
+};
+
+ADM_AZIONI['aree-anteprima'] = () => {
+  const b = _admAree.bozza || _admAreeBozza();
+  if (!b || b.nuova) return;
+  if (_sbAree.anteprima === b.id) { sbAreeAnteprima(''); _admAreeRenderLista(); _admAreeRenderDrawer(); return; }
+  if (_admAreeCambiata(b)) {
+    _admAree.msg = { tipo: 'ko', testo: 'Salva o annulla le modifiche prima dell\'anteprima: l\'anteprima mostra l\'area salvata.' };
+    _admAreeRenderDrawer();
+    return;
+  }
+  sbAreeAnteprima(b.id);
+  if (typeof undoToast === 'function') undoToast('Anteprima di «' + b.nome + '»: l\'app è come la vede un suo membro. Per uscire: «✕ Fine anteprima» in basso.');
+};
+
+/* Utenti da aggiornare: per ognuno la nuova lista di aree. */
+function _admAreeDiffMembri(id, membri) {
+  const out = [];
+  (_adm.utenti || []).forEach(u => {
+    const prima = Array.isArray(u.aree) ? u.aree : [];
+    const dentro = prima.includes(id);
+    const dovrebbe = membri.has(u.id);
+    if (dentro === dovrebbe) return;
+    out.push({ u, aree: dovrebbe ? prima.concat([id]) : prima.filter(x => x !== id), entra: dovrebbe });
+  });
+  return out;
+}
+
+async function _admAreeScriviMembri(diff) {
+  const errori = [];
+  for (const d of diff) {
+    try { await sbCallAdminUsers('setAree', { userId: d.u.id, aree: d.aree }); }
+    catch (e) { errori.push(d.u.email + ': ' + _admUtErrore(e)); }
+  }
+  return errori;
+}
+
+ADM_AZIONI['aree-salva'] = async () => {
+  const b = _admAree.bozza;
+  if (!b || _admAree.salva) return;
+  const nome = b.nome.trim();
+  if (!nome) { _admAree.msg = { tipo: 'ko', testo: 'Dai un nome all\'area.' }; _admAreeRenderDrawer(); return; }
+  let id = b.id;
+  if (b.nuova) {
+    id = admAreeSlug(nome);
+    if (!id) { _admAree.msg = { tipo: 'ko', testo: 'Il nome deve contenere almeno una lettera o una cifra.' }; _admAreeRenderDrawer(); return; }
+    if (_sbAree.elenco.some(a => a.id === id)) { _admAree.msg = { tipo: 'ko', testo: 'Esiste già un\'area con un nome simile.' }; _admAreeRenderDrawer(); return; }
+  }
+  if (!b.tutte && !b.voci.size) { _admAree.msg = { tipo: 'ko', testo: 'Scegli almeno una voce visibile (o «Tutta l\'app»).' }; _admAreeRenderDrawer(); return; }
+  const voci = SB_FN_FUNZIONI.map(f => f.chiave).filter(k => b.voci.has(k));
+  if (!b.tutte && !voci.some(k => ['dashboard', 'mappa', 'programmazione', 'logistica'].includes(k) || k.indexOf('weekly:') === 0 && PW_TAB_KEYS.includes(k.slice(7)))) {
+    _admAree.msg = { tipo: 'ko', testo: 'Scegli almeno una schermata (Dashboard, Mappa, Programmazione, Logistica o una scheda della Pianificazione): altrimenti i membri non vedrebbero nulla.' };
+    _admAreeRenderDrawer();
+    return;
+  }
+  const diff = _admAreeDiffMembri(id, b.membri);
+  const entrano = diff.filter(d => d.entra).length, escono = diff.length - entrano;
+  const ok = await showConfirmAsync(
+    (b.nuova ? 'Creare l\'area «' + nome + '»?' : 'Salvare l\'area «' + nome + '»?') + '\n\n' +
+    'I membri vedranno ' + (b.tutte ? 'tutta l\'app' : voci.length + ' voci su ' + SB_FN_FUNZIONI.length) + '.' +
+    (entrano ? '\n' + entrano + (entrano === 1 ? ' persona entra' : ' persone entrano') + ' nell\'area.' : '') +
+    (escono ? '\n' + escono + (escono === 1 ? ' persona esce' : ' persone escono') + ' dall\'area.' : ''),
+    b.nuova ? 'Crea area' : 'Salva area');
+  if (!ok) return;
+  _admAree.salva = true;
+  _admAreeRenderDrawer();
+  try {
+    const riga = {
+      id, nome, icona: (b.icona || '').trim() || '🏢', descrizione: b.descrizione.trim(), tutte: !!b.tutte,
+      voci, home: b.home || '', ordine: b.ordine || 0,
+      aggiornato_da: (_sbUser && _sbUser.email) || null, aggiornato_il: new Date().toISOString(),
+    };
+    const { error } = await _sbClient.from(SB_AREE_TABLE).upsert(riga, { onConflict: 'id' });
+    if (error) throw error;
+    const errori = await _admAreeScriviMembri(diff);
+    sbLogActivity(b.nuova ? 'Area aziendale creata' : 'Area aziendale modificata', {
+      area: nome, voci: b.tutte ? 'tutte' : voci.length,
+      entrati: diff.filter(d => d.entra).map(d => d.u.email), usciti: diff.filter(d => !d.entra).map(d => d.u.email),
+    });
+    _admAree.sel = id;
+    _admAree.bozza = null;
+    _admAree.msg = errori.length
+      ? { tipo: 'ko', testo: 'Area salvata, ma alcuni membri non sono stati aggiornati: ' + errori.join(' · ') }
+      : { tipo: 'ok', testo: b.nuova ? 'Area creata.' : 'Area salvata.' };
+    await Promise.all([sbAreeLoad(), diff.length ? admUtenti(true) : Promise.resolve()]);
+    sbAreeApplica();
+  } catch (e) {
+    _admAree.msg = { tipo: 'ko', testo: 'Errore: ' + ((e && e.message) || e) };
+  }
+  _admAree.salva = false;
+  admAreeRender();
+};
+
+ADM_AZIONI['aree-elimina'] = async () => {
+  const a = _admAreeSel();
+  if (!a) return;
+  const membri = _admAreeMembri(a.id);
+  const ok = await showConfirmAsync('Eliminare l\'area «' + a.nome + '»?' +
+    (membri.length ? '\n\n' + membri.length + (membri.length === 1 ? ' persona esce' : ' persone escono') + ' dall\'area; chi resta senza aree torna a vedere tutto.' : ''),
+    'Elimina area');
+  if (!ok) return;
+  try {
+    const errori = await _admAreeScriviMembri(_admAreeDiffMembri(a.id, new Set()));
+    if (errori.length) throw new Error('membri non aggiornati: ' + errori.join(' · '));
+    const { error } = await _sbClient.from(SB_AREE_TABLE).delete().eq('id', a.id);
+    if (error) throw error;
+    sbLogActivity('Area aziendale eliminata', { area: a.nome, membri: membri.map(u => u.email) });
+    if (_sbAree.anteprima === a.id) sbAreeAnteprima('');
+    _admAree.sel = null;
+    _admAree.bozza = null;
+    _admAree.msg = null;
+    await Promise.all([sbAreeLoad(), membri.length ? admUtenti(true) : Promise.resolve()]);
+    sbAreeApplica();
+    if (typeof undoToast === 'function') undoToast('Area «' + a.nome + '» eliminata.');
+  } catch (e) {
+    _admAree.msg = { tipo: 'ko', testo: 'Errore eliminazione: ' + ((e && e.message) || e) };
+  }
+  admAreeRender();
+};
 /* ===================== AMMINISTRAZIONE · REGISTRO ATTIVITÀ ===================== */
 /* Tabella activity_log (scritta da sbLogActivity e dalle Edge Function; lettura solo admin via
    RLS). Prima: ultime 200 righe senza filtri, dettagli «chiave: valore» in una riga (gli oggetti

@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: callerData, error: callerErr } = await admin.auth.getUser(jwt);
   if (callerErr || !callerData?.user) return json({ error: "Sessione non valida" }, 401);
-  if (callerData.user.user_metadata?.role !== "admin") {
+  if (callerData.user.app_metadata?.role !== "admin") {
     return json({ error: "Solo un amministratore può gestire l'assistente AI" }, 403);
   }
 
