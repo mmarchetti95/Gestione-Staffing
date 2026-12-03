@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.364.1
+
+- **Diario: menu a sinistra come la Pianificazione settimanale.** La scelta 👷 Operatore / 📍 Cantiere non è più un interruttore in alto ma un menu laterale con le stesse voci e lo stesso stile della Pianificazione; sopra il menu, in una scheda «Periodo», le date Dal/Al, i periodi rapidi (30 gg, 3 mesi, 12 mesi, Tutto) e il periodo mostrato in chiaro. Nessuna modifica Supabase.
+
 ## v18.364.0
 
 - **Nuovo nome: TeamOps.** In alto a sinistra, nella schermata di accesso e nel titolo della scheda del browser «Dashboard Staffing» diventa **TeamOps**, con sottotitolo «Pianificazione e controllo delle squadre». Nuovo marchio: tre nodi uniti in un triangolo (le persone della squadra e la triangolazione del rilievo), bianco su fondo nel colore d'accento, al posto della «S»; segue lo stile scelto dall'admin (in «Eagleprojects» il fondo è il ciano del logo aziendale). Nuova icona della scheda del browser; anche il testo con le credenziali da copiare per un nuovo utente (Amministrazione) dice «TeamOps». Nessuna modifica Supabase.

@@ -484,6 +484,14 @@ function _dioCantieriDiPresenza(r) {
 }
 
 /* ----------------------------- filtri ----------------------------- */
+function _dioPeriodoTesto() {
+  const f = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+  if (!_dio.dal && !_dio.al) return 'Tutto lo storico';
+  if (!_dio.al) return 'Dal ' + f(_dio.dal) + ' a oggi';
+  if (!_dio.dal) return 'Fino al ' + f(_dio.al);
+  return f(_dio.dal) + ' – ' + f(_dio.al);
+}
+
 function _dioNelPeriodo(iso) {
   return (!_dio.dal || iso >= _dio.dal) && (!_dio.al || iso <= _dio.al);
 }
@@ -544,24 +552,37 @@ function _dioModal() {
     '<div class="dio-box">' +
       '<div class="dio-head">' +
         '<div class="dio-head-tit"><div class="dio-tit">📜 Diario</div><div class="dio-sub" id="dio-sub"></div></div>' +
-        '<div class="dio-seg" role="tablist">' +
-          '<button type="button" data-dio-modo="op" data-help-key="dio-modo-op">👷 Operatore</button>' +
-          '<button type="button" data-dio-modo="cant" data-help-key="dio-modo-cant">📍 Cantiere</button>' +
-        '</div>' +
         '<button type="button" class="dio-chiudi" data-dio-chiudi="1">Chiudi</button>' +
       '</div>' +
+      // v18.364.1: menu laterale come la Pianificazione settimanale (periodo in alto, voci centrate)
+      '<div class="dio-corpo">' +
+      '<div class="dio-col">' +
+        '<div class="sn-periodo dio-periodo">' +
+          '<div class="sn-periodo-lbl">Periodo</div>' +
+          '<div class="dio-range">' +
+            '<label class="sn-range-r"><span>Dal</span><input id="dio-dal" type="date"></label>' +
+            '<label class="sn-range-r"><span>Al</span><input id="dio-al" type="date"></label>' +
+          '</div>' +
+          '<div class="dio-rng">' +
+            '<button type="button" class="sn-seg-btn" data-dio-range="30">30 gg</button>' +
+            '<button type="button" class="sn-seg-btn" data-dio-range="90">3 mesi</button>' +
+            '<button type="button" class="sn-seg-btn" data-dio-range="365">12 mesi</button>' +
+            '<button type="button" class="sn-seg-btn" data-dio-range="tutto">Tutto</button>' +
+          '</div>' +
+          '<div id="dio-per-date" class="sn-date"></div>' +
+        '</div>' +
+        '<aside class="sn-side dio-side" aria-label="Diario">' +
+          '<nav class="sn-nav" role="tablist" aria-label="Diario">' +
+            '<button type="button" class="sn-item" data-dio-modo="op" data-help-key="dio-modo-op" title="Diario operatore"><span class="sn-ico">👷</span><span class="sn-lbl">Operatore</span></button>' +
+            '<button type="button" class="sn-item" data-dio-modo="cant" data-help-key="dio-modo-cant" title="Diario cantiere"><span class="sn-ico">📍</span><span class="sn-lbl">Cantiere</span></button>' +
+          '</nav>' +
+        '</aside>' +
+      '</div>' +
+      '<div class="dio-dx">' +
       '<div class="dio-bar">' +
         '<label class="dio-pick" id="dio-pick-op"><span>👷</span><input id="dio-op" list="dio-op-list" autocomplete="off" spellcheck="false" placeholder="Operatore…"></label>' +
         '<label class="dio-pick" id="dio-pick-cant"><span>📍</span><input id="dio-cant" list="dio-cant-list" autocomplete="off" spellcheck="false" placeholder="Cantiere / comune…"></label>' +
         '<datalist id="dio-op-list"></datalist><datalist id="dio-cant-list"></datalist>' +
-        '<label class="dio-lab">Dal <input id="dio-dal" type="date"></label>' +
-        '<label class="dio-lab">Al <input id="dio-al" type="date"></label>' +
-        '<span class="dio-rng">' +
-          '<button type="button" data-dio-range="30">30 gg</button>' +
-          '<button type="button" data-dio-range="90">3 mesi</button>' +
-          '<button type="button" data-dio-range="365">12 mesi</button>' +
-          '<button type="button" data-dio-range="tutto">Tutto</button>' +
-        '</span>' +
         '<select id="dio-commessa" aria-label="Commessa"></select>' +
         '<select id="dio-stato" aria-label="Giorni"></select>' +
         '<input id="dio-cerca" type="text" class="dio-cerca" placeholder="Filtra: cantiere, attività, ticket, collega…" autocomplete="off">' +
@@ -572,8 +593,11 @@ function _dioModal() {
       '<div id="dio-kpi" class="dio-kpi"></div>' +
       '<div id="dio-cal" class="dio-cal"></div>' +
       '<div class="dio-main"><div id="dio-lista" class="dio-lista"></div><div id="dio-dett" class="dio-dett"></div></div>' +
+      '</div>' +
+      '</div>' +
     '</div>';
   document.body.appendChild(m);
+  if (typeof snIndicatoreInit === 'function') snIndicatoreInit();   // evidenziazione che scivola fra le voci
   m.addEventListener('mousedown', e => { if (e.target === m) dioChiudi(); });
   m.addEventListener('click', _dioClick);
   const q = id => m.querySelector('#' + id);
@@ -740,8 +764,9 @@ function dioRender() {
   m.querySelectorAll('[data-dio-range]').forEach(b => {
     const v = b.dataset.dioRange;
     const on = v === 'tutto' ? (!_dio.dal && !_dio.al) : (!_dio.al && _dio.dal === _dioAddGiorni(_dioOggi(), -Number(v)));
-    b.classList.toggle('on', on);
+    b.classList.toggle('active', on);
   });
+  m.querySelector('#dio-per-date').textContent = _dioPeriodoTesto();
 
   if (_dio.modo === 'op') _dioRenderOp(m); else _dioRenderCant(m);
 }
