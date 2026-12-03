@@ -1116,7 +1116,7 @@ function pwFerieRender() {
   if (sortEl) sortEl.value = pwFerieSortMode();
   const cols = `200px repeat(6, 1fr) 130px`;
 
-  // Header
+  // Riga dei giorni: sta nel blocco fermo in alto (#pw-ferie-top), fuori dall'elenco.
   let html = `<div class="pw-ferie-header-row" style="grid-template-columns:${cols};">
     <div class="pw-ferie-op-cell text-[10px] text-rose-700 uppercase font-bold">
       <input type="checkbox" class="pw-ferie-sel-cb pw-ferie-sel-all no-print" title="Seleziona / deseleziona tutti" onclick="pwFerieSelAll(this.checked)">Cognome Nome</div>
@@ -1131,6 +1131,9 @@ function pwFerieRender() {
     }).join('')}
     <div class="pw-ferie-day-header text-[10px] text-rose-700 uppercase font-bold">Settimana</div>
   </div>`;
+  const headEl = document.getElementById('pw-ferie-grid-head');
+  if (headEl) headEl.innerHTML = html;
+  html = '';
 
   // Righe operatori: prima il pool interno, poi la sezione separata dei dipendenti dei
   // fornitori (un sotto-titolo per fornitore). Stesse celle, stesso salvataggio per nome.
@@ -1194,49 +1197,6 @@ function pwFerieRender() {
   gridEl.innerHTML = html;
   pwFerieSelSync();
   pwFerieSearchApply(false);
-
-  // Riepilogo disponibili
-  pwFerieSummaryRender(days, DAY_NAMES, today);
-}
-
-// Riepilogo "disponibili per giorno": conta il pool interno come prima; i dipendenti dei
-// fornitori (sezione separata) hanno una riga a parte sotto, solo se ce ne sono.
-function pwFerieSummaryRender(days, DAY_NAMES, today) {
-  const fw = pwGetFerieWeek();
-  const sumEl = document.getElementById('pw-ferie-summary');
-  if (!sumEl) return;
-  const allOps = _pwFerieNomiInterni;
-  const fornOps = _pwFerieNomiFornitori;
-
-  const cols = `repeat(6, 1fr)`;
-  let html = `<div style="display:grid;grid-template-columns:${cols};gap:8px;">`;
-  days.forEach((d, i) => {
-    const ds = d.toISOString().slice(0, 10);
-    const isSab = i === 5;
-    const isTod = ds === today;
-    const inFerie = allOps.filter(nome => pwFerieTipo((fw[nome] || {})[i]));
-    const disponibili = allOps.length - inFerie.length;
-    const fest = pwFestivoDi(pwAnno, pwWeek, i);
-    const borderColor = isTod ? '#f59e0b' : fest ? '#d97706' : isSab ? '#fb923c' : '#e2e8f0';
-    html += `<div style="border:1px solid ${borderColor};border-radius:8px;padding:10px 8px;text-align:center;background:${isTod ? '#fef9c7' : fest ? '#fef3c7' : isSab ? '#fff7ed' : '#f8fafc'}">
-      <div style="font-size:11px;font-weight:700;color:#475569;">${DAY_NAMES[i]}</div>
-      <div style="font-size:9px;color:#94a3b8;margin-bottom:${fest ? 2 : 6}px;">${formatDate(d)}</div>
-      ${fest ? '<div style="font-size:9px;font-weight:700;color:#92400e;margin-bottom:4px;">🎉 ' + esc(fest) + '</div>' : ''}
-      <div style="font-size:22px;font-weight:800;color:${disponibili === 0 ? '#ef4444' : '#10b981'};">${disponibili}</div>
-      <div style="font-size:9px;color:#64748b;">disponibili</div>
-      ${inFerie.length > 0 ? `<div style="font-size:9px;color:#be123c;margin-top:4px;border-top:1px solid #fecdd3;padding-top:4px;">${inFerie.length} assente/i</div>` : ''}
-      ${fornOps.length ? '<div style="font-size:9px;color:#475569;margin-top:4px;border-top:1px dashed #cbd5e1;padding-top:4px;" title="Dipendenti dei fornitori disponibili / totale">🏢 ' +
-        fornOps.filter(nome => !pwFerieTipo((fw[nome] || {})[i])).length + '/' + fornOps.length + ' fornitori</div>' : ''}
-    </div>`;
-  });
-  html += '</div>';
-
-  if (allOps.length === 0 && fornOps.length === 0) {
-    sumEl.innerHTML = '<div class="text-xs text-slate-400 italic">Nessun operatore presente.</div>';
-    return;
-  }
-
-  sumEl.innerHTML = html;
 }
 
 // Toggle rapido (checkbox, click sinistro): spunta = tipo 'ferie', deseleziona = libero.
@@ -1280,13 +1240,6 @@ async function pwToggleFeria(cb) {
     if (badgeEl) badgeEl.remove();
   }
   await pwFerieSave();
-  // Aggiorna summary senza re-render completo (nomi delle due sezioni dall'ultimo render)
-  const monday = isoWeekToMonday(pwAnno, pwWeek);
-  const days = [];
-  for (let i = 0; i < 6; i++) {
-    const d = new Date(monday); d.setUTCDate(monday.getUTCDate() + i); days.push(d);
-  }
-  pwFerieSummaryRender(days, ['Lun','Mar','Mer','Gio','Ven','Sab'], new Date().toISOString().slice(0,10));
 }
 
 // Applica o rimuove le ferie a tutta la settimana (6 giorni) per un operatore.

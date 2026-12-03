@@ -157,7 +157,7 @@ function pwFerieSelSync() {
       const cb = row.querySelector('.pw-ferie-sel-cb');
       if (cb) cb.checked = on;
     });
-    const all = grid.querySelector('.pw-ferie-sel-all');
+    const all = document.querySelector('#pw-ferie-grid-head .pw-ferie-sel-all');
     if (all) {
       const n = _pwFerieOrdine.filter(x => _pwFerieSel.has(x)).length;
       all.checked = n > 0 && n === _pwFerieOrdine.length;
