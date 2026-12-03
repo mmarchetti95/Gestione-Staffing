@@ -717,6 +717,7 @@ function lgModaliOnDataChanged() {
   if (_lgStr && _lgStr.vista === 'lista') _lgStrRender();
   const rl = document.getElementById('lg-rl-modal');
   if (rl && rl.style.display === 'flex') lgApriRooming();
+  if (typeof lgMzOnDataChanged === 'function') lgMzOnDataChanged();
 }
 
 document.addEventListener('keydown', (e) => {

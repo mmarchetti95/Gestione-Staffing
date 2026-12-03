@@ -45,6 +45,7 @@ function _cgTutteLeVoci() {
   const dio = _cgPuo('diario') && typeof dioApri === 'function';
   if (dio) out.push({ tipo: 'Sezione', icona: '📜', titolo: 'Diario operatore / cantiere', sub: 'dove è stato qualcuno, chi c\'era su un cantiere', vai: () => dioApri() });
   if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🏨', titolo: 'Strutture (alberghi)', sub: 'Logistica · anagrafica', vai: () => { switchScreen('logistica'); lgApriStrutture(); } });
+  if (_cgPuo('logistica')) out.push({ tipo: 'Sezione', icona: '🚗', titolo: 'Parco auto', sub: 'Logistica · mezzi, scadenze, chi guidava', vai: () => { switchScreen('logistica'); lgApriParco(); } });
   // Amministrazione (v18.362.0): solo admin, una voce per sezione.
   if (typeof sbIsAdmin === 'function' && sbIsAdmin()) {
     [['panoramica', '🧭', 'Panoramica', 'stato del sistema, cose da sistemare'],

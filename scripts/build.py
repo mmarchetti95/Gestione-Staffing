@@ -119,6 +119,7 @@ JS_FILES = [
     'logistica.js',
     'logistica-modali.js',
     'logistica-cerca.js',
+    'logistica-mezzi.js',
     'admin.js',
     'admin-utenti.js',
     'admin-aree.js',

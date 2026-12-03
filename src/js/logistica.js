@@ -36,6 +36,11 @@ const LG_STATI = {
   confermata: { label: 'Confermata', icona: '✅' },
 };
 const LG_TIPI = { hotel: '🏨 Hotel', bnb: '🛏 B&B', appartamento: '🏠 Appartamento', altro: '📍 Altro' };
+/* Colore di ogni squadra (v18.370.0): fascia a sinistra di tutte le righe del blocco e tinta
+   dell'intestazione, per vedere subito dove finisce una squadra e comincia l'altra. Scelto
+   per posizione della squadra nella commessa (stessa squadra = stesso colore in tutta la
+   settimana); tavolozza categoriale fissa, non segue il tema. */
+const LG_SQ_COLORI = ['#2563eb', '#d97706', '#7c3aed', '#059669', '#db2777', '#0891b2', '#65a30d', '#dc2626', '#4f46e5', '#a16207'];
 
 const _lg = {
   anno: null, week: null,
@@ -51,7 +56,11 @@ const _lg = {
   geoFalliti: new Set(),
   modello: null,       // ultimo modello disegnato: gli indici data-lg-* puntano qui
   legato: false,
+  chiuse: new Set(),   // squadre richiuse (solo intestazione), chiave commessa|squadra; solo in memoria
+  visibili: [],        // chiavi delle squadre disegnate nell'ultimo render (per «Comprimi tutte»)
 };
+
+function _lgChiaveSquadra(s) { return s.commessa + '|' + s.nome; }
 
 /* Stessa regola della RLS (lg_puo_scrivere): admin/responsabile, oppure guest con la pagina
    «logistica» fra quelle visibili. */
@@ -300,7 +309,10 @@ function lgSchermoAperto() {
 async function lgRicarica(forza) {
   _lg.errore = '';
   try {
-    await Promise.all([lgCaricaStrutture(forza), lgCaricaSettimana(_lg.anno, _lg.week, forza)]);
+    // Parco auto (logistica-mezzi.js) in parallelo: lgMzRicarica non lancia mai, un suo
+    // errore non deve far sparire gli alloggi.
+    await Promise.all([lgCaricaStrutture(forza), lgCaricaSettimana(_lg.anno, _lg.week, forza),
+      typeof lgMzRicarica === 'function' ? lgMzRicarica(forza) : null]);
   } catch (e) {
     _lg.errore = (e && e.message) || String(e);
   }
@@ -325,8 +337,11 @@ function lgOnDataChanged() {
 function lgSubscribe() {
   if (_lg.channel || !_sbClient || !_sbUser) return;
   const suCambio = (tabella) => {
-    if (tabella === LG_T_STRUTTURA) _lg.strutture = null;
-    _lg.pernotti = {};
+    if (tabella === 'lg_mezzo' || tabella === 'lg_mezzo_settimana') { if (typeof lgMzInvalida === 'function') lgMzInvalida(tabella); }
+    else {
+      if (tabella === LG_T_STRUTTURA) _lg.strutture = null;
+      _lg.pernotti = {};
+    }
     clearTimeout(_lg.ricaricaTimer);
     _lg.ricaricaTimer = setTimeout(() => { if (lgSchermoAperto()) lgRicarica(false); }, 400);
   };
@@ -334,6 +349,8 @@ function lgSubscribe() {
     _lg.channel = _sbClient.channel('logistica')
       .on('postgres_changes', { event: '*', schema: 'public', table: LG_T_PERNOTTO }, () => suCambio(LG_T_PERNOTTO))
       .on('postgres_changes', { event: '*', schema: 'public', table: LG_T_STRUTTURA }, () => suCambio(LG_T_STRUTTURA))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lg_mezzo' }, () => suCambio('lg_mezzo'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lg_mezzo_settimana' }, () => suCambio('lg_mezzo_settimana'))
       .subscribe();
   } catch (e) { console.warn('Realtime logistica:', e); }
 }
@@ -345,6 +362,7 @@ function lgUnsubscribe() {
   }
   _lg.strutture = null;
   _lg.pernotti = {};
+  if (typeof lgMzReset === 'function') lgMzReset();
 }
 
 /* ----- Render ----- */
@@ -363,9 +381,11 @@ function _lgScheletro(root) {
         '<input id="lg-f-cerca" class="lg-input" data-lg-f="cerca" type="search" placeholder="Cerca persona, squadra, cantiere…" style="width:220px;">' +
         '<label class="lg-check" data-help-key="lg-solo-problemi"><input type="checkbox" data-lg-f="soloProblemi"> Solo da sistemare</label>' +
         '<label class="lg-check" data-help-key="lg-notti-extra"><input type="checkbox" data-lg-f="extra"> Anche domenica e venerdì sera</label>' +
+        '<button class="prg-btn" id="lg-comprimi" data-lg="comprimi" data-help-key="lg-comprimi">⊟ Comprimi squadre</button>' +
       '</div>' +
       '<div class="lg-tb-gruppo" style="margin-left:auto;">' +
         '<button class="prg-btn" data-lg="strutture" data-help-key="lg-strutture">🏨 Strutture</button>' +
+        '<button class="prg-btn lg-mz-ui" data-lg="parco" data-help-key="lg-parco">🚗 Parco auto</button>' +
         '<button class="prg-btn" data-lg="rooming" data-help-key="lg-rooming">📋 Rooming list</button>' +
         '<button class="prg-btn" data-lg="ricarica" title="Rileggi alloggi e strutture" data-help-key="lg-ricarica">↻</button>' +
       '</div>' +
@@ -389,8 +409,26 @@ function _lgBind(root) {
       else if (a === 'ricarica') lgRicarica(true);
       else if (a === 'strutture') lgApriStrutture();
       else if (a === 'rooming') lgApriRooming();
+      else if (a === 'parco') lgApriParco();
+      else if (a === 'comprimi') {
+        const tutteChiuse = _lg.visibili.length && _lg.visibili.every(k => _lg.chiuse.has(k));
+        if (tutteChiuse) _lg.visibili.forEach(k => _lg.chiuse.delete(k));
+        else _lg.visibili.forEach(k => _lg.chiuse.add(k));
+        _lgRenderCorpo();
+      }
       return;
     }
+    const tg = ev.target.closest('[data-lg-toggle]');
+    if (tg) {
+      const k = decodeURIComponent(tg.getAttribute('data-lg-toggle'));
+      if (_lg.chiuse.has(k)) _lg.chiuse.delete(k); else _lg.chiuse.add(k);
+      _lgRenderCorpo();
+      return;
+    }
+    const mz = ev.target.closest('[data-lg-mz]');
+    if (mz) { const [ci, si, id] = mz.getAttribute('data-lg-mz').split('|').map(Number); lgMzApri(ci, si, id || null); return; }
+    const mzt = ev.target.closest('[data-lg-mz-togli]');
+    if (mzt) { lgMzTogliRiga(Number(mzt.getAttribute('data-lg-mz-togli'))); return; }
     const c = ev.target.closest('[data-lg-cella]');
     if (c) { const [ci, si, mi, n] = c.getAttribute('data-lg-cella').split('|').map(Number); lgApriCella(ci, si, mi, n); return; }
     const sn = ev.target.closest('[data-lg-sqn]');
@@ -479,9 +517,11 @@ function _lgRenderCorpo() {
   const puo = lgPuoScrivere();
   let html = '';
   let nSquadre = 0;
+  const visibili = [];
   mod.comm.forEach((b, ci) => {
     if (_lg.filtri.commessa && b.commessa !== _lg.filtri.commessa) return;
     let blocco = '';
+    let nSqComm = 0, nPersComm = 0;
     b.squadre.forEach((s, si) => {
       if (cerca) {
         const testo = _lgNorm(s.nome + ' ' + s.membri.map(m => m.nome + ' ' + m.giorni.map(v => v.map(x => x.cantiere).join(' ')).join(' ')).join(' '));
@@ -493,15 +533,41 @@ function _lgRenderCorpo() {
         notti.forEach(n => { o[n] = lgAnalisi(p, n, idx); });
         return o;
       });
-      if (_lg.filtri.soloProblemi && !analisi.some(o => notti.some(n => _lgProblema(o[n])))) return;
-      nSquadre++;
-      blocco += _lgRigaSquadra(s, ci, si, colonne, analisi, puo);
-      s.membri.forEach((m, mi) => { blocco += _lgRigaMembro(mod, m, ci, si, mi, colonne, analisi[mi], puo); });
+      // Mezzo della squadra (parco auto): «in trasferta» = almeno una notte con alloggio che
+      // serve o già assegnato; null quando la parte mezzi è spenta o non ancora letta.
+      const trasferta = analisi.some(o => notti.some(n => o[n].serve || o[n].pern));
+      const mzAn = typeof lgMzAnalisiSquadra === 'function' ? lgMzAnalisiSquadra(s, trasferta) : null;
+      const mzProblema = !!mzAn && (mzAn.senza || mzAn.avvisi.length > 0);
+      if (_lg.filtri.soloProblemi && !mzProblema && !analisi.some(o => notti.some(n => _lgProblema(o[n])))) return;
+      nSquadre++; nSqComm++; nPersComm += s.membri.length;
+      // Una squadra = un <tbody> con il suo colore: fascia a sinistra su tutte le righe,
+      // intestazione tinta, stacco dalle squadre vicine (CSS .lg-sqb). Richiusa = solo
+      // l'intestazione, che riassume comunque le notti; una ricerca la riapre.
+      const chiave = _lgChiaveSquadra(s);
+      visibili.push(chiave);
+      const chiusa = !cerca && _lg.chiuse.has(chiave);
+      const colore = LG_SQ_COLORI[si % LG_SQ_COLORI.length];
+      let righeSq = _lgRigaSquadra(s, ci, si, colonne, analisi, puo, chiusa, mzAn);
+      if (!chiusa) s.membri.forEach((m, mi) => { righeSq += _lgRigaMembro(mod, m, ci, si, mi, colonne, analisi[mi], puo); });
+      blocco += '<tbody class="lg-sqb' + (chiusa ? ' lg-sqb-chiusa' : '') + '" style="--sq:' + colore + '">' + righeSq + '</tbody>';
     });
     if (blocco) {
-      html += '<tr class="lg-comm"><td colspan="' + (colonne.length + 1) + '">' + esc(b.commessa) + '</td></tr>' + blocco;
+      html += '<tbody class="lg-comm-b"><tr class="lg-comm"><td colspan="' + (colonne.length + 1) + '">' + esc(b.commessa) +
+        ' <span class="lg-comm-n">' + nSqComm + (nSqComm === 1 ? ' squadra' : ' squadre') + ' · ' +
+        nPersComm + (nPersComm === 1 ? ' persona' : ' persone') + '</span></td></tr></tbody>' + blocco;
     }
   });
+  _lg.visibili = visibili;
+  const btnC = document.getElementById('lg-comprimi');
+  if (btnC) {
+    const tutte = visibili.length > 0 && visibili.every(k => _lg.chiuse.has(k));
+    btnC.textContent = tutte ? '⊞ Espandi squadre' : '⊟ Comprimi squadre';
+    btnC.disabled = !visibili.length || !!cerca;
+  }
+  // Parco auto non installato sul database (migrazione 20261203_parco_auto.sql mancante):
+  // il pulsante sparisce invece di aprire una finestra che dice solo che manca.
+  const btnP = document.querySelector('#lg-root [data-lg="parco"]');
+  if (btnP) btnP.style.display = (typeof _lgMz !== 'undefined' && _lgMz.mancante) ? 'none' : '';
 
   let testata = '<tr><th class="lg-col-nome">Squadra / persona</th>';
   colonne.forEach(c => {
@@ -516,9 +582,10 @@ function _lgRenderCorpo() {
   } else if (!nSquadre) {
     out = '<div class="lg-vuoto">Nessuna squadra corrisponde ai filtri.</div>';
   } else {
-    out = '<div class="lg-wrap"><table class="lg-table"><thead>' + testata + '</thead><tbody>' + html + '</tbody></table></div>';
+    out = '<div class="lg-wrap"><table class="lg-table"><thead>' + testata + '</thead>' + html + '</table></div>';
   }
   out += _lgOrfaniHtml(mod, righe);
+  if (typeof lgMzOrfaniHtml === 'function') out += lgMzOrfaniHtml(mod);
   if (!puo) out = '<div class="lg-ro">👁 Sola lettura: gli alloggi li modifica chi gestisce la logistica.</div>' + out;
   corpo.innerHTML = out;
 }
@@ -531,10 +598,21 @@ function _lgVociHtml(voci, ferie) {
     .map(v => '<div class="lg-cant" title="' + esc(v.cantiere + (v.attivita ? ' · ' + v.attivita : '')) + '">' + esc(v.cantiere) + '</div>').join('');
 }
 
-function _lgRigaSquadra(s, ci, si, colonne, analisi, puo) {
-  let h = '<tr class="lg-sq"><td class="lg-col-nome"><div class="lg-sq-nome">' + esc(s.nome) +
-    ' <span class="lg-sq-n">' + s.membri.length + '</span></div>' +
-    (puo ? '<button class="lg-sq-btn" data-lg-sq="' + ci + '|' + si + '" data-help-key="lg-assegna-settimana">🏨 Assegna settimana</button>' : '') + '</td>';
+function _lgRigaSquadra(s, ci, si, colonne, analisi, puo, chiusa, mzAn) {
+  const nomi = s.membri.map(m => m.nome).join('\n');
+  let h = '<tr class="lg-sq"><td class="lg-col-nome">' +
+    '<div class="lg-sq-testa">' +
+      '<button class="lg-sq-tg" data-lg-toggle="' + encodeURIComponent(_lgChiaveSquadra(s)) + '" data-help-key="lg-sq-toggle" title="' +
+        (chiusa ? 'Mostra le persone' : 'Nascondi le persone') + '">' + (chiusa ? '▸' : '▾') + '</button>' +
+      '<div class="lg-sq-nome" title="' + esc(s.nome) + '">' + esc(s.nome) + '</div>' +
+    '</div>' +
+    '<div class="lg-sq-meta">' +
+      '<span class="lg-sq-n" title="' + esc(nomi) + '">👥 ' + s.membri.length + (s.membri.length === 1 ? ' persona' : ' persone') + '</span>' +
+      (puo ? '<button class="lg-sq-btn" data-lg-sq="' + ci + '|' + si + '" data-help-key="lg-assegna-settimana">🏨 Assegna settimana</button>' : '') +
+    '</div>' +
+    (chiusa ? '<div class="lg-sq-chi" title="' + esc(nomi) + '">' + esc(s.membri.map(m => m.nome).join(', ')) + '</div>' : '') +
+    (mzAn && typeof lgMzSquadraHtml === 'function' ? lgMzSquadraHtml(ci, si, mzAn, puo) : '') +
+    '</td>';
   colonne.forEach(c => {
     if (c.notte == null) {
       const voci = [];
@@ -565,8 +643,17 @@ function _lgRigaSquadra(s, ci, si, colonne, analisi, puo) {
 
 function _lgRigaMembro(mod, m, ci, si, mi, colonne, analisi, puo) {
   const p = mod.persone[m.nome];
-  const altre = p && p.squadre.length > 1 ? ' <span class="lg-tag" title="' + esc(p.squadre.join('\n')) + '">anche in ' + (p.squadre.length - 1) + ' altra/e</span>' : '';
-  let h = '<tr class="lg-op"><td class="lg-col-nome lg-op-nome">' + esc(m.nome) + altre + '</td>';
+  // In più squadre nella settimana: dice in quale altra, non solo quante
+  let altre = '';
+  if (p && p.squadre.length > 1) {
+    const qui = mod.comm[ci].commessa + ' · ' + mod.comm[ci].squadre[si].nome;
+    const resto = p.squadre.filter(x => x !== qui);
+    const una = resto.length === 1
+      ? (resto[0].indexOf(mod.comm[ci].commessa + ' · ') === 0 ? resto[0].slice(mod.comm[ci].commessa.length + 3) : resto[0])
+      : resto.length + ' altre squadre';
+    altre = '<div class="lg-op-altre" title="Questa settimana è anche in:\n' + esc(resto.join('\n')) + '">↔ anche in ' + esc(una) + '</div>';
+  }
+  let h = '<tr class="lg-op"><td class="lg-col-nome lg-op-nome"><div class="lg-op-n">' + esc(m.nome) + '</div>' + altre + '</td>';
   colonne.forEach(c => {
     if (c.notte == null) {
       h += '<td class="lg-giorno">' + _lgVociHtml(m.giorni[c.giorno], p ? p.ferie[c.giorno] : null) + '</td>';
@@ -626,7 +713,8 @@ function _lgRenderRiepilogo(mod, idx, notti, righe) {
     (attesa ? pill('lg-pill-wait', '⏳ ' + attesa + ' da prenotare / in attesa', 'Stato «Da prenotare» o «Richiesta inviata»') : '') +
     (mancano ? pill('lg-pill-ko', '⚠ ' + mancano + ' notti senza alloggio', 'Persone che lavorano il giorno prima e il giorno dopo, lontano da casa, senza alloggio') : '') +
     (avvisi ? pill('lg-pill-ko', '⚠ ' + avvisi + ' da verificare', 'Pernotti che non tornano con la Griglia (giorno dopo non pianificato, ferie, struttura lontana dal cantiere)') : '') +
-    (orfani ? pill('lg-pill-ko', '👤 ' + orfani + ' di persone non in Griglia', 'Pernotti di persone che questa settimana non sono in Griglia: vedi in fondo') : '');
+    (orfani ? pill('lg-pill-ko', '👤 ' + orfani + ' di persone non in Griglia', 'Pernotti di persone che questa settimana non sono in Griglia: vedi in fondo') : '') +
+    (typeof lgMzRiepilogoHtml === 'function' ? lgMzRiepilogoHtml(mod, idx, notti) : '');
 }
 
 function _lgOrfaniHtml(mod, righe) {
@@ -652,10 +740,12 @@ function _lgOrfaniHtml(mod, righe) {
 Object.assign(HELP_TEXTS, {
   'lg-nav': 'Logistica: per ogni squadra della settimana mostra dove lavora giorno per giorno (letto dalla Griglia, in sola lettura) e fra un giorno e l\'altro la notte, dove si assegna l\'alloggio. Gli alloggi sono condivisi con tutti (tabelle Supabase della Logistica), la Griglia non viene mai modificata da qui.',
   'lg-oggi': 'Torna alla settimana in corso. La settimana della Logistica è indipendente da quella aperta in Griglia.',
-  'lg-solo-problemi': 'Mostra solo le squadre con qualcosa da sistemare: notti senza alloggio, prenotazioni non ancora confermate, alloggi che non tornano con la Griglia. Vale solo per questo schermo.',
+  'lg-solo-problemi': 'Mostra solo le squadre con qualcosa da sistemare: notti senza alloggio, prenotazioni non ancora confermate, alloggi che non tornano con la Griglia, squadre in trasferta senza mezzo o con avvisi sul mezzo. Vale solo per questo schermo.',
   'lg-notti-extra': 'Aggiunge le colonne della domenica sera (chi parte il giorno prima) e del venerdì sera (chi lavora il sabato). Le notti con un alloggio già assegnato si vedono comunque. Preferenza salvata solo in questo browser.',
   'lg-strutture': 'Anagrafica delle strutture (hotel, B&B, appartamenti) con indirizzo, telefono, email, referente e note. Condivisa con tutti. Una struttura già usata non si elimina: si disattiva.',
   'lg-rooming': 'Elenco per struttura di chi dorme dove nelle notti della settimana, da copiare o mandare per email alla struttura. Non scrive nulla.',
   'lg-ricarica': 'Rilegge da Supabase alloggi e strutture (di norma si aggiornano da soli quando un collega modifica).',
+  'lg-comprimi': 'Richiude tutte le squadre mostrate lasciando solo la riga di intestazione, che riassume comunque le notti (alloggio, quanti senza alloggio, avvisi). Ripremi per riaprirle. Vale solo per questa pagina finché non la ricarichi; con una ricerca attiva le persone si vedono sempre.',
+  'lg-sq-toggle': 'Mostra o nasconde le persone della squadra. La riga della squadra riassume comunque le notti. Vale solo per questa pagina finché non la ricarichi.',
   'lg-assegna-settimana': 'Assegna lo stesso alloggio a più persone della squadra per più notti in un colpo solo: propone le persone e le notti in cui serve (chi lavora il giorno prima e il giorno dopo). Scrive un pernotto per persona e notte; un alloggio già presente per quella persona e quella notte viene sostituito.',
 });
