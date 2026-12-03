@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.364.0
+
+- **Nuovo nome: TeamOps.** In alto a sinistra, nella schermata di accesso e nel titolo della scheda del browser «Dashboard Staffing» diventa **TeamOps**, con sottotitolo «Pianificazione e controllo delle squadre». Nuovo marchio: tre nodi uniti in un triangolo (le persone della squadra e la triangolazione del rilievo), bianco su fondo nel colore d'accento, al posto della «S»; segue lo stile scelto dall'admin (in «Eagleprojects» il fondo è il ciano del logo aziendale). Nuova icona della scheda del browser; anche il testo con le credenziali da copiare per un nuovo utente (Amministrazione) dice «TeamOps». Nessuna modifica Supabase.
+
 ## v18.363.0
 - **Nuovo «📜 Diario» (solo admin e responsabili).** Una finestra apribile da ovunque (pulsante «📜 Diario» in alto, Ctrl+K, scheda dell'operatore in Dashboard, cassetto del cantiere in Mappa «📜 Chi c'è stato») con due modi:
   - **👷 Operatore**: su tutto lo storico, giorno per giorno, dove era in Griglia (commessa, squadra, cantieri, attività, sottotask, compagni di squadra), assenze, ore Jira con la barra oraria dei worklog, produzione per ticket (✓ verificata / 👁 da Jira), ore MySond, alloggio, meteo osservato e note/variazioni della settimana che lo citano. Calendario a quadretti colorato per stato e un **controllo di coerenza** fra le fonti: 🔴 in Griglia senza ore Jira, ore Jira senza Griglia; 🟠 Jira diverso da MySond, ore su un sottotask di un altro giorno o di un cantiere non in Griglia, in Griglia ma segnato assente. Una giornata «ORE NON LAVORATE» su MySond (es. maltempo) giustifica l'assenza di ore Jira.
