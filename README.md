@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.367.0
+
+- **Ferie & Permessi: parte superiore ferma.** Titolo rosso, legenda, ricerca/ordinamento e la riga dei giorni restano fermi; scorre solo l'elenco degli operatori, dentro un riquadro alto quanto la finestra (il riepilogo «Operatori disponibili per giorno» resta visibile sotto). Nessuna modifica Supabase.
+
 ## v18.366.0
 
 - **Operatori (Dashboard): «⤢ Espandi» anche sulla scheda operatore**, come per le commesse: finestra grande, si chiude con «✕ Chiudi», Esc o clic fuori.
