@@ -415,7 +415,7 @@ ADM_AZIONI['ut-nuovo-chiudi'] = () => { _admUt.nuovo = false; _admUt.creato = nu
 ADM_AZIONI['ut-copia'] = async () => {
   const c = _admUt.creato;
   if (!c) return;
-  const testo = 'TeamOps: ' + location.origin + location.pathname + '\nEmail: ' + c.email + '\nPassword: ' + c.password;
+  const testo = 'NexPlan: ' + location.origin + location.pathname + '\nEmail: ' + c.email + '\nPassword: ' + c.password;
   try { await navigator.clipboard.writeText(testo); if (typeof undoToast === 'function') undoToast('Credenziali copiate.'); }
   catch (e) { showAlertModal('Copia non riuscita: seleziona e copia la password a mano.'); }
 };
@@ -497,7 +497,7 @@ ADM_AZIONI['ut-pwd-salva'] = async (btn) => {
 ADM_AZIONI['ut-pwd-copia'] = async () => {
   const c = _admUt.pwdFatta;
   if (!c) return;
-  const testo = 'TeamOps: ' + location.origin + location.pathname + '\nEmail: ' + c.email + '\nPassword: ' + c.password;
+  const testo = 'NexPlan: ' + location.origin + location.pathname + '\nEmail: ' + c.email + '\nPassword: ' + c.password;
   try { await navigator.clipboard.writeText(testo); if (typeof undoToast === 'function') undoToast('Credenziali copiate.'); }
   catch (e) { showAlertModal('Copia non riuscita: seleziona e copia la password a mano.'); }
 };

@@ -1,8 +1,8 @@
-# Dashboard Staffing — Eagleprojects
+# NexPlan — Eagleprojects
 
 Applicazione web per la gestione dello staffing e della pipeline commerciale del dipartimento rilievi.
 
-🔗 **[Apri il Dashboard](https://mmarchetti95.github.io/Gestione-Staffing/)**
+🔗 **[Apri NexPlan](https://mmarchetti95.github.io/Gestione-Staffing/)**
 
 ---
 
@@ -115,6 +115,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 ---
 
 ## Changelog
+
+## v18.379.0
+
+- **Nuovo nome: NexPlan** al posto di TeamOps: in alto a sinistra, nella schermata di accesso, nel titolo della scheda del browser e nel testo con le credenziali copiato da Amministrazione → Utenti. Marchio e colori invariati.
 
 ## v18.378.0
 
