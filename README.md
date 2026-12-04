@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.381.0
+
+- **Fabbisogno per skill: quanti ne mancano da staffare.** Sulle commesse con «Fabbisogno dettagliato per skill» (es. 70 WO + 2 MMS) l'app conta chi è già staffato nei mesi rimasti dell'anno, e ogni persona conta per una sola riga (72 persone diverse, non 70 + 2 sovrapposte). Il conteggio («staffati 48/72 · mancano 24», con una barra per riga) compare nel pannello della commessa, dove si aggiorna mentre si compilano le caselle, nella finestra del fabbisogno riga per riga e negli avvisi dell'elenco Commesse attive. Nella finestra «Aggiungi risorse» la classifica premia chi riempie una riga ancora scoperta («🎯 copre WO»). Le skill già contate dal fabbisogno non compaiono più anche come chip «almeno N» (WO 0/1 accanto a WO 0/70 confondeva).
+- **«Aggiungi risorse»: filtri combinabili.** Nuovo pulsante «▽ Filtri» accanto alla ricerca: skill (tutte quelle scelte), attestati validi fino alla fine del periodo, livello senior/junior sul tipo di WO della commessa, regione (una qualsiasi di quelle scelte), «nascondi chi è già in squadra» e «solo chi copre ciò che manca». Si combinano tra loro e con «solo liberi»; accanto a ogni valore c'è quanti operatori lo hanno, e quelli richiesti dalla commessa sono evidenziati. I filtri attivi compaiono come chip rimovibili sotto la ricerca, con «N di M» e «Azzera». Chi è già stato scelto resta in elenco. Nessuna modifica Supabase.
+
 ## v18.379.0
 
 - **Nuovo nome: NexPlan** al posto di TeamOps: in alto a sinistra, nella schermata di accesso, nel titolo della scheda del browser e nel testo con le credenziali copiato da Amministrazione → Utenti. Marchio e colori invariati.

@@ -190,6 +190,29 @@ function openFabbisognoModal(opts) {
 
   function totaleRighe() { return righe.reduce((s, r) => s + (parseInt(r.quantita)||0), 0); }
 
+  // Commessa attiva (opts.commessa): chi è già staffato nei mesi rimasti dell'anno mostrato,
+  // per mostrare riga per riga quanti ne mancano (stesso conteggio del pannello, v18.381.0).
+  const squadraStaff = opts.commessa ? _staSquadra(opts.commessa, Array.from({ length: 12 - meseCorrente() }, (_, k) => meseCorrente() + k)) : null;
+  function testoTotale() {
+    const tot = totaleRighe();
+    if (!squadraStaff) return `Totale: ${tot} operatori`;
+    const f = staFabbisogno({ fabbisogno_dettagliato: righe }, squadraStaff);
+    return `Totale: ${tot} operatori · staffati ${f ? f.coperti : 0} · mancano ${f ? f.mancano : tot}`;
+  }
+  function aggiornaStaffati() {
+    const totEl = layer.querySelector('#fb-totale');
+    if (totEl) totEl.textContent = testoTotale();
+    if (!squadraStaff) return;
+    const f = staFabbisogno({ fabbisogno_dettagliato: righe }, squadraStaff);
+    layer.querySelectorAll('.fb-staff').forEach(el => {
+      const r = f && f.righe[parseInt(el.dataset.idx)];
+      if (!r) { el.textContent = ''; return; }
+      el.className = 'fb-staff sta-fabb-manca ' + r.livello;
+      el.textContent = 'staffati ' + r.n + '/' + r.quantita + (r.mancano ? ' · mancano ' + r.mancano : ' · ✓ completo');
+      el.title = r.chi.length ? 'Già staffati: ' + r.chi.join(', ') : 'Nessuno staffato con queste skill ' + staFabbPeriodoTesto();
+    });
+  }
+
   function suggestOperatoriPerRiga(riga) {
     const mesiC = inizio && fine ? monthsBetween(inizio, fine) : [];
     return getOperatoriAttivi().map(op => {
@@ -278,6 +301,7 @@ function openFabbisognoModal(opts) {
           </div>
           <button class="fb-del-riga text-slate-300 hover:text-red-500 text-lg leading-none mt-0.5" data-idx="${idx}" title="Rimuovi riga">×</button>
         </div>
+        ${squadraStaff ? '<div class="mb-1"><span class="fb-staff" data-idx="' + idx + '"></span></div>' : ''}
         <div class="mt-1.5">
           <div class="text-[9px] text-slate-500 uppercase mb-1 font-medium">
             ${riga.skills.length > 0 ? '🎯 Operatori suggeriti · skill: ' + skillsLabel : '🎯 Operatori suggeriti (qualsiasi skill)'}
@@ -288,9 +312,9 @@ function openFabbisognoModal(opts) {
       </div>`;
     }).join('');
 
-    // Totale
+    // Totale e staffati per riga
     const totEl = layer.querySelector('#fb-totale');
-    if (totEl) totEl.textContent = `Totale: ${tot} operatori`;
+    aggiornaStaffati();
 
     // Re-bind eventi
     // La quantita' non cambia i candidati: aggiorna solo il totale, senza ri-renderizzare
@@ -298,7 +322,7 @@ function openFabbisognoModal(opts) {
     wrap.querySelectorAll('.fb-qty').forEach(inp => {
       inp.oninput = () => {
         righe[parseInt(inp.dataset.idx)].quantita = Math.max(1, parseInt(inp.value) || 1);
-        if (totEl) totEl.textContent = `Totale: ${totaleRighe()} operatori`;
+        aggiornaStaffati();
       };
     });
     wrap.querySelectorAll('.fb-skill').forEach(cb => {

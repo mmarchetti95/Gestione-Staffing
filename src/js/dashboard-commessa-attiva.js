@@ -208,6 +208,7 @@ function openCommessaAttivaModal(nome) {
   document.getElementById('ma-btn-fabbisogno').onclick = () => {
     openFabbisognoModal({
       nomeDisplay: nome,
+      commessa: nome,
       inizio: document.getElementById('ma-ini').value,
       fine: document.getElementById('ma-fin').value,
       attestatiRichiesti: [...document.querySelectorAll('.ma-at:checked')].map(x => x.value),

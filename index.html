@@ -712,6 +712,28 @@
   .sta-col > .sta-passo:first-child, .sta-col-dx > .sta-passo:first-of-type { margin-top: 4px; }
   .sta-cerca { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
   .sta-cerca input[type=text] { width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  .sta-cerca-riga { display: flex; gap: 6px; }
+  .sta-cerca-riga #sta-q { flex: 1; min-width: 0; }
+  .sta-fbtn { flex: none; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; padding: 0 10px; font-size: 12px; color: #334155; cursor: pointer; white-space: nowrap; }
+  .sta-fbtn.on { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+  .sta-fbtn b { display: inline-block; min-width: 16px; margin-left: 2px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; padding: 0 4px; }
+  .sta-fpan { flex: 0 1 auto; min-height: 60px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .sta-col-sx .sta-cerca { flex: none; max-height: 60%; min-height: 0; }
+  .sta-fsez { display: flex; flex-direction: column; gap: 3px; }
+  .sta-ftit { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #334155; }
+  .sta-ftit .sta-nota { margin: 0; font-weight: 400; }
+  .sta-cerca input.sta-f-attq { width: 150px; margin-left: auto; padding: 2px 6px; font-size: 11px; font-weight: 400; }
+  .sta-fchips { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+  .sta-fchip { border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; padding: 1px 8px; font-size: 11px; color: #334155; cursor: pointer; }
+  .sta-fchip:hover { background: var(--row-hover); }
+  .sta-fchip.req { border-color: rgb(var(--acc-400)); }
+  .sta-fchip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sta-fn { font-size: 10px; opacity: .65; }
+  .sta-fattivi { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .sta-fattivi .sta-nota { margin: 0 2px 0 0; }
+  .sta-fatt { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-dark); border-radius: 999px; padding: 0 3px 0 8px; }
+  .sta-fatt button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 10px; padding: 0 3px; }
+  .sta-fazzera { border: 0; background: none; color: #64748b; font-size: 11px; text-decoration: underline; cursor: pointer; }
   .sta-chk { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; margin: 4px 0; }
   .sta-nota { font-size: 11px; color: #64748b; margin: 4px 0; }
   .sta-vuoto { font-size: 12px; color: #64748b; padding: 18px 8px; text-align: center; }
@@ -740,6 +762,27 @@
   .sta-req.ok { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
   .sta-req.warn { color: #b45309; border-color: #fde68a; background: #fffbeb; }
   .sta-req.ko { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  /* Fabbisogno per skill: quanti mancano da staffare (v18.381.0) */
+  .sta-fabb { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: #fff; margin: 8px 0; display: flex; flex-direction: column; gap: 5px; }
+  .sta-fabb-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #334155; }
+  .sta-fabb-tit { font-weight: 700; color: #0f172a; margin-right: auto; }
+  .sta-fabb-manca { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+  .sta-fabb-manca.ko { background: #fee2e2; color: #991b1b; }
+  .sta-fabb-manca.warn { background: #fef3c7; color: #92400e; }
+  .sta-fabb-manca.ok { background: #dcfce7; color: #166534; }
+  .sta-fabb-bar { display: block; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+  .sta-fabb-bar.tot { height: 8px; }
+  .sta-fabb-bar > i { display: block; height: 100%; border-radius: 3px; }
+  .sta-fabb-bar.ko > i { background: #ef4444; }
+  .sta-fabb-bar.warn > i { background: #f59e0b; }
+  .sta-fabb-bar.ok > i { background: #16a34a; }
+  .sta-fabb-riga { display: grid; grid-template-columns: minmax(90px, 1.2fr) 2fr auto auto; align-items: center; gap: 8px; font-size: 12px; color: #334155; }
+  .sta-fabb-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sta-fabb-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sta-fabb-m { font-size: 11px; min-width: 72px; text-align: right; }
+  .sta-fabb-riga.ko .sta-fabb-m { color: #b91c1c; font-weight: 600; }
+  .sta-fabb-riga.warn .sta-fabb-m { color: #b45309; font-weight: 600; }
+  .sta-fabb-riga.ok .sta-fabb-m { color: #15803d; }
   .sta-consigli { font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
   .sta-riga { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #334155; }
   .sta-riga select { border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 6px; font-size: 13px; background: #fff; }
@@ -3860,7 +3903,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.379.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.381.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -10787,6 +10830,10 @@ function _cmInfo(k, ass) {
     }
   }
   const avvisi = [];
+  if (!isONL) {
+    const ff = staFabbisognoCommessa(k, meta);
+    if (ff && ff.mancano > 0) avvisi.push({ t: ff.livello === 'ko' ? 'r' : 'a', txt: 'mancano ' + ff.mancano + '/' + ff.tot + ' da staffare' });
+  }
   if (!isONL && !meta.email_referente) avvisi.push({ t: 'a', txt: 'Referente non impostato' });
   if (!isONL && ass.length) {
     const conf = calcolaConfrontoCommessa(k, mc);
@@ -10943,9 +10990,15 @@ function cmSeleziona(nome, scorri) {
   }
 }
 
-/* Box fabbisogno della commessa (stesso testo delle vecchie card), '' se non serve. */
+/* Box fabbisogno della commessa: FTE (stesso testo delle vecchie card) + fabbisogno per
+   skill con quanti ne mancano ancora (v18.381.0). Rigenerato anche da _refreshFabbisognoBox
+   a ogni modifica di una casella, così il «mancano» scende mentre si staffa. */
 function _cmFabbisognoHtml(k) {
   if (k === 'ORE NON LAVORATE') return '';
+  return _cmFabbFteHtml(k) + staFabbisognoDrawerHtml(k, state.commesse_attive_meta[k] || {});
+}
+
+function _cmFabbFteHtml(k) {
   const f = calcolaFabbisognoCommessa(k);
   if (!f) return '';
   if (f.completata) {
@@ -12301,6 +12354,7 @@ const STA_PESI = {
   libero: 40,          // × quota libera nel periodo (0..1)
   pieno: -40,          // quota libera < 10%
   copreRequisito: 30,  // per ogni requisito che manca alla squadra e che l'operatore ha
+  copreFabbisogno: 30, // riempie una riga ancora scoperta del fabbisogno per skill
   senior: 25,          // squadra senza abbastanza senior sul tipo di WO
   esperienzaMax: 20,   // giornate in Griglia sulla commessa / 5, al massimo 20
   vicinanza: 10,       // stessa provincia/regione = 10, cala fino a 0 a 400 km
@@ -12318,9 +12372,13 @@ function staReqMin(meta, tipo, nome) {
   return n >= 1 ? n : 1;
 }
 
+// Le skill già contate dal fabbisogno per skill non diventano anche chip «almeno N»
+// (WO 0/1 accanto a WO 0/70 confondeva): le conta solo il fabbisogno.
 function staRequisiti(meta) {
   const m = meta || {};
-  return (m.skills || []).map(s => ({ tipo: 'skill', nome: s, min: staReqMin(m, 'skill', s) }))
+  const nelFabb = new Set();
+  (m.fabbisogno_dettagliato || []).forEach(r => (r.skills || []).forEach(s => nelFabb.add(s)));
+  return (m.skills || []).filter(s => !nelFabb.has(s)).map(s => ({ tipo: 'skill', nome: s, min: staReqMin(m, 'skill', s) }))
     .concat((m.attestati_richiesti || []).map(a => ({ tipo: 'att', nome: a, min: staReqMin(m, 'att', a) })));
 }
 
@@ -12401,6 +12459,132 @@ function staRequisitiDrawerHtml(commessa, meta) {
       (c.chi.length ? ': ' + c.chi.join(', ') : '') + (c.scade.length ? ' · in scadenza nel periodo: ' + c.scade.join(', ') : '');
     return '<span class="' + cls + '" title="' + esc(tit) + '">' + esc(staReqEtichetta(c)) + ' <b>' + c.n + '/' + c.min + '</b></span>';
   });
+}
+
+/* ----- Fabbisogno per skill: quanti ne mancano ancora da staffare (v18.381.0) -----
+   meta.fabbisogno_dettagliato = [{ quantita, skills }] («Fabbisogno dettagliato per skill»).
+   Ogni persona staffata conta per UNA sola riga (70 WO + 2 MMS = 72 persone diverse):
+   abbinamento bipartito massimo (Kuhn), righe con capacità = quantità; le righe con più
+   skill si provano per prime, così chi ha una skill rara va dove serve. Riga senza skill =
+   qualsiasi persona. Gli attestati restano nei chip «Requisiti». */
+
+function _staFabbIdonea(op, r) {
+  const sk = (op && op.skills) || [];
+  return r.skills.every(s => sk.includes(s));
+}
+
+function _staFabbAumenta(m, i, visti) {
+  for (let t = 0; t < m.ordine.length; t++) {
+    const r = m.ordine[t];
+    if (visti[r] || !_staFabbIdonea(m.ops[i], m.righe[r])) continue;
+    visti[r] = true;
+    if (m.assegn[r].length < m.righe[r].quantita) { m.assegn[r].push(i); m.rigaDi[i] = r; return true; }
+    for (let j = 0; j < m.assegn[r].length; j++) {
+      if (_staFabbAumenta(m, m.assegn[r][j], visti)) { m.assegn[r][j] = i; m.rigaDi[i] = r; return true; }
+    }
+  }
+  return false;
+}
+
+function _staFabbAggiungi(m, op) {
+  m.ops.push(op);
+  const i = m.ops.length - 1;
+  m.rigaDi[i] = -1;
+  return _staFabbAumenta(m, i, {});
+}
+
+function _staFabbClona(m) {
+  return { righe: m.righe, ordine: m.ordine, ops: m.ops.slice(), assegn: m.assegn.map(a => a.slice()), rigaDi: m.rigaDi.slice() };
+}
+
+function staFabbEtichetta(r) { return r.skills.length ? r.skills.join(' + ') : 'qualsiasi skill'; }
+
+function staFabbLivello(n, q) { return n >= q ? 'ok' : n * 2 >= q ? 'warn' : 'ko'; }
+
+// null = la commessa non ha un fabbisogno per skill.
+function staFabbisogno(meta, ops) {
+  const righe = fabbisognoClona((meta && meta.fabbisogno_dettagliato) || []).filter(r => r.quantita > 0);
+  if (!righe.length) return null;
+  const m = {
+    righe: righe,
+    ordine: righe.map((r, k) => k).sort((a, b) => righe[b].skills.length - righe[a].skills.length || a - b),
+    ops: [], assegn: righe.map(() => []), rigaDi: [],
+  };
+  const nIdonee = op => righe.filter(r => _staFabbIdonea(op, r)).length;
+  (ops || []).slice().sort((a, b) => nIdonee(a) - nIdonee(b) || String(a.nome_esteso).localeCompare(String(b.nome_esteso)))
+    .forEach(op => _staFabbAggiungi(m, op));
+  return _staFabbRiepilogo(m);
+}
+
+function _staFabbRiepilogo(m) {
+  const righe = m.righe.map((r, k) => {
+    const chi = m.assegn[k].map(i => m.ops[i].nome_esteso).sort((a, b) => a.localeCompare(b, 'it'));
+    return { skills: r.skills, quantita: r.quantita, etichetta: staFabbEtichetta(r), n: chi.length, chi: chi,
+      mancano: Math.max(0, r.quantita - chi.length), livello: staFabbLivello(chi.length, r.quantita) };
+  });
+  const tot = righe.reduce((s, r) => s + r.quantita, 0);
+  const coperti = righe.reduce((s, r) => s + r.n, 0);
+  const fuori = m.ops.filter((o, i) => m.rigaDi[i] < 0).map(o => o.nome_esteso).sort((a, b) => a.localeCompare(b, 'it'));
+  return { righe: righe, tot: tot, coperti: coperti, mancano: tot - coperti, livello: staFabbLivello(coperti, tot), fuori: fuori, m: m };
+}
+
+// Riga in cui op conterebbe aggiungendolo alla squadra (indice), -1 = non riduce il fabbisogno.
+// È la riga che occupa lui (con le sue skill): l'abbinamento può spostare un altro nella
+// riga che si riempie davvero (es. chi ha WO+MMS passa a MMS e lui prende il posto WO).
+function staFabbCopre(f, op) {
+  if (!f) return -1;
+  const c = _staFabbClona(f.m);
+  if (!_staFabbAggiungi(c, op)) return -1;
+  return c.rigaDi[c.ops.length - 1];
+}
+
+// Riga per cui op (già nella squadra) è contato, -1 = nessuna.
+function staFabbRigaDi(f, op) {
+  if (!f) return -1;
+  const i = f.m.ops.findIndex(o => o.id === op.id);
+  return i < 0 ? -1 : f.m.rigaDi[i];
+}
+
+// Riquadro «Fabbisogno per skill»: totale + una barra per riga. periodo = testo dei mesi contati.
+function staFabbisognoHtml(f, periodo) {
+  if (!f) return '';
+  const pct = (n, q) => q ? Math.min(100, Math.round(n / q * 100)) : 0;
+  const testa = '<div class="sta-fabb-testa"><span class="sta-fabb-tit">🎯 Fabbisogno per skill</span>' +
+    '<span>staffati <b>' + f.coperti + '/' + f.tot + '</b></span>' +
+    (f.mancano > 0 ? '<span class="sta-fabb-manca ' + f.livello + '">mancano ' + f.mancano + '</span>' : '<span class="sta-fabb-manca ok">✓ completo</span>') + '</div>' +
+    '<div class="sta-fabb-bar tot ' + f.livello + '"><i style="width:' + pct(f.coperti, f.tot) + '%"></i></div>';
+  const righe = f.righe.map(r => {
+    const tit = r.quantita + ' × ' + r.etichetta + ': staffati ' + r.n + (r.chi.length ? ' (' + r.chi.join(', ') + ')' : '') +
+      (r.mancano ? ' · mancano ' + r.mancano : ' · completo');
+    return '<div class="sta-fabb-riga ' + r.livello + '" title="' + esc(tit) + '">' +
+      '<span class="sta-fabb-nome">🛠 ' + esc(r.etichetta) + '</span>' +
+      '<span class="sta-fabb-bar ' + r.livello + '"><i style="width:' + pct(r.n, r.quantita) + '%"></i></span>' +
+      '<span class="sta-fabb-n">' + r.n + '/' + r.quantita + '</span>' +
+      '<span class="sta-fabb-m">' + (r.mancano ? 'mancano ' + r.mancano : '✓') + '</span></div>';
+  }).join('');
+  const fuori = f.fuori.length
+    ? '<div class="sta-nota" title="' + esc(f.fuori.join(', ')) + '">+ ' + f.fuori.length + (f.fuori.length === 1 ? ' persona staffata che non rientra' : ' persone staffate che non rientrano') + ' in nessuna riga (skill diverse o riga già piena).</div>'
+    : '';
+  return '<div class="sta-fabb">' + testa + righe + fuori +
+    '<div class="sta-nota">Conta chi ha giornate su questa commessa ' + esc(periodo) + '; ogni persona conta per una sola riga.</div></div>';
+}
+
+// Squadra della commessa nei mesi rimasti dell'anno mostrato (come i chip «Requisiti»).
+function staFabbisognoCommessa(commessa, meta) {
+  if (!((meta && meta.fabbisogno_dettagliato) || []).length) return null;
+  const mc = meseCorrente();
+  const mesi = [];
+  for (let i = mc; i < 12; i++) mesi.push(i);
+  return staFabbisogno(meta, _staSquadra(commessa, mesi));
+}
+
+function staFabbPeriodoTesto() {
+  const mc = meseCorrente();
+  return mc >= 11 ? 'a ' + MESI_LONG[11] + ' ' + ANNO : 'da ' + MESI[mc] + ' a Dic ' + ANNO;
+}
+
+function staFabbisognoDrawerHtml(commessa, meta) {
+  return staFabbisognoHtml(staFabbisognoCommessa(commessa, meta), staFabbPeriodoTesto());
 }
 
 /* ----- Dati per operatore ----- */
@@ -12519,6 +12703,8 @@ function staApri(commessa, opts) {
     esp: _staEsperienza(commessa),
     prf: '',
   };
+  _staFiltri = _staFiltriVuoti();
+  _staFiltriAperto = false;
   _staDisegnaGuscio();
   _staRenderTutto();
   setTimeout(() => { const q = document.getElementById('sta-q'); if (q) q.focus(); }, 30);
@@ -12550,8 +12736,11 @@ function _staDisegnaGuscio() {
       '<div class="sta-corpo">' +
         '<div class="sta-col sta-col-sx">' +
           '<div class="sta-passo">1 · Chi</div>' +
-          '<div class="sta-cerca"><input id="sta-q" type="text" placeholder="🔍 Cerca operatore…" autocomplete="off">' +
-          '<label class="sta-chk"><input type="checkbox" id="sta-liberi"> solo liberi almeno metà periodo</label></div>' +
+          '<div class="sta-cerca"><div class="sta-cerca-riga"><input id="sta-q" type="text" placeholder="🔍 Cerca operatore…" autocomplete="off">' +
+          '<button type="button" id="sta-f-btn" class="sta-fbtn" data-sta-ftog title="Filtra per skill, attestati, livello, regione…">▽ Filtri</button></div>' +
+          '<label class="sta-chk"><input type="checkbox" id="sta-liberi"> solo liberi almeno metà periodo</label>' +
+          '<div id="sta-f-pan" class="sta-fpan" style="display:none"></div>' +
+          '<div id="sta-f-attivi" class="sta-fattivi"></div></div>' +
           '<div id="sta-prf" class="sta-nota"></div>' +
           '<div id="sta-lista" class="sta-lista"></div>' +
         '</div>' +
@@ -12630,7 +12819,8 @@ function _staBisogni() {
   const senior = sq.tutti.filter(o => opSenioritaPer(o.nome_esteso, tipo) === 'senior').length;
   const junior = sq.tutti.filter(o => opSenioritaPer(o.nome_esteso, tipo) === 'junior').length;
   const servonoSenior = sq.tutti.length >= 1 && (senior === 0 || junior > 2 * senior);
-  return { sq: sq, fine: fine, cop: cop, senior: senior, junior: junior, servonoSenior: servonoSenior };
+  const fabb = staFabbisogno(_sta.meta, sq.tutti);
+  return { sq: sq, fine: fine, cop: cop, senior: senior, junior: junior, servonoSenior: servonoSenior, fabb: fabb };
 }
 
 function _staRenderSquadra() {
@@ -12641,6 +12831,10 @@ function _staRenderSquadra() {
   const righe = [];
   righe.push('<div class="sta-sq-titolo">Squadra nel periodo: <b>' + n + '</b> ' + (n === 1 ? 'persona' : 'persone') +
     (k ? ' <span class="text-teal-700">+ ' + k + ' che stai aggiungendo</span>' : '') + '</div>');
+  if (b.fabb) {
+    const per = 'da ' + MESI[_sta.da] + ' a ' + MESI[_sta.a] + ' ' + ANNO + (k ? ', compresi quelli che stai aggiungendo' : '');
+    righe.push(staFabbisognoHtml(b.fabb, per));
+  }
   if (b.cop.length) {
     righe.push('<div class="sta-sq-req">' + b.cop.map(c => {
       const cls = c.ok ? (c.scade.length ? 'sta-req warn' : 'sta-req ok') : 'sta-req ko';
@@ -12648,10 +12842,11 @@ function _staRenderSquadra() {
         (c.scade.length ? '. Scade prima della fine del periodo per: ' + c.scade.join(', ') : '');
       return '<span class="' + cls + '" title="' + esc(tit) + '">' + esc(staReqEtichetta(c)) + ' <b>' + c.n + '/' + c.min + '</b>' + (c.scade.length ? ' ⏳' : '') + '</span>';
     }).join('') + '</div>');
-  } else {
+  } else if (!b.fabb) {
     righe.push('<div class="sta-nota">Nessuna skill o attestato richiesto sulla commessa: impostali da «Modifica dettagli» per avere consigli più precisi.</div>');
   }
   const consigli = [];
+  if (b.fabb) b.fabb.righe.filter(r => r.mancano > 0).forEach(r => consigli.push('mancano ' + r.mancano + ' con ' + r.etichetta));
   b.cop.filter(c => !c.ok).forEach(c => consigli.push('manca ' + (c.min - c.n) + ' con ' + c.nome));
   b.cop.filter(c => c.ok && c.scade.length && c.n - c.scade.length < c.min).forEach(c => consigli.push(c.nome + ' in scadenza per ' + c.scade.join(', ')));
   const tipoTxt = _sta.tipoWo ? ' su ' + _sta.tipoWo : '';
@@ -12691,6 +12886,23 @@ function _staValuta(op, bis) {
     const tit = c.nome + (h === 'scade' && voce && voce.scad ? ' — scade il ' + fmtDate(voce.scad) + ', prima della fine del periodo' : '') + (serve ? ' — manca alla squadra' : ' — la squadra ne ha già abbastanza');
     motivi.push({ cls: serve ? 'ok' : 'neutro', t: (serve ? '✓ ' : '') + c.nome + scad, tit: tit });
   });
+  // fabbisogno per skill: premia chi riempie una riga ancora scoperta
+  if (bis.fabb) {
+    const nellaSquadra = bis.sq.tutti.some(o => o.id === op.id);
+    if (nellaSquadra) {
+      const r = staFabbRigaDi(bis.fabb, op);
+      if (r >= 0) motivi.push({ cls: 'neutro', t: '🎯 conta per ' + bis.fabb.righe[r].etichetta, tit: 'Già nella squadra: copre una delle ' + bis.fabb.righe[r].quantita + ' persone con ' + bis.fabb.righe[r].etichetta });
+    } else {
+      const r = staFabbCopre(bis.fabb, op);
+      if (r >= 0) {
+        punti += STA_PESI.copreFabbisogno;
+        const riga = bis.fabb.righe[r];
+        motivi.push({ cls: 'ok', t: '🎯 copre ' + riga.etichetta, tit: 'Ridurrebbe il fabbisogno: mancano ancora ' + riga.mancano + ' persone con ' + riga.etichetta });
+      } else if (bis.fabb.righe.some(x => x.skills.length && _staFabbIdonea(op, x))) {
+        motivi.push({ cls: 'neutro', t: '🎯 righe già coperte', tit: 'Ha le skill di righe del fabbisogno già piene: non ridurrebbe quello che manca' });
+      }
+    }
+  }
   const mancanti = bis.cop.filter(c => staHaRequisito(op, c, bis.fine) === 'no' && !c.ok).map(c => c.nome);
   if (mancanti.length) motivi.push({ cls: 'neutro', t: 'senza ' + mancanti.join(', '), tit: 'Non ha questi requisiti, che mancano ancora alla squadra' });
 
@@ -12752,7 +12964,11 @@ function _staRenderLista() {
   let val = getOperatoriAttivi().map(op => _staValuta(op, bis));
   val.sort((x, y) => y.punti - x.punti || x.op.nome_esteso.localeCompare(y.op.nome_esteso));
   const consigliati = new Set(val.filter(v => !v.inSquadra && !selIds.has(v.op.id) && v.libero >= 0.1).slice(0, STA_CONSIGLIATI).map(v => v.op.id));
-  val = val.filter(v => (!q || caNorm(v.op.nome_esteso).includes(q)) && (!_sta.soloLiberi || v.libero >= 0.5 || selIds.has(v.op.id)));
+  const nTutti = val.length;
+  // i già scelti restano visibili anche se non passano i filtri (solo la ricerca per nome li nasconde)
+  val = val.filter(v => (!q || caNorm(v.op.nome_esteso).includes(q)) &&
+    (selIds.has(v.op.id) || ((!_sta.soloLiberi || v.libero >= 0.5) && _staPassaFiltri(v, bis))));
+  _staRenderFiltriAttivi(val.length, nTutti);
   if (!val.length) { lista.innerHTML = '<div class="sta-vuoto">Nessun operatore con questi filtri.</div>'; return; }
   lista.innerHTML = val.map(v => {
     const sel = selIds.has(v.op.id);
@@ -12768,6 +12984,165 @@ function _staRenderLista() {
       '<span class="sta-cand-mot">' + motivi + '</span>' +
     '</button>';
   }).join('');
+}
+
+/* ----- Filtri della classifica (v18.381.0) -----
+   Si combinano in E: tutte le skill scelte, tutti gli attestati scelti (validi a fine
+   periodo, anche se in scadenza), il livello sul tipo di WO della commessa, una delle
+   regioni scelte, più «nascondi chi è già in squadra» e «solo chi copre ciò che manca».
+   I già scelti restano sempre in elenco. Ripartono vuoti a ogni apertura. */
+
+function _staFiltriVuoti() {
+  return { skill: [], att: [], livello: '', regioni: [], nascondiSquadra: false, copre: false, attQ: '' };
+}
+let _staFiltri = _staFiltriVuoti();
+let _staFiltriAperto = false;
+
+function _staFiltriN() {
+  const f = _staFiltri;
+  return f.skill.length + f.att.length + f.regioni.length + (f.livello ? 1 : 0) + (f.nascondiSquadra ? 1 : 0) + (f.copre ? 1 : 0);
+}
+
+// Copre un requisito «almeno N» o una riga del fabbisogno ancora scoperti (solo chi non è già in squadra).
+function _staCopreQualcosa(op, bis) {
+  if (bis.sq.tutti.some(o => o.id === op.id)) return false;
+  if (bis.cop.some(c => c.n < c.min && staHaRequisito(op, c, bis.fine) !== 'no')) return true;
+  return !!(bis.fabb && typeof staFabbCopre === 'function' && staFabbCopre(bis.fabb, op) >= 0);
+}
+
+function _staPassaFiltri(v, bis) {
+  const f = _staFiltri, op = v.op;
+  if (f.skill.length && !f.skill.every(s => (op.skills || []).includes(s))) return false;
+  if (f.att.length && !f.att.every(a => staHaRequisito(op, { tipo: 'att', nome: a }, bis.fine) !== 'no')) return false;
+  if (f.livello && opSenioritaPer(op.nome_esteso, _sta.tipoWo) !== f.livello) return false;
+  if (f.regioni.length && !f.regioni.includes(operatoreRegione(op))) return false;
+  if (f.nascondiSquadra && v.inSquadra) return false;
+  if (f.copre && !_staCopreQualcosa(op, bis)) return false;
+  return true;
+}
+
+function _staFChip(tipo, val, testo, on, n, extraCls, tit) {
+  return '<button type="button" class="sta-fchip' + (on ? ' on' : '') + (extraCls ? ' ' + extraCls : '') + '" data-sta-f="' + esc(tipo + '|' + val) + '"' +
+    (tit ? ' title="' + esc(tit) + '"' : '') + '>' + esc(testo) + (n != null ? ' <span class="sta-fn">' + n + '</span>' : '') + '</button>';
+}
+
+function _staFiltriRichieste() {
+  const m = _sta.meta || {};
+  const sk = new Set(m.skills || []);
+  (m.fabbisogno_dettagliato || []).forEach(r => (r.skills || []).forEach(s => sk.add(s)));
+  return { skill: sk, att: new Set(m.attestati_richiesti || []) };
+}
+
+function _staRenderFiltriPan() {
+  const pan = document.getElementById('sta-f-pan');
+  if (!pan) return;
+  pan.style.display = _staFiltriAperto ? '' : 'none';
+  if (!_staFiltriAperto) return;
+  const f = _staFiltri;
+  const ops = getOperatoriAttivi();
+  const ric = _staFiltriRichieste();
+  const titRic = 'Richiesta dalla commessa';
+  const conta = test => ops.filter(test).length;
+
+  const tutteSkill = [...new Set(SKILLS.concat([].concat(...ops.map(o => o.skills || []))))];
+  tutteSkill.sort((a, b) => (ric.skill.has(b) ? 1 : 0) - (ric.skill.has(a) ? 1 : 0));
+  const skill = tutteSkill.map(s => _staFChip('skill', s, s, f.skill.includes(s), conta(o => (o.skills || []).includes(s)),
+    ric.skill.has(s) ? 'req' : '', ric.skill.has(s) ? titRic : '')).join('');
+
+  const tipo = _sta.tipoWo;
+  const nLiv = l => conta(o => opSenioritaPer(o.nome_esteso, tipo) === l);
+  const livello = _staFChip('livello', 'senior', '🎖 Senior', f.livello === 'senior', nLiv('senior')) +
+    _staFChip('livello', 'junior', '🌱 Junior', f.livello === 'junior', nLiv('junior'));
+
+  const perReg = {};
+  ops.forEach(o => { const r = operatoreRegione(o); if (r) perReg[r] = (perReg[r] || 0) + 1; });
+  const reg = Object.keys(perReg).sort((a, b) => a.localeCompare(b, 'it'))
+    .map(r => _staFChip('regione', r, r, f.regioni.includes(r), perReg[r], r === _sta.regione ? 'req' : '', r === _sta.regione ? 'Regione della commessa' : '')).join('');
+
+  const altro = _staFChip('flag', 'nascondiSquadra', 'nascondi chi è già in squadra', f.nascondiSquadra) +
+    _staFChip('flag', 'copre', '✓ solo chi copre ciò che manca', f.copre, null, '', 'Requisiti o righe del fabbisogno per skill ancora scoperti nella squadra');
+
+  const cercaAtt = ATTESTATI.length > 10
+    ? '<input id="sta-f-attq" type="text" class="sta-f-attq" placeholder="cerca attestato…" autocomplete="off" value="' + esc(f.attQ) + '">' : '';
+  pan.innerHTML =
+    '<div class="sta-fsez"><div class="sta-ftit">🛠 Skill <span class="sta-nota">(tutte quelle scelte)</span></div><div class="sta-fchips">' + skill + '</div></div>' +
+    '<div class="sta-fsez"><div class="sta-ftit">🎓 Attestati validi <span class="sta-nota">(tutti quelli scelti)</span>' + cercaAtt + '</div><div id="sta-f-att" class="sta-fchips"></div></div>' +
+    '<div class="sta-fsez"><div class="sta-ftit">Livello' + (tipo ? ' su ' + esc(tipo) : '') + '</div><div class="sta-fchips">' + livello + '</div></div>' +
+    (reg ? '<div class="sta-fsez"><div class="sta-ftit">📍 Regione <span class="sta-nota">(una qualsiasi)</span></div><div class="sta-fchips">' + reg + '</div></div>' : '') +
+    '<div class="sta-fsez"><div class="sta-ftit">Altro</div><div class="sta-fchips">' + altro + '</div></div>';
+  _staRenderFiltriAtt();
+}
+
+function _staRenderFiltriAtt() {
+  const box = document.getElementById('sta-f-att');
+  if (!box) return;
+  const f = _staFiltri;
+  const ops = getOperatoriAttivi();
+  const ric = _staFiltriRichieste();
+  const q = caNorm(f.attQ);
+  let lista = ATTESTATI.filter(a => f.att.includes(a) || !q || caNorm(a).includes(q));
+  lista.sort((a, b) => (f.att.includes(b) ? 2 : ric.att.has(b) ? 1 : 0) - (f.att.includes(a) ? 2 : ric.att.has(a) ? 1 : 0));
+  const MAX = 24;
+  const altri = Math.max(0, lista.length - MAX);
+  lista = lista.slice(0, MAX);
+  box.innerHTML = (lista.map(a => _staFChip('att', a, a, f.att.includes(a), ops.filter(o => attIsValido(o, a)).length,
+    ric.att.has(a) ? 'req' : '', ric.att.has(a) ? 'Richiesto dalla commessa' : '')).join('') ||
+    '<span class="sta-nota">Nessun attestato' + (q ? ' con questo nome' : '') + '.</span>') +
+    (altri ? '<span class="sta-nota">+ altri ' + altri + ': scrivi per cercarli</span>' : '');
+}
+
+function _staRenderFiltriAttivi(nMostrati, nTutti) {
+  const btn = document.getElementById('sta-f-btn');
+  const n = _staFiltriN();
+  if (btn) {
+    btn.innerHTML = '▽ Filtri' + (n ? ' <b>' + n + '</b>' : '');
+    btn.classList.toggle('on', _staFiltriAperto || n > 0);
+  }
+  const box = document.getElementById('sta-f-attivi');
+  if (!box) return;
+  if (!n) { box.innerHTML = ''; box.style.display = 'none'; return; }
+  const f = _staFiltri;
+  const chip = (tipo, val, testo) => '<span class="sta-fatt">' + esc(testo) +
+    '<button type="button" data-sta-fx="' + esc(tipo + '|' + val) + '" title="Togli filtro">✕</button></span>';
+  const parti = [];
+  f.skill.forEach(s => parti.push(chip('skill', s, '🛠 ' + s)));
+  f.att.forEach(a => parti.push(chip('att', a, '🎓 ' + a)));
+  if (f.livello) parti.push(chip('livello', f.livello, (f.livello === 'senior' ? '🎖 senior' : '🌱 junior') + (_sta.tipoWo ? ' ' + _sta.tipoWo : '')));
+  f.regioni.forEach(r => parti.push(chip('regione', r, '📍 ' + r)));
+  if (f.nascondiSquadra) parti.push(chip('flag', 'nascondiSquadra', 'senza chi è già in squadra'));
+  if (f.copre) parti.push(chip('flag', 'copre', '✓ copre ciò che manca'));
+  box.style.display = '';
+  box.innerHTML = '<span class="sta-nota">' + nMostrati + ' di ' + nTutti + '</span>' + parti.join('') +
+    '<button type="button" class="sta-fazzera" data-sta-fx="*">Azzera</button>';
+}
+
+function _staFiltriClic(el) {
+  const f = _staFiltri;
+  if (el.hasAttribute('data-sta-ftog')) {
+    _staFiltriAperto = !_staFiltriAperto;
+    _staRenderFiltriPan();
+    _staRenderLista();
+    return;
+  }
+  const togli = el.hasAttribute('data-sta-fx');
+  const raw = togli ? el.dataset.staFx : el.dataset.staF;
+  if (raw === '*') {
+    _staFiltri = _staFiltriVuoti();
+  } else {
+    const p = raw.indexOf('|');
+    const tipo = raw.slice(0, p), val = raw.slice(p + 1);
+    const lista = { skill: f.skill, att: f.att, regione: f.regioni }[tipo];
+    if (lista) {
+      const i = lista.indexOf(val);
+      if (i >= 0) lista.splice(i, 1); else if (!togli) lista.push(val);
+    } else if (tipo === 'livello') {
+      f.livello = togli || f.livello === val ? '' : val;
+    } else if (tipo === 'flag' && (val === 'nascondiSquadra' || val === 'copre')) {
+      f[val] = togli ? false : !f[val];
+    }
+  }
+  _staRenderFiltriPan();
+  _staRenderLista();
 }
 
 /* ----- Selezionati e anteprima ----- */
@@ -12870,9 +13245,10 @@ function _staNum(s) {
 }
 
 function _staClic(ev) {
-  const el = ev.target.closest('[data-sta-chiudi],[data-sta-op],[data-sta-modo],#sta-salva');
+  const el = ev.target.closest('[data-sta-chiudi],[data-sta-op],[data-sta-modo],#sta-salva,[data-sta-ftog],[data-sta-f],[data-sta-fx]');
   if (!el) return;
   if (el.hasAttribute('data-sta-chiudi')) { closeModal(); return; }
+  if (el.hasAttribute('data-sta-ftog') || el.hasAttribute('data-sta-f') || el.hasAttribute('data-sta-fx')) { _staFiltriClic(el); return; }
   if (el.id === 'sta-salva') { _staSalva(); return; }
   if (el.hasAttribute('data-sta-modo')) {
     _sta.modo = el.dataset.staModo;
@@ -12887,6 +13263,7 @@ function _staClic(ev) {
 function _staInput(ev) {
   const t = ev.target;
   if (t.id === 'sta-q') { _sta.q = t.value; _staRenderLista(); return; }
+  if (t.id === 'sta-f-attq') { _staFiltri.attQ = t.value; _staRenderFiltriAtt(); return; }
   if (t.id === 'sta-val') {
     if (_sta.modo === 'sett') _sta.valSett = Math.min(7, _staNum(t.value));
     else _sta.valGg = Math.min(31, _staNum(t.value));
@@ -13157,6 +13534,29 @@ function openFabbisognoModal(opts) {
 
   function totaleRighe() { return righe.reduce((s, r) => s + (parseInt(r.quantita)||0), 0); }
 
+  // Commessa attiva (opts.commessa): chi è già staffato nei mesi rimasti dell'anno mostrato,
+  // per mostrare riga per riga quanti ne mancano (stesso conteggio del pannello, v18.381.0).
+  const squadraStaff = opts.commessa ? _staSquadra(opts.commessa, Array.from({ length: 12 - meseCorrente() }, (_, k) => meseCorrente() + k)) : null;
+  function testoTotale() {
+    const tot = totaleRighe();
+    if (!squadraStaff) return `Totale: ${tot} operatori`;
+    const f = staFabbisogno({ fabbisogno_dettagliato: righe }, squadraStaff);
+    return `Totale: ${tot} operatori · staffati ${f ? f.coperti : 0} · mancano ${f ? f.mancano : tot}`;
+  }
+  function aggiornaStaffati() {
+    const totEl = layer.querySelector('#fb-totale');
+    if (totEl) totEl.textContent = testoTotale();
+    if (!squadraStaff) return;
+    const f = staFabbisogno({ fabbisogno_dettagliato: righe }, squadraStaff);
+    layer.querySelectorAll('.fb-staff').forEach(el => {
+      const r = f && f.righe[parseInt(el.dataset.idx)];
+      if (!r) { el.textContent = ''; return; }
+      el.className = 'fb-staff sta-fabb-manca ' + r.livello;
+      el.textContent = 'staffati ' + r.n + '/' + r.quantita + (r.mancano ? ' · mancano ' + r.mancano : ' · ✓ completo');
+      el.title = r.chi.length ? 'Già staffati: ' + r.chi.join(', ') : 'Nessuno staffato con queste skill ' + staFabbPeriodoTesto();
+    });
+  }
+
   function suggestOperatoriPerRiga(riga) {
     const mesiC = inizio && fine ? monthsBetween(inizio, fine) : [];
     return getOperatoriAttivi().map(op => {
@@ -13245,6 +13645,7 @@ function openFabbisognoModal(opts) {
           </div>
           <button class="fb-del-riga text-slate-300 hover:text-red-500 text-lg leading-none mt-0.5" data-idx="${idx}" title="Rimuovi riga">×</button>
         </div>
+        ${squadraStaff ? '<div class="mb-1"><span class="fb-staff" data-idx="' + idx + '"></span></div>' : ''}
         <div class="mt-1.5">
           <div class="text-[9px] text-slate-500 uppercase mb-1 font-medium">
             ${riga.skills.length > 0 ? '🎯 Operatori suggeriti · skill: ' + skillsLabel : '🎯 Operatori suggeriti (qualsiasi skill)'}
@@ -13255,9 +13656,9 @@ function openFabbisognoModal(opts) {
       </div>`;
     }).join('');
 
-    // Totale
+    // Totale e staffati per riga
     const totEl = layer.querySelector('#fb-totale');
-    if (totEl) totEl.textContent = `Totale: ${tot} operatori`;
+    aggiornaStaffati();
 
     // Re-bind eventi
     // La quantita' non cambia i candidati: aggiorna solo il totale, senza ri-renderizzare
@@ -13265,7 +13666,7 @@ function openFabbisognoModal(opts) {
     wrap.querySelectorAll('.fb-qty').forEach(inp => {
       inp.oninput = () => {
         righe[parseInt(inp.dataset.idx)].quantita = Math.max(1, parseInt(inp.value) || 1);
-        if (totEl) totEl.textContent = `Totale: ${totaleRighe()} operatori`;
+        aggiornaStaffati();
       };
     });
     wrap.querySelectorAll('.fb-skill').forEach(cb => {
@@ -15114,6 +15515,7 @@ function openCommessaAttivaModal(nome) {
   document.getElementById('ma-btn-fabbisogno').onclick = () => {
     openFabbisognoModal({
       nomeDisplay: nome,
+      commessa: nome,
       inizio: document.getElementById('ma-ini').value,
       fine: document.getElementById('ma-fin').value,
       attestatiRichiesti: [...document.querySelectorAll('.ma-at:checked')].map(x => x.value),

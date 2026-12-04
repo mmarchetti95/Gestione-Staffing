@@ -101,6 +101,10 @@ function _cmInfo(k, ass) {
     }
   }
   const avvisi = [];
+  if (!isONL) {
+    const ff = staFabbisognoCommessa(k, meta);
+    if (ff && ff.mancano > 0) avvisi.push({ t: ff.livello === 'ko' ? 'r' : 'a', txt: 'mancano ' + ff.mancano + '/' + ff.tot + ' da staffare' });
+  }
   if (!isONL && !meta.email_referente) avvisi.push({ t: 'a', txt: 'Referente non impostato' });
   if (!isONL && ass.length) {
     const conf = calcolaConfrontoCommessa(k, mc);
@@ -257,9 +261,15 @@ function cmSeleziona(nome, scorri) {
   }
 }
 
-/* Box fabbisogno della commessa (stesso testo delle vecchie card), '' se non serve. */
+/* Box fabbisogno della commessa: FTE (stesso testo delle vecchie card) + fabbisogno per
+   skill con quanti ne mancano ancora (v18.381.0). Rigenerato anche da _refreshFabbisognoBox
+   a ogni modifica di una casella, così il «mancano» scende mentre si staffa. */
 function _cmFabbisognoHtml(k) {
   if (k === 'ORE NON LAVORATE') return '';
+  return _cmFabbFteHtml(k) + staFabbisognoDrawerHtml(k, state.commesse_attive_meta[k] || {});
+}
+
+function _cmFabbFteHtml(k) {
   const f = calcolaFabbisognoCommessa(k);
   if (!f) return '';
   if (f.completata) {
