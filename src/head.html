@@ -698,6 +698,75 @@
   .dio-pick-v { width: 240px; text-align: left; font-size: 14px; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dio-pick-v.vuoto { color: #94a3b8; font-weight: 500; }
   .dio-pick-ch { font-size: 11px; color: #64748b; }
+  /* ===== Aggiungi risorse alla commessa (v18.378.0, dashboard-staffing-aggiungi.js) =====
+     Una sola scroll per colonna: la finestra non scorre, scorrono l'elenco a sinistra e il
+     lato destro (colonne affiancate, eccezione ammessa dalla regola «una scroll per vista»). */
+  .sta-box { width: min(1180px, 96vw); height: min(880px, 92vh); display: flex; flex-direction: column; overflow: hidden !important; padding: 0; }
+  .sta-testa { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px 10px; border-bottom: 1px solid var(--border); }
+  .sta-x { border: 0; background: none; font-size: 16px; color: #64748b; cursor: pointer; align-self: flex-start; }
+  .sta-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 44%) 1fr; }
+  .sta-col { min-height: 0; overflow-y: auto; padding: 12px 18px; }
+  .sta-col-sx { border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .sta-lista { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }
+  .sta-passo { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-dark); margin: 10px 0 6px; }
+  .sta-col > .sta-passo:first-child, .sta-col-dx > .sta-passo:first-of-type { margin-top: 4px; }
+  .sta-cerca { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+  .sta-cerca input[type=text] { width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  .sta-chk { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; margin: 4px 0; }
+  .sta-nota { font-size: 11px; color: #64748b; margin: 4px 0; }
+  .sta-vuoto { font-size: 12px; color: #64748b; padding: 18px 8px; text-align: center; }
+  .sta-cand { text-align: left; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 7px 9px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .sta-cand:hover { border-color: var(--border-strong); background: var(--row-hover); }
+  .sta-cand.sel { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .sta-cand-testa { display: flex; align-items: center; gap: 8px; }
+  .sta-cand-nome { flex: 1; font-size: 13px; font-weight: 600; color: #0f172a; }
+  .sta-stella { color: #d97706; }
+  .sta-tag { font-size: 10px; font-weight: 500; color: #475569; background: #f1f5f9; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+  .sta-cand-lib { font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .sta-cand-lib.ok { color: #15803d; } .sta-cand-lib.warn { color: #b45309; } .sta-cand-lib.ko { color: #b91c1c; }
+  .sta-cand-chk { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #64748b; }
+  .sta-cand.sel .sta-cand-chk { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sta-cand-mot { display: flex; flex-wrap: wrap; gap: 3px; }
+  .sta-mot { font-size: 10px; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; color: #475569; background: #f8fafc; }
+  .sta-mot.ok { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+  .sta-mot.ko { color: #be123c; background: #fff1f2; border-color: #fecdd3; }
+  .sta-barre { display: inline-flex; align-items: flex-end; gap: 1px; height: 18px; width: 64px; }
+  .sta-barre i { flex: 1; background: #cbd5e1; border-radius: 1px; min-width: 2px; }
+  .sta-barre i.meta { background: #fbbf24; } .sta-barre i.pieno { background: #f97316; } .sta-barre i.ko { background: #dc2626; }
+  .sta-sq { border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; padding: 8px 10px; }
+  .sta-sq-titolo { font-size: 12px; color: #334155; margin-bottom: 4px; }
+  .sta-sq-req { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+  .sta-req { font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; background: #fff; }
+  .sta-req.ok { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
+  .sta-req.warn { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+  .sta-req.ko { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  .sta-consigli { font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
+  .sta-riga { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #334155; }
+  .sta-riga select { border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 6px; font-size: 13px; background: #fff; }
+  .sta-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 7px; overflow: hidden; }
+  .sta-seg-btn { border: 0; border-right: 1px solid var(--border); background: #fff; padding: 5px 10px; font-size: 12px; color: #334155; cursor: pointer; }
+  .sta-seg-btn:last-child { border-right: 0; }
+  .sta-seg-btn.on { background: var(--accent); color: #fff; }
+  .sta-num { width: 52px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 6px; text-align: center; font-size: 13px; }
+  .sta-sel { margin-top: 8px; }
+  .sta-sel-wrap { overflow-x: auto; }
+  .sta-tab { border-collapse: collapse; font-size: 12px; }
+  .sta-tab th { font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase; padding: 2px 3px; text-align: center; }
+  .sta-tab td { padding: 3px 2px !important; text-align: center; vertical-align: top; border-top: 1px solid var(--border); }
+  .sta-tab td.sta-sel-nome { text-align: left; font-weight: 600; color: #0f172a; padding-right: 8px !important; min-width: 130px; }
+  .sta-cella { width: 44px; border: 1px solid var(--border-strong); border-radius: 5px; padding: 3px 2px; text-align: center; font-size: 12px; }
+  .sta-cella.oltre { border-color: #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 600; }
+  .sta-cap { font-size: 9px; color: #94a3b8; }
+  .sta-tot { font-weight: 700; color: #0f172a; padding-top: 7px !important; }
+  .sta-togli { border: 0; background: none; color: #94a3b8; cursor: pointer; padding-top: 4px; }
+  .sta-togli:hover { color: #b91c1c; }
+  .sta-piede { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 10px 18px 14px; border-top: 1px solid var(--border); }
+  .sta-riep { font-size: 12px; color: #334155; max-height: 96px; overflow-y: auto; }
+  #sta-salva:disabled { opacity: .5; cursor: not-allowed; }
+  .sta-reqmin { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sta-reqmin-riga { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; background: #fff; }
+  .sta-reqmin-n { width: 44px; border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 4px; text-align: center; }
+  @media (max-width: 860px) { .sta-corpo { grid-template-columns: 1fr; overflow-y: auto; } .sta-col, .sta-col-sx { overflow: visible; } .sta-lista { max-height: none; } }
   /* Finestra di scelta operatore / cantiere (v18.364.2): classi .op-modal-* della Griglia */
   .dio-sc .op-modal-item { color: #0f172a; }
   .dio-sc .op-modal-item.stato-nessuno { font-style: normal; color: #334155; }
@@ -3791,7 +3860,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.377.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.378.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>

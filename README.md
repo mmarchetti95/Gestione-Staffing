@@ -116,6 +116,12 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.378.0
+
+- **Nuova finestra «Aggiungi risorsa» sulla commessa.** Tre passi in una sola finestra: *chi* (elenco con ricerca, ordinato per consiglio, con il perché di ogni nome: requisiti che copre, seniority, giornate già fatte sulla commessa, distanza, quota libera nel periodo e mini-barra dell'occupazione mese per mese; ★ ai primi tre consigliati; si possono scegliere più persone insieme), *quando* (da mese a mese, proposto dalle date della commessa) e *quanto* (tempo pieno, metà tempo, giorni a settimana, giorni al mese o a mano). L'anteprima mostra subito i giorni di ogni persona con i giorni ancora liberi (ferie e altre commesse già tolte) e in rosso i mesi oltre la capacità; di serie non supera i giorni liberi. Chi è già sulla commessa parte dai valori attuali, che vengono sostituiti nei mesi del periodo (prima si sommavano senza avviso). Spariti i due sistemi di riempimento sovrapposti e le conferme a fine compilazione.
+- **Requisiti per squadra.** Skill e attestati richiesti valgono per la squadra: in «Modifica dettagli» (commessa attiva e pipeline) si indica quante persone devono averli (almeno N, di serie 1). La finestra mostra la copertura (es. «🎓 Preposto 1/2»), segnala gli attestati che scadono prima della fine del periodo e la mancanza di senior sul tipo di WO, e consiglia chi colma ciò che manca. Il riquadro «Requisiti» della commessa mostra la stessa copertura. Corretto: su una commessa attiva i requisiti non arrivavano alla finestra.
+- **Rendimento come criterio secondario.** Per admin/responsabili il chip ⚡ (indice delle Prestazioni sulle attività della commessa, altrimenti sul tipo di WO) riordina poco la classifica, a parità degli altri criteri. Nessuna modifica Supabase.
+
 ## v18.377.0
 
 - **Giorni lavorativi per anno.** Saturazione, FTE, fabbisogno e Gantt del 2027 (e degli altri anni diversi dal 2026) usano il calendario: lunedì-venerdì meno i festivi nazionali, San Francesco compreso. Il 2026 resta invariato. Nessuna modifica Supabase.

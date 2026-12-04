@@ -35,6 +35,7 @@ JS_FILES = [
     'dashboard-commesse.js',
     'dashboard-fornitori.js',
     'dashboard-assegnazioni.js',
+    'dashboard-staffing-aggiungi.js',
     'dashboard-crud-helpers.js',
     'dashboard-gap-riconc.js',
     'dashboard-import-export.js',

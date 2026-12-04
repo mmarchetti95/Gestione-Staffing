@@ -321,7 +321,8 @@ function _cmRenderDrawer() {
     '</div>';
 
   const requisiti = [];
-  (meta.attestati_richiesti || []).forEach(a => requisiti.push('<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto">🎓 ' + esc(a) + '</span>'));
+  // skill e attestati con la copertura della squadra (almeno N, v18.378.0)
+  if (!isONL) staRequisitiDrawerHtml(k, meta).forEach(h => requisiti.push(h));
   (meta.dpi_richiesti || []).forEach(d => requisiti.push('<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded" title="DPI richiesto">🦺 ' + esc(d) + '</span>'));
 
   const soloGriglia = isONL ? {} : calcolaSoloGrigliaCommessa(k);

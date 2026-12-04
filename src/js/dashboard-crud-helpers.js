@@ -66,6 +66,7 @@ function openCommessaModal(id) {
           ${ATTESTATI.map(a => `<label class="flex items-center gap-1 text-xs hover:bg-white rounded px-1 cursor-pointer"><input type="checkbox" class="m-att" value="${a.replace(/"/g, '&quot;')}" ${cAttReq.includes(a)?'checked':''}><span>${a}</span></label>`).join('')}
         </div>
       </div>
+      <div id="m-reqmin"></div>
       <div>
         <div class="flex items-center justify-between mb-1">
           <div class="text-xs text-slate-600 font-medium">DPI richiesti</div>
@@ -106,6 +107,7 @@ function openCommessaModal(id) {
   document.getElementById('m-att-none').onclick = () => document.querySelectorAll('.m-att').forEach(x => x.checked = false);
   document.getElementById('m-dpi-all').onclick = () => document.querySelectorAll('.m-dpi').forEach(x => x.checked = true);
   document.getElementById('m-dpi-none').onclick = () => document.querySelectorAll('.m-dpi').forEach(x => x.checked = false);
+  const reqMinEd = staReqMinEditor('m-reqmin', '.m-skill', '.m-att', c, ['m-att-all', 'm-att-none']);
   // Il dettaglio skill si apre SOPRA questo modal (non al suo posto): i campi gia'
   // compilati restano nel DOM. Chiuderlo e riaprirlo perdeva tutto, e su una commessa
   // nuova non riapriva nulla perche' la commessa non e' ancora in state.pipeline.
@@ -145,6 +147,7 @@ function openCommessaModal(id) {
       risorse_necessarie: parseInt(document.getElementById('m-risorse').value)||0,
       skills: [...document.querySelectorAll('.m-skill:checked')].map(x => x.value),
       attestati_richiesti: [...document.querySelectorAll('.m-att:checked')].map(x => x.value),
+      requisiti_min: reqMinEd.leggi(),
       dpi_richiesti: [...document.querySelectorAll('.m-dpi:checked')].map(x => x.value),
       fabbisogno_dettagliato: fabbDraft,
     };
@@ -384,6 +387,7 @@ async function promuoviCommessa(id) {
       provincia: c.provincia || '',
       skills: c.skills || [],
       attestati_richiesti: c.attestati_richiesti || [],
+      requisiti_min: c.requisiti_min || {},
       dpi_richiesti: c.dpi_richiesti || [],
       fabbisogno_dettagliato: fabb,
       ...(fabb.length ? { risorse_necessarie: fabb.reduce((t, r) => t + r.quantita, 0) } : {}),

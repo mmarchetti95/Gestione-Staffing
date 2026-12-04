@@ -20,6 +20,7 @@ function getCommessaAttivaMeta(nome) {
     provincia: stored.provincia||'',
     skills: stored.skills||[],
     attestati_richiesti: stored.attestati_richiesti||[],
+    requisiti_min: stored.requisiti_min||{},
     dpi_richiesti: stored.dpi_richiesti||[],
     risorse_necessarie: stored.risorse_necessarie !== undefined ? stored.risorse_necessarie : null,
     jira_project_code: stored.jira_project_code||'',
@@ -142,6 +143,7 @@ function openCommessaAttivaModal(nome) {
           ${ATTESTATI.map(a=>`<label class="flex items-center gap-1 text-xs cursor-pointer hover:bg-white rounded px-1"><input type="checkbox" class="ma-at" value="${a.replace(/"/g,'&quot;')}" ${(m.attestati_richiesti||[]).includes(a)?'checked':''}>${a}</label>`).join('')||'<div class="text-[10px] text-slate-400 italic col-span-2">Nessun attestato nel sistema.</div>'}
         </div>
       </div>
+      <div id="ma-reqmin"></div>
       <div>
         <div class="flex items-center justify-between mb-1">
           <div class="text-xs font-medium text-slate-600">DPI richiesti</div>
@@ -195,6 +197,7 @@ function openCommessaAttivaModal(nome) {
   document.getElementById('ma-att-none').onclick = () => document.querySelectorAll('.ma-at').forEach(x => x.checked=false);
   document.getElementById('ma-dpi-all').onclick = () => document.querySelectorAll('.ma-dpi').forEach(x => x.checked=true);
   document.getElementById('ma-dpi-none').onclick = () => document.querySelectorAll('.ma-dpi').forEach(x => x.checked=false);
+  const reqMinEd = staReqMinEditor('ma-reqmin', '.ma-sk', '.ma-at', m, ['ma-att-all', 'ma-att-none']);
   document.getElementById('ma-docs-upload-btn').onclick = () => {
     if (!sbGuardWrite()) return;
     document.getElementById('ma-docs-file').click();
@@ -285,6 +288,7 @@ function openCommessaAttivaModal(nome) {
       provincia: document.getElementById('ma-provincia').value,
       skills: [...document.querySelectorAll('.ma-sk:checked')].map(x=>x.value),
       attestati_richiesti: [...document.querySelectorAll('.ma-at:checked')].map(x=>x.value),
+      requisiti_min: reqMinEd.leggi(),
       dpi_richiesti: [...document.querySelectorAll('.ma-dpi:checked')].map(x=>x.value),
       risorse_necessarie: risDichiarate,
       fabbisogno_dettagliato: fabbDraft,
