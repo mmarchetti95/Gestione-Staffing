@@ -3789,7 +3789,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.373.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.374.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -29948,54 +29948,81 @@ async function cpMysondImportFile(file) {
       + '\n\nRicarica il file.');
   }
 }
-/* ===== Scorciatoie da tastiera di Controllo Produzione (v18.373.0) =====
-   Attive solo quando la vista Controllo Produzione è visibile, nessun modal è aperto e il
-   focus non è in un campo di testo. Ogni scorciatoia si limita a cliccare il pulsante che
-   esiste già (stessi permessi, stesse conferme, stessa chiave «🧩 Funzioni»): se il pulsante è
-   nascosto o disabilitato non succede nulla. Tasti scelti raggiungibili sulla tastiera
-   italiana senza AltGr. */
+/* ===== Scorciatoie da tastiera di Controllo Produzione e Griglia (v18.373.0 / v18.374.0) =====
+   Attive solo quando la vista è visibile, nessun modal è aperto e il focus non è in un campo
+   di testo. Ogni scorciatoia si limita a cliccare il pulsante che esiste già (stessi
+   permessi, stesse conferme, stessa chiave «🧩 Funzioni»): se il pulsante è nascosto o
+   disabilitato non succede nulla. Tasti scelti raggiungibili sulla tastiera italiana senza
+   AltGr. Una nuova vista = una voce in CP_SC_VISTE (id della vista, id della ricerca, elenco). */
 
-const CP_SCORCIATOIE = [
-  { tasto: 'R', desc: 'Cerca operatore o cantiere (anche «/»)', fn: () => cpScFocusCerca() },
+const CP_SC_COMUNI = [
   { tasto: ',', desc: 'Settimana precedente', btn: 'pw-prev' },
   { tasto: '.', desc: 'Settimana successiva', btn: 'pw-next' },
-  { tasto: 'O', desc: 'Torna alla settimana corrente', btn: 'pw-today' },
-  { tasto: 'A', desc: 'Controllo anomalie', btn: 'cpa-toggle' },
-  { tasto: 'T', desc: 'Timeline worklog', btn: 'cptl-toggle' },
-  { tasto: 'M', desc: 'Storico meteo', btn: 'ms-btn' },
-  { tasto: 'F', desc: 'Worklog fornitori', btn: 'cpfw-toggle' },
-  { tasto: 'C', desc: 'Chiusura settimana', btn: 'cp-chs-btn' },
-  { tasto: 'E', desc: 'Collassa / espandi tutto', btn: 'cp-collapse-all' },
-  { tasto: 'Maiusc+S', desc: 'Sincronizza da Jira (chiede conferma)', btn: 'cp-sync-jira' },
-  { tasto: '?', desc: 'Mostra questo elenco', fn: () => cpScAiuto() }
+  { tasto: 'O', desc: 'Torna alla settimana corrente', btn: 'pw-today' }
 ];
 
-function cpScVisibile() {
-  const v = document.getElementById('pw-view-controllo');
-  return !!(v && v.offsetParent !== null && !v.classList.contains('hidden'));
+const CP_SC_VISTE = [
+  {
+    nome: 'Controllo Produzione', vista: 'pw-view-controllo', ricerca: 'cp-search-op',
+    voci: [
+      { tasto: 'R', desc: 'Cerca operatore o cantiere (anche «/»)', cerca: true },
+      ...CP_SC_COMUNI,
+      { tasto: 'A', desc: 'Controllo anomalie', btn: 'cpa-toggle' },
+      { tasto: 'T', desc: 'Timeline worklog', btn: 'cptl-toggle' },
+      { tasto: 'M', desc: 'Storico meteo', btn: 'ms-btn' },
+      { tasto: 'F', desc: 'Worklog fornitori', btn: 'cpfw-toggle' },
+      { tasto: 'C', desc: 'Chiusura settimana', btn: 'cp-chs-btn' },
+      { tasto: 'E', desc: 'Collassa / espandi tutto', btn: 'cp-collapse-all' },
+      { tasto: 'Maiusc+S', desc: 'Sincronizza da Jira (chiede conferma)', btn: 'cp-sync-jira' }
+    ]
+  },
+  {
+    nome: 'Griglia settimanale', vista: 'pw-view-griglia', ricerca: 'pw-search-op',
+    voci: [
+      { tasto: 'R', desc: 'Cerca operatore o cantiere (anche «/»)', cerca: true },
+      ...CP_SC_COMUNI,
+      { tasto: 'W', desc: 'Meteo settimana', btn: 'pw-weather-week-btn' },
+      { tasto: 'N', desc: 'Note / Variazioni', btn: 'pw-nv-btn' },
+      { tasto: 'S', desc: 'Ricerca squadre', btn: 'pw-rs-btn' },
+      { tasto: 'J', desc: 'Controllo sottotask Jira', btn: 'pw-jchk-btn' },
+      { tasto: 'C', desc: 'Chiusura settimana', btn: 'pw-chs-btn' },
+      { tasto: 'Ctrl+Z / Ctrl+Y', desc: 'Indietro / Avanti (già presenti)', solo_elenco: true }
+    ]
+  }
+];
+
+function cpScVistaAttiva() {
+  for (const v of CP_SC_VISTE) {
+    const el = document.getElementById(v.vista);
+    if (el && el.offsetParent !== null && !el.classList.contains('hidden')) return v;
+  }
+  return null;
 }
 
-function cpScFocusCerca() {
-  const i = document.getElementById('cp-search-op');
+function cpScFocusCerca(v) {
+  const i = document.getElementById(v.ricerca);
   if (i && i.offsetParent !== null) { i.focus(); i.select(); }
 }
 
-function cpScAiuto() {
-  const righe = CP_SCORCIATOIE.map(s => s.tasto.padEnd(9, ' ') + s.desc);
-  showAlertModal('Scorciatoie di Controllo Produzione\n\n' + righe.join('\n') +
+function cpScAiuto(v) {
+  const righe = v.voci.map(s => s.tasto.padEnd(9, ' ') + s.desc);
+  righe.push('?'.padEnd(9, ' ') + 'Mostra questo elenco');
+  showAlertModal('Scorciatoie — ' + v.nome + '\n\n' + righe.join('\n') +
     '\n\nFunzionano fuori dai campi di testo. Esc nella ricerca la svuota.');
 }
 
-// Voce di CP_SCORCIATOIE per l'evento, o null. Le lettere vanno senza Maiusc (tranne la
-// voce «Maiusc+S»); la punteggiatura si riconosce dal carattere prodotto, qualunque sia il
-// layout (su quello italiano «?» e «/» richiedono Maiusc).
-function cpScTrova(e) {
+// Voce della vista per l'evento, o null (o 'aiuto'). Le lettere vanno senza Maiusc (tranne
+// «Maiusc+S»); la punteggiatura si riconosce dal carattere prodotto, qualunque sia il layout
+// (su quello italiano «?» e «/» richiedono Maiusc).
+function cpScTrova(e, v) {
   const k = e.key;
   if (!k || k.length !== 1) return null;
-  if (k === '/') return CP_SCORCIATOIE[0];
+  if (k === '?') return 'aiuto';
+  if (k === '/') return v.voci.find(s => s.cerca) || null;
   const lettera = /[a-z]/i.test(k);
   const K = k.toUpperCase();
-  for (const s of CP_SCORCIATOIE) {
+  for (const s of v.voci) {
+    if (s.solo_elenco) continue;
     if (s.tasto === 'Maiusc+S') { if (e.shiftKey && K === 'S') return s; continue; }
     if (lettera) { if (!e.shiftKey && K === s.tasto) return s; }
     else if (k === s.tasto) return s;
@@ -30007,24 +30034,23 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   const inCampo = !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)));
-  if (e.key === 'Escape' && t && t.id === 'cp-search-op') {
+  if (e.key === 'Escape' && t && CP_SC_VISTE.some(v => v.ricerca === t.id)) {
     if (t.value) { t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); }
     t.blur();
     return;
   }
-  if (inCampo || !cpScVisibile()) return;
+  if (inCampo) return;
+  const v = cpScVistaAttiva();
+  if (!v) return;
   if (typeof undoModalAperto === 'function' && undoModalAperto()) return;
-  const voce = cpScTrova(e);
+  const voce = cpScTrova(e, v);
   if (!voce) return;
-  if (voce.btn) {
-    const b = document.getElementById(voce.btn);
-    if (!b || b.offsetParent === null || b.disabled) return;
-    e.preventDefault();
-    b.click();
-  } else {
-    e.preventDefault();
-    voce.fn();
-  }
+  if (voce === 'aiuto') { e.preventDefault(); cpScAiuto(v); return; }
+  if (voce.cerca) { e.preventDefault(); cpScFocusCerca(v); return; }
+  const b = document.getElementById(voce.btn);
+  if (!b || b.offsetParent === null || b.disabled) return;
+  e.preventDefault();
+  b.click();
 });
 /* ==================== CONTROLLO ANOMALIE PRODUZIONE · MOTORE ====================
    Modulo PURO: niente DOM, niente globali, niente chiamate di rete. Riceve tutto in

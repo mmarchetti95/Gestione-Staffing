@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.374.0
+
+- **Scorciatoie da tastiera anche nella Griglia settimanale.** `R` o `/` cerca, `,` `.` `O` navigazione settimana, `W` meteo settimana, `N` note/variazioni, `S` ricerca squadre, `J` controllo sottotask, `C` chiusura settimana, `?` elenco (Ctrl+Z/Ctrl+Y restano come prima). Stesso meccanismo di Controllo Produzione, ora con un elenco per vista in `produzione-scorciatoie.js`; `?` mostra l'elenco della vista aperta.
+
 ## v18.373.0
 
 - **Scorciatoie da tastiera in Controllo Produzione** (`src/js/produzione-scorciatoie.js`). Fuori dai campi di testo e senza modal aperti: `R` (o `/`) cerca, `,` / `.` settimana prec./succ., `O` oggi, `A` anomalie, `T` timeline worklog, `M` storico meteo, `F` worklog fornitori, `C` chiusura settimana, `E` collassa/espandi, `Maiusc+S` sincronizza da Jira (chiede conferma), `?` elenco. Esc nella ricerca la svuota. Ogni tasto clicca il pulsante esistente, quindi rispetta permessi e «🧩 Funzioni». Nessuna modifica Supabase.
