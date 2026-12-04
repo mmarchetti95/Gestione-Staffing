@@ -1537,6 +1537,8 @@
   .op-modal-item.stato-ferie_parziale { background: #f0f9ff; color: #075985; }
   .op-modal-item.stato-non_disponibile { background: #f5f3ff; color: #5b21b6; }
   .op-modal-item.stato-nessuno   { background: #f8fafc; color: #64748b; font-style: italic; }
+  .op-modal-item.op-modal-uscito { background: #fffbeb; color: #92400e; cursor: default; }
+  .op-modal-item.op-modal-uscito:hover { filter: none; }
   .op-modal-dot {
     width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
   }
@@ -3789,7 +3791,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.374.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.375.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -19563,6 +19565,25 @@ function pwFestiviApplica() {
 }
 /* ===== MODAL SELEZIONE OPERATORE ===== */
 
+// Operatori del pool che corrispondono alla ricerca ma sono usciti prima della settimana
+// mostrata: [{ nome, motivo }]. Vuoto senza testo di ricerca.
+function pwOpModalUsciti(filtro, selezionabili) {
+  const q = (filtro || '').trim().toLowerCase();
+  if (!q) return [];
+  const gia = new Set(selezionabili);
+  const out = [];
+  (state.operatori || []).forEach(o => {
+    const nome = o.nome_esteso || o.nome;
+    if (!nome || gia.has(nome) || !nome.toLowerCase().includes(q) || opAttivoInSettimana(o)) return;
+    const uscita = opDataUscita(o);
+    const data = uscita === '0000-00-00' ? '' : uscita.split('-').reverse().join('/');
+    const contratto = o.contratto_tipo === 'determinato' && o.data_fine_rapporto === uscita;
+    out.push({ nome, motivo: contratto ? 'Contratto a tempo determinato terminato il ' + data
+      : 'Segnato come ex collega' + (data ? ' dal ' + data : '') });
+  });
+  return out.sort((a, b) => a.nome.localeCompare(b.nome));
+}
+
 function pwOpenOpModal(cidx, sidx, oidx) {
   cidx = parseInt(cidx); sidx = parseInt(sidx); oidx = parseInt(oidx);
 
@@ -19868,7 +19889,20 @@ function pwOpenOpModal(cidx, sidx, oidx) {
 
     const filtrati = tuttiNomi.filter(n => (!filter || n.toLowerCase().includes(filter.toLowerCase())) && passaFiltroGeo(n) && passaFiltroSkillAttestati(n) && passaFiltroSeniorita(n) && (!filtroDw || dwFaseDi(n)));
 
+    // Chi è uscito prima di questa settimana non è selezionabile: cercandolo per nome si
+    // dice perché, invece di un «Nessun operatore trovato» che sembra un errore.
+    const usciti = pwOpModalUsciti(filter, tuttiNomi);
+    usciti.forEach(u => {
+      const el = document.createElement('div');
+      el.className = 'op-modal-item op-modal-uscito';
+      el.innerHTML = '<span>⚠️</span><div class="op-modal-item-body"><div class="op-modal-item-nome">' + esc(u.nome) + '</div>' +
+        '<div class="op-modal-item-meta">' + esc(u.motivo) + '. Non selezionabile in W' + pwWeek +
+        '; se è ancora in forza, correggi la scheda in Dashboard → Operatori.</div></div>';
+      list.appendChild(el);
+    });
+
     if (filtrati.length === 0) {
+      if (usciti.length) return;
       const empty = document.createElement('div');
       empty.className = 'op-modal-item stato-nessuno';
       empty.textContent = 'Nessun operatore trovato';
@@ -41616,7 +41650,14 @@ function apBuildContesto(opts) {
   const sabato = !!(_ap.opzioni.sabato || o.sabato);
   const ultimo = (sabato || conDwDisponibile) ? 5 : 4;
   const giorni = [];
-  for (let d = Math.max(0, primo); d <= ultimo; d++) giorni.push(d);
+  /* Un festivo nazionale non è un giorno da pianificare: tutti risultano assenti, e le
+     squadre fisse (che vogliono operatori liberi tutta la settimana) resterebbero senza
+     nessuno. Nella riparazione per imprevisti (o.data) i giorni restano tutti: lì decide
+     la disponibilità del singolo, anche di chi lavora nel festivo. */
+  for (let d = Math.max(0, primo); d <= ultimo; d++) {
+    if (!o.data && pwFestivoDi(pwAnno, pwWeek, d)) continue;
+    giorni.push(d);
+  }
   const giorniISO = {};
   giorni.forEach(d => { giorniISO[d] = _apGiornoISO(d); });
 

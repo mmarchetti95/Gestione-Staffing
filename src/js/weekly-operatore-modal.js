@@ -1,5 +1,24 @@
 /* ===== MODAL SELEZIONE OPERATORE ===== */
 
+// Operatori del pool che corrispondono alla ricerca ma sono usciti prima della settimana
+// mostrata: [{ nome, motivo }]. Vuoto senza testo di ricerca.
+function pwOpModalUsciti(filtro, selezionabili) {
+  const q = (filtro || '').trim().toLowerCase();
+  if (!q) return [];
+  const gia = new Set(selezionabili);
+  const out = [];
+  (state.operatori || []).forEach(o => {
+    const nome = o.nome_esteso || o.nome;
+    if (!nome || gia.has(nome) || !nome.toLowerCase().includes(q) || opAttivoInSettimana(o)) return;
+    const uscita = opDataUscita(o);
+    const data = uscita === '0000-00-00' ? '' : uscita.split('-').reverse().join('/');
+    const contratto = o.contratto_tipo === 'determinato' && o.data_fine_rapporto === uscita;
+    out.push({ nome, motivo: contratto ? 'Contratto a tempo determinato terminato il ' + data
+      : 'Segnato come ex collega' + (data ? ' dal ' + data : '') });
+  });
+  return out.sort((a, b) => a.nome.localeCompare(b.nome));
+}
+
 function pwOpenOpModal(cidx, sidx, oidx) {
   cidx = parseInt(cidx); sidx = parseInt(sidx); oidx = parseInt(oidx);
 
@@ -305,7 +324,20 @@ function pwOpenOpModal(cidx, sidx, oidx) {
 
     const filtrati = tuttiNomi.filter(n => (!filter || n.toLowerCase().includes(filter.toLowerCase())) && passaFiltroGeo(n) && passaFiltroSkillAttestati(n) && passaFiltroSeniorita(n) && (!filtroDw || dwFaseDi(n)));
 
+    // Chi è uscito prima di questa settimana non è selezionabile: cercandolo per nome si
+    // dice perché, invece di un «Nessun operatore trovato» che sembra un errore.
+    const usciti = pwOpModalUsciti(filter, tuttiNomi);
+    usciti.forEach(u => {
+      const el = document.createElement('div');
+      el.className = 'op-modal-item op-modal-uscito';
+      el.innerHTML = '<span>⚠️</span><div class="op-modal-item-body"><div class="op-modal-item-nome">' + esc(u.nome) + '</div>' +
+        '<div class="op-modal-item-meta">' + esc(u.motivo) + '. Non selezionabile in W' + pwWeek +
+        '; se è ancora in forza, correggi la scheda in Dashboard → Operatori.</div></div>';
+      list.appendChild(el);
+    });
+
     if (filtrati.length === 0) {
+      if (usciti.length) return;
       const empty = document.createElement('div');
       empty.className = 'op-modal-item stato-nessuno';
       empty.textContent = 'Nessun operatore trovato';

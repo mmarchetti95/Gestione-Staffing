@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.375.0
+
+- **Griglia, «Seleziona operatore»: avviso per chi non è più selezionabile.** Cercando per nome un operatore uscito prima della settimana aperta (contratto a tempo determinato scaduto o ex collega) compare il motivo con la data, invece di «Nessun operatore trovato».
+- **Fix Auto-pianifica nelle settimane con un festivo.** Il festivo non conta più come giorno da pianificare: prima nessuno risultava libero tutta la settimana e non veniva assegnato nessuno. Nessuna modifica Supabase.
+
 ## v18.374.0
 
 - **Scorciatoie da tastiera anche nella Griglia settimanale.** `R` o `/` cerca, `,` `.` `O` navigazione settimana, `W` meteo settimana, `N` note/variazioni, `S` ricerca squadre, `J` controllo sottotask, `C` chiusura settimana, `?` elenco (Ctrl+Z/Ctrl+Y restano come prima). Stesso meccanismo di Controllo Produzione, ora con un elenco per vista in `produzione-scorciatoie.js`; `?` mostra l'elenco della vista aperta.

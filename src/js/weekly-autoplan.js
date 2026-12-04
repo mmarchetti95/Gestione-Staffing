@@ -493,7 +493,14 @@ function apBuildContesto(opts) {
   const sabato = !!(_ap.opzioni.sabato || o.sabato);
   const ultimo = (sabato || conDwDisponibile) ? 5 : 4;
   const giorni = [];
-  for (let d = Math.max(0, primo); d <= ultimo; d++) giorni.push(d);
+  /* Un festivo nazionale non è un giorno da pianificare: tutti risultano assenti, e le
+     squadre fisse (che vogliono operatori liberi tutta la settimana) resterebbero senza
+     nessuno. Nella riparazione per imprevisti (o.data) i giorni restano tutti: lì decide
+     la disponibilità del singolo, anche di chi lavora nel festivo. */
+  for (let d = Math.max(0, primo); d <= ultimo; d++) {
+    if (!o.data && pwFestivoDi(pwAnno, pwWeek, d)) continue;
+    giorni.push(d);
+  }
   const giorniISO = {};
   giorni.forEach(d => { giorniISO[d] = _apGiornoISO(d); });
 
