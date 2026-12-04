@@ -93,7 +93,7 @@ function checkCoerenzaOperatori() {
   const mc = meseCorrente();
   const nomiPool = new Set(state.operatori.map(o => o.nome_esteso));
   const fantasmi = new Set();
-  state.staffing.forEach(r => {
+  stfRighe().forEach(r => {
     if (!r.risorsa || r.commessa === 'ORE NON LAVORATE') return;
     if (nomiPool.has(r.risorsa)) return;
     if (r.mesi.slice(mc).some(v => (Number(v)||0) > 0)) fantasmi.add(r.risorsa);
@@ -702,7 +702,7 @@ function renderVistaOperatore(opId, containerEl) {
 
   // --- Commesse attive dove è impiegato ---
   const commesseAttiveOp = [];
-  const righeOp = state.staffing.filter(r => r.risorsa === op.nome_esteso);
+  const righeOp = stfRighe().filter(r => r.risorsa === op.nome_esteso);
   const commesseNomi = [...new Set(righeOp.map(r => r.commessa))].filter(n => n && n !== 'ORE NON LAVORATE');
   commesseNomi.forEach(nome => {
     const righe = righeOp.filter(r => r.commessa === nome);
@@ -854,7 +854,7 @@ async function aggiornaGgOpVistaCommessa(inp) {
   const gl = parseInt(inp.dataset.gl) || 20;
   const val = parseFloat(inp.value) || 0;
   // trova la riga staffing
-  const riga = state.staffing.find(r => r.risorsa === risorsa && r.commessa === commessa);
+  const riga = stfRighe().find(r => r.risorsa === risorsa && r.commessa === commessa);
   if (!riga) return;
   riga.mesi[meseIdx] = val;
   // aggiorna tot

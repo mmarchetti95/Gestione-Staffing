@@ -54,7 +54,7 @@ async function loadState() {
   state.wo_tipi = Array.isArray(wot) ? wot : JSON.parse(JSON.stringify(WO_TIPI_DEFAULT));
   // Ferie → ORE NON LAVORATE (staffing-ferie.js), solo in memoria. Prima del primo pull le
   // ferie non sono ancora caricate: il calcolo riporterebbe tutti i giorni sulle commesse.
-  if (typeof _sbPrimoPullFatto !== 'undefined' && _sbPrimoPullFatto) stfFerieAllinea();
+  if (typeof _sbPrimoPullFatto !== 'undefined' && _sbPrimoPullFatto) { stfPreparaAnno(ANNO); stfFerieAllinea(); }
   ricalcolaAllocOperatori();
 
   // Seed email operatori una-tantum (solo su quelli ancora senza email).
@@ -108,11 +108,55 @@ async function resetAll() {
   location.reload();
 }
 
-/* Ricalcola alloc_mensile e saturazione di ogni operatore in base allo staffing corrente */
+/* ===================== STAFFING PER ANNO (v18.376.0) =====================
+   Ogni riga di state.staffing vale per un anno: r.anno (assente = STF_ANNO_BASE, le righe
+   nate quando lo staffing aveva solo 12 mesi senza anno). state.staffing le contiene
+   tutte: chi legge i mesi passa da stfRighe(anno) o filtra con stfDellAnno(r, anno). */
+const STF_ANNO_BASE = 2026;
+function stfAnnoDi(r) { return (r && Number(r.anno)) || STF_ANNO_BASE; }
+function stfDellAnno(r, anno) { return stfAnnoDi(r) === (anno || ANNO); }
+function stfRighe(anno) { return (state.staffing || []).filter(r => stfDellAnno(r, anno)); }
+
+/* Un anno ancora senza staffing parte con le stesse coppie risorsa-commessa dell'ultimo
+   anno che ne ha, tutte a zero (da riprogrammare). Fuori: ORE NON LAVORATE (la crea il
+   calcolo ferie), commesse chiuse, ex colleghi. Deterministico e solo in memoria: si
+   salva col primo salvataggio. true se ha aggiunto righe. */
+function stfPreparaAnno(anno) {
+  if (anno <= STF_ANNO_BASE || anno > new Date().getFullYear() + 1) return false;
+  if (!Array.isArray(state.staffing) || state.staffing.some(r => stfDellAnno(r, anno))) return false;
+  let da = anno - 1;
+  while (da >= STF_ANNO_BASE && !state.staffing.some(r => stfDellAnno(r, da))) da--;
+  const chiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()));
+  const viste = new Set();
+  const nuove = [];
+  stfRighe(da).forEach(r => {
+    if (!r.commessa || r.commessa === STF_ONL || chiuse.has(r.commessa.trim())) return;
+    if (isOperatoreLicenziato(r.risorsa)) return;
+    const k = r.risorsa + '|' + r.commessa + '|' + (r.sotto_progetto || '');
+    if (viste.has(k)) return;
+    viste.add(k);
+    const n = Object.assign({}, r, { anno: anno, mesi: new Array(12).fill(0) });
+    delete n.ferie_tolte; delete n.ferie_aggiunte; delete n.ferie_auto;
+    nuove.push(n);
+  });
+  nuove.forEach(n => state.staffing.push(n));
+  return nuove.length > 0;
+}
+
+/* I mesi di una riga già trascorsi rispetto a OGGI (non al mese di riferimento della vista):
+   lo storico del preventivato, che le rimozioni non devono cancellare. */
+function stfMeseTrascorso(r, i) {
+  const oggi = new Date();
+  return stfAnnoDi(r) * 12 + i < oggi.getFullYear() * 12 + oggi.getMonth();
+}
+function stfSoloStorico(r) { return r.mesi.map((v, i) => stfMeseTrascorso(r, i) ? v : 0); }
+function stfHaGiorni(mesi) { return mesi.some(v => (Number(v) || 0) > 0); }
+
+/* Ricalcola alloc_mensile e saturazione di ogni operatore in base allo staffing dell'anno mostrato */
 function ricalcolaAllocOperatori() {
   const allocMap = {};
   state.operatori.forEach(op => { allocMap[op.nome_esteso] = new Array(12).fill(0); });
-  state.staffing.forEach(r => {
+  stfRighe().forEach(r => {
     if (!allocMap[r.risorsa]) allocMap[r.risorsa] = new Array(12).fill(0);
     for (let i=0; i<12; i++) {
       allocMap[r.risorsa][i] += Number(r.mesi[i]) || 0;

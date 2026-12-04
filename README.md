@@ -116,6 +116,13 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.376.0
+
+- **Staffing separato per anno.** Prima le 12 caselle mensili non avevano un anno: scegliendo 2027 si vedevano i giorni del 2026. Ora i dati esistenti sono il 2026 e restano com'erano; il 2027 parte con le stesse risorse sulle commesse (senza ex colleghi e commesse chiuse) e **tutti i mesi a zero**, da riprogrammare. Saturazione, KPI, Gantt, gap, schede, export Excel seguono l'anno scelto; Griglia, mail e Auto-pianifica leggono lo staffing dell'anno della settimana; le ferie si scalano dallo staffing del loro anno. L'import Excel sostituisce solo l'anno mostrato.
+- **Il cestino dello staffing non cancella più lo storico:** i mesi già trascorsi restano, si tolgono quelli dal mese corrente in poi. Lo stesso vale per eliminazione operatore e spostamento in un fornitore.
+- **Chi è in Griglia resta visibile anche senza staffing:** nella commessa, sezione «⚡ In Griglia senza staffing» con i giorni effettivi mese per mese. Corretta la scheda operatore, che non leggeva le celle della Griglia nel formato attuale.
+- Dopo il rilascio **ricaricare la pagina** su tutti i computer: una versione vecchia aperta somma i due anni. L'assistente AI richiede il nuovo deploy della Edge Function `ai-assistant`.
+
 ## v18.375.0
 
 - **Griglia, «Seleziona operatore»: avviso per chi non è più selezionabile.** Cercando per nome un operatore uscito prima della settimana aperta (contratto a tempo determinato scaduto o ex collega) compare il motivo con la data, invece di «Nessun operatore trovato».

@@ -17,9 +17,9 @@
    - permessi a ore: frazione di giornata (ore / 8, dal dettaglio importato);
    - un valore già scritto a mano su ORE NON LAVORATE in quel mese conta come ferie già
      tolte: si sposta solo l'eccedenza (le righe ONL manuali esistevano già prima).
-   Solo lun–ven, festivi nazionali esclusi. L'anno è quello di calendario (lo staffing ha
-   12 mesi senza anno; ANNO è una scelta di vista per browser e darebbe risultati diversi
-   fra colleghi).
+   Solo lun–ven, festivi nazionali esclusi. Si ricalcolano l'anno di calendario e i
+   successivi con righe (mai in base ad ANNO, che è una scelta di vista per browser e
+   darebbe risultati diversi fra colleghi).
    Chiamato da loadState (dopo il primo pull: prima le ferie non sono ancora caricate),
    dalla fine di sbPull e da pwFerieSave (l'unico che salva il risultato). */
 
@@ -87,16 +87,25 @@ function _stfGiorniFerie(anno, nomi) {
   return out;
 }
 
-// Ricalcola lo staffing al netto delle ferie. Solo memoria; true se è cambiato qualcosa.
+/* Ricalcola lo staffing al netto delle ferie, anno per anno: quello di calendario e i
+   successivi che hanno già righe. Gli anni passati restano come sono. Solo memoria; true
+   se è cambiato qualcosa. */
 function stfFerieAllinea() {
   if (!Array.isArray(state.staffing) || typeof pwFerie !== 'object' || !pwFerie) return false;
-  const anno = new Date().getFullYear();
+  const oggi = new Date().getFullYear();
+  const anni = [...new Set([oggi].concat(state.staffing.map(stfAnnoDi).filter(a => a > oggi)))];
+  const cambiato = anni.map(_stfFerieAllineaAnno).some(Boolean);
+  if (cambiato) ricalcolaAllocOperatori();
+  return cambiato;
+}
+
+function _stfFerieAllineaAnno(anno) {
   const prima = JSON.stringify(state.staffing);
   const num = (a, i) => Array.isArray(a) ? (Number(a[i]) || 0) : 0;
 
   // 1. valore di partenza di ogni riga
   const info = new Map();
-  state.staffing.forEach(r => {
+  stfRighe(anno).forEach(r => {
     if (!r || !Array.isArray(r.mesi)) return;
     const onl = r.commessa === STF_ONL;
     const adj = onl ? r.ferie_aggiunte : r.ferie_tolte;
@@ -106,7 +115,7 @@ function stfFerieAllinea() {
   });
 
   // 2. ferie per operatore e mese
-  const nomi = new Set(state.staffing.map(r => r && r.risorsa).filter(Boolean));
+  const nomi = new Set(stfRighe(anno).map(r => r.risorsa).filter(Boolean));
   (state.operatori || []).forEach(o => { if (o.nome_esteso) nomi.add(o.nome_esteso); });
   const giorni = _stfGiorniFerie(anno, nomi);
   const ferieMese = {};  // nome -> [12]
@@ -117,7 +126,7 @@ function stfFerieAllinea() {
 
   // 3. riga ONL di riferimento per operatore (prima esistente; creata solo se serve)
   const onlDi = {};
-  state.staffing.forEach(r => { const it = info.get(r); if (it && it.onl && !onlDi[r.risorsa]) onlDi[r.risorsa] = r; });
+  stfRighe(anno).forEach(r => { const it = info.get(r); if (it && it.onl && !onlDi[r.risorsa]) onlDi[r.risorsa] = r; });
 
   // ferie già coperte da un valore manuale su ONL, per mese
   const coperte = {};
@@ -141,7 +150,7 @@ function stfFerieAllinea() {
       const gr = _stfGriglia(cache, w.anno, w.week)[x.nome] || {};
       Object.keys(gr).forEach(c => { pref[c] = (pref[c] || 0) + gr[c] * peso; });
     });
-    const cand = state.staffing.filter(r => {
+    const cand = stfRighe(anno).filter(r => {
       const it = info.get(r);
       return it && !it.onl && r.risorsa === x.nome && it.base[x.mese] - it.delta[x.mese] > 0;
     }).sort((a, b) => {
@@ -178,6 +187,7 @@ function stfFerieAllinea() {
         team_leader: ref ? ref.team_leader : null,
         commessa: STF_ONL,
         sotto_progetto: null,
+        anno,
         mesi: new Array(12).fill(0),
         ferie_auto: true,
       };
@@ -201,9 +211,7 @@ function stfFerieAllinea() {
   });
   if (togli.size) state.staffing = state.staffing.filter(r => !togli.has(r));
 
-  const cambiato = JSON.stringify(state.staffing) !== prima;
-  if (cambiato) ricalcolaAllocOperatori();
-  return cambiato;
+  return JSON.stringify(state.staffing) !== prima;
 }
 
 // Dopo un salvataggio delle Ferie: ricalcolo e salvataggio dello staffing (dominio core)

@@ -348,10 +348,9 @@ async function spostaOperatoreInFornitore(opId, fid) {
   d.da_pool = { id: op.id, il: new Date().toISOString().slice(0, 10) };
 
   // Stessa pulizia di deleteOperatore: staffing futuro azzerato, passato tenuto
-  const mc = meseCorrente();
   state.staffing = state.staffing.map(r => {
     if (r.risorsa !== nome) return r;
-    return { ...r, mesi: r.mesi.map((v, i) => i < mc ? v : 0) };
+    return { ...r, mesi: stfSoloStorico(r) };
   }).filter(r => r.risorsa !== nome || r.mesi.some(v => (Number(v) || 0) > 0));
   state.operatori = state.operatori.filter(o => o.id !== opId);
   state.assegnazioni = state.assegnazioni.filter(a => a.operatore_id !== opId);

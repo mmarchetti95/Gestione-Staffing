@@ -8,7 +8,7 @@ function renderGantt() {
 
   // Raccoglie dati commesse attive
   const attMap = {};
-  state.staffing.forEach(r => {
+  stfRighe().forEach(r => {
     if (!r.commessa || r.commessa === 'ORE NON LAVORATE') return;
     if (!attMap[r.commessa]) attMap[r.commessa] = {
       carico: new Array(12).fill(0),

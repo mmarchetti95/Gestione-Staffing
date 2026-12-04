@@ -111,7 +111,7 @@ function dpiRichiestiPerOperatore(op) {
     (c && c.dpi_richiesti || []).forEach(d => out.add(d));
   });
   const nome = op.nome_esteso || op.nome || '';
-  (state.staffing || []).forEach(r => {
+  stfRighe().forEach(r => {
     if (r.risorsa !== nome) return;
     if (!(r.mesi || []).some(v => Number(v) > 0)) return;
     const meta = (state.commesse_attive_meta || {})[r.commessa] || {};

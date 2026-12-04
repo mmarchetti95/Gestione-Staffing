@@ -115,7 +115,7 @@ function _refreshFabbisognoBox(commessaNome) {
       const slot = card.querySelector('.cm-fabb-slot');
       if (slot) slot.innerHTML = _cmFabbisognoHtml(commessaNome);
       const kpi = card.querySelector('.cm-drawer-kpi');
-      const ass0 = state.staffing.filter(r => r.commessa === commessaNome);
+      const ass0 = stfRighe().filter(r => r.commessa === commessaNome);
       if (kpi) kpi.innerHTML = _cmDrawerKpiHtml(_cmInfo(commessaNome, ass0));
       if (state.activeTab === 'attive') _cmRenderLista();
 
@@ -123,7 +123,7 @@ function _refreshFabbisognoBox(commessaNome) {
       const meta2 = state.commesse_attive_meta[commessaNome] || {};
       const risDich2 = (meta2.risorse_necessarie != null) ? meta2.risorse_necessarie : null;
       const mc2 = meseCorrente();
-      const ass2 = state.staffing.map((r, idx) => ({ ...r, _idx: idx })).filter(r => r.commessa === commessaNome);
+      const ass2 = stfRighe().filter(r => r.commessa === commessaNome);
 
       // Range date commessa
       let mInizio2 = -1, mFine2 = -1;

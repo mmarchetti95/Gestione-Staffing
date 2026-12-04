@@ -8,7 +8,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
 
   const ass = state.staffing
     .map((r, idx) => ({ ...r, _idx: idx }))
-    .filter(r => r.commessa === commessaNome);
+    .filter(r => stfDellAnno(r) && r.commessa === commessaNome);
 
   const gl = INITIAL_DATA.giorni_lavorativi[meseIdx] || 20;
   const meseName = MESI_LONG[meseIdx];
@@ -21,7 +21,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
 
   // Helper saturazione nel mese
   const satOpMese = (nomeEsteso) => {
-    const ggTot = state.staffing.filter(r => r.risorsa === nomeEsteso)
+    const ggTot = stfRighe().filter(r => r.risorsa === nomeEsteso)
       .reduce((s, r) => s + (Number(r.mesi[meseIdx]) || 0), 0);
     return gl > 0 ? ggTot / gl : 0;
   };
@@ -46,7 +46,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
     });
     // Dal pool, non sulla commessa
     getOperatoriAttivi()
-      .filter(op => !state.staffing.some(r => r.commessa === commessaNome && r.risorsa === op.nome_esteso))
+      .filter(op => !stfRighe().some(r => r.commessa === commessaNome && r.risorsa === op.nome_esteso))
       .filter(op => satOpMese(op.nome_esteso) < 0.9)
       .forEach(op => {
         const matchSkill = skillRichieste.length === 0 || skillRichieste.every(s => op.skills.includes(s));

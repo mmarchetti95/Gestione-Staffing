@@ -899,13 +899,12 @@ async function deleteOperatore(id) {
   if (!sbGuardWrite()) return;
   const op = state.operatori.find(o => o.id === id);
   if (!op) return;
-  const mc = meseCorrente();
 
   const righeOp = state.staffing.filter(r => r.risorsa === op.nome_esteso);
   const impegniFuturi = righeOp
-    .map(r => ({ commessa: r.commessa, gg: r.mesi.slice(mc).reduce((s,v) => s+(Number(v)||0), 0) }))
+    .map(r => ({ commessa: r.commessa, gg: r.mesi.reduce((s,v,i) => s+(stfMeseTrascorso(r,i) ? 0 : Number(v)||0), 0) }))
     .filter(x => x.gg > 0 && x.commessa !== 'ORE NON LAVORATE');
-  const impegniPassati = righeOp.some(r => r.mesi.slice(0, mc).some(v => (Number(v)||0) > 0));
+  const impegniPassati = righeOp.some(r => stfHaGiorni(stfSoloStorico(r)));
   const assegnazioniPipeline = state.assegnazioni
     .filter(a => a.operatore_id === id)
     .map(a => state.pipeline.find(p => p.id === a.commessa_id))
@@ -934,7 +933,7 @@ async function deleteOperatore(id) {
   showConfirm(msg, async () => {
     state.staffing = state.staffing.map(r => {
       if (r.risorsa !== op.nome_esteso) return r;
-      return { ...r, mesi: r.mesi.map((v, i) => i < mc ? v : 0) };
+      return { ...r, mesi: stfSoloStorico(r) };
     }).filter(r => r.risorsa !== op.nome_esteso || r.mesi.some(v => (Number(v)||0) > 0));
     state.operatori = state.operatori.filter(o => o.id !== id);
     state.assegnazioni = state.assegnazioni.filter(a => a.operatore_id !== id);

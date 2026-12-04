@@ -91,7 +91,7 @@ async function eliminaCommessaChiusa(idx) {
    - Confronto N vs ceil(FTE picco): se N > ceil(FTE picco) → surplus
 */
 function calcolaFabbisognoCommessa(commessaNome) {
-  const righe = state.staffing.filter(r => r.commessa === commessaNome);
+  const righe = stfRighe().filter(r => r.commessa === commessaNome);
   if (righe.length === 0) return null;
   const mc = meseCorrente();
   const meta = state.commesse_attive_meta[commessaNome] || {};
@@ -173,7 +173,7 @@ function calcolaFabbisognoCommessa(commessaNome) {
 */
 function calcolaConfrontoCommessa(commessaNome, meseIdx) {
   const preventivato = {};
-  state.staffing.filter(r => r.commessa === commessaNome).forEach(r => {
+  stfRighe().filter(r => r.commessa === commessaNome).forEach(r => {
     const v = Number(r.mesi[meseIdx]) || 0;
     if (v > 0) preventivato[r.risorsa] = (preventivato[r.risorsa] || 0) + v;
   });
@@ -246,7 +246,7 @@ function calcolaImpegniEffettiviAnnoOperatore(nomeOperatore) {
               d.setUTCDate(d.getUTCDate() + g);
               if (d.getUTCFullYear() !== ANNO || d.getUTCMonth() !== meseIdx) continue;
               const opG = (op.giorni && op.giorni[g]) || {};
-              if (!opG.cantiere || !opG.cantiere.trim()) continue;
+              if (pwCellCantieri(opG).length === 0) continue;
               const inFerie = !!(pwFerie[wa] && pwFerie[wa][ww] && pwFerie[wa][ww][nome] && pwFerieTipo(pwFerie[wa][ww][nome][g]));
               if (inFerie) continue;
               if (!perCommessa[bc.commessa]) perCommessa[bc.commessa] = new Array(12).fill(0);
@@ -260,13 +260,40 @@ function calcolaImpegniEffettiviAnnoOperatore(nomeOperatore) {
   return perCommessa;
 }
 
+/* Chi in Griglia ha lavorato sulla commessa nell'anno mostrato senza avere una riga di
+   staffing (mai preventivato, o riga rimossa): { nome: gg effettivi mese per mese }. */
+function calcolaSoloGrigliaCommessa(commessaNome) {
+  const conRiga = new Set(stfRighe().filter(r => r.commessa === commessaNome).map(r => r.risorsa));
+  const out = {};
+  for (let i = 0; i < 12; i++) {
+    calcolaConfrontoCommessa(commessaNome, i).righe.forEach(x => {
+      if (!x.eff || conRiga.has(x.nome)) return;
+      if (!out[x.nome]) out[x.nome] = new Array(12).fill(0);
+      out[x.nome][i] = x.eff;
+    });
+  }
+  return out;
+}
+
 async function rimuoviRigaStaffing(idx) {
   if (!sbGuardWrite()) return;
   const r = state.staffing[idx];
   if (!r) return;
-  const tot = r.mesi.reduce((s,v) => s + (Number(v)||0), 0);
-  if (!await showConfirmAsync(`Rimuovere l'allocazione di "${r.risorsa}" su "${r.commessa}" (${tot} gg-uomo totali)?\n\nL'operatore tornerà disponibile per i mesi interessati.`, 'Rimuovi allocazione')) return;
-  state.staffing.splice(idx, 1);
+  const somma = mesi => mesi.reduce((s,v) => s + (Number(v)||0), 0);
+  const storico = stfSoloStorico(r);
+  const conStorico = stfHaGiorni(storico);
+  const futuri = somma(r.mesi) - somma(storico);
+  const chi = `"${r.risorsa}" su "${r.commessa}" (${stfAnnoDi(r)})`;
+  if (conStorico && futuri <= 0) {
+    showAlertModal(`${chi} ha solo mesi già trascorsi (${ggFmt(somma(storico))} gg-uomo): restano come storico del preventivato.\n\nPer correggere un valore sbagliato, modifica la singola casella.`);
+    return;
+  }
+  const msg = conStorico
+    ? `Rimuovere ${chi} dai mesi da ${MESI_LONG[new Date().getMonth()]} in poi (${ggFmt(futuri)} gg-uomo)?\n\nI ${ggFmt(somma(storico))} gg-uomo dei mesi già trascorsi restano come storico.`
+    : `Rimuovere l'allocazione di ${chi} (${ggFmt(futuri) || 0} gg-uomo)?\n\nL'operatore tornerà disponibile per i mesi interessati.`;
+  if (!await showConfirmAsync(msg, 'Rimuovi allocazione')) return;
+  if (conStorico) r.mesi = storico;
+  else state.staffing.splice(idx, 1);
   ricalcolaAllocOperatori();
   await saveState();
   renderAll();
@@ -502,7 +529,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
     }
 
     // Inserisco la riga in state.staffing. Se esiste già una riga per questa coppia (risorsa, commessa) la mergio
-    const idxEsistente = state.staffing.findIndex(r => r.risorsa === op.nome_esteso && r.commessa === commessaNome);
+    const idxEsistente = state.staffing.findIndex(r => stfDellAnno(r) && r.risorsa === op.nome_esteso && r.commessa === commessaNome);
     if (idxEsistente >= 0) {
       for (let i=0; i<12; i++) state.staffing[idxEsistente].mesi[i] = (state.staffing[idxEsistente].mesi[i] || 0) + mesi[i];
     } else {
@@ -516,6 +543,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
         team_leader: refRow ? refRow.team_leader : null,
         commessa: commessaNome,
         sotto_progetto: null,
+        anno: ANNO,
         mesi,
       });
     }
@@ -570,7 +598,7 @@ function openOperatoreImpegniModal(opId) {
   // Impegni dallo staffing (commesse attive)
   const impegniStaffing = state.staffing
     .map((r, idx) => ({ ...r, _idx: idx }))
-    .filter(r => r.risorsa === op.nome_esteso && r.mesi.some(v => Number(v) > 0));
+    .filter(r => stfDellAnno(r) && r.risorsa === op.nome_esteso && r.mesi.some(v => Number(v) > 0));
 
   // Impegni dalla pipeline (assegnazioni manuali)
   const impegniPipeline = state.assegnazioni

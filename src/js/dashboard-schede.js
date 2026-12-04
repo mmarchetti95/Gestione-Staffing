@@ -116,7 +116,7 @@ function renderDbCarico() {
   if (!box) return;
   const mc = meseCorrente();
   const chiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()));
-  const righe = state.staffing.filter(r => r.commessa && r.commessa !== 'ORE NON LAVORATE' && !chiuse.has(r.commessa.trim()));
+  const righe = stfRighe().filter(r => r.commessa && r.commessa !== 'ORE NON LAVORATE' && !chiuse.has(r.commessa.trim()));
   const da = Math.max(0, mc - 2);
   const mesi = [];
   for (let i = da; i < 12; i++) {

@@ -528,7 +528,7 @@ function apBuildContesto(opts) {
   })));
 
   const staffing = {};
-  (state.staffing || []).forEach(r => {
+  stfRighe(isoWeekToMonday(pwAnno, pwWeek).getUTCFullYear()).forEach(r => {
     if (!r.risorsa || !r.commessa || !((Number((r.mesi || [])[mese]) || 0) > 0)) return;
     if (!staffing[r.risorsa]) staffing[r.risorsa] = new Set();
     staffing[r.risorsa].add(r.commessa);

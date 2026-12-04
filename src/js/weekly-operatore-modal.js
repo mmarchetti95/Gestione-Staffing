@@ -49,7 +49,7 @@ function pwOpenOpModal(cidx, sidx, oidx) {
   // a termine scaduto non ancora segnato come ex collega): senza il filtro l'ex collega
   // verrebbe riproposto, e per giunta in cima come "della commessa".
   const fromStaffing = new Set();
-  state.staffing.filter(r => r.commessa === commessa && (Number(r.mesi[mese]) || 0) > 0)
+  stfRighe(monday.getUTCFullYear()).filter(r => r.commessa === commessa && (Number(r.mesi[mese]) || 0) > 0)
     .forEach(r => { if (r.risorsa && !isOperatoreExInSettimana(r.risorsa)) fromStaffing.add(r.risorsa); });
 
   // Tutti gli operatori attivi nel sistema (nome_esteso o nome)

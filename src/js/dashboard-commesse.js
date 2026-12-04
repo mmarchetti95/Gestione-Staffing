@@ -12,7 +12,7 @@ let _confrontoMeseSel = {};
    e non quelle con semplici righe di staffing). */
 function getNomiCommesseAttive() {
   const set = new Set();
-  state.staffing.forEach(r => { if (r.commessa && r.commessa !== 'ORE NON LAVORATE') set.add(r.commessa); });
+  state.staffing.forEach(r => { if (r.commessa && r.commessa !== 'ORE NON LAVORATE') set.add(r.commessa); }); // tutti gli anni
   state.commesse_attive.forEach(ca => { const n = ca.progetto||ca.nome; if (n && n !== 'ORE NON LAVORATE') set.add(n); });
   Object.keys(state.commesse_attive_meta||{}).forEach(n => { if (n && n !== 'ORE NON LAVORATE') set.add(n); });
   const nomiChiuse = new Set((state.commesse_escluse||[]).map(n => (n||'').trim()).filter(Boolean));
@@ -65,6 +65,7 @@ function _cmRaggruppa() {
   state.staffing.forEach((r, idx) => {
     if (!r.commessa) return;
     if (!grouped[r.commessa]) grouped[r.commessa] = [];
+    if (!stfDellAnno(r)) return; // la commessa resta in elenco, le righe sono dell'anno mostrato
     grouped[r.commessa].push({ ...r, _idx: idx });
   });
   state.commesse_attive.forEach(ca => {
@@ -323,8 +324,11 @@ function _cmRenderDrawer() {
   (meta.attestati_richiesti || []).forEach(a => requisiti.push('<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto">🎓 ' + esc(a) + '</span>'));
   (meta.dpi_richiesti || []).forEach(d => requisiti.push('<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded" title="DPI richiesto">🦺 ' + esc(d) + '</span>'));
 
+  const soloGriglia = isONL ? {} : calcolaSoloGrigliaCommessa(k);
+  const nomiSoloGriglia = Object.keys(soloGriglia).sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
+
   let staffing;
-  if (!ass.length) {
+  if (!ass.length && !nomiSoloGriglia.length) {
     staffing = '<div class="db-vuoto" style="padding:20px 8px;">Nessuna risorsa allocata.<br>Usa «+ Aggiungi risorsa» per iniziare.</div>';
   } else {
     // In ordine alfabetico; gli ex colleghi (licenziati o con contratto scaduto) in una
@@ -364,9 +368,21 @@ function _cmRenderDrawer() {
         '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
       '</tr>';
     };
+    // In Griglia ma senza riga di staffing: sola lettura, giorni effettivi
+    const rigaGriglia = n => {
+      const mesi = soloGriglia[n];
+      return '<tr class="border-b border-slate-100">' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(n) + '</td>' +
+        mesi.map((v, i) => '<td class="text-center text-[11px] p-0.5 ' + (v ? 'text-blue-700 font-semibold' : 'text-slate-300') + '" title="' + MESI_LONG[i] + ': ' + v + ' gg effettivi in Griglia">' + (v || '·') + '</td>').join('') +
+        '<td class="text-center text-xs font-semibold text-blue-700 px-1">' + mesi.reduce((s, v) => s + v, 0) + '</td><td></td>' +
+      '</tr>';
+    };
     const rows = attivi.map(riga).join('') +
       (exCol.length
         ? '<tr class="cm-staff-sep"><td colspan="15"><span>Ex colleghi · ' + exCol.length + '</span></td></tr>' + exCol.map(riga).join('')
+        : '') +
+      (nomiSoloGriglia.length
+        ? '<tr class="cm-staff-sep"><td colspan="15"><span>⚡ In Griglia senza staffing · giorni effettivi · ' + nomiSoloGriglia.length + '</span></td></tr>' + nomiSoloGriglia.map(rigaGriglia).join('')
         : '');
     staffing = '<div class="cm-staff-wrap overflow-x-auto border border-slate-200 rounded"><table class="cm-staff-table w-full text-[10px]">' +
       '<thead class="bg-slate-50"><tr>' +
@@ -513,7 +529,7 @@ function _cmBind(root) {
     e.preventDefault(); e.stopPropagation();
     const commessa = decodeURIComponent(b.dataset.commessa);
     const mesiAttivi = new Set();
-    state.staffing.filter(r => r.commessa === commessa).forEach(r => {
+    stfRighe().filter(r => r.commessa === commessa).forEach(r => {
       r.mesi.forEach((v, i) => { if (Number(v) > 0) mesiAttivi.add(i); });
     });
     const metaAttiva = state.commesse_attive_meta[commessa] || {};
@@ -542,7 +558,7 @@ function renderCommessaPipelineCard(c) {
   // righe staffing già esistenti per questa commessa (assegnazioni con tempo specifico)
   const staffingRows = state.staffing
     .map((r, idx) => ({ ...r, _idx: idx }))
-    .filter(r => r.commessa === c.progetto && r.mesi.some(v => Number(v) > 0));
+    .filter(r => stfDellAnno(r) && r.commessa === c.progetto && r.mesi.some(v => Number(v) > 0));
   // risorse uniche tra entrambe le fonti
   const risorseDaStaffing = new Set(staffingRows.map(r => r.risorsa));
   const risorseDaAssegnazioni = new Set(assegnati.map(a => {

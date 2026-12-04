@@ -298,10 +298,10 @@ const TOOLS = [
   },
   {
     name: "get_staffing_mensile",
-    description: "Allocazione gg-uomo mensile per commessa (Staffing mensile / saturazione) nell'anno configurato in Dashboard: per ogni risorsa-commessa i giorni-uomo dei mesi con valore > 0. Filtri facoltativi per risorsa e/o commessa (ricerca parziale).",
+    description: "Allocazione gg-uomo mensile per commessa (Staffing mensile / saturazione) per un anno (default: quello in corso): per ogni risorsa-commessa i giorni-uomo dei mesi con valore > 0. Filtri facoltativi per anno, risorsa e/o commessa (ricerca parziale).",
     parameters: {
       type: "object",
-      properties: { risorsa: { type: "string" }, commessa: { type: "string" } },
+      properties: { anno: { type: "integer" }, risorsa: { type: "string" }, commessa: { type: "string" } },
       required: [],
     },
   },
@@ -743,14 +743,16 @@ function makeToolExecutor(userClient: ReturnType<typeof createClient>, ctx: Cont
     /* ----- get_staffing_mensile ----- */
     if (name === "get_staffing_mensile") {
       const core = await riga(1);
-      let rows = (core.staffing_modificato || []) as any[];
+      // Staffing per anno: le righe senza anno sono del 2026 (STF_ANNO_BASE nel client)
+      const annoStf = Number(args?.anno) || new Date().getFullYear();
+      let rows = ((core.staffing_modificato || []) as any[]).filter((r) => (Number(r?.anno) || 2026) === annoStf);
       if (args?.risorsa) rows = rows.filter((r) => corrisponde(r?.risorsa, args.risorsa));
       if (args?.commessa) rows = rows.filter((r) => corrisponde(r?.commessa, args.commessa));
       const righe = rows.slice(0, MAX_ROWS).map((r) => {
         const mesi = (r.mesi || []).map((v: unknown, i: number) => Number(v) ? `${MESI[i]} ${Number(v)}` : "").filter(Boolean);
         return `${r.risorsa} | ${r.commessa}${r.team ? ` | team ${r.team}` : ""} | ${mesi.join(", ") || "nessun giorno"}`;
       });
-      return { formato: "risorsa | commessa | gg-uomo per mese", totale: rows.length, righe };
+      return { anno: annoStf, formato: "risorsa | commessa | gg-uomo per mese", totale: rows.length, righe };
     }
 
     /* ----- get_ferie ----- */

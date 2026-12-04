@@ -584,7 +584,10 @@ async function sbPull() {
     await pwUndoRebase();
     // Ferie → ORE NON LAVORATE (staffing-ferie.js): in memoria, salvato solo da chi ha
     // salvato le ferie (pwFerieSave), così due colleghi non spingono lo stesso ricalcolo.
-    if ((cambioPw || cambioCore || !_sbPrimoPullFatto) && stfFerieAllinea()) {
+    const annoPreparato = (cambioCore || !_sbPrimoPullFatto) && stfPreparaAnno(ANNO);
+    const ferieAllineate = (cambioPw || cambioCore || !_sbPrimoPullFatto) && stfFerieAllinea();
+    if (annoPreparato || ferieAllineate) {
+      ricalcolaAllocOperatori();
       await dbUndoRebase();
       renderAll();
     }

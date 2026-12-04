@@ -22,7 +22,7 @@ function renderAlerts() {
     const m = state.commesse_attive_meta[k];
     if (!m || m.risorse_necessarie == null) return;
     const risDich = m.risorse_necessarie;
-    const righe = state.staffing.filter(r => r.commessa === k);
+    const righe = stfRighe().filter(r => r.commessa === k);
     if (!righe.length) return;
     const mesiKO = [];
     for (let i = mc; i < 12; i++) {
@@ -43,7 +43,7 @@ function renderAlerts() {
     if (op.data_fine_rapporto >= oggiStr) return;
     const meseFine = meseFineRapportoInAnno(op);
     if (meseFine === null || meseFine >= 12) return;
-    const righeOp = state.staffing.filter(r => r.risorsa === op.nome_esteso && r.commessa !== 'ORE NON LAVORATE');
+    const righeOp = stfRighe().filter(r => r.risorsa === op.nome_esteso && r.commessa !== 'ORE NON LAVORATE');
     const mesiKO = [];
     for (let i = Math.max(0, meseFine + 1); i < 12; i++) {
       const gg = righeOp.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
@@ -223,9 +223,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     annoSel.value = String(ANNO);
     // Se l'anno salvato non è più nelle opzioni, usa l'anno corrente
     if (!annoSel.value) { ANNO = annoBase; annoSel.value = String(annoBase); }
-    annoSel.addEventListener('change', () => {
+    annoSel.addEventListener('change', async () => {
+      await dbUndoFlush();
       ANNO = parseInt(annoSel.value);
       localStorage.setItem('dashboard_anno', ANNO);
+      if (_sbPrimoPullFatto && stfPreparaAnno(ANNO)) stfFerieAllinea();
+      ricalcolaAllocOperatori();
+      await dbUndoRebase();
       renderAll();
     });
   }

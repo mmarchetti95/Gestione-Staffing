@@ -32,7 +32,7 @@ function exportXlsx() {
   // --- Foglio 3: Staffing attuale ---
   // ricalcolo saturazione per riga 3
   const allocByMese = new Array(12).fill(0);
-  state.staffing.forEach(r => r.mesi.forEach((v, i) => { allocByMese[i] += Number(v) || 0; }));
+  stfRighe().forEach(r => r.mesi.forEach((v, i) => { allocByMese[i] += Number(v) || 0; }));
   const nOp = getOperatoriAttivi().length;
   const satRow = allocByMese.map((v, i) => {
     const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
@@ -54,8 +54,8 @@ function exportXlsx() {
   aoa.push(row3);
   // Riga 4: header
   aoa.push(['Risorsa','Società di appartenenza','Area di competenza','Team di appartenza','Team leader','Commessa cliente/commessa interna ','Sotto-progetto', ...MESI_LONG]);
-  // Righe dati
-  state.staffing.forEach(r => {
+  // Righe dati (anno mostrato in Dashboard)
+  stfRighe().forEach(r => {
     const row = [r.risorsa, r.societa, r.area, r.team, r.team_leader, r.commessa, r.sotto_progetto];
     for (let i=0; i<12; i++) row.push(Number(r.mesi[i]) || null);
     aoa.push(row);
@@ -70,7 +70,7 @@ function exportXlsx() {
   XLSX.utils.book_append_sheet(wb, wsStaff, 'Staffing attuale');
 
   // --- Foglio 4: commesse (elenco anagrafico) ---
-  const commesseUniche = [...new Set(state.staffing.map(r => r.commessa).filter(Boolean))].sort();
+  const commesseUniche = [...new Set(stfRighe().map(r => r.commessa).filter(Boolean))].sort();
   const aoaC = [['Commesse'], ...commesseUniche.map(c => [c])];
   const wsC = XLSX.utils.aoa_to_sheet(aoaC);
   wsC['!cols'] = [{wch:50}];
@@ -416,7 +416,7 @@ function parseDateCell(v) {
 async function importXlsx(file) {
   if (!sbGuardWrite()) return;
   if (typeof XLSX === 'undefined') { showAlertModal('Libreria XLSX non caricata. Verifica la connessione internet e ricarica la pagina.'); return; }
-  if (!await showConfirmAsync(`Importare "${file.name}"?\n\nLo stato corrente (commesse, operatori, assegnazioni manuali, modifiche allo staffing) verrà sostituito con i dati del file.`, 'Importa')) return;
+  if (!await showConfirmAsync(`Importare "${file.name}"?\n\nLo stato corrente (commesse, operatori, assegnazioni manuali, modifiche allo staffing del ${ANNO}) verrà sostituito con i dati del file. Lo staffing degli altri anni resta.`, 'Importa')) return;
 
   try {
     const buf = await file.arrayBuffer();
@@ -437,7 +437,9 @@ async function importXlsx(file) {
     // Resetto lo stato runtime con i nuovi dati
     state.pipeline = JSON.parse(JSON.stringify(parsed.pipeline));
     state.operatori = JSON.parse(JSON.stringify(parsed.operatori));
-    state.staffing = JSON.parse(JSON.stringify(parsed.staffing));
+    // Il file porta un anno solo (quello mostrato): le righe degli altri anni restano
+    state.staffing = state.staffing.filter(r => !stfDellAnno(r))
+      .concat(JSON.parse(JSON.stringify(parsed.staffing)).map(r => Object.assign(r, { anno: ANNO })));
     state.commesse_attive = parsed.commesse_attive;
     state.assegnazioni = [];
     state.commesse_chiuse = [];

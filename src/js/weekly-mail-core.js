@@ -1344,7 +1344,7 @@ function pwGetCommesseValide() {
 
   // 1. Commesse dallo staffing con almeno una riga con gg>0 nel mese
   const commesseConStaffing = new Set();
-  state.staffing.forEach(r => {
+  stfRighe(monday.getUTCFullYear()).forEach(r => {
     if (r.commessa && r.commessa !== 'ORE NON LAVORATE' && (Number(r.mesi[mese]) || 0) > 0) {
       commesseConStaffing.add(r.commessa);
     }
@@ -1379,7 +1379,7 @@ function pwGetOperatoriPerCommessa(commessaNome) {
 
   // Operatori con gg>0 su questa commessa nel mese (dallo staffing)
   const nomi = new Set();
-  state.staffing
+  stfRighe(monday.getUTCFullYear())
     .filter(r => r.commessa === commessaNome && (Number(r.mesi[mese]) || 0) > 0)
     .forEach(r => nomi.add(r.risorsa));
 

@@ -3791,7 +3791,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.375.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.376.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -6230,7 +6230,10 @@ async function sbPull() {
     await pwUndoRebase();
     // Ferie → ORE NON LAVORATE (staffing-ferie.js): in memoria, salvato solo da chi ha
     // salvato le ferie (pwFerieSave), così due colleghi non spingono lo stesso ricalcolo.
-    if ((cambioPw || cambioCore || !_sbPrimoPullFatto) && stfFerieAllinea()) {
+    const annoPreparato = (cambioCore || !_sbPrimoPullFatto) && stfPreparaAnno(ANNO);
+    const ferieAllineate = (cambioPw || cambioCore || !_sbPrimoPullFatto) && stfFerieAllinea();
+    if (annoPreparato || ferieAllineate) {
+      ricalcolaAllocOperatori();
       await dbUndoRebase();
       renderAll();
     }
@@ -7023,7 +7026,7 @@ async function loadState() {
   state.wo_tipi = Array.isArray(wot) ? wot : JSON.parse(JSON.stringify(WO_TIPI_DEFAULT));
   // Ferie → ORE NON LAVORATE (staffing-ferie.js), solo in memoria. Prima del primo pull le
   // ferie non sono ancora caricate: il calcolo riporterebbe tutti i giorni sulle commesse.
-  if (typeof _sbPrimoPullFatto !== 'undefined' && _sbPrimoPullFatto) stfFerieAllinea();
+  if (typeof _sbPrimoPullFatto !== 'undefined' && _sbPrimoPullFatto) { stfPreparaAnno(ANNO); stfFerieAllinea(); }
   ricalcolaAllocOperatori();
 
   // Seed email operatori una-tantum (solo su quelli ancora senza email).
@@ -7077,11 +7080,55 @@ async function resetAll() {
   location.reload();
 }
 
-/* Ricalcola alloc_mensile e saturazione di ogni operatore in base allo staffing corrente */
+/* ===================== STAFFING PER ANNO (v18.376.0) =====================
+   Ogni riga di state.staffing vale per un anno: r.anno (assente = STF_ANNO_BASE, le righe
+   nate quando lo staffing aveva solo 12 mesi senza anno). state.staffing le contiene
+   tutte: chi legge i mesi passa da stfRighe(anno) o filtra con stfDellAnno(r, anno). */
+const STF_ANNO_BASE = 2026;
+function stfAnnoDi(r) { return (r && Number(r.anno)) || STF_ANNO_BASE; }
+function stfDellAnno(r, anno) { return stfAnnoDi(r) === (anno || ANNO); }
+function stfRighe(anno) { return (state.staffing || []).filter(r => stfDellAnno(r, anno)); }
+
+/* Un anno ancora senza staffing parte con le stesse coppie risorsa-commessa dell'ultimo
+   anno che ne ha, tutte a zero (da riprogrammare). Fuori: ORE NON LAVORATE (la crea il
+   calcolo ferie), commesse chiuse, ex colleghi. Deterministico e solo in memoria: si
+   salva col primo salvataggio. true se ha aggiunto righe. */
+function stfPreparaAnno(anno) {
+  if (anno <= STF_ANNO_BASE || anno > new Date().getFullYear() + 1) return false;
+  if (!Array.isArray(state.staffing) || state.staffing.some(r => stfDellAnno(r, anno))) return false;
+  let da = anno - 1;
+  while (da >= STF_ANNO_BASE && !state.staffing.some(r => stfDellAnno(r, da))) da--;
+  const chiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()));
+  const viste = new Set();
+  const nuove = [];
+  stfRighe(da).forEach(r => {
+    if (!r.commessa || r.commessa === STF_ONL || chiuse.has(r.commessa.trim())) return;
+    if (isOperatoreLicenziato(r.risorsa)) return;
+    const k = r.risorsa + '|' + r.commessa + '|' + (r.sotto_progetto || '');
+    if (viste.has(k)) return;
+    viste.add(k);
+    const n = Object.assign({}, r, { anno: anno, mesi: new Array(12).fill(0) });
+    delete n.ferie_tolte; delete n.ferie_aggiunte; delete n.ferie_auto;
+    nuove.push(n);
+  });
+  nuove.forEach(n => state.staffing.push(n));
+  return nuove.length > 0;
+}
+
+/* I mesi di una riga già trascorsi rispetto a OGGI (non al mese di riferimento della vista):
+   lo storico del preventivato, che le rimozioni non devono cancellare. */
+function stfMeseTrascorso(r, i) {
+  const oggi = new Date();
+  return stfAnnoDi(r) * 12 + i < oggi.getFullYear() * 12 + oggi.getMonth();
+}
+function stfSoloStorico(r) { return r.mesi.map((v, i) => stfMeseTrascorso(r, i) ? v : 0); }
+function stfHaGiorni(mesi) { return mesi.some(v => (Number(v) || 0) > 0); }
+
+/* Ricalcola alloc_mensile e saturazione di ogni operatore in base allo staffing dell'anno mostrato */
 function ricalcolaAllocOperatori() {
   const allocMap = {};
   state.operatori.forEach(op => { allocMap[op.nome_esteso] = new Array(12).fill(0); });
-  state.staffing.forEach(r => {
+  stfRighe().forEach(r => {
     if (!allocMap[r.risorsa]) allocMap[r.risorsa] = new Array(12).fill(0);
     for (let i=0; i<12; i++) {
       allocMap[r.risorsa][i] += Number(r.mesi[i]) || 0;
@@ -7167,9 +7214,9 @@ function fmtDate(s) {
    - permessi a ore: frazione di giornata (ore / 8, dal dettaglio importato);
    - un valore già scritto a mano su ORE NON LAVORATE in quel mese conta come ferie già
      tolte: si sposta solo l'eccedenza (le righe ONL manuali esistevano già prima).
-   Solo lun–ven, festivi nazionali esclusi. L'anno è quello di calendario (lo staffing ha
-   12 mesi senza anno; ANNO è una scelta di vista per browser e darebbe risultati diversi
-   fra colleghi).
+   Solo lun–ven, festivi nazionali esclusi. Si ricalcolano l'anno di calendario e i
+   successivi con righe (mai in base ad ANNO, che è una scelta di vista per browser e
+   darebbe risultati diversi fra colleghi).
    Chiamato da loadState (dopo il primo pull: prima le ferie non sono ancora caricate),
    dalla fine di sbPull e da pwFerieSave (l'unico che salva il risultato). */
 
@@ -7237,16 +7284,25 @@ function _stfGiorniFerie(anno, nomi) {
   return out;
 }
 
-// Ricalcola lo staffing al netto delle ferie. Solo memoria; true se è cambiato qualcosa.
+/* Ricalcola lo staffing al netto delle ferie, anno per anno: quello di calendario e i
+   successivi che hanno già righe. Gli anni passati restano come sono. Solo memoria; true
+   se è cambiato qualcosa. */
 function stfFerieAllinea() {
   if (!Array.isArray(state.staffing) || typeof pwFerie !== 'object' || !pwFerie) return false;
-  const anno = new Date().getFullYear();
+  const oggi = new Date().getFullYear();
+  const anni = [...new Set([oggi].concat(state.staffing.map(stfAnnoDi).filter(a => a > oggi)))];
+  const cambiato = anni.map(_stfFerieAllineaAnno).some(Boolean);
+  if (cambiato) ricalcolaAllocOperatori();
+  return cambiato;
+}
+
+function _stfFerieAllineaAnno(anno) {
   const prima = JSON.stringify(state.staffing);
   const num = (a, i) => Array.isArray(a) ? (Number(a[i]) || 0) : 0;
 
   // 1. valore di partenza di ogni riga
   const info = new Map();
-  state.staffing.forEach(r => {
+  stfRighe(anno).forEach(r => {
     if (!r || !Array.isArray(r.mesi)) return;
     const onl = r.commessa === STF_ONL;
     const adj = onl ? r.ferie_aggiunte : r.ferie_tolte;
@@ -7256,7 +7312,7 @@ function stfFerieAllinea() {
   });
 
   // 2. ferie per operatore e mese
-  const nomi = new Set(state.staffing.map(r => r && r.risorsa).filter(Boolean));
+  const nomi = new Set(stfRighe(anno).map(r => r.risorsa).filter(Boolean));
   (state.operatori || []).forEach(o => { if (o.nome_esteso) nomi.add(o.nome_esteso); });
   const giorni = _stfGiorniFerie(anno, nomi);
   const ferieMese = {};  // nome -> [12]
@@ -7267,7 +7323,7 @@ function stfFerieAllinea() {
 
   // 3. riga ONL di riferimento per operatore (prima esistente; creata solo se serve)
   const onlDi = {};
-  state.staffing.forEach(r => { const it = info.get(r); if (it && it.onl && !onlDi[r.risorsa]) onlDi[r.risorsa] = r; });
+  stfRighe(anno).forEach(r => { const it = info.get(r); if (it && it.onl && !onlDi[r.risorsa]) onlDi[r.risorsa] = r; });
 
   // ferie già coperte da un valore manuale su ONL, per mese
   const coperte = {};
@@ -7291,7 +7347,7 @@ function stfFerieAllinea() {
       const gr = _stfGriglia(cache, w.anno, w.week)[x.nome] || {};
       Object.keys(gr).forEach(c => { pref[c] = (pref[c] || 0) + gr[c] * peso; });
     });
-    const cand = state.staffing.filter(r => {
+    const cand = stfRighe(anno).filter(r => {
       const it = info.get(r);
       return it && !it.onl && r.risorsa === x.nome && it.base[x.mese] - it.delta[x.mese] > 0;
     }).sort((a, b) => {
@@ -7328,6 +7384,7 @@ function stfFerieAllinea() {
         team_leader: ref ? ref.team_leader : null,
         commessa: STF_ONL,
         sotto_progetto: null,
+        anno,
         mesi: new Array(12).fill(0),
         ferie_auto: true,
       };
@@ -7351,9 +7408,7 @@ function stfFerieAllinea() {
   });
   if (togli.size) state.staffing = state.staffing.filter(r => !togli.has(r));
 
-  const cambiato = JSON.stringify(state.staffing) !== prima;
-  if (cambiato) ricalcolaAllocOperatori();
-  return cambiato;
+  return JSON.stringify(state.staffing) !== prima;
 }
 
 // Dopo un salvataggio delle Ferie: ricalcolo e salvataggio dello staffing (dominio core)
@@ -7838,7 +7893,7 @@ function showKpiModal(type) {
     headerBg = '#1e40af';
     const rows = getNomiCommesseAttive().map(nome => {
       const meta  = (state.commesse_attive_meta || {})[nome] || {};
-      const righe = state.staffing.filter(r => r.commessa === nome);
+      const righe = stfRighe().filter(r => r.commessa === nome);
       const nOp   = new Set(righe.filter(r => (r.mesi || []).some((v,i) => Number(v) > 0 && i >= mese0)).map(r => r.risorsa)).size;
       const inizio = meta.inizio ? fmtDate(meta.inizio) : '';
       const fine   = meta.fine   ? fmtDate(meta.fine)   : '';
@@ -8249,7 +8304,7 @@ function checkCoerenzaOperatori() {
   const mc = meseCorrente();
   const nomiPool = new Set(state.operatori.map(o => o.nome_esteso));
   const fantasmi = new Set();
-  state.staffing.forEach(r => {
+  stfRighe().forEach(r => {
     if (!r.risorsa || r.commessa === 'ORE NON LAVORATE') return;
     if (nomiPool.has(r.risorsa)) return;
     if (r.mesi.slice(mc).some(v => (Number(v)||0) > 0)) fantasmi.add(r.risorsa);
@@ -8858,7 +8913,7 @@ function renderVistaOperatore(opId, containerEl) {
 
   // --- Commesse attive dove è impiegato ---
   const commesseAttiveOp = [];
-  const righeOp = state.staffing.filter(r => r.risorsa === op.nome_esteso);
+  const righeOp = stfRighe().filter(r => r.risorsa === op.nome_esteso);
   const commesseNomi = [...new Set(righeOp.map(r => r.commessa))].filter(n => n && n !== 'ORE NON LAVORATE');
   commesseNomi.forEach(nome => {
     const righe = righeOp.filter(r => r.commessa === nome);
@@ -9010,7 +9065,7 @@ async function aggiornaGgOpVistaCommessa(inp) {
   const gl = parseInt(inp.dataset.gl) || 20;
   const val = parseFloat(inp.value) || 0;
   // trova la riga staffing
-  const riga = state.staffing.find(r => r.risorsa === risorsa && r.commessa === commessa);
+  const riga = stfRighe().find(r => r.risorsa === risorsa && r.commessa === commessa);
   if (!riga) return;
   riga.mesi[meseIdx] = val;
   // aggiorna tot
@@ -10555,7 +10610,7 @@ let _confrontoMeseSel = {};
    e non quelle con semplici righe di staffing). */
 function getNomiCommesseAttive() {
   const set = new Set();
-  state.staffing.forEach(r => { if (r.commessa && r.commessa !== 'ORE NON LAVORATE') set.add(r.commessa); });
+  state.staffing.forEach(r => { if (r.commessa && r.commessa !== 'ORE NON LAVORATE') set.add(r.commessa); }); // tutti gli anni
   state.commesse_attive.forEach(ca => { const n = ca.progetto||ca.nome; if (n && n !== 'ORE NON LAVORATE') set.add(n); });
   Object.keys(state.commesse_attive_meta||{}).forEach(n => { if (n && n !== 'ORE NON LAVORATE') set.add(n); });
   const nomiChiuse = new Set((state.commesse_escluse||[]).map(n => (n||'').trim()).filter(Boolean));
@@ -10608,6 +10663,7 @@ function _cmRaggruppa() {
   state.staffing.forEach((r, idx) => {
     if (!r.commessa) return;
     if (!grouped[r.commessa]) grouped[r.commessa] = [];
+    if (!stfDellAnno(r)) return; // la commessa resta in elenco, le righe sono dell'anno mostrato
     grouped[r.commessa].push({ ...r, _idx: idx });
   });
   state.commesse_attive.forEach(ca => {
@@ -10866,8 +10922,11 @@ function _cmRenderDrawer() {
   (meta.attestati_richiesti || []).forEach(a => requisiti.push('<span class="att-badge req text-[10px] font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded" title="Attestato richiesto">🎓 ' + esc(a) + '</span>'));
   (meta.dpi_richiesti || []).forEach(d => requisiti.push('<span class="dpi-badge req text-[10px] font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded" title="DPI richiesto">🦺 ' + esc(d) + '</span>'));
 
+  const soloGriglia = isONL ? {} : calcolaSoloGrigliaCommessa(k);
+  const nomiSoloGriglia = Object.keys(soloGriglia).sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
+
   let staffing;
-  if (!ass.length) {
+  if (!ass.length && !nomiSoloGriglia.length) {
     staffing = '<div class="db-vuoto" style="padding:20px 8px;">Nessuna risorsa allocata.<br>Usa «+ Aggiungi risorsa» per iniziare.</div>';
   } else {
     // In ordine alfabetico; gli ex colleghi (licenziati o con contratto scaduto) in una
@@ -10907,9 +10966,21 @@ function _cmRenderDrawer() {
         '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
       '</tr>';
     };
+    // In Griglia ma senza riga di staffing: sola lettura, giorni effettivi
+    const rigaGriglia = n => {
+      const mesi = soloGriglia[n];
+      return '<tr class="border-b border-slate-100">' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(n) + '</td>' +
+        mesi.map((v, i) => '<td class="text-center text-[11px] p-0.5 ' + (v ? 'text-blue-700 font-semibold' : 'text-slate-300') + '" title="' + MESI_LONG[i] + ': ' + v + ' gg effettivi in Griglia">' + (v || '·') + '</td>').join('') +
+        '<td class="text-center text-xs font-semibold text-blue-700 px-1">' + mesi.reduce((s, v) => s + v, 0) + '</td><td></td>' +
+      '</tr>';
+    };
     const rows = attivi.map(riga).join('') +
       (exCol.length
         ? '<tr class="cm-staff-sep"><td colspan="15"><span>Ex colleghi · ' + exCol.length + '</span></td></tr>' + exCol.map(riga).join('')
+        : '') +
+      (nomiSoloGriglia.length
+        ? '<tr class="cm-staff-sep"><td colspan="15"><span>⚡ In Griglia senza staffing · giorni effettivi · ' + nomiSoloGriglia.length + '</span></td></tr>' + nomiSoloGriglia.map(rigaGriglia).join('')
         : '');
     staffing = '<div class="cm-staff-wrap overflow-x-auto border border-slate-200 rounded"><table class="cm-staff-table w-full text-[10px]">' +
       '<thead class="bg-slate-50"><tr>' +
@@ -11056,7 +11127,7 @@ function _cmBind(root) {
     e.preventDefault(); e.stopPropagation();
     const commessa = decodeURIComponent(b.dataset.commessa);
     const mesiAttivi = new Set();
-    state.staffing.filter(r => r.commessa === commessa).forEach(r => {
+    stfRighe().filter(r => r.commessa === commessa).forEach(r => {
       r.mesi.forEach((v, i) => { if (Number(v) > 0) mesiAttivi.add(i); });
     });
     const metaAttiva = state.commesse_attive_meta[commessa] || {};
@@ -11085,7 +11156,7 @@ function renderCommessaPipelineCard(c) {
   // righe staffing già esistenti per questa commessa (assegnazioni con tempo specifico)
   const staffingRows = state.staffing
     .map((r, idx) => ({ ...r, _idx: idx }))
-    .filter(r => r.commessa === c.progetto && r.mesi.some(v => Number(v) > 0));
+    .filter(r => stfDellAnno(r) && r.commessa === c.progetto && r.mesi.some(v => Number(v) > 0));
   // risorse uniche tra entrambe le fonti
   const risorseDaStaffing = new Set(staffingRows.map(r => r.risorsa));
   const risorseDaAssegnazioni = new Set(assegnati.map(a => {
@@ -11536,10 +11607,9 @@ async function spostaOperatoreInFornitore(opId, fid) {
   d.da_pool = { id: op.id, il: new Date().toISOString().slice(0, 10) };
 
   // Stessa pulizia di deleteOperatore: staffing futuro azzerato, passato tenuto
-  const mc = meseCorrente();
   state.staffing = state.staffing.map(r => {
     if (r.risorsa !== nome) return r;
-    return { ...r, mesi: r.mesi.map((v, i) => i < mc ? v : 0) };
+    return { ...r, mesi: stfSoloStorico(r) };
   }).filter(r => r.risorsa !== nome || r.mesi.some(v => (Number(v) || 0) > 0));
   state.operatori = state.operatori.filter(o => o.id !== opId);
   state.assegnazioni = state.assegnazioni.filter(a => a.operatore_id !== opId);
@@ -11658,7 +11728,7 @@ async function eliminaCommessaChiusa(idx) {
    - Confronto N vs ceil(FTE picco): se N > ceil(FTE picco) → surplus
 */
 function calcolaFabbisognoCommessa(commessaNome) {
-  const righe = state.staffing.filter(r => r.commessa === commessaNome);
+  const righe = stfRighe().filter(r => r.commessa === commessaNome);
   if (righe.length === 0) return null;
   const mc = meseCorrente();
   const meta = state.commesse_attive_meta[commessaNome] || {};
@@ -11740,7 +11810,7 @@ function calcolaFabbisognoCommessa(commessaNome) {
 */
 function calcolaConfrontoCommessa(commessaNome, meseIdx) {
   const preventivato = {};
-  state.staffing.filter(r => r.commessa === commessaNome).forEach(r => {
+  stfRighe().filter(r => r.commessa === commessaNome).forEach(r => {
     const v = Number(r.mesi[meseIdx]) || 0;
     if (v > 0) preventivato[r.risorsa] = (preventivato[r.risorsa] || 0) + v;
   });
@@ -11813,7 +11883,7 @@ function calcolaImpegniEffettiviAnnoOperatore(nomeOperatore) {
               d.setUTCDate(d.getUTCDate() + g);
               if (d.getUTCFullYear() !== ANNO || d.getUTCMonth() !== meseIdx) continue;
               const opG = (op.giorni && op.giorni[g]) || {};
-              if (!opG.cantiere || !opG.cantiere.trim()) continue;
+              if (pwCellCantieri(opG).length === 0) continue;
               const inFerie = !!(pwFerie[wa] && pwFerie[wa][ww] && pwFerie[wa][ww][nome] && pwFerieTipo(pwFerie[wa][ww][nome][g]));
               if (inFerie) continue;
               if (!perCommessa[bc.commessa]) perCommessa[bc.commessa] = new Array(12).fill(0);
@@ -11827,13 +11897,40 @@ function calcolaImpegniEffettiviAnnoOperatore(nomeOperatore) {
   return perCommessa;
 }
 
+/* Chi in Griglia ha lavorato sulla commessa nell'anno mostrato senza avere una riga di
+   staffing (mai preventivato, o riga rimossa): { nome: gg effettivi mese per mese }. */
+function calcolaSoloGrigliaCommessa(commessaNome) {
+  const conRiga = new Set(stfRighe().filter(r => r.commessa === commessaNome).map(r => r.risorsa));
+  const out = {};
+  for (let i = 0; i < 12; i++) {
+    calcolaConfrontoCommessa(commessaNome, i).righe.forEach(x => {
+      if (!x.eff || conRiga.has(x.nome)) return;
+      if (!out[x.nome]) out[x.nome] = new Array(12).fill(0);
+      out[x.nome][i] = x.eff;
+    });
+  }
+  return out;
+}
+
 async function rimuoviRigaStaffing(idx) {
   if (!sbGuardWrite()) return;
   const r = state.staffing[idx];
   if (!r) return;
-  const tot = r.mesi.reduce((s,v) => s + (Number(v)||0), 0);
-  if (!await showConfirmAsync(`Rimuovere l'allocazione di "${r.risorsa}" su "${r.commessa}" (${tot} gg-uomo totali)?\n\nL'operatore tornerà disponibile per i mesi interessati.`, 'Rimuovi allocazione')) return;
-  state.staffing.splice(idx, 1);
+  const somma = mesi => mesi.reduce((s,v) => s + (Number(v)||0), 0);
+  const storico = stfSoloStorico(r);
+  const conStorico = stfHaGiorni(storico);
+  const futuri = somma(r.mesi) - somma(storico);
+  const chi = `"${r.risorsa}" su "${r.commessa}" (${stfAnnoDi(r)})`;
+  if (conStorico && futuri <= 0) {
+    showAlertModal(`${chi} ha solo mesi già trascorsi (${ggFmt(somma(storico))} gg-uomo): restano come storico del preventivato.\n\nPer correggere un valore sbagliato, modifica la singola casella.`);
+    return;
+  }
+  const msg = conStorico
+    ? `Rimuovere ${chi} dai mesi da ${MESI_LONG[new Date().getMonth()]} in poi (${ggFmt(futuri)} gg-uomo)?\n\nI ${ggFmt(somma(storico))} gg-uomo dei mesi già trascorsi restano come storico.`
+    : `Rimuovere l'allocazione di ${chi} (${ggFmt(futuri) || 0} gg-uomo)?\n\nL'operatore tornerà disponibile per i mesi interessati.`;
+  if (!await showConfirmAsync(msg, 'Rimuovi allocazione')) return;
+  if (conStorico) r.mesi = storico;
+  else state.staffing.splice(idx, 1);
   ricalcolaAllocOperatori();
   await saveState();
   renderAll();
@@ -12069,7 +12166,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
     }
 
     // Inserisco la riga in state.staffing. Se esiste già una riga per questa coppia (risorsa, commessa) la mergio
-    const idxEsistente = state.staffing.findIndex(r => r.risorsa === op.nome_esteso && r.commessa === commessaNome);
+    const idxEsistente = state.staffing.findIndex(r => stfDellAnno(r) && r.risorsa === op.nome_esteso && r.commessa === commessaNome);
     if (idxEsistente >= 0) {
       for (let i=0; i<12; i++) state.staffing[idxEsistente].mesi[i] = (state.staffing[idxEsistente].mesi[i] || 0) + mesi[i];
     } else {
@@ -12083,6 +12180,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
         team_leader: refRow ? refRow.team_leader : null,
         commessa: commessaNome,
         sotto_progetto: null,
+        anno: ANNO,
         mesi,
       });
     }
@@ -12137,7 +12235,7 @@ function openOperatoreImpegniModal(opId) {
   // Impegni dallo staffing (commesse attive)
   const impegniStaffing = state.staffing
     .map((r, idx) => ({ ...r, _idx: idx }))
-    .filter(r => r.risorsa === op.nome_esteso && r.mesi.some(v => Number(v) > 0));
+    .filter(r => stfDellAnno(r) && r.risorsa === op.nome_esteso && r.mesi.some(v => Number(v) > 0));
 
   // Impegni dalla pipeline (assegnazioni manuali)
   const impegniPipeline = state.assegnazioni
@@ -13226,13 +13324,12 @@ async function deleteOperatore(id) {
   if (!sbGuardWrite()) return;
   const op = state.operatori.find(o => o.id === id);
   if (!op) return;
-  const mc = meseCorrente();
 
   const righeOp = state.staffing.filter(r => r.risorsa === op.nome_esteso);
   const impegniFuturi = righeOp
-    .map(r => ({ commessa: r.commessa, gg: r.mesi.slice(mc).reduce((s,v) => s+(Number(v)||0), 0) }))
+    .map(r => ({ commessa: r.commessa, gg: r.mesi.reduce((s,v,i) => s+(stfMeseTrascorso(r,i) ? 0 : Number(v)||0), 0) }))
     .filter(x => x.gg > 0 && x.commessa !== 'ORE NON LAVORATE');
-  const impegniPassati = righeOp.some(r => r.mesi.slice(0, mc).some(v => (Number(v)||0) > 0));
+  const impegniPassati = righeOp.some(r => stfHaGiorni(stfSoloStorico(r)));
   const assegnazioniPipeline = state.assegnazioni
     .filter(a => a.operatore_id === id)
     .map(a => state.pipeline.find(p => p.id === a.commessa_id))
@@ -13261,7 +13358,7 @@ async function deleteOperatore(id) {
   showConfirm(msg, async () => {
     state.staffing = state.staffing.map(r => {
       if (r.risorsa !== op.nome_esteso) return r;
-      return { ...r, mesi: r.mesi.map((v, i) => i < mc ? v : 0) };
+      return { ...r, mesi: stfSoloStorico(r) };
     }).filter(r => r.risorsa !== op.nome_esteso || r.mesi.some(v => (Number(v)||0) > 0));
     state.operatori = state.operatori.filter(o => o.id !== id);
     state.assegnazioni = state.assegnazioni.filter(a => a.operatore_id !== id);
@@ -13590,7 +13687,7 @@ function exportXlsx() {
   // --- Foglio 3: Staffing attuale ---
   // ricalcolo saturazione per riga 3
   const allocByMese = new Array(12).fill(0);
-  state.staffing.forEach(r => r.mesi.forEach((v, i) => { allocByMese[i] += Number(v) || 0; }));
+  stfRighe().forEach(r => r.mesi.forEach((v, i) => { allocByMese[i] += Number(v) || 0; }));
   const nOp = getOperatoriAttivi().length;
   const satRow = allocByMese.map((v, i) => {
     const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
@@ -13612,8 +13709,8 @@ function exportXlsx() {
   aoa.push(row3);
   // Riga 4: header
   aoa.push(['Risorsa','Società di appartenenza','Area di competenza','Team di appartenza','Team leader','Commessa cliente/commessa interna ','Sotto-progetto', ...MESI_LONG]);
-  // Righe dati
-  state.staffing.forEach(r => {
+  // Righe dati (anno mostrato in Dashboard)
+  stfRighe().forEach(r => {
     const row = [r.risorsa, r.societa, r.area, r.team, r.team_leader, r.commessa, r.sotto_progetto];
     for (let i=0; i<12; i++) row.push(Number(r.mesi[i]) || null);
     aoa.push(row);
@@ -13628,7 +13725,7 @@ function exportXlsx() {
   XLSX.utils.book_append_sheet(wb, wsStaff, 'Staffing attuale');
 
   // --- Foglio 4: commesse (elenco anagrafico) ---
-  const commesseUniche = [...new Set(state.staffing.map(r => r.commessa).filter(Boolean))].sort();
+  const commesseUniche = [...new Set(stfRighe().map(r => r.commessa).filter(Boolean))].sort();
   const aoaC = [['Commesse'], ...commesseUniche.map(c => [c])];
   const wsC = XLSX.utils.aoa_to_sheet(aoaC);
   wsC['!cols'] = [{wch:50}];
@@ -13974,7 +14071,7 @@ function parseDateCell(v) {
 async function importXlsx(file) {
   if (!sbGuardWrite()) return;
   if (typeof XLSX === 'undefined') { showAlertModal('Libreria XLSX non caricata. Verifica la connessione internet e ricarica la pagina.'); return; }
-  if (!await showConfirmAsync(`Importare "${file.name}"?\n\nLo stato corrente (commesse, operatori, assegnazioni manuali, modifiche allo staffing) verrà sostituito con i dati del file.`, 'Importa')) return;
+  if (!await showConfirmAsync(`Importare "${file.name}"?\n\nLo stato corrente (commesse, operatori, assegnazioni manuali, modifiche allo staffing del ${ANNO}) verrà sostituito con i dati del file. Lo staffing degli altri anni resta.`, 'Importa')) return;
 
   try {
     const buf = await file.arrayBuffer();
@@ -13995,7 +14092,9 @@ async function importXlsx(file) {
     // Resetto lo stato runtime con i nuovi dati
     state.pipeline = JSON.parse(JSON.stringify(parsed.pipeline));
     state.operatori = JSON.parse(JSON.stringify(parsed.operatori));
-    state.staffing = JSON.parse(JSON.stringify(parsed.staffing));
+    // Il file porta un anno solo (quello mostrato): le righe degli altri anni restano
+    state.staffing = state.staffing.filter(r => !stfDellAnno(r))
+      .concat(JSON.parse(JSON.stringify(parsed.staffing)).map(r => Object.assign(r, { anno: ANNO })));
     state.commesse_attive = parsed.commesse_attive;
     state.assegnazioni = [];
     state.commesse_chiuse = [];
@@ -14041,7 +14140,7 @@ function renderGantt() {
 
   // Raccoglie dati commesse attive
   const attMap = {};
-  state.staffing.forEach(r => {
+  stfRighe().forEach(r => {
     if (!r.commessa || r.commessa === 'ORE NON LAVORATE') return;
     if (!attMap[r.commessa]) attMap[r.commessa] = {
       carico: new Array(12).fill(0),
@@ -14263,18 +14362,18 @@ function renderGantt() {
 function getCommessaAttivaMeta(nome) {
   const stored = state.commesse_attive_meta[nome] || {};
   const righe = state.staffing.filter(r => r.commessa===nome);
-  let p=-1, u=-1;
-  righe.forEach(r => r.mesi.forEach((v,i) => { if(Number(v)>0){ if(p<0||i<p) p=i; if(i>u) u=i; } }));
+  let p=-1, u=-1; // mesi assoluti (anno*12 + mese), su tutti gli anni
+  righe.forEach(r => r.mesi.forEach((v,i) => { if(Number(v)>0){ const m = stfAnnoDi(r)*12+i; if(p<0||m<p) p=m; if(m>u) u=m; } }));
   const pad2 = n => String(n).padStart(2,'0');
-  const lday = u>=0 ? new Date(ANNO,u+1,0).getDate() : 1;
+  const lday = u>=0 ? new Date(Math.floor(u/12),u%12+1,0).getDate() : 1;
   // risorse_necessarie: se non dichiarato si usa il numero di risorse distinte attualmente allocate
   const risorseAttuali = new Set(righe.map(r=>r.risorsa)).size;
   return {
     cliente: stored.cliente||'',
     codice_commessa: stored.codice_commessa||'',
     industry: stored.industry||'',
-    inizio: stored.inizio||(p>=0?`${ANNO}-${pad2(p+1)}-01`:''),
-    fine: stored.fine||(u>=0?`${ANNO}-${pad2(u+1)}-${pad2(lday)}`:''),
+    inizio: stored.inizio||(p>=0?`${Math.floor(p/12)}-${pad2(p%12+1)}-01`:''),
+    fine: stored.fine||(u>=0?`${Math.floor(u/12)}-${pad2(u%12+1)}-${pad2(lday)}`:''),
     note: stored.note||'',
     email_referente: stored.email_referente||'',
     regione: stored.regione||'',
@@ -14296,7 +14395,7 @@ function getCommessaAttivaMeta(nome) {
 function openCommessaAttivaModal(nome) {
   const m = getCommessaAttivaMeta(nome);
   const regioneIniziale = m.regione || (m.provincia && provinciaInfo(m.provincia)?.regione) || '';
-  const nRis = new Set(state.staffing.filter(r=>r.commessa===nome).map(r=>r.risorsa)).size;
+  const nRis = new Set(stfRighe().filter(r=>r.commessa===nome).map(r=>r.risorsa)).size;
   // Bozza del fabbisogno per skill: si persiste col "Salva" di questo modal (vedi openFabbisognoModal)
   let fabbDraft = fabbisognoClona(m.fabbisogno_dettagliato);
   // Bozza del catalogo attività (vedi commessa-attivita.js), stesso schema del fabbisogno.
@@ -15585,7 +15684,7 @@ function dpiRichiestiPerOperatore(op) {
     (c && c.dpi_richiesti || []).forEach(d => out.add(d));
   });
   const nome = op.nome_esteso || op.nome || '';
-  (state.staffing || []).forEach(r => {
+  stfRighe().forEach(r => {
     if (r.risorsa !== nome) return;
     if (!(r.mesi || []).some(v => Number(v) > 0)) return;
     const meta = (state.commesse_attive_meta || {})[r.commessa] || {};
@@ -16118,7 +16217,7 @@ function _refreshFabbisognoBox(commessaNome) {
       const slot = card.querySelector('.cm-fabb-slot');
       if (slot) slot.innerHTML = _cmFabbisognoHtml(commessaNome);
       const kpi = card.querySelector('.cm-drawer-kpi');
-      const ass0 = state.staffing.filter(r => r.commessa === commessaNome);
+      const ass0 = stfRighe().filter(r => r.commessa === commessaNome);
       if (kpi) kpi.innerHTML = _cmDrawerKpiHtml(_cmInfo(commessaNome, ass0));
       if (state.activeTab === 'attive') _cmRenderLista();
 
@@ -16126,7 +16225,7 @@ function _refreshFabbisognoBox(commessaNome) {
       const meta2 = state.commesse_attive_meta[commessaNome] || {};
       const risDich2 = (meta2.risorse_necessarie != null) ? meta2.risorse_necessarie : null;
       const mc2 = meseCorrente();
-      const ass2 = state.staffing.map((r, idx) => ({ ...r, _idx: idx })).filter(r => r.commessa === commessaNome);
+      const ass2 = stfRighe().filter(r => r.commessa === commessaNome);
 
       // Range date commessa
       let mInizio2 = -1, mFine2 = -1;
@@ -16229,7 +16328,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
 
   const ass = state.staffing
     .map((r, idx) => ({ ...r, _idx: idx }))
-    .filter(r => r.commessa === commessaNome);
+    .filter(r => stfDellAnno(r) && r.commessa === commessaNome);
 
   const gl = INITIAL_DATA.giorni_lavorativi[meseIdx] || 20;
   const meseName = MESI_LONG[meseIdx];
@@ -16242,7 +16341,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
 
   // Helper saturazione nel mese
   const satOpMese = (nomeEsteso) => {
-    const ggTot = state.staffing.filter(r => r.risorsa === nomeEsteso)
+    const ggTot = stfRighe().filter(r => r.risorsa === nomeEsteso)
       .reduce((s, r) => s + (Number(r.mesi[meseIdx]) || 0), 0);
     return gl > 0 ? ggTot / gl : 0;
   };
@@ -16267,7 +16366,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
     });
     // Dal pool, non sulla commessa
     getOperatoriAttivi()
-      .filter(op => !state.staffing.some(r => r.commessa === commessaNome && r.risorsa === op.nome_esteso))
+      .filter(op => !stfRighe().some(r => r.commessa === commessaNome && r.risorsa === op.nome_esteso))
       .filter(op => satOpMese(op.nome_esteso) < 0.9)
       .forEach(op => {
         const matchSkill = skillRichieste.length === 0 || skillRichieste.every(s => op.skills.includes(s));
@@ -16742,7 +16841,7 @@ function renderDbCarico() {
   if (!box) return;
   const mc = meseCorrente();
   const chiuse = new Set((state.commesse_escluse || []).map(n => (n || '').trim()));
-  const righe = state.staffing.filter(r => r.commessa && r.commessa !== 'ORE NON LAVORATE' && !chiuse.has(r.commessa.trim()));
+  const righe = stfRighe().filter(r => r.commessa && r.commessa !== 'ORE NON LAVORATE' && !chiuse.has(r.commessa.trim()));
   const da = Math.max(0, mc - 2);
   const mesi = [];
   for (let i = da; i < 12; i++) {
@@ -17161,7 +17260,7 @@ function renderAlerts() {
     const m = state.commesse_attive_meta[k];
     if (!m || m.risorse_necessarie == null) return;
     const risDich = m.risorse_necessarie;
-    const righe = state.staffing.filter(r => r.commessa === k);
+    const righe = stfRighe().filter(r => r.commessa === k);
     if (!righe.length) return;
     const mesiKO = [];
     for (let i = mc; i < 12; i++) {
@@ -17182,7 +17281,7 @@ function renderAlerts() {
     if (op.data_fine_rapporto >= oggiStr) return;
     const meseFine = meseFineRapportoInAnno(op);
     if (meseFine === null || meseFine >= 12) return;
-    const righeOp = state.staffing.filter(r => r.risorsa === op.nome_esteso && r.commessa !== 'ORE NON LAVORATE');
+    const righeOp = stfRighe().filter(r => r.risorsa === op.nome_esteso && r.commessa !== 'ORE NON LAVORATE');
     const mesiKO = [];
     for (let i = Math.max(0, meseFine + 1); i < 12; i++) {
       const gg = righeOp.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
@@ -17362,9 +17461,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     annoSel.value = String(ANNO);
     // Se l'anno salvato non è più nelle opzioni, usa l'anno corrente
     if (!annoSel.value) { ANNO = annoBase; annoSel.value = String(annoBase); }
-    annoSel.addEventListener('change', () => {
+    annoSel.addEventListener('change', async () => {
+      await dbUndoFlush();
       ANNO = parseInt(annoSel.value);
       localStorage.setItem('dashboard_anno', ANNO);
+      if (_sbPrimoPullFatto && stfPreparaAnno(ANNO)) stfFerieAllinea();
+      ricalcolaAllocOperatori();
+      await dbUndoRebase();
       renderAll();
     });
   }
@@ -18772,7 +18875,7 @@ function pwGetCommesseValide() {
 
   // 1. Commesse dallo staffing con almeno una riga con gg>0 nel mese
   const commesseConStaffing = new Set();
-  state.staffing.forEach(r => {
+  stfRighe(monday.getUTCFullYear()).forEach(r => {
     if (r.commessa && r.commessa !== 'ORE NON LAVORATE' && (Number(r.mesi[mese]) || 0) > 0) {
       commesseConStaffing.add(r.commessa);
     }
@@ -18807,7 +18910,7 @@ function pwGetOperatoriPerCommessa(commessaNome) {
 
   // Operatori con gg>0 su questa commessa nel mese (dallo staffing)
   const nomi = new Set();
-  state.staffing
+  stfRighe(monday.getUTCFullYear())
     .filter(r => r.commessa === commessaNome && (Number(r.mesi[mese]) || 0) > 0)
     .forEach(r => nomi.add(r.risorsa));
 
@@ -19614,7 +19717,7 @@ function pwOpenOpModal(cidx, sidx, oidx) {
   // a termine scaduto non ancora segnato come ex collega): senza il filtro l'ex collega
   // verrebbe riproposto, e per giunta in cima come "della commessa".
   const fromStaffing = new Set();
-  state.staffing.filter(r => r.commessa === commessa && (Number(r.mesi[mese]) || 0) > 0)
+  stfRighe(monday.getUTCFullYear()).filter(r => r.commessa === commessa && (Number(r.mesi[mese]) || 0) > 0)
     .forEach(r => { if (r.risorsa && !isOperatoreExInSettimana(r.risorsa)) fromStaffing.add(r.risorsa); });
 
   // Tutti gli operatori attivi nel sistema (nome_esteso o nome)
@@ -41685,7 +41788,7 @@ function apBuildContesto(opts) {
   })));
 
   const staffing = {};
-  (state.staffing || []).forEach(r => {
+  stfRighe(isoWeekToMonday(pwAnno, pwWeek).getUTCFullYear()).forEach(r => {
     if (!r.risorsa || !r.commessa || !((Number((r.mesi || [])[mese]) || 0) > 0)) return;
     if (!staffing[r.risorsa]) staffing[r.risorsa] = new Set();
     staffing[r.risorsa].add(r.commessa);

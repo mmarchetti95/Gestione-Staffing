@@ -126,7 +126,7 @@ function showKpiModal(type) {
     headerBg = '#1e40af';
     const rows = getNomiCommesseAttive().map(nome => {
       const meta  = (state.commesse_attive_meta || {})[nome] || {};
-      const righe = state.staffing.filter(r => r.commessa === nome);
+      const righe = stfRighe().filter(r => r.commessa === nome);
       const nOp   = new Set(righe.filter(r => (r.mesi || []).some((v,i) => Number(v) > 0 && i >= mese0)).map(r => r.risorsa)).size;
       const inizio = meta.inizio ? fmtDate(meta.inizio) : '';
       const fine   = meta.fine   ? fmtDate(meta.fine)   : '';

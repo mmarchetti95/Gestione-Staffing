@@ -2,18 +2,18 @@
 function getCommessaAttivaMeta(nome) {
   const stored = state.commesse_attive_meta[nome] || {};
   const righe = state.staffing.filter(r => r.commessa===nome);
-  let p=-1, u=-1;
-  righe.forEach(r => r.mesi.forEach((v,i) => { if(Number(v)>0){ if(p<0||i<p) p=i; if(i>u) u=i; } }));
+  let p=-1, u=-1; // mesi assoluti (anno*12 + mese), su tutti gli anni
+  righe.forEach(r => r.mesi.forEach((v,i) => { if(Number(v)>0){ const m = stfAnnoDi(r)*12+i; if(p<0||m<p) p=m; if(m>u) u=m; } }));
   const pad2 = n => String(n).padStart(2,'0');
-  const lday = u>=0 ? new Date(ANNO,u+1,0).getDate() : 1;
+  const lday = u>=0 ? new Date(Math.floor(u/12),u%12+1,0).getDate() : 1;
   // risorse_necessarie: se non dichiarato si usa il numero di risorse distinte attualmente allocate
   const risorseAttuali = new Set(righe.map(r=>r.risorsa)).size;
   return {
     cliente: stored.cliente||'',
     codice_commessa: stored.codice_commessa||'',
     industry: stored.industry||'',
-    inizio: stored.inizio||(p>=0?`${ANNO}-${pad2(p+1)}-01`:''),
-    fine: stored.fine||(u>=0?`${ANNO}-${pad2(u+1)}-${pad2(lday)}`:''),
+    inizio: stored.inizio||(p>=0?`${Math.floor(p/12)}-${pad2(p%12+1)}-01`:''),
+    fine: stored.fine||(u>=0?`${Math.floor(u/12)}-${pad2(u%12+1)}-${pad2(lday)}`:''),
     note: stored.note||'',
     email_referente: stored.email_referente||'',
     regione: stored.regione||'',
@@ -35,7 +35,7 @@ function getCommessaAttivaMeta(nome) {
 function openCommessaAttivaModal(nome) {
   const m = getCommessaAttivaMeta(nome);
   const regioneIniziale = m.regione || (m.provincia && provinciaInfo(m.provincia)?.regione) || '';
-  const nRis = new Set(state.staffing.filter(r=>r.commessa===nome).map(r=>r.risorsa)).size;
+  const nRis = new Set(stfRighe().filter(r=>r.commessa===nome).map(r=>r.risorsa)).size;
   // Bozza del fabbisogno per skill: si persiste col "Salva" di questo modal (vedi openFabbisognoModal)
   let fabbDraft = fabbisognoClona(m.fabbisogno_dettagliato);
   // Bozza del catalogo attività (vedi commessa-attivita.js), stesso schema del fabbisogno.
