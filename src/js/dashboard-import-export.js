@@ -35,7 +35,7 @@ function exportXlsx() {
   stfRighe().forEach(r => r.mesi.forEach((v, i) => { allocByMese[i] += Number(v) || 0; }));
   const nOp = getOperatoriAttivi().length;
   const satRow = allocByMese.map((v, i) => {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     return nOp > 0 && gl > 0 ? v / (gl * nOp) : 0;
   });
 
@@ -45,7 +45,7 @@ function exportXlsx() {
   // Riga 2: giorni lavorativi
   const row2 = new Array(19).fill(null);
   row2[5] = 'Giorni lavorativi mese';
-  INITIAL_DATA.giorni_lavorativi.forEach((g, i) => { row2[7+i] = g; });
+  MESI.forEach((m, i) => { row2[7+i] = stfGiorniLavorativi(i); });
   aoa.push(row2);
   // Riga 3: saturazione
   const row3 = new Array(19).fill(null);
@@ -427,7 +427,7 @@ async function importXlsx(file) {
     INITIAL_DATA.operatori = parsed.operatori;
     INITIAL_DATA.staffing = parsed.staffing;
     INITIAL_DATA.commesse_attive = parsed.commesse_attive;
-    INITIAL_DATA.giorni_lavorativi = parsed.giorni_lavorativi;
+    if (ANNO === STF_ANNO_BASE) INITIAL_DATA.giorni_lavorativi = parsed.giorni_lavorativi; // gli altri anni vanno a calendario
     INITIAL_DATA.saturazione_baseline = parsed.saturazione_baseline;
     INITIAL_DATA.riconciliazione = parsed.riconciliazione;
     INITIAL_DATA.attestati_disponibili = parsed.attestati_disponibili || [];

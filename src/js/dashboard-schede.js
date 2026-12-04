@@ -120,7 +120,7 @@ function renderDbCarico() {
   const da = Math.max(0, mc - 2);
   const mesi = [];
   for (let i = da; i < 12; i++) {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     const gg = righe.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
     mesi.push({ i: i, fte: gg / gl });
   }

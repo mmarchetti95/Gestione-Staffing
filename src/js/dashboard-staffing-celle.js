@@ -136,7 +136,7 @@ function _refreshFabbisognoBox(commessaNome) {
         MESI.forEach((m, i) => {
           const th = ths[i + 1];
           if (!th) return;
-          const gl  = INITIAL_DATA.giorni_lavorativi[i] || 20;
+          const gl  = stfGiorniLavorativi(i);
           const ggM = ass2.reduce((s, a) => s + (Number(a.mesi[i]) || 0), 0);
           const fte = ggM / gl;
 

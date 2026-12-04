@@ -175,9 +175,9 @@ function _opCaricoMesi(op) {
   state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
     const c = state.pipeline.find(p => p.id === a.commessa_id);
     if (!c) return;
-    monthsBetween(c.inizio, c.fine).forEach(i => { extra[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+    monthsBetween(c.inizio, c.fine).forEach(i => { extra[i] += stfGiorniLavorativi(i); });
   });
-  return MESI.map((m, i) => ((op.alloc_mensile[i] || 0) + extra[i]) / (INITIAL_DATA.giorni_lavorativi[i] || 20));
+  return MESI.map((m, i) => ((op.alloc_mensile[i] || 0) + extra[i]) / (stfGiorniLavorativi(i)));
 }
 
 function _opPassaFiltri(op) {
@@ -678,14 +678,14 @@ function renderVistaOperatore(opId, containerEl) {
   state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
     const c = state.pipeline.find(p => p.id === a.commessa_id);
     if (!c) return;
-    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += stfGiorniLavorativi(i); });
   });
   // Clic su un mese = Diario dell'operatore su quel mese (solo chi vede il Diario)
   const dioOk = typeof dioPuo === 'function' && dioPuo();
   const dioAttr = i => dioOk ? ' data-dio-mese="' + i + '" data-dio-anno="' + ANNO + '" data-dio-op="' + encodeURIComponent(op.nome_esteso || '') + '"' : '';
   const dioTit = i => dioOk ? ' — clic: Diario di ' + MESI_LONG[i].toLowerCase() : '';
   const satBarExpHtml = MESI.map((m, i) => {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     const alloc = op.alloc_mensile[i] + extraPerMese[i];
     const s = alloc / gl;
     const pct = Math.min(100, Math.round(s * 100));
@@ -718,7 +718,7 @@ function renderVistaOperatore(opId, containerEl) {
         const meta = state.commesse_attive_meta[ca.nome] || {};
         const mesiBar = MESI.map((m, i) => {
           const gg = ca.righe.reduce((s,r) => s+(Number(r.mesi[i])||0), 0);
-          const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+          const gl = stfGiorniLavorativi(i);
           const isPast = i < mc;
           return `<td class="p-0" title="${m}: ${ggFmt(gg) || 0} gg">
             <input type="number" min="0" max="99" step="0.5"

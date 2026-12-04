@@ -10,7 +10,7 @@ function renderAlerts() {
   getOperatoriAttivi().forEach(op => {
     const mesiKO = [];
     for (let i = mc; i < 12; i++) {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl = stfGiorniLavorativi(i);
       const gg = op.alloc_mensile[i] || 0;
       if (gg > gl) mesiKO.push(MESI[i] + ' (+' + (gg - gl) + 'gg)');
     }
@@ -26,7 +26,7 @@ function renderAlerts() {
     if (!righe.length) return;
     const mesiKO = [];
     for (let i = mc; i < 12; i++) {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl = stfGiorniLavorativi(i);
       const ggTot = righe.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
       if (ggTot === 0) continue;
       const fte = ggTot / gl;

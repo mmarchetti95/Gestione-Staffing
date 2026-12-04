@@ -3791,7 +3791,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.376.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.377.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -7089,6 +7089,25 @@ function stfAnnoDi(r) { return (r && Number(r.anno)) || STF_ANNO_BASE; }
 function stfDellAnno(r, anno) { return stfAnnoDi(r) === (anno || ANNO); }
 function stfRighe(anno) { return (state.staffing || []).filter(r => stfDellAnno(r, anno)); }
 
+/* Giorni lavorativi del mese i (0-11) nell'anno mostrato: per STF_ANNO_BASE i valori dei
+   dati (INITIAL_DATA, invariati), per gli altri anni lun-ven meno i festivi nazionali
+   (pwFestiviAnno, weekly-festivi.js). Usare sempre questa, mai INITIAL_DATA diretto. */
+const _stfGgCache = {};
+function stfGiorniLavorativi(i, anno) {
+  const a = anno || ANNO;
+  if (a === STF_ANNO_BASE) return INITIAL_DATA.giorni_lavorativi[i] || 20;
+  if (!_stfGgCache[a]) {
+    const festivi = pwFestiviAnno(a);
+    const mesi = new Array(12).fill(0);
+    for (const d = new Date(Date.UTC(a, 0, 1)); d.getUTCFullYear() === a; d.setUTCDate(d.getUTCDate() + 1)) {
+      const g = d.getUTCDay();
+      if (g !== 0 && g !== 6 && !festivi[d.toISOString().slice(0, 10)]) mesi[d.getUTCMonth()]++;
+    }
+    _stfGgCache[a] = mesi;
+  }
+  return _stfGgCache[a][i];
+}
+
 /* Un anno ancora senza staffing parte con le stesse coppie risorsa-commessa dell'ultimo
    anno che ne ha, tutte a zero (da riprogrammare). Fuori: ORE NON LAVORATE (la crea il
    calcolo ferie), commesse chiuse, ex colleghi. Deterministico e solo in memoria: si
@@ -7137,7 +7156,7 @@ function ricalcolaAllocOperatori() {
   state.operatori.forEach(op => {
     op.alloc_mensile = allocMap[op.nome_esteso] || new Array(12).fill(0);
     op.saturazione = op.alloc_mensile.map((g, i) => {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl = stfGiorniLavorativi(i);
       return gl > 0 ? Math.round((g/gl)*1000)/1000 : 0;
     });
   });
@@ -7165,11 +7184,11 @@ function operatoreSatPeriodo(op, mesiIdx) {
   state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
     const c = state.pipeline.find(p => p.id === a.commessa_id);
     if (!c) return;
-    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += stfGiorniLavorativi(i); });
   });
   let s = 0;
   for (const i of mesi) {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     s += (op.alloc_mensile[i] + extraPerMese[i]) / gl;
   }
   return s / mesi.length;
@@ -8386,9 +8405,9 @@ function _opCaricoMesi(op) {
   state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
     const c = state.pipeline.find(p => p.id === a.commessa_id);
     if (!c) return;
-    monthsBetween(c.inizio, c.fine).forEach(i => { extra[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+    monthsBetween(c.inizio, c.fine).forEach(i => { extra[i] += stfGiorniLavorativi(i); });
   });
-  return MESI.map((m, i) => ((op.alloc_mensile[i] || 0) + extra[i]) / (INITIAL_DATA.giorni_lavorativi[i] || 20));
+  return MESI.map((m, i) => ((op.alloc_mensile[i] || 0) + extra[i]) / (stfGiorniLavorativi(i)));
 }
 
 function _opPassaFiltri(op) {
@@ -8889,14 +8908,14 @@ function renderVistaOperatore(opId, containerEl) {
   state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
     const c = state.pipeline.find(p => p.id === a.commessa_id);
     if (!c) return;
-    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += stfGiorniLavorativi(i); });
   });
   // Clic su un mese = Diario dell'operatore su quel mese (solo chi vede il Diario)
   const dioOk = typeof dioPuo === 'function' && dioPuo();
   const dioAttr = i => dioOk ? ' data-dio-mese="' + i + '" data-dio-anno="' + ANNO + '" data-dio-op="' + encodeURIComponent(op.nome_esteso || '') + '"' : '';
   const dioTit = i => dioOk ? ' — clic: Diario di ' + MESI_LONG[i].toLowerCase() : '';
   const satBarExpHtml = MESI.map((m, i) => {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     const alloc = op.alloc_mensile[i] + extraPerMese[i];
     const s = alloc / gl;
     const pct = Math.min(100, Math.round(s * 100));
@@ -8929,7 +8948,7 @@ function renderVistaOperatore(opId, containerEl) {
         const meta = state.commesse_attive_meta[ca.nome] || {};
         const mesiBar = MESI.map((m, i) => {
           const gg = ca.righe.reduce((s,r) => s+(Number(r.mesi[i])||0), 0);
-          const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+          const gl = stfGiorniLavorativi(i);
           const isPast = i < mc;
           return `<td class="p-0" title="${m}: ${ggFmt(gg) || 0} gg">
             <input type="number" min="0" max="99" step="0.5"
@@ -10945,7 +10964,7 @@ function _cmRenderDrawer() {
       const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
       const mesiHtml = a.mesi.map((v, i) => {
         const val = Number(v) || 0;
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const gl = stfGiorniLavorativi(i);
         const isPast = i < mc;
         const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
         const inputCls = val > gl
@@ -11764,7 +11783,7 @@ function calcolaFabbisognoCommessa(commessaNome) {
       if (i >= mc) {
         mesiAttiviFuturi++;
         totGGFuturo += caricoMese[i];
-        const fte = caricoMese[i] / (INITIAL_DATA.giorni_lavorativi[i] || 20);
+        const fte = caricoMese[i] / (stfGiorniLavorativi(i));
         if (fte > ftePicco) { ftePicco = fte; mesePicco = i; }
       } else { mesiAttiviStorici++; }
     }
@@ -11778,7 +11797,7 @@ function calcolaFabbisognoCommessa(commessaNome) {
     for (let i = mc; i < 12; i++) {
       if (!mesiInRange[i]) continue; // ignora mesi fuori range
       if (caricoMese[i] > 0 || opPerMese[i].size > 0) {
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const gl = stfGiorniLavorativi(i);
         const fte = caricoMese[i] / gl;
         if (fte < minFte) { minFte = fte; mesePeggioreFuturo = i; }
       }
@@ -12001,7 +12020,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
 
   const mesiInputs = MESI.map((m, i) => {
     const isSuggerito = mesiSuggeriti.includes(i);
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     return `
       <div class="flex flex-col items-center ${isSuggerito ? '' : 'opacity-50'}">
         <label class="text-[10px] text-slate-500">${m}</label>
@@ -12084,7 +12103,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
   document.getElementById('alloc-fill-suggeriti').onclick = () => {
     inputs.forEach(inp => {
       const i = parseInt(inp.dataset.mese);
-      if (mesiSuggeriti.includes(i)) inp.value = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      if (mesiSuggeriti.includes(i)) inp.value = stfGiorniLavorativi(i);
       else inp.value = 0;
     });
     updateTotale();
@@ -12092,7 +12111,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
   document.getElementById('alloc-fill-half').onclick = () => {
     inputs.forEach(inp => {
       const i = parseInt(inp.dataset.mese);
-      if (mesiSuggeriti.includes(i)) inp.value = Math.round((INITIAL_DATA.giorni_lavorativi[i] || 20) / 2);
+      if (mesiSuggeriti.includes(i)) inp.value = Math.round((stfGiorniLavorativi(i)) / 2);
       else inp.value = 0;
     });
     updateTotale();
@@ -12130,7 +12149,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
     if (da > a) { showAlertModal('Il mese di inizio deve essere prima del mese di fine.'); return; }
     inputs.forEach(inp => {
       const i = parseInt(inp.dataset.mese);
-      if (i >= da && i <= a) inp.value = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      if (i >= da && i <= a) inp.value = stfGiorniLavorativi(i);
     });
     updateTotale();
   };
@@ -12156,7 +12175,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
     const overload = [];
     for (let i = 0; i < 12; i++) {
       if (mesi[i] > 0) {
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const gl = stfGiorniLavorativi(i);
         const carico = op.alloc_mensile[i] + mesi[i];
         if (carico > gl) overload.push(`${MESI_LONG[i]}: ${carico}/${gl} gg (${Math.round(carico/gl*100)}%)`);
       }
@@ -12196,7 +12215,7 @@ function openEditCellModal(staffingIdx, meseIdx) {
   const r = state.staffing[staffingIdx];
   if (!r) return;
   const valoreAttuale = Number(r.mesi[meseIdx]) || 0;
-  const gl = INITIAL_DATA.giorni_lavorativi[meseIdx] || 20;
+  const gl = stfGiorniLavorativi(meseIdx);
   openModal(`
     <h3 class="font-semibold text-slate-900 mb-2">Modifica allocazione</h3>
     <div class="text-xs text-slate-600 mb-3">
@@ -12245,7 +12264,7 @@ function openOperatoreImpegniModal(opId) {
 
   // Saturazione 12 mesi (già calcolata)
   const satRowHtml = MESI.map((m, i) => {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     // includi anche le assegnazioni pipeline (full-time virtuale)
     let extra = 0;
     impegniPipeline.forEach(c => {
@@ -12339,7 +12358,7 @@ function openOperatoreImpegniModal(opId) {
                   return MESI.map((m, i) => {
                     const inRngK = (mIniK < 0 || i >= mIniK) && (mFinK < 0 || i <= mFinK);
                     if (!inRngK) return '<th class="text-center px-0.5 font-medium text-slate-300" title="' + m + ': fuori finestra">' + m + '</th>';
-                    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+                    const gl = stfGiorniLavorativi(i);
                     const ggM = ass.reduce((s, a) => s + (Number(a.mesi[i]) || 0), 0);
                     const fte = ggM / gl;
                     const diff = fte - risDichK;
@@ -13690,7 +13709,7 @@ function exportXlsx() {
   stfRighe().forEach(r => r.mesi.forEach((v, i) => { allocByMese[i] += Number(v) || 0; }));
   const nOp = getOperatoriAttivi().length;
   const satRow = allocByMese.map((v, i) => {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     return nOp > 0 && gl > 0 ? v / (gl * nOp) : 0;
   });
 
@@ -13700,7 +13719,7 @@ function exportXlsx() {
   // Riga 2: giorni lavorativi
   const row2 = new Array(19).fill(null);
   row2[5] = 'Giorni lavorativi mese';
-  INITIAL_DATA.giorni_lavorativi.forEach((g, i) => { row2[7+i] = g; });
+  MESI.forEach((m, i) => { row2[7+i] = stfGiorniLavorativi(i); });
   aoa.push(row2);
   // Riga 3: saturazione
   const row3 = new Array(19).fill(null);
@@ -14082,7 +14101,7 @@ async function importXlsx(file) {
     INITIAL_DATA.operatori = parsed.operatori;
     INITIAL_DATA.staffing = parsed.staffing;
     INITIAL_DATA.commesse_attive = parsed.commesse_attive;
-    INITIAL_DATA.giorni_lavorativi = parsed.giorni_lavorativi;
+    if (ANNO === STF_ANNO_BASE) INITIAL_DATA.giorni_lavorativi = parsed.giorni_lavorativi; // gli altri anni vanno a calendario
     INITIAL_DATA.saturazione_baseline = parsed.saturazione_baseline;
     INITIAL_DATA.riconciliazione = parsed.riconciliazione;
     INITIAL_DATA.attestati_disponibili = parsed.attestati_disponibili || [];
@@ -14213,7 +14232,7 @@ function renderGantt() {
     MESI.forEach((m, i) => {
       const past = i < mc;
       const inRange = (r.mInizio < 0 || i >= r.mInizio) && (r.mFine < 0 || i <= r.mFine);
-      const gl  = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl  = stfGiorniLavorativi(i);
       const gg  = r.carico[i] || 0;
 
       if (isPipe) {
@@ -14297,7 +14316,7 @@ function renderGantt() {
   let totRowHtml = '<tr style="background:#f8fafc;border-top:2px solid #e2e8f0"><td style="padding:6px 8px;position:sticky;left:0;background:#f8fafc;z-index:5;font-size:11px;font-weight:700;color:#475569">Totale FTE attive</td>';
   MESI.forEach((m, i) => {
     const past = i < mc;
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     const ggTot = attive.reduce((s, r) => s + (r.carico[i] || 0), 0);
     const fte = ggTot / gl;
     const col = fte === 0 ? '#94a3b8' : fte > state.operatori.length ? '#dc2626' : fte > state.operatori.length * 0.95 ? '#f97316' : '#059669';
@@ -16238,7 +16257,7 @@ function _refreshFabbisognoBox(commessaNome) {
         MESI.forEach((m, i) => {
           const th = ths[i + 1];
           if (!th) return;
-          const gl  = INITIAL_DATA.giorni_lavorativi[i] || 20;
+          const gl  = stfGiorniLavorativi(i);
           const ggM = ass2.reduce((s, a) => s + (Number(a.mesi[i]) || 0), 0);
           const fte = ggM / gl;
 
@@ -16330,7 +16349,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
     .map((r, idx) => ({ ...r, _idx: idx }))
     .filter(r => stfDellAnno(r) && r.commessa === commessaNome);
 
-  const gl = INITIAL_DATA.giorni_lavorativi[meseIdx] || 20;
+  const gl = stfGiorniLavorativi(meseIdx);
   const meseName = MESI_LONG[meseIdx];
 
   // Operatori già impiegati questo mese
@@ -16845,7 +16864,7 @@ function renderDbCarico() {
   const da = Math.max(0, mc - 2);
   const mesi = [];
   for (let i = da; i < 12; i++) {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     const gg = righe.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
     mesi.push({ i: i, fte: gg / gl });
   }
@@ -17248,7 +17267,7 @@ function renderAlerts() {
   getOperatoriAttivi().forEach(op => {
     const mesiKO = [];
     for (let i = mc; i < 12; i++) {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl = stfGiorniLavorativi(i);
       const gg = op.alloc_mensile[i] || 0;
       if (gg > gl) mesiKO.push(MESI[i] + ' (+' + (gg - gl) + 'gg)');
     }
@@ -17264,7 +17283,7 @@ function renderAlerts() {
     if (!righe.length) return;
     const mesiKO = [];
     for (let i = mc; i < 12; i++) {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl = stfGiorniLavorativi(i);
       const ggTot = righe.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
       if (ggTot === 0) continue;
       const fte = ggTot / gl;

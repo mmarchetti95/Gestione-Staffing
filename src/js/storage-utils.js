@@ -117,6 +117,25 @@ function stfAnnoDi(r) { return (r && Number(r.anno)) || STF_ANNO_BASE; }
 function stfDellAnno(r, anno) { return stfAnnoDi(r) === (anno || ANNO); }
 function stfRighe(anno) { return (state.staffing || []).filter(r => stfDellAnno(r, anno)); }
 
+/* Giorni lavorativi del mese i (0-11) nell'anno mostrato: per STF_ANNO_BASE i valori dei
+   dati (INITIAL_DATA, invariati), per gli altri anni lun-ven meno i festivi nazionali
+   (pwFestiviAnno, weekly-festivi.js). Usare sempre questa, mai INITIAL_DATA diretto. */
+const _stfGgCache = {};
+function stfGiorniLavorativi(i, anno) {
+  const a = anno || ANNO;
+  if (a === STF_ANNO_BASE) return INITIAL_DATA.giorni_lavorativi[i] || 20;
+  if (!_stfGgCache[a]) {
+    const festivi = pwFestiviAnno(a);
+    const mesi = new Array(12).fill(0);
+    for (const d = new Date(Date.UTC(a, 0, 1)); d.getUTCFullYear() === a; d.setUTCDate(d.getUTCDate() + 1)) {
+      const g = d.getUTCDay();
+      if (g !== 0 && g !== 6 && !festivi[d.toISOString().slice(0, 10)]) mesi[d.getUTCMonth()]++;
+    }
+    _stfGgCache[a] = mesi;
+  }
+  return _stfGgCache[a][i];
+}
+
 /* Un anno ancora senza staffing parte con le stesse coppie risorsa-commessa dell'ultimo
    anno che ne ha, tutte a zero (da riprogrammare). Fuori: ORE NON LAVORATE (la crea il
    calcolo ferie), commesse chiuse, ex colleghi. Deterministico e solo in memoria: si
@@ -165,7 +184,7 @@ function ricalcolaAllocOperatori() {
   state.operatori.forEach(op => {
     op.alloc_mensile = allocMap[op.nome_esteso] || new Array(12).fill(0);
     op.saturazione = op.alloc_mensile.map((g, i) => {
-      const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl = stfGiorniLavorativi(i);
       return gl > 0 ? Math.round((g/gl)*1000)/1000 : 0;
     });
   });
@@ -193,11 +212,11 @@ function operatoreSatPeriodo(op, mesiIdx) {
   state.assegnazioni.filter(a => a.operatore_id === op.id).forEach(a => {
     const c = state.pipeline.find(p => p.id === a.commessa_id);
     if (!c) return;
-    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += INITIAL_DATA.giorni_lavorativi[i] || 20; });
+    monthsBetween(c.inizio, c.fine).forEach(i => { extraPerMese[i] += stfGiorniLavorativi(i); });
   });
   let s = 0;
   for (const i of mesi) {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     s += (op.alloc_mensile[i] + extraPerMese[i]) / gl;
   }
   return s / mesi.length;

@@ -10,7 +10,7 @@ function apriDettaglioMeseCommessa(ev, commessaEnc, meseIdx) {
     .map((r, idx) => ({ ...r, _idx: idx }))
     .filter(r => stfDellAnno(r) && r.commessa === commessaNome);
 
-  const gl = INITIAL_DATA.giorni_lavorativi[meseIdx] || 20;
+  const gl = stfGiorniLavorativi(meseIdx);
   const meseName = MESI_LONG[meseIdx];
 
   // Operatori già impiegati questo mese

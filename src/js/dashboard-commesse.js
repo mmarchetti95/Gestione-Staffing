@@ -347,7 +347,7 @@ function _cmRenderDrawer() {
       const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
       const mesiHtml = a.mesi.map((v, i) => {
         const val = Number(v) || 0;
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const gl = stfGiorniLavorativi(i);
         const isPast = i < mc;
         const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
         const inputCls = val > gl

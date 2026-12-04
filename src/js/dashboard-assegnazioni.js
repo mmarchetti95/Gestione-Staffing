@@ -127,7 +127,7 @@ function calcolaFabbisognoCommessa(commessaNome) {
       if (i >= mc) {
         mesiAttiviFuturi++;
         totGGFuturo += caricoMese[i];
-        const fte = caricoMese[i] / (INITIAL_DATA.giorni_lavorativi[i] || 20);
+        const fte = caricoMese[i] / (stfGiorniLavorativi(i));
         if (fte > ftePicco) { ftePicco = fte; mesePicco = i; }
       } else { mesiAttiviStorici++; }
     }
@@ -141,7 +141,7 @@ function calcolaFabbisognoCommessa(commessaNome) {
     for (let i = mc; i < 12; i++) {
       if (!mesiInRange[i]) continue; // ignora mesi fuori range
       if (caricoMese[i] > 0 || opPerMese[i].size > 0) {
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const gl = stfGiorniLavorativi(i);
         const fte = caricoMese[i] / gl;
         if (fte < minFte) { minFte = fte; mesePeggioreFuturo = i; }
       }
@@ -364,7 +364,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
 
   const mesiInputs = MESI.map((m, i) => {
     const isSuggerito = mesiSuggeriti.includes(i);
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     return `
       <div class="flex flex-col items-center ${isSuggerito ? '' : 'opacity-50'}">
         <label class="text-[10px] text-slate-500">${m}</label>
@@ -447,7 +447,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
   document.getElementById('alloc-fill-suggeriti').onclick = () => {
     inputs.forEach(inp => {
       const i = parseInt(inp.dataset.mese);
-      if (mesiSuggeriti.includes(i)) inp.value = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      if (mesiSuggeriti.includes(i)) inp.value = stfGiorniLavorativi(i);
       else inp.value = 0;
     });
     updateTotale();
@@ -455,7 +455,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
   document.getElementById('alloc-fill-half').onclick = () => {
     inputs.forEach(inp => {
       const i = parseInt(inp.dataset.mese);
-      if (mesiSuggeriti.includes(i)) inp.value = Math.round((INITIAL_DATA.giorni_lavorativi[i] || 20) / 2);
+      if (mesiSuggeriti.includes(i)) inp.value = Math.round((stfGiorniLavorativi(i)) / 2);
       else inp.value = 0;
     });
     updateTotale();
@@ -493,7 +493,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
     if (da > a) { showAlertModal('Il mese di inizio deve essere prima del mese di fine.'); return; }
     inputs.forEach(inp => {
       const i = parseInt(inp.dataset.mese);
-      if (i >= da && i <= a) inp.value = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      if (i >= da && i <= a) inp.value = stfGiorniLavorativi(i);
     });
     updateTotale();
   };
@@ -519,7 +519,7 @@ function openAddAllocazioneModal(commessaNome, opts = {}) {
     const overload = [];
     for (let i = 0; i < 12; i++) {
       if (mesi[i] > 0) {
-        const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+        const gl = stfGiorniLavorativi(i);
         const carico = op.alloc_mensile[i] + mesi[i];
         if (carico > gl) overload.push(`${MESI_LONG[i]}: ${carico}/${gl} gg (${Math.round(carico/gl*100)}%)`);
       }
@@ -559,7 +559,7 @@ function openEditCellModal(staffingIdx, meseIdx) {
   const r = state.staffing[staffingIdx];
   if (!r) return;
   const valoreAttuale = Number(r.mesi[meseIdx]) || 0;
-  const gl = INITIAL_DATA.giorni_lavorativi[meseIdx] || 20;
+  const gl = stfGiorniLavorativi(meseIdx);
   openModal(`
     <h3 class="font-semibold text-slate-900 mb-2">Modifica allocazione</h3>
     <div class="text-xs text-slate-600 mb-3">
@@ -608,7 +608,7 @@ function openOperatoreImpegniModal(opId) {
 
   // Saturazione 12 mesi (già calcolata)
   const satRowHtml = MESI.map((m, i) => {
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     // includi anche le assegnazioni pipeline (full-time virtuale)
     let extra = 0;
     impegniPipeline.forEach(c => {
@@ -702,7 +702,7 @@ function openOperatoreImpegniModal(opId) {
                   return MESI.map((m, i) => {
                     const inRngK = (mIniK < 0 || i >= mIniK) && (mFinK < 0 || i <= mFinK);
                     if (!inRngK) return '<th class="text-center px-0.5 font-medium text-slate-300" title="' + m + ': fuori finestra">' + m + '</th>';
-                    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+                    const gl = stfGiorniLavorativi(i);
                     const ggM = ass.reduce((s, a) => s + (Number(a.mesi[i]) || 0), 0);
                     const fte = ggM / gl;
                     const diff = fte - risDichK;

@@ -81,7 +81,7 @@ function renderGantt() {
     MESI.forEach((m, i) => {
       const past = i < mc;
       const inRange = (r.mInizio < 0 || i >= r.mInizio) && (r.mFine < 0 || i <= r.mFine);
-      const gl  = INITIAL_DATA.giorni_lavorativi[i] || 20;
+      const gl  = stfGiorniLavorativi(i);
       const gg  = r.carico[i] || 0;
 
       if (isPipe) {
@@ -165,7 +165,7 @@ function renderGantt() {
   let totRowHtml = '<tr style="background:#f8fafc;border-top:2px solid #e2e8f0"><td style="padding:6px 8px;position:sticky;left:0;background:#f8fafc;z-index:5;font-size:11px;font-weight:700;color:#475569">Totale FTE attive</td>';
   MESI.forEach((m, i) => {
     const past = i < mc;
-    const gl = INITIAL_DATA.giorni_lavorativi[i] || 20;
+    const gl = stfGiorniLavorativi(i);
     const ggTot = attive.reduce((s, r) => s + (r.carico[i] || 0), 0);
     const fte = ggTot / gl;
     const col = fte === 0 ? '#94a3b8' : fte > state.operatori.length ? '#dc2626' : fte > state.operatori.length * 0.95 ? '#f97316' : '#059669';

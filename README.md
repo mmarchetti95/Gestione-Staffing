@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.377.0
+
+- **Giorni lavorativi per anno.** Saturazione, FTE, fabbisogno e Gantt del 2027 (e degli altri anni diversi dal 2026) usano il calendario: lunedì-venerdì meno i festivi nazionali, San Francesco compreso. Il 2026 resta invariato. Nessuna modifica Supabase.
+
 ## v18.376.0
 
 - **Staffing separato per anno.** Prima le 12 caselle mensili non avevano un anno: scegliendo 2027 si vedevano i giorni del 2026. Ora i dati esistenti sono il 2026 e restano com'erano; il 2027 parte con le stesse risorse sulle commesse (senza ex colleghi e commesse chiuse) e **tutti i mesi a zero**, da riprogrammare. Saturazione, KPI, Gantt, gap, schede, export Excel seguono l'anno scelto; Griglia, mail e Auto-pianifica leggono lo staffing dell'anno della settimana; le ferie si scalano dallo staffing del loro anno. L'import Excel sostituisce solo l'anno mostrato.
