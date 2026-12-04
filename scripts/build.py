@@ -72,6 +72,7 @@ JS_FILES = [
     'produzione-board.js',
     'produzione-qualita-dato.js',
     'produzione-mysond.js',
+    'produzione-scorciatoie.js',
     'produzione-anomalie-core.js',
     'produzione-anomalie.js',
     'produzione-anomalie-ignorate.js',

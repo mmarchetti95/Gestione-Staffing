@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.373.0
+
+- **Scorciatoie da tastiera in Controllo Produzione** (`src/js/produzione-scorciatoie.js`). Fuori dai campi di testo e senza modal aperti: `R` (o `/`) cerca, `,` / `.` settimana prec./succ., `O` oggi, `A` anomalie, `T` timeline worklog, `M` storico meteo, `F` worklog fornitori, `C` chiusura settimana, `E` collassa/espandi, `Maiusc+S` sincronizza da Jira (chiede conferma), `?` elenco. Esc nella ricerca la svuota. Ogni tasto clicca il pulsante esistente, quindi rispetta permessi e «🧩 Funzioni». Nessuna modifica Supabase.
+
 ## v18.372.0
 
 - **Parco auto attivo.** Applicata la migrazione `20261203_parco_auto.sql` (tabelle `lg_mezzo` / `lg_mezzo_settimana`): in Logistica compare «🚗 Parco auto». Corretto il conteggio dei giorni negli avvisi di scadenza dei mezzi: nella settimana in corso si conta da oggi e non dal lunedì («Revisione 05/12 (fra 5 gg)» il 4/12).
