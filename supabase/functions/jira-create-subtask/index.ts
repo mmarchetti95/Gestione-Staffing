@@ -40,7 +40,8 @@
 //     "week": 37,   // usata SOLO per il controllo anti-duplicati (vedi sotto)
 //     "extraFields": { "duedate": "2026-09-02", "originalEstimate": "8h",
 //                       "activityType": "14500",
-//                       "startDatePianificato": "2026-08-31", "tempoTeam": "55" } }
+//                       "startDatePianificato": "2026-08-31", "tempoTeam": "55",
+//                       "rework": "20778" } }   // id opzione di «Rework» (True/False), da mode "fields"
 //
 // NB: targetProduction, productionWeight e activityType sono per-item (un
 // batch puo' includere piu' Task/comuni/attivita' diversi, ciascuno col
@@ -145,6 +146,8 @@ const KNOWN_EXTRA_FIELDS = [
   { key: "customfield_13027",   extraKey: "productionWeight" },
   { key: "customfield_13093",   extraKey: "startDatePianificato" },
   { key: "customfield_10602",   extraKey: "tempoTeam" },
+  // Rework (v18.385.0): radio button True/False, di default False su Jira. Valori da createmeta.
+  { key: "customfield_13308",   extraKey: "rework" },
 ];
 
 const TEMPO_TEAM_FIELD = "customfield_10602";
@@ -502,6 +505,7 @@ function buildExtraFieldsPayload(extraFields: any): Record<string, unknown> {
   if (extraFields.activityType) out.customfield_10402 = { id: String(extraFields.activityType) };
   if (extraFields.startDatePianificato) out.customfield_13093 = String(extraFields.startDatePianificato);
   if (extraFields.tempoTeam) out.customfield_10602 = Number(extraFields.tempoTeam);
+  if (extraFields.rework) out.customfield_13308 = { id: String(extraFields.rework) };
   return out;
 }
 

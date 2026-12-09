@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.385.0
+
+- **Rework nella creazione dei sottotask Jira.** Nella finestra dei campi extra di «🎫 Sottotask Jira» compare «Rework» (True/False), preimpostato su **False** come il default di Jira; scegliendo True tutti i sottotask del batch vengono creati con Rework = True. Il valore è riportato nel riepilogo prima della creazione e non viene ricordato fra una creazione e l'altra. **Richiede il redeploy dell'Edge Function `jira-create-subtask`** (campo `customfield_13308`, opzioni lette da createmeta); finché non è deployata la tendina non compare e i sottotask restano a False.
+
 ## v18.384.0
 
 - **Timeline worklog e Controllo anomalie reggono il limite di risorse di Jira.** Se `jira-sync-worklogs` risponde `WORKER_RESOURCE_LIMIT`, il gruppo di operatori viene diviso a metà e riprovato (con una sola email, fino a due tentativi con pausa) invece di interrompere la lettura. I gruppi di Controllo anomalie scendono da 8 a 5 email. La logica è nell'helper condiviso `cpWorklogGruppoRobusto`, usato anche da «Sincronizza da Jira». Nessuna modifica a Supabase.

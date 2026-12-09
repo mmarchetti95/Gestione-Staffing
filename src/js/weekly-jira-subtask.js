@@ -1461,6 +1461,10 @@ async function pwJiraSubtaskOpenExtraFieldsModal(cIdx, commessaNome, meta, items
     activityType: '',
     tempoTeam: (pwJiraExtraMemoryLoad()[meta.jira_project_code] || {}).tempoTeam || '',
   };
+  // Rework: sempre False in partenza (come il default di Jira), mai ricordato fra una creazione e l'altra.
+  const reworkField = fields.find(f => f.extraKey === 'rework' && f.allowedValues && f.allowedValues.length);
+  const reworkFalse = reworkField ? reworkField.allowedValues.find(v => /^false$/i.test(String(v.value).trim())) : null;
+  if (reworkFalse) defaults.rework = String(reworkFalse.id);
 
   _pwExtraFieldsByKey = {};
   const rowsHtml = visibleFields.map(f => {
@@ -1610,6 +1614,7 @@ const PW_JIRA_EXTRA_FIELD_LABELS = {
   productionWeight: 'Production Weight (%)',
   startDatePianificato: 'Start date pianificato',
   tempoTeam: 'Tempo Team',
+  rework: 'Rework',
 };
 
 // Riepilogo dei campi extra (Step 1.5) mostrato nell'anteprima finale (Step 2),
