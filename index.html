@@ -27643,48 +27643,49 @@ HELP_TEXTS['cp-sync-jira'] = 'Aggiorna le colonne "Ore Jira" e "Ticket/Epic" di 
 // risposta di jira-sync-worklogs: { results, errors } unite per email.
 const CP_SYNC_GRUPPO = 5;
 const CP_SYNC_PARALLELE = 2;
+
+// Legge i worklog di un gruppo di email da jira-sync-worklogs. Se la funzione risponde
+// WORKER_RESOURCE_LIMIT divide il gruppo a metà e riprova; con una sola email riprova
+// fino a due volte con una pausa. Ritorna { results, errors } (unite per email).
+async function cpWorklogGruppoRobusto(gruppo, startDate, endDate, tentativo) {
+  tentativo = tentativo || 0;
+  const { data, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
+    body: { emails: gruppo, startDate, endDate },
+  });
+  if (!error) return { results: (data && data.results) || {}, errors: (data && data.errors) || {} };
+  const msg = await _cpEdgeErr(error, 'jira-sync-worklogs');
+  if (/WORKER_RESOURCE_LIMIT|compute resources/i.test(msg)) {
+    if (gruppo.length > 1) {
+      const meta = Math.ceil(gruppo.length / 2);
+      const a = await cpWorklogGruppoRobusto(gruppo.slice(0, meta), startDate, endDate, 0);
+      const b = await cpWorklogGruppoRobusto(gruppo.slice(meta), startDate, endDate, 0);
+      return { results: Object.assign({}, a.results, b.results), errors: Object.assign({}, a.errors, b.errors) };
+    }
+    if (tentativo < 2) {
+      await new Promise(r => setTimeout(r, 4000 * (tentativo + 1)));
+      return cpWorklogGruppoRobusto(gruppo, startDate, endDate, tentativo + 1);
+    }
+  }
+  throw new Error(msg);
+}
+
 async function cpLeggiWorklogGruppi(emails, startDate, endDate, status, etichetta) {
   const results = {};
   const errors = {};
   const gruppi = [];
   for (let i = 0; i < emails.length; i += CP_SYNC_GRUPPO) gruppi.push(emails.slice(i, i + CP_SYNC_GRUPPO));
-  let fatti = 0;
-  const totale = gruppi.length;
-
-  async function cpLeggiGruppo(gruppo, tentativo) {
-    const { data, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails: gruppo, startDate, endDate },
-    });
-    if (error) {
-      const msg = await _cpEdgeErr(error, 'jira-sync-worklogs');
-      if (/WORKER_RESOURCE_LIMIT|compute resources/i.test(msg)) {
-        if (gruppo.length > 1) {
-          const meta = Math.ceil(gruppo.length / 2);
-          await cpLeggiGruppo(gruppo.slice(0, meta), 0);
-          await cpLeggiGruppo(gruppo.slice(meta), 0);
-          return;
-        }
-        if (tentativo < 2) {
-          await new Promise(r => setTimeout(r, 4000 * (tentativo + 1)));
-          return cpLeggiGruppo(gruppo, tentativo + 1);
-        }
-      }
-      throw new Error(msg);
-    }
-    Object.assign(results, (data && data.results) || {});
-    Object.assign(errors, (data && data.errors) || {});
-  }
-
-  let prossimo = 0;
+  let fatti = 0, prossimo = 0;
   async function cpOperaioSync() {
     while (prossimo < gruppi.length) {
       const g = gruppi[prossimo++];
-      await cpLeggiGruppo(g, 0);
+      const r = await cpWorklogGruppoRobusto(g, startDate, endDate, 0);
+      Object.assign(results, r.results);
+      Object.assign(errors, r.errors);
       fatti++;
-      if (status) status.textContent = `⏳ Lettura Jira${etichetta} ${fatti}/${totale}…`;
+      if (status) status.textContent = `⏳ Lettura Jira${etichetta} ${fatti}/${gruppi.length}…`;
     }
   }
-  const n = Math.min(CP_SYNC_PARALLELE, totale);
+  const n = Math.min(CP_SYNC_PARALLELE, gruppi.length);
   await Promise.all(Array.from({ length: n }, cpOperaioSync));
   return { results, errors };
 }
@@ -32224,7 +32225,7 @@ function cpaTestoCorrezioni(anomalie, giorniLabel, intestazione) {
 
 const CPA_IGNORATE_KEY = 'cpa_ignorate_v1';
 const CPA_PREF_KEY = 'cpa_pref_v1';  // soglie ore (squadra, MySond), per browser
-const CPA_EMAIL_CHUNK = 8;           // email per chiamata a jira-sync-worklogs (evita timeout della funzione)
+const CPA_EMAIL_CHUNK = 5;           // email per chiamata a jira-sync-worklogs (evita timeout della funzione)
 const CPA_GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 const CPA_GIORNI_LUNGHI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
 const CPA_SOGLIE_ORE = [0.5, 1, 2, 3];
@@ -32505,11 +32506,8 @@ async function _cpaLeggiWorklog(nomi, date, avvisi, silenzioso) {
       _cpa.msg = '⏳ Leggo i worklog Jira (' + Math.min(i + CPA_EMAIL_CHUNK, emails.length) + '/' + emails.length + ' operatori)…';
       cpaRender();
     }
-    const { data: fn, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails: blocco, startDate: date.iso[0], endDate: date.iso[5] },
-    });
-    if (error) throw new Error(await _cpEdgeErr(error, 'jira-sync-worklogs'));
-    const res = (fn && fn.results) || {}, errs = (fn && fn.errors) || {};
+    const lett = await cpWorklogGruppoRobusto(blocco, date.iso[0], date.iso[5], 0);
+    const res = lett.results, errs = lett.errors;
     blocco.forEach(em => {
       const nome = nomeByEmail[em];
       if (errs[em]) { avvisi.push(nome + ': ' + errs[em] + ' (worklog non controllati).'); return; }
@@ -34783,11 +34781,8 @@ async function _cpTlLeggiWorklog(nomi, date, opz) {
     const blocco = emails.slice(i, i + CPA_EMAIL_CHUNK);
     _cpTl.msg = opz.msg || ('⏳ Leggo i worklog da Jira (' + Math.min(i + CPA_EMAIL_CHUNK, emails.length) + '/' + emails.length + ' operatori)…');
     cpTlRender();
-    const { data: fn, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails: blocco, startDate: date.iso[Math.min(...giorni)], endDate: date.iso[Math.max(...giorni)] },
-    });
-    if (error) throw new Error(await _cpEdgeErr(error, 'jira-sync-worklogs'));
-    const res = (fn && fn.results) || {}, errs = (fn && fn.errors) || {};
+    const lett = await cpWorklogGruppoRobusto(blocco, date.iso[Math.min(...giorni)], date.iso[Math.max(...giorni)], 0);
+    const res = lett.results, errs = lett.errors;
     blocco.forEach(em => {
       const nome = nomeByEmail[em];
       if (errs[em]) { avvisi.push(nome + ': ' + errs[em] + ' (worklog non letti).'); return; }

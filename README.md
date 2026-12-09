@@ -118,6 +118,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## v18.384.0
 
+- **Timeline worklog e Controllo anomalie reggono il limite di risorse di Jira.** Se `jira-sync-worklogs` risponde `WORKER_RESOURCE_LIMIT`, il gruppo di operatori viene diviso a metà e riprovato (con una sola email, fino a due tentativi con pausa) invece di interrompere la lettura. I gruppi di Controllo anomalie scendono da 8 a 5 email. La logica è nell'helper condiviso `cpWorklogGruppoRobusto`, usato anche da «Sincronizza da Jira». Nessuna modifica a Supabase.
+
+## v18.384.0
+
 - **Numero squadra automatico nella Griglia settimanale.** «Squadra N» ora segue la posizione della squadra nella commessa: se ne sposti una con ▲/▼, ne rimuovi o ne aggiungi, i numeri si riallineano da soli. Accanto al numero (fisso) c'è un campo per il nome libero (es. «Trentino_Lombardia»), che resta alla squadra quando si sposta; il nome salvato è «Squadra N nome». Anche i dati agganciati al nome — righe di Controllo Produzione e mezzi della settimana (`lg_mezzo_settimana`) — vengono rinominati insieme (in due fasi, per gli scambi); prima rinominare una squadra li lasciava orfani. Squadre con un vecchio nome senza numero («Trentino») prendono il numero alla prima modifica della struttura di quella commessa. Nel frattempo Griglia e mail mostrano già il numero di posizione.
 - **Mail settimanale**: stessa etichetta della Griglia («Squadra N» + nome libero). Nessuna modifica allo schema Supabase.
 

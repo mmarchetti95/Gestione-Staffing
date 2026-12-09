@@ -27,7 +27,7 @@
 
 const CPA_IGNORATE_KEY = 'cpa_ignorate_v1';
 const CPA_PREF_KEY = 'cpa_pref_v1';  // soglie ore (squadra, MySond), per browser
-const CPA_EMAIL_CHUNK = 8;           // email per chiamata a jira-sync-worklogs (evita timeout della funzione)
+const CPA_EMAIL_CHUNK = 5;           // email per chiamata a jira-sync-worklogs (evita timeout della funzione)
 const CPA_GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 const CPA_GIORNI_LUNGHI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
 const CPA_SOGLIE_ORE = [0.5, 1, 2, 3];
@@ -308,11 +308,8 @@ async function _cpaLeggiWorklog(nomi, date, avvisi, silenzioso) {
       _cpa.msg = '⏳ Leggo i worklog Jira (' + Math.min(i + CPA_EMAIL_CHUNK, emails.length) + '/' + emails.length + ' operatori)…';
       cpaRender();
     }
-    const { data: fn, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails: blocco, startDate: date.iso[0], endDate: date.iso[5] },
-    });
-    if (error) throw new Error(await _cpEdgeErr(error, 'jira-sync-worklogs'));
-    const res = (fn && fn.results) || {}, errs = (fn && fn.errors) || {};
+    const lett = await cpWorklogGruppoRobusto(blocco, date.iso[0], date.iso[5], 0);
+    const res = lett.results, errs = lett.errors;
     blocco.forEach(em => {
       const nome = nomeByEmail[em];
       if (errs[em]) { avvisi.push(nome + ': ' + errs[em] + ' (worklog non controllati).'); return; }

@@ -447,11 +447,8 @@ async function _cpTlLeggiWorklog(nomi, date, opz) {
     const blocco = emails.slice(i, i + CPA_EMAIL_CHUNK);
     _cpTl.msg = opz.msg || ('⏳ Leggo i worklog da Jira (' + Math.min(i + CPA_EMAIL_CHUNK, emails.length) + '/' + emails.length + ' operatori)…');
     cpTlRender();
-    const { data: fn, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails: blocco, startDate: date.iso[Math.min(...giorni)], endDate: date.iso[Math.max(...giorni)] },
-    });
-    if (error) throw new Error(await _cpEdgeErr(error, 'jira-sync-worklogs'));
-    const res = (fn && fn.results) || {}, errs = (fn && fn.errors) || {};
+    const lett = await cpWorklogGruppoRobusto(blocco, date.iso[Math.min(...giorni)], date.iso[Math.max(...giorni)], 0);
+    const res = lett.results, errs = lett.errors;
     blocco.forEach(em => {
       const nome = nomeByEmail[em];
       if (errs[em]) { avvisi.push(nome + ': ' + errs[em] + ' (worklog non letti).'); return; }
