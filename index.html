@@ -1098,7 +1098,7 @@
   .pw-collapse-toggle:hover { color:#fff; }
   .pw-sq-collapse-toggle { background:none;border:none;cursor:pointer;color:#92400e;font-size:13px;padding:0 4px 0 0;line-height:1;user-select:none;flex-shrink:0; }
   .pw-sq-collapse-toggle:hover { color:#78350f; }
-  .pw-sq-nome-input { flex: 0 1 auto; width: 140px; min-width: 60px; }
+  .pw-sq-nome-input { flex: 0 1 auto; width: 180px; min-width: 60px; }
   .pw-sq-cognomi { font-size: 10px; font-weight: 500; color: #92400e; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; flex-shrink: 1; margin-left: 6px; }
   .pw-squadra-header {
     background: #fef3c7;
@@ -3919,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.383.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.384.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -18725,7 +18725,7 @@ function pwGeneraMail() {
   data.forEach((bc, cIdx) => {
     if (!bc.commessa) return;
     (bc.squadre || []).forEach((sq, sIdx) => {
-      squadreInfo.push({ commessa: bc.commessa, squadraNome: sq.nome || `Squadra ${sIdx+1}`, nomeRaw: sq.nome || '', cIdx, sIdx });
+      squadreInfo.push({ commessa: bc.commessa, squadraNome: pwSqEtichetta(sq, sIdx), nomeRaw: sq.nome || '', cIdx, sIdx });
     });
   });
 
@@ -18953,8 +18953,8 @@ function pwGeneraMail() {
       testo += `👤 Referente tecnico: ${metaCommessa.email_referente || '⚠️ non impostato'}\n`;
       testo += `${sep}\n`;
 
-      (bc.squadre || []).forEach((sq) => {
-        const nomeSquadra  = sq.nome || 'Squadra';
+      (bc.squadre || []).forEach((sq, sIdx) => {
+        const nomeSquadra  = pwSqEtichetta(sq, sIdx);
         const operatori    = pwMailOperatoriSquadra(sq);
         const noteEl       = document.getElementById(`mail-note-sq-${sqInfoIdx}`);
         const strumentiEl  = document.getElementById(`mail-strumenti-sq-${sqInfoIdx}`);
@@ -21563,8 +21563,9 @@ function pwRender() {
         <div class="pw-squadra-header">
           <button class="pw-sq-collapse-toggle" onclick="pwToggleSq(${cIdx},${sIdx})">▼</button>
           <span>🟡</span>
+          <span class="pw-sq-num font-semibold text-amber-900 text-xs whitespace-nowrap" title="Il numero segue la posizione della squadra nella commessa: si aggiorna da solo quando la sposti">Squadra ${sIdx + 1}</span>
           <input type="text" class="pw-sq-nome-input pw-write-action bg-transparent border-none outline-none font-semibold text-amber-900 text-xs"
-            placeholder="Nome squadra…" value="${(squadra.nome || '').replace(/"/g, '&quot;')}"
+            placeholder="nome (facoltativo)…" value="${esc(pwSqParse(squadra.nome).extra)}"
             data-cidx="${cIdx}" data-sidx="${sIdx}"
             onchange="pwUpdateSquadraNome(this)">
           ${cognomiHtml}
@@ -22471,12 +22472,97 @@ async function pwStrPick(key) {
   pwRender();
 }
 
+/* Numero squadra automatico (v18.384.0). Il nome salvato è sempre «Squadra N» + nome libero
+   facoltativo («Squadra 2 Trentino_Lombardia»): N è la POSIZIONE della squadra nella commessa
+   e viene riscritto da pwSquadreRinumera a ogni aggiunta/rimozione/spostamento/rinomina; il
+   nome libero resta dell'utente. Il nome intero resta la chiave di controllo_produzione e
+   lg_mezzo_settimana, quindi chi rinumera deve passare le rinomine a pwSqPropagaRinomine. */
+function pwSqParse(nome) {
+  const t = (nome || '').trim();
+  const m = /^Squadra(?:\s+\d+)?(?=$|[\s\-–·:])\s*[-–·:]?\s*(.*)$/i.exec(t);
+  return { extra: (m ? m[1] : t).trim() };
+}
+function pwSqNomeDa(n, extra) { return 'Squadra ' + n + (extra ? ' ' + extra : ''); }
+// Etichetta mostrata (Griglia, mail): numero = posizione nella commessa, nome libero se c'è.
+function pwSqEtichetta(sq, idx) { return pwSqNomeDa(idx + 1, pwSqParse(sq && sq.nome).extra); }
+
+// Riscrive il numero di ogni squadra del blocco secondo la posizione. Ritorna le rinomine
+// [{ da, a }] (da = chiave usata finora, 'Squadra' se il nome era vuoto).
+function pwSquadreRinumera(cidx) {
+  const squadre = pwGetWeekData()[cidx]?.squadre;
+  const rinomine = [];
+  if (!Array.isArray(squadre)) return rinomine;
+  squadre.forEach((sq, i) => {
+    const nuovo = pwSqNomeDa(i + 1, pwSqParse(sq.nome).extra);
+    if (sq.nome !== nuovo) {
+      rinomine.push({ da: (sq.nome || '').trim() ? sq.nome : 'Squadra', a: nuovo });
+      sq.nome = nuovo;
+    }
+  });
+  return rinomine;
+}
+
+// Porta dietro le rinomine i dati salvati per nome squadra: Controllo Produzione e mezzi della
+// settimana. Due fasi (nomi provvisori) perché uno scambio 1↔2 urterebbe la chiave unica.
+async function pwSqPropagaRinomine(anno, week, commessa, rinomine) {
+  if (!rinomine || !rinomine.length || !commessa || !_sbClient || !_sbUser) return;
+  try {
+    const tmp = rinomine.map((r, i) => '__rin' + i + '__');
+    for (let i = 0; i < rinomine.length; i++) {
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: tmp[i] })
+        .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', rinomine[i].da);
+      if (error) throw error;
+    }
+    for (let i = 0; i < rinomine.length; i++) {
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: rinomine[i].a })
+        .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', tmp[i]);
+      if (error) throw error;
+    }
+    _cpData = {};
+  } catch (e) {
+    console.error('pwSqPropagaRinomine (controllo_produzione):', e);
+    showAlertModal('Le squadre sono state rinumerate, ma non sono riuscito ad aggiornare i dati di Controllo Produzione collegati al vecchio nome: ' + (e.message || e) + '\nRiapri Controllo Produzione per verificare.');
+  }
+  try {
+    const { data: righe, error } = await _sbClient.from('lg_mezzo_settimana').select('id,squadra')
+      .eq('anno', anno).eq('week', week).eq('commessa', commessa);
+    if (!error && righe && righe.length) {
+      const mappa = {};
+      rinomine.forEach(r => { mappa[r.da] = r.a; });
+      for (const r of righe) {
+        if (mappa[r.squadra] && mappa[r.squadra] !== r.squadra) {
+          await _sbClient.from('lg_mezzo_settimana').update({ squadra: mappa[r.squadra] }).eq('id', r.id);
+        }
+      }
+      if (typeof lgMzInvalida === 'function') lgMzInvalida();
+    }
+  } catch (e) { console.warn('pwSqPropagaRinomine (mezzi):', e); }
+}
+
+// Usata dai flussi che solo AGGIUNGONO squadre in coda (controllo anomalie, auto-pianifica,
+// bonifica): rinumera le sole squadre con nome ancora «Squadra N» senza nome libero, così le
+// squadre già esistenti (e i dati di produzione agganciati al loro nome) non si toccano.
+function pwRinumeraSquadreDefault(cidx) {
+  const squadre = pwGetWeekData()[cidx]?.squadre;
+  if (!Array.isArray(squadre)) return;
+  squadre.forEach((sq, i) => {
+    if (/^Squadra \d+$/.test((sq.nome || '').trim())) sq.nome = 'Squadra ' + (i + 1);
+  });
+}
+
 async function pwUpdateSquadraNome(inp) {
   if (!sbGuardWrite()) return;
   const { cidx, sidx } = inp.dataset;
   const data = pwGetWeekData();
   const sq = data[cidx]?.squadre[sidx];
-  if (sq) { sq.nome = inp.value.trim(); await pwSave(); }
+  if (!sq) return;
+  const vecchio = (sq.nome || '').trim() ? sq.nome : 'Squadra';
+  sq.nome = pwSqNomeDa(parseInt(sidx) + 1, pwSqParse(inp.value).extra);
+  const rin = vecchio !== sq.nome ? [{ da: vecchio, a: sq.nome }] : [];
+  const commessa = data[cidx].commessa, anno = pwAnno, week = pwWeek;
+  await pwSave();
+  await pwSqPropagaRinomine(anno, week, commessa, rin);
+  pwRender();
 }
 
 async function pwUpdateCommessa(sel) {
@@ -22495,24 +22581,6 @@ async function pwUpdateCommessa(sel) {
   }
 }
 
-// Rinumera in sequenza (Squadra 1, Squadra 2, ...) le sole squadre con nome ancora
-// "di default" (mai personalizzato dall'utente, riconosciuto dal pattern "Squadra <N>").
-// Le squadre rinominate dall'utente non vengono toccate. Va richiamata dopo ogni
-// aggiunta/rimozione di squadra per evitare doppioni tipo due "Squadra 2" sulla
-// stessa commessa quando la squadra "Squadra 1" viene rimossa e ne viene aggiunta una nuova.
-function pwRinumeraSquadreDefault(cidx) {
-  const data = pwGetWeekData();
-  const squadre = data[cidx]?.squadre;
-  if (!squadre) return;
-  let n = 1;
-  squadre.forEach(sq => {
-    if (/^Squadra \d+$/.test((sq.nome || '').trim())) {
-      sq.nome = `Squadra ${n}`;
-      n++;
-    }
-  });
-}
-
 async function pwAddSquadra(btn) {
   if (!sbGuardWrite()) return;
   const cidx = parseInt(btn.dataset.cidx);
@@ -22520,8 +22588,10 @@ async function pwAddSquadra(btn) {
   if (data[cidx]) {
     const n = data[cidx].squadre.length + 1;
     data[cidx].squadre.push({ nome: `Squadra ${n}`, operatori: [{ nome: '', giorni: {} }] });
-    pwRinumeraSquadreDefault(cidx);
-    await pwSave(); pwRender();
+    const rin = pwSquadreRinumera(cidx), commessa = data[cidx].commessa, anno = pwAnno, week = pwWeek;
+    await pwSave();
+    await pwSqPropagaRinomine(anno, week, commessa, rin);
+    pwRender();
   }
 }
 
@@ -22536,8 +22606,10 @@ async function pwRemoveSquadra(btn) {
     : `Rimuovere "${sq?.nome || 'la squadra'}" e le assegnazioni della settimana dei suoi operatori?`;
   if (!await showConfirmAsync(msg, 'Rimuovi squadra')) return;
   data[cidx].squadre.splice(parseInt(sidx), 1);
-  pwRinumeraSquadreDefault(parseInt(cidx));
-  await pwSave(); pwRender();
+  const rin = pwSquadreRinumera(parseInt(cidx)), commessa = data[cidx].commessa, anno = pwAnno, week = pwWeek;
+  await pwSave();
+  await pwSqPropagaRinomine(anno, week, commessa, rin);
+  pwRender();
 }
 
 async function pwAddOp(btn) {
@@ -22563,6 +22635,14 @@ async function pwRemoveOp(btn) {
   await pwSave(); pwRender();
 }
 
+async function pwSqDopoSpostamento(cidx) {
+  const bc = pwGetWeekData()[cidx];
+  const rin = pwSquadreRinumera(cidx), commessa = bc && bc.commessa, anno = pwAnno, week = pwWeek;
+  await pwSave();
+  await pwSqPropagaRinomine(anno, week, commessa, rin);
+  pwRender();
+}
+
 async function pwMoveSquadraUp(btn) {
   if (!sbGuardWrite()) return;
   const cidx = parseInt(btn.dataset.cidx);
@@ -22571,7 +22651,7 @@ async function pwMoveSquadraUp(btn) {
   const squadre = data[cidx]?.squadre;
   if (squadre && sidx > 0) {
     [squadre[sidx - 1], squadre[sidx]] = [squadre[sidx], squadre[sidx - 1]];
-    await pwSave(); pwRender();
+    await pwSqDopoSpostamento(cidx);
   }
 }
 
@@ -22583,7 +22663,7 @@ async function pwMoveSquadraDown(btn) {
   const squadre = data[cidx]?.squadre;
   if (squadre && sidx < squadre.length - 1) {
     [squadre[sidx], squadre[sidx + 1]] = [squadre[sidx + 1], squadre[sidx]];
-    await pwSave(); pwRender();
+    await pwSqDopoSpostamento(cidx);
   }
 }
 
@@ -50111,9 +50191,9 @@ HELP_TEXTS['pwToggleSq'] = 'Chiude o riapre il riquadro di questa squadra nella 
 // + Operatore
 HELP_TEXTS['pwAddOp'] = 'Aggiunge una riga operatore vuota a questa squadra, nella settimana mostrata. Poi scegli il nome con il bottone della riga e compila i cantieri giorno per giorno.\n\nSi salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // ▲ Sposta squadra su
-HELP_TEXTS['pwMoveSquadraUp'] = 'Sposta la squadra di una posizione più in alto dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Si salva nella Griglia condivisa. È disattivo sulla prima squadra o senza ruolo admin/responsabile.';
+HELP_TEXTS['pwMoveSquadraUp'] = 'Sposta la squadra di una posizione più in alto dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Il numero («Squadra N») segue la posizione e si aggiorna da solo, il nome libero che hai scritto resta; i dati di Controllo Produzione e i mezzi della settimana seguono il nuovo nome. Si salva nella Griglia condivisa. È disattivo sulla prima squadra o senza ruolo admin/responsabile.';
 // ▼ Sposta squadra giù
-HELP_TEXTS['pwMoveSquadraDown'] = 'Sposta la squadra di una posizione più in basso dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Si salva nella Griglia condivisa. È disattivo sull\'ultima squadra o senza ruolo admin/responsabile.';
+HELP_TEXTS['pwMoveSquadraDown'] = 'Sposta la squadra di una posizione più in basso dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Il numero («Squadra N») segue la posizione e si aggiorna da solo, il nome libero che hai scritto resta; i dati di Controllo Produzione e i mezzi della settimana seguono il nuovo nome. Si salva nella Griglia condivisa. È disattivo sull\'ultima squadra o senza ruolo admin/responsabile.';
 // ✕ Rimuovi squadra
 HELP_TEXTS['pwRemoveSquadra'] = 'Elimina questa squadra dalla commessa nella settimana mostrata, con tutti i suoi operatori, cantieri e strumenti. Chiede conferma.\n\nLe squadre con nome predefinito («Squadra N») vengono rinumerate. Si salva nella Griglia condivisa con i colleghi e, finché non ricarichi la pagina, si può annullare con Indietro. I sottotask Jira già creati non vengono toccati. Serve il ruolo admin o responsabile.';
 // Strumento
@@ -50125,7 +50205,7 @@ HELP_TEXTS['pwAddStrumento'] = 'Aggiunge a questa squadra un posto strumento vuo
 // Apri / chiudi commessa
 HELP_TEXTS['pwToggleComm'] = 'Chiude o riapre il blocco di questa commessa nella Griglia, con tutte le sue squadre.\n\nCambia solo la vista nel tuo browser e non modifica la pianificazione. Lo stato vale per la settimana mostrata e si perde ricaricando la pagina.';
 // + Squadra
-HELP_TEXTS['pwAddSquadra'] = 'Aggiunge a questa commessa una nuova squadra («Squadra N») con una riga operatore vuota, solo nella settimana mostrata.\n\nSi salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
+HELP_TEXTS['pwAddSquadra'] = 'Aggiunge a questa commessa una nuova squadra in fondo («Squadra N», il numero segue la posizione e puoi aggiungere un nome libero accanto) con una riga operatore vuota, solo nella settimana mostrata.\n\nSi salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // ▲ Sposta commessa su
 HELP_TEXTS['pwMoveCommessaUp'] = 'Sposta il blocco di questa commessa di una posizione più in alto nella Griglia della settimana mostrata.\n\nCambia l\'ordine in Griglia e nella mail settimanale; il contenuto non cambia. Si salva nella Griglia condivisa. È disattivo sulla prima commessa o senza ruolo admin/responsabile.';
 // ▼ Sposta commessa giù

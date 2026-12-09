@@ -156,9 +156,9 @@ HELP_TEXTS['pwToggleSq'] = 'Chiude o riapre il riquadro di questa squadra nella 
 // + Operatore
 HELP_TEXTS['pwAddOp'] = 'Aggiunge una riga operatore vuota a questa squadra, nella settimana mostrata. Poi scegli il nome con il bottone della riga e compila i cantieri giorno per giorno.\n\nSi salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // ▲ Sposta squadra su
-HELP_TEXTS['pwMoveSquadraUp'] = 'Sposta la squadra di una posizione più in alto dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Si salva nella Griglia condivisa. È disattivo sulla prima squadra o senza ruolo admin/responsabile.';
+HELP_TEXTS['pwMoveSquadraUp'] = 'Sposta la squadra di una posizione più in alto dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Il numero («Squadra N») segue la posizione e si aggiorna da solo, il nome libero che hai scritto resta; i dati di Controllo Produzione e i mezzi della settimana seguono il nuovo nome. Si salva nella Griglia condivisa. È disattivo sulla prima squadra o senza ruolo admin/responsabile.';
 // ▼ Sposta squadra giù
-HELP_TEXTS['pwMoveSquadraDown'] = 'Sposta la squadra di una posizione più in basso dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Si salva nella Griglia condivisa. È disattivo sull\'ultima squadra o senza ruolo admin/responsabile.';
+HELP_TEXTS['pwMoveSquadraDown'] = 'Sposta la squadra di una posizione più in basso dentro la commessa, solo nella settimana mostrata.\n\nCambia l\'ordine con cui compare in Griglia e nella mail settimanale; operatori e cantieri non cambiano. Il numero («Squadra N») segue la posizione e si aggiorna da solo, il nome libero che hai scritto resta; i dati di Controllo Produzione e i mezzi della settimana seguono il nuovo nome. Si salva nella Griglia condivisa. È disattivo sull\'ultima squadra o senza ruolo admin/responsabile.';
 // ✕ Rimuovi squadra
 HELP_TEXTS['pwRemoveSquadra'] = 'Elimina questa squadra dalla commessa nella settimana mostrata, con tutti i suoi operatori, cantieri e strumenti. Chiede conferma.\n\nLe squadre con nome predefinito («Squadra N») vengono rinumerate. Si salva nella Griglia condivisa con i colleghi e, finché non ricarichi la pagina, si può annullare con Indietro. I sottotask Jira già creati non vengono toccati. Serve il ruolo admin o responsabile.';
 // Strumento
@@ -170,7 +170,7 @@ HELP_TEXTS['pwAddStrumento'] = 'Aggiunge a questa squadra un posto strumento vuo
 // Apri / chiudi commessa
 HELP_TEXTS['pwToggleComm'] = 'Chiude o riapre il blocco di questa commessa nella Griglia, con tutte le sue squadre.\n\nCambia solo la vista nel tuo browser e non modifica la pianificazione. Lo stato vale per la settimana mostrata e si perde ricaricando la pagina.';
 // + Squadra
-HELP_TEXTS['pwAddSquadra'] = 'Aggiunge a questa commessa una nuova squadra («Squadra N») con una riga operatore vuota, solo nella settimana mostrata.\n\nSi salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
+HELP_TEXTS['pwAddSquadra'] = 'Aggiunge a questa commessa una nuova squadra in fondo («Squadra N», il numero segue la posizione e puoi aggiungere un nome libero accanto) con una riga operatore vuota, solo nella settimana mostrata.\n\nSi salva nella Griglia condivisa con i colleghi. Serve il ruolo admin o responsabile.';
 // ▲ Sposta commessa su
 HELP_TEXTS['pwMoveCommessaUp'] = 'Sposta il blocco di questa commessa di una posizione più in alto nella Griglia della settimana mostrata.\n\nCambia l\'ordine in Griglia e nella mail settimanale; il contenuto non cambia. Si salva nella Griglia condivisa. È disattivo sulla prima commessa o senza ruolo admin/responsabile.';
 // ▼ Sposta commessa giù

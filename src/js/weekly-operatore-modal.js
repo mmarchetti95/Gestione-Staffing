@@ -765,8 +765,9 @@ function pwRender() {
         <div class="pw-squadra-header">
           <button class="pw-sq-collapse-toggle" onclick="pwToggleSq(${cIdx},${sIdx})">▼</button>
           <span>🟡</span>
+          <span class="pw-sq-num font-semibold text-amber-900 text-xs whitespace-nowrap" title="Il numero segue la posizione della squadra nella commessa: si aggiorna da solo quando la sposti">Squadra ${sIdx + 1}</span>
           <input type="text" class="pw-sq-nome-input pw-write-action bg-transparent border-none outline-none font-semibold text-amber-900 text-xs"
-            placeholder="Nome squadra…" value="${(squadra.nome || '').replace(/"/g, '&quot;')}"
+            placeholder="nome (facoltativo)…" value="${esc(pwSqParse(squadra.nome).extra)}"
             data-cidx="${cIdx}" data-sidx="${sIdx}"
             onchange="pwUpdateSquadraNome(this)">
           ${cognomiHtml}

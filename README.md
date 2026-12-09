@@ -116,6 +116,11 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.384.0
+
+- **Numero squadra automatico nella Griglia settimanale.** «Squadra N» ora segue la posizione della squadra nella commessa: se ne sposti una con ▲/▼, ne rimuovi o ne aggiungi, i numeri si riallineano da soli. Accanto al numero (fisso) c'è un campo per il nome libero (es. «Trentino_Lombardia»), che resta alla squadra quando si sposta; il nome salvato è «Squadra N nome». Anche i dati agganciati al nome — righe di Controllo Produzione e mezzi della settimana (`lg_mezzo_settimana`) — vengono rinominati insieme (in due fasi, per gli scambi); prima rinominare una squadra li lasciava orfani. Squadre con un vecchio nome senza numero («Trentino») prendono il numero alla prima modifica della struttura di quella commessa. Nel frattempo Griglia e mail mostrano già il numero di posizione.
+- **Mail settimanale**: stessa etichetta della Griglia («Squadra N» + nome libero). Nessuna modifica allo schema Supabase.
+
 ## v18.383.0
 
 - **«Sincronizza da Jira» su tutta la settimana non perde più i giorni recenti.** Con molti operatori la lettura worklog in un'unica chiamata superava le risorse della funzione Supabase (`WORKER_RESOURCE_LIMIT`): venerdì risultava a 0 e la produzione non veniva caricata. Ora le email vanno a gruppi di 5, due chiamate alla volta; un gruppo che fallisce per risorse viene diviso a metà e riprovato. Nessuna modifica a Supabase né alla funzione `jira-sync-worklogs`.

@@ -64,7 +64,7 @@ function pwGeneraMail() {
   data.forEach((bc, cIdx) => {
     if (!bc.commessa) return;
     (bc.squadre || []).forEach((sq, sIdx) => {
-      squadreInfo.push({ commessa: bc.commessa, squadraNome: sq.nome || `Squadra ${sIdx+1}`, nomeRaw: sq.nome || '', cIdx, sIdx });
+      squadreInfo.push({ commessa: bc.commessa, squadraNome: pwSqEtichetta(sq, sIdx), nomeRaw: sq.nome || '', cIdx, sIdx });
     });
   });
 
@@ -292,8 +292,8 @@ function pwGeneraMail() {
       testo += `👤 Referente tecnico: ${metaCommessa.email_referente || '⚠️ non impostato'}\n`;
       testo += `${sep}\n`;
 
-      (bc.squadre || []).forEach((sq) => {
-        const nomeSquadra  = sq.nome || 'Squadra';
+      (bc.squadre || []).forEach((sq, sIdx) => {
+        const nomeSquadra  = pwSqEtichetta(sq, sIdx);
         const operatori    = pwMailOperatoriSquadra(sq);
         const noteEl       = document.getElementById(`mail-note-sq-${sqInfoIdx}`);
         const strumentiEl  = document.getElementById(`mail-strumenti-sq-${sqInfoIdx}`);

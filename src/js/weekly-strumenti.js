@@ -204,12 +204,97 @@ async function pwStrPick(key) {
   pwRender();
 }
 
+/* Numero squadra automatico (v18.384.0). Il nome salvato è sempre «Squadra N» + nome libero
+   facoltativo («Squadra 2 Trentino_Lombardia»): N è la POSIZIONE della squadra nella commessa
+   e viene riscritto da pwSquadreRinumera a ogni aggiunta/rimozione/spostamento/rinomina; il
+   nome libero resta dell'utente. Il nome intero resta la chiave di controllo_produzione e
+   lg_mezzo_settimana, quindi chi rinumera deve passare le rinomine a pwSqPropagaRinomine. */
+function pwSqParse(nome) {
+  const t = (nome || '').trim();
+  const m = /^Squadra(?:\s+\d+)?(?=$|[\s\-–·:])\s*[-–·:]?\s*(.*)$/i.exec(t);
+  return { extra: (m ? m[1] : t).trim() };
+}
+function pwSqNomeDa(n, extra) { return 'Squadra ' + n + (extra ? ' ' + extra : ''); }
+// Etichetta mostrata (Griglia, mail): numero = posizione nella commessa, nome libero se c'è.
+function pwSqEtichetta(sq, idx) { return pwSqNomeDa(idx + 1, pwSqParse(sq && sq.nome).extra); }
+
+// Riscrive il numero di ogni squadra del blocco secondo la posizione. Ritorna le rinomine
+// [{ da, a }] (da = chiave usata finora, 'Squadra' se il nome era vuoto).
+function pwSquadreRinumera(cidx) {
+  const squadre = pwGetWeekData()[cidx]?.squadre;
+  const rinomine = [];
+  if (!Array.isArray(squadre)) return rinomine;
+  squadre.forEach((sq, i) => {
+    const nuovo = pwSqNomeDa(i + 1, pwSqParse(sq.nome).extra);
+    if (sq.nome !== nuovo) {
+      rinomine.push({ da: (sq.nome || '').trim() ? sq.nome : 'Squadra', a: nuovo });
+      sq.nome = nuovo;
+    }
+  });
+  return rinomine;
+}
+
+// Porta dietro le rinomine i dati salvati per nome squadra: Controllo Produzione e mezzi della
+// settimana. Due fasi (nomi provvisori) perché uno scambio 1↔2 urterebbe la chiave unica.
+async function pwSqPropagaRinomine(anno, week, commessa, rinomine) {
+  if (!rinomine || !rinomine.length || !commessa || !_sbClient || !_sbUser) return;
+  try {
+    const tmp = rinomine.map((r, i) => '__rin' + i + '__');
+    for (let i = 0; i < rinomine.length; i++) {
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: tmp[i] })
+        .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', rinomine[i].da);
+      if (error) throw error;
+    }
+    for (let i = 0; i < rinomine.length; i++) {
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: rinomine[i].a })
+        .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', tmp[i]);
+      if (error) throw error;
+    }
+    _cpData = {};
+  } catch (e) {
+    console.error('pwSqPropagaRinomine (controllo_produzione):', e);
+    showAlertModal('Le squadre sono state rinumerate, ma non sono riuscito ad aggiornare i dati di Controllo Produzione collegati al vecchio nome: ' + (e.message || e) + '\nRiapri Controllo Produzione per verificare.');
+  }
+  try {
+    const { data: righe, error } = await _sbClient.from('lg_mezzo_settimana').select('id,squadra')
+      .eq('anno', anno).eq('week', week).eq('commessa', commessa);
+    if (!error && righe && righe.length) {
+      const mappa = {};
+      rinomine.forEach(r => { mappa[r.da] = r.a; });
+      for (const r of righe) {
+        if (mappa[r.squadra] && mappa[r.squadra] !== r.squadra) {
+          await _sbClient.from('lg_mezzo_settimana').update({ squadra: mappa[r.squadra] }).eq('id', r.id);
+        }
+      }
+      if (typeof lgMzInvalida === 'function') lgMzInvalida();
+    }
+  } catch (e) { console.warn('pwSqPropagaRinomine (mezzi):', e); }
+}
+
+// Usata dai flussi che solo AGGIUNGONO squadre in coda (controllo anomalie, auto-pianifica,
+// bonifica): rinumera le sole squadre con nome ancora «Squadra N» senza nome libero, così le
+// squadre già esistenti (e i dati di produzione agganciati al loro nome) non si toccano.
+function pwRinumeraSquadreDefault(cidx) {
+  const squadre = pwGetWeekData()[cidx]?.squadre;
+  if (!Array.isArray(squadre)) return;
+  squadre.forEach((sq, i) => {
+    if (/^Squadra \d+$/.test((sq.nome || '').trim())) sq.nome = 'Squadra ' + (i + 1);
+  });
+}
+
 async function pwUpdateSquadraNome(inp) {
   if (!sbGuardWrite()) return;
   const { cidx, sidx } = inp.dataset;
   const data = pwGetWeekData();
   const sq = data[cidx]?.squadre[sidx];
-  if (sq) { sq.nome = inp.value.trim(); await pwSave(); }
+  if (!sq) return;
+  const vecchio = (sq.nome || '').trim() ? sq.nome : 'Squadra';
+  sq.nome = pwSqNomeDa(parseInt(sidx) + 1, pwSqParse(inp.value).extra);
+  const rin = vecchio !== sq.nome ? [{ da: vecchio, a: sq.nome }] : [];
+  const commessa = data[cidx].commessa, anno = pwAnno, week = pwWeek;
+  await pwSave();
+  await pwSqPropagaRinomine(anno, week, commessa, rin);
+  pwRender();
 }
 
 async function pwUpdateCommessa(sel) {
@@ -228,24 +313,6 @@ async function pwUpdateCommessa(sel) {
   }
 }
 
-// Rinumera in sequenza (Squadra 1, Squadra 2, ...) le sole squadre con nome ancora
-// "di default" (mai personalizzato dall'utente, riconosciuto dal pattern "Squadra <N>").
-// Le squadre rinominate dall'utente non vengono toccate. Va richiamata dopo ogni
-// aggiunta/rimozione di squadra per evitare doppioni tipo due "Squadra 2" sulla
-// stessa commessa quando la squadra "Squadra 1" viene rimossa e ne viene aggiunta una nuova.
-function pwRinumeraSquadreDefault(cidx) {
-  const data = pwGetWeekData();
-  const squadre = data[cidx]?.squadre;
-  if (!squadre) return;
-  let n = 1;
-  squadre.forEach(sq => {
-    if (/^Squadra \d+$/.test((sq.nome || '').trim())) {
-      sq.nome = `Squadra ${n}`;
-      n++;
-    }
-  });
-}
-
 async function pwAddSquadra(btn) {
   if (!sbGuardWrite()) return;
   const cidx = parseInt(btn.dataset.cidx);
@@ -253,8 +320,10 @@ async function pwAddSquadra(btn) {
   if (data[cidx]) {
     const n = data[cidx].squadre.length + 1;
     data[cidx].squadre.push({ nome: `Squadra ${n}`, operatori: [{ nome: '', giorni: {} }] });
-    pwRinumeraSquadreDefault(cidx);
-    await pwSave(); pwRender();
+    const rin = pwSquadreRinumera(cidx), commessa = data[cidx].commessa, anno = pwAnno, week = pwWeek;
+    await pwSave();
+    await pwSqPropagaRinomine(anno, week, commessa, rin);
+    pwRender();
   }
 }
 
@@ -269,8 +338,10 @@ async function pwRemoveSquadra(btn) {
     : `Rimuovere "${sq?.nome || 'la squadra'}" e le assegnazioni della settimana dei suoi operatori?`;
   if (!await showConfirmAsync(msg, 'Rimuovi squadra')) return;
   data[cidx].squadre.splice(parseInt(sidx), 1);
-  pwRinumeraSquadreDefault(parseInt(cidx));
-  await pwSave(); pwRender();
+  const rin = pwSquadreRinumera(parseInt(cidx)), commessa = data[cidx].commessa, anno = pwAnno, week = pwWeek;
+  await pwSave();
+  await pwSqPropagaRinomine(anno, week, commessa, rin);
+  pwRender();
 }
 
 async function pwAddOp(btn) {
@@ -296,6 +367,14 @@ async function pwRemoveOp(btn) {
   await pwSave(); pwRender();
 }
 
+async function pwSqDopoSpostamento(cidx) {
+  const bc = pwGetWeekData()[cidx];
+  const rin = pwSquadreRinumera(cidx), commessa = bc && bc.commessa, anno = pwAnno, week = pwWeek;
+  await pwSave();
+  await pwSqPropagaRinomine(anno, week, commessa, rin);
+  pwRender();
+}
+
 async function pwMoveSquadraUp(btn) {
   if (!sbGuardWrite()) return;
   const cidx = parseInt(btn.dataset.cidx);
@@ -304,7 +383,7 @@ async function pwMoveSquadraUp(btn) {
   const squadre = data[cidx]?.squadre;
   if (squadre && sidx > 0) {
     [squadre[sidx - 1], squadre[sidx]] = [squadre[sidx], squadre[sidx - 1]];
-    await pwSave(); pwRender();
+    await pwSqDopoSpostamento(cidx);
   }
 }
 
@@ -316,7 +395,7 @@ async function pwMoveSquadraDown(btn) {
   const squadre = data[cidx]?.squadre;
   if (squadre && sidx < squadre.length - 1) {
     [squadre[sidx], squadre[sidx + 1]] = [squadre[sidx + 1], squadre[sidx]];
-    await pwSave(); pwRender();
+    await pwSqDopoSpostamento(cidx);
   }
 }
 
