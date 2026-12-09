@@ -833,6 +833,64 @@ function opDataUscita(op) {
   return date.length ? date.sort()[0] : '';
 }
 
+/* Fine del rapporto sui mesi dello staffing (v18.382.0): per ogni mese dell'anno
+   '' = in forza, 'ultimo' = il rapporto finisce a metà mese (quota = parte dei giorni
+   feriali ancora coperta), 'fuori' = mese tutto dopo la fine. null se l'operatore non
+   esce entro l'anno (o è un ex collega senza data registrata). La data è opDataUscita:
+   fine del contratto a termine o «Segna come Ex Collega», la prima delle due. */
+function _opFerialiFino(anno, mese, giorno) {
+  let n = 0;
+  const ultimo = new Date(Date.UTC(anno, mese + 1, 0)).getUTCDate();
+  for (let d = 1; d <= Math.min(giorno, ultimo); d++) {
+    const g = new Date(Date.UTC(anno, mese, d)).getUTCDay();
+    if (g !== 0 && g !== 6) n++;
+  }
+  return n;
+}
+
+function opUscitaStaffing(nome, anno) {
+  if (!nome) return null;
+  if (anno == null) anno = ANNO;
+  const op = (state.operatori || []).find(o => (o.nome_esteso || o.nome) === nome);
+  const data = opDataUscita(op);
+  if (!data || data === '0000-00-00' || !/^\d{4}-\d{2}-\d{2}/.test(data)) return null;
+  const y = +data.slice(0, 4), m = +data.slice(5, 7) - 1, d = +data.slice(8, 10);
+  if (y > anno) return null;
+  const mesi = new Array(12).fill(''), quota = new Array(12).fill(1);
+  for (let i = 0; i < 12; i++) {
+    if (y < anno || i > m) { mesi[i] = 'fuori'; quota[i] = 0; }
+    else if (i === m) {
+      const tot = _opFerialiFino(anno, i, 31), fino = _opFerialiFino(anno, i, d);
+      if (fino < tot) { mesi[i] = 'ultimo'; quota[i] = tot ? fino / tot : 0; }
+    }
+  }
+  if (!mesi.some(Boolean)) return null;
+  const contratto = op.contratto_tipo === 'determinato' && op.data_fine_rapporto === data;
+  return { data: data, contratto: contratto, mesi: mesi, quota: quota,
+    breve: (contratto ? 'contratto fino al ' : 'ex collega dal ') + fmtDate(data) };
+}
+
+// Giorni massimi staffabili nel mese i dato il rapporto (null = nessun limite)
+function opUscitaMaxGg(usc, i, anno) {
+  if (!usc || usc.quota[i] >= 1) return null;
+  return Math.floor(stfGiorniLavorativi(i, anno) * usc.quota[i] * 2) / 2;
+}
+
+/* Mesi con giorni staffati dopo la fine del rapporto (solo mesi 'fuori', ore non lavorate
+   escluse). righe = righe di staffing da guardare (default: tutte quelle dell'anno). */
+function opStaffatoOltreUscita(nome, anno, righe) {
+  const usc = opUscitaStaffing(nome, anno);
+  if (!usc) return [];
+  const rr = (righe || stfRighe(anno == null ? ANNO : anno)).filter(r => r.risorsa === nome && r.commessa !== 'ORE NON LAVORATE');
+  const out = [];
+  for (let i = 0; i < 12; i++) {
+    if (usc.mesi[i] !== 'fuori') continue;
+    const gg = rr.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
+    if (gg > 0) out.push({ i: i, gg: gg });
+  }
+  return out;
+}
+
 // anno/week ISO; senza argomenti la settimana mostrata in Pianificazione (pwAnno/pwWeek)
 function opAttivoInSettimana(op, anno, week) {
   const uscita = opDataUscita(op);

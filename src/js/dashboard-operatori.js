@@ -165,6 +165,8 @@ function opAvvisi(op) {
       out.push({ t: gg < 0 ? 'r' : 'g', txt: (gg < 0 ? 'Contratto scaduto il ' : 'Contratto fino al ') + fmtDate(op.data_fine_rapporto), scad: true });
     }
   }
+  const oltreUsc = opStaffatoOltreUscita(op.nome_esteso);
+  if (oltreUsc.length) out.push({ t: 'r', txt: '⛔ Staffato dopo la fine del rapporto', tip: 'Giorni allocati dopo il ' + fmtDate(opDataUscita(op)) + ': ' + oltreUsc.map(o => MESI[o.i] + ' ' + ggFmt(o.gg) + ' gg').join(', ') });
   if (op.orphan) out.push({ t: 'g', txt: 'no skill matrix', tip: 'Non presente nel foglio OPERATORI' });
   return out;
 }

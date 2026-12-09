@@ -116,6 +116,14 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.383.0
+
+- **«Sincronizza da Jira» su tutta la settimana non perde più i giorni recenti.** Con molti operatori la lettura worklog in un'unica chiamata superava le risorse della funzione Supabase (`WORKER_RESOURCE_LIMIT`): venerdì risultava a 0 e la produzione non veniva caricata. Ora le email vanno a gruppi di 5, due chiamate alla volta; un gruppo che fallisce per risorse viene diviso a metà e riprovato. Nessuna modifica a Supabase né alla funzione `jira-sync-worklogs`.
+
+## v18.382.0
+
+- **Staffing oltre la fine del contratto ben visibile.** Nella tabella dello staffing della commessa i mesi dopo la fine del contratto a termine (o dopo la data di «Segna come Ex Collega») sono tratteggiati; se hanno giorni staffati diventano rossi, e accanto al nome compare «⛔ fino al gg/mm/aaaa» (in giallo «⏳» se non ci sono ancora giorni oltre). Nel mese in cui il contratto finisce conta solo la parte ancora coperta. Scrivere giorni in un mese dopo la scadenza chiede conferma. La finestra «Aggiungi risorse» segna chi esce dentro il periodo («⛔ contratto fino al…»), non propone giorni dopo la scadenza e li mette in rosso se scritti a mano. L'elenco Commesse mostra l'avviso «⛔ … staffato dopo la fine del contratto», la scheda operatore «⛔ Staffato dopo la fine del rapporto» e «Da sistemare» ha il gruppo «Staffati dopo la fine del contratto» (prima solo i contratti già scaduti). Nessuna modifica a Supabase.
+
 ## v18.381.0
 
 - **Fabbisogno per skill: quanti ne mancano da staffare.** Sulle commesse con «Fabbisogno dettagliato per skill» (es. 70 WO + 2 MMS) l'app conta chi è già staffato nei mesi rimasti dell'anno, e ogni persona conta per una sola riga (72 persone diverse, non 70 + 2 sovrapposte). Il conteggio («staffati 48/72 · mancano 24», con una barra per riga) compare nel pannello della commessa, dove si aggiorna mentre si compilano le caselle, nella finestra del fabbisogno riga per riga e negli avvisi dell'elenco Commesse attive. Nella finestra «Aggiungi risorse» la classifica premia chi riempie una riga ancora scoperta («🎯 copre WO»). Le skill già contate dal fabbisogno non compaiono più anche come chip «almeno N» (WO 0/1 accanto a WO 0/70 confondeva).

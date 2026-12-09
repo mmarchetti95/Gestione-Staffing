@@ -45,6 +45,23 @@ async function _commitInlineCell(inp) {
     }
   }
 
+  // Oltre la fine del contratto: si può forzare, ma va confermato (v18.382.0)
+  const rUsc = state.staffing[staffingIdx];
+  const usc = rUsc && rUsc.commessa !== 'ORE NON LAVORATE' ? opUscitaStaffing(rUsc.risorsa, stfAnnoDi(rUsc)) : null;
+  const maxUsc = opUscitaMaxGg(usc, meseIdx, stfAnnoDi(rUsc));
+  if (usc && usc.mesi[meseIdx] && nuovoValore > (maxUsc || 0) + 0.01 && nuovoValore > vecchio) {
+    const chi = usc.contratto ? 'Il contratto a termine di ' + rUsc.risorsa + ' finisce il ' : rUsc.risorsa + ' è ex collega dal ';
+    const dove = usc.mesi[meseIdx] === 'fuori'
+      ? MESI_LONG[meseIdx] + ' è tutto dopo la fine del rapporto.'
+      : 'In ' + MESI_LONG[meseIdx] + ' il rapporto copre al massimo ' + ggFmt(maxUsc) + ' gg.';
+    const ok = await showConfirmAsync('⛔ Oltre la fine del contratto\n' + chi + fmtDate(usc.data) + '.\n' + dove + '\nStaffare comunque ' + ggFmt(nuovoValore) + ' gg?', 'Staffa comunque');
+    if (!ok) {
+      inp.value = ggInputVal(vecchio);
+      inp.classList.remove('over-limit', 'modified');
+      return;
+    }
+  }
+
   // Applico la modifica allo stato
   const r = state.staffing[staffingIdx];
   if (!r) return;
@@ -83,6 +100,21 @@ async function _commitInlineCell(inp) {
   } else {
     inp.style.fontWeight = '';
     inp.style.color = '#94a3b8';
+  }
+  // Fine del rapporto: colore della casella e del nome
+  if (usc) {
+    const td = inp.closest('td');
+    if (td) {
+      td.classList.remove('cm-fuori', 'cm-fuori-ko', 'cm-ultimo');
+      const c = cmUscitaCellaCls(usc, meseIdx, nuovoValore);
+      if (c) td.classList.add(c);
+      const tr = td.closest('tr');
+      const badge = tr && tr.querySelector('.cm-usc-badge');
+      if (badge) {
+        const n = tr.querySelectorAll('td.cm-fuori-ko').length;
+        badge.outerHTML = cmUscitaBadgeHtml(usc, n);
+      }
+    }
   }
   // Aggiorna il totale di riga
   const totCell = document.querySelector(`.row-total[data-idx="${staffingIdx}"]`);

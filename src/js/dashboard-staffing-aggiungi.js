@@ -278,12 +278,26 @@ function _staCarico(nome, commessa) {
     const dest = r.commessa === STF_ONL ? onl : (r.commessa === commessa ? qui : altrove);
     for (let i = 0; i < 12; i++) dest[i] += Number(r.mesi[i]) || 0;
   });
-  return { onl: onl, qui: qui, altrove: altrove };
+  // uscita = fine del rapporto mese per mese (v18.382.0): dopo non c'è capacità
+  return { onl: onl, qui: qui, altrove: altrove, uscita: opUscitaStaffing(nome) };
 }
 
-// Giorni che l'operatore può dare a questa commessa nel mese i (ferie e altre commesse tolte).
+// Giorni lavorativi del mese i ancora coperti dal rapporto (tutti, se non esce nell'anno).
+function _staGgRapporto(car, i) {
+  const max = opUscitaMaxGg(car.uscita, i);
+  return max === null ? stfGiorniLavorativi(i) : max;
+}
+
+// Giorni che l'operatore può dare a questa commessa nel mese i (ferie, altre commesse e
+// mesi dopo la fine del contratto tolti).
 function _staCapacita(car, i) {
-  return Math.max(0, stfGiorniLavorativi(i) - car.onl[i] - car.altrove[i]);
+  return Math.max(0, _staGgRapporto(car, i) - car.onl[i] - car.altrove[i]);
+}
+
+// Vero se nel mese i i giorni scelti vanno oltre la fine del rapporto
+function _staFuoriContratto(x, i) {
+  const max = opUscitaMaxGg(x.car.uscita, i);
+  return max !== null && (Number(x.mesi[i]) || 0) > max + 0.01;
 }
 
 // Giornate in Griglia sulla commessa, per operatore (tutti gli anni).
@@ -534,11 +548,17 @@ function _staValuta(op, bis) {
   const mesiLib = fut.length ? fut : mesi;
   const car = _staCarico(nome, _sta.commessa);
   let gl = 0, lib = 0;
-  mesiLib.forEach(i => { const g = stfGiorniLavorativi(i); gl += g; lib += Math.max(0, g - car.onl[i] - car.altrove[i] - car.qui[i]); });
+  mesiLib.forEach(i => { gl += stfGiorniLavorativi(i); lib += Math.max(0, _staGgRapporto(car, i) - car.onl[i] - car.altrove[i] - car.qui[i]); });
   const libero = gl ? lib / gl : 0;
   const inSquadra = bis.sq.base.some(o => o.id === op.id);
   const motivi = [];
   let punti = STA_PESI.libero * libero + (libero < 0.1 ? STA_PESI.pieno : 0);
+  // fine del contratto dentro il periodo: in evidenza, prima degli altri motivi
+  if (car.uscita && mesi.some(i => car.uscita.mesi[i])) {
+    const fuori = mesi.filter(i => car.uscita.mesi[i] === 'fuori');
+    motivi.push({ cls: 'ko', t: '⛔ ' + car.uscita.breve, tit: 'Il rapporto finisce prima della fine del periodo scelto' +
+      (fuori.length ? ': ' + fuori.map(i => MESI[i]).join(', ') + ' non sono staffabili' : '') + '. I giorni proposti si fermano alla fine del contratto.' });
+  }
 
   // requisiti: premia chi copre ciò che manca (squadra senza di lui, se ne fa già parte)
   bis.cop.forEach(c => {
@@ -608,6 +628,7 @@ function _staValuta(op, bis) {
 function _staBarreHtml(car) {
   return '<span class="sta-barre" title="Occupazione mese per mese nel periodo (ferie, altre commesse e questa)">' + _staMesi().map(i => {
     const gl = stfGiorniLavorativi(i) || 1;
+    if (car.uscita && car.uscita.mesi[i] === 'fuori') return '<i class="fuori" style="height:100%" title="' + MESI[i] + ': dopo la fine del rapporto (' + esc(car.uscita.breve) + ')"></i>';
     const occ = car.onl[i] + car.altrove[i] + car.qui[i];
     const f = Math.min(1, occ / gl);
     const cls = occ > gl + 0.01 ? 'ko' : f >= 0.95 ? 'pieno' : f > 0.5 ? 'meta' : '';
@@ -824,6 +845,7 @@ function _staRegola(x, i) {
   else if (s.modo === 'gg') v = Number(s.valGg) || 0;
   else return x.mesi[i];
   if (s.cap) v = Math.min(v, _staCapacita(x.car, i));
+  else v = Math.min(v, Math.max(0, _staGgRapporto(x.car, i) - x.car.onl[i]));
   return Math.max(0, Math.round(v * 2) / 2);
 }
 
@@ -854,6 +876,10 @@ function _staOltre(x, i) {
   return (Number(x.mesi[i]) || 0) > _staCapacita(x.car, i) + 0.01;
 }
 
+function _staCellaCls(x, i) {
+  return _staFuoriContratto(x, i) ? ' oltre fuori' : _staOltre(x, i) ? ' oltre' : '';
+}
+
 function _staRenderSel() {
   const box = document.getElementById('sta-sel');
   if (!box) return;
@@ -868,17 +894,21 @@ function _staRenderSel() {
     const celle = mesi.map(i => {
       const cap = _staCapacita(x.car, i);
       const gl = stfGiorniLavorativi(i);
+      const usc = x.car.uscita && x.car.uscita.mesi[i];
       const tit = MESI_LONG[i] + ': ' + gl + ' gg lavorativi · ferie/non lavorate ' + ggFmt(x.car.onl[i] || 0) + ' · altre commesse ' + ggFmt(x.car.altrove[i] || 0) + ' → liberi per ' + _sta.commessa + ': ' + ggFmt(cap) +
-        (x.esiste ? ' · ora su questa commessa: ' + ggFmt(x.car.qui[i] || 0) : '');
-      return '<td><input type="text" inputmode="decimal" class="sta-cella' + (_staOltre(x, i) ? ' oltre' : '') + '" data-sta-cella="' + esc(x.id) + '|' + i + '" value="' + esc(ggFmt(x.mesi[i])) + '" placeholder="0" title="' + esc(tit) + '">' +
-        '<div class="sta-cap" title="' + esc(tit) + '">lib ' + (ggFmt(cap) || '0') + '</div></td>';
+        (x.esiste ? ' · ora su questa commessa: ' + ggFmt(x.car.qui[i] || 0) : '') +
+        (usc === 'fuori' ? ' · ⛔ dopo la fine del rapporto (' + x.car.uscita.breve + ')' : usc ? ' · ⏳ ' + x.car.uscita.breve + ': al massimo ' + ggFmt(_staGgRapporto(x.car, i)) + ' gg' : '');
+      return '<td' + (usc ? ' class="sta-usc-' + usc + '"' : '') + '><input type="text" inputmode="decimal" class="sta-cella' + _staCellaCls(x, i) + '" data-sta-cella="' + esc(x.id) + '|' + i + '" value="' + esc(ggFmt(x.mesi[i])) + '" placeholder="0" title="' + esc(tit) + '">' +
+        '<div class="sta-cap" title="' + esc(tit) + '">' + (usc === 'fuori' ? '<b class="sta-cap-fuori">fuori contr.</b>' : 'lib ' + (ggFmt(cap) || '0')) + '</div></td>';
     }).join('');
-    return '<tr><td class="sta-sel-nome">' + esc(x.nome) + (x.esiste ? '<div class="sta-tag" title="I valori mostrati sono quelli attuali su questa commessa: quelli che salvi li sostituiscono nei mesi del periodo">già in squadra · valori attuali</div>' : '') + '</td>' +
+    const uscNel = x.car.uscita && mesi.some(i => x.car.uscita.mesi[i]);
+    return '<tr><td class="sta-sel-nome">' + esc(x.nome) +
+      (uscNel ? '<div class="sta-usc-tag" title="Il rapporto finisce dentro il periodo: i mesi dopo sono tratteggiati e non staffabili">⛔ ' + esc(x.car.uscita.breve) + '</div>' : '') + (x.esiste ? '<div class="sta-tag" title="I valori mostrati sono quelli attuali su questa commessa: quelli che salvi li sostituiscono nei mesi del periodo">già in squadra · valori attuali</div>' : '') + '</td>' +
       celle + '<td class="sta-tot" data-sta-tot="' + esc(x.id) + '">' + (ggFmt(tot) || '0') + '</td>' +
       '<td><button type="button" class="sta-togli" data-sta-op="' + esc(x.id) + '" title="Togli dalla selezione">✕</button></td></tr>';
   }).join('');
   box.innerHTML = '<div class="sta-sel-wrap"><table class="sta-tab"><thead>' + testa + '</thead><tbody>' + righe + '</tbody></table></div>' +
-    '<div class="sta-nota">«lib» = giorni ancora liberi della persona in quel mese. In rosso i mesi oltre la sua capacità. Puoi correggere ogni casella a mano.</div>';
+    '<div class="sta-nota">«lib» = giorni ancora liberi della persona in quel mese. In rosso i mesi oltre la sua capacità; tratteggiati i mesi dopo la fine del contratto. Puoi correggere ogni casella a mano.</div>';
 }
 
 function _staRenderRiep() {
@@ -892,8 +922,10 @@ function _staRenderRiep() {
   const frasi = _sta.sel.map(x => {
     const tot = mesi.reduce((t, i) => t + (Number(x.mesi[i]) || 0), 0);
     totale += tot;
-    const oltre = mesi.filter(i => _staOltre(x, i)).map(i => MESI[i] + ' +' + ggFmt(x.mesi[i] - _staCapacita(x.car, i)));
+    const fuori = mesi.filter(i => _staFuoriContratto(x, i)).map(i => MESI[i]);
+    const oltre = mesi.filter(i => _staOltre(x, i) && !_staFuoriContratto(x, i)).map(i => MESI[i] + ' +' + ggFmt(x.mesi[i] - _staCapacita(x.car, i)));
     return '<div>' + esc(x.nome) + ': <b>' + (ggFmt(tot) || '0') + ' gg-uomo</b>' +
+      (fuori.length ? ' <span class="sta-riep-fuori">⛔ oltre la fine del contratto (' + esc(fmtDate(x.car.uscita.data)) + '): ' + esc(fuori.join(', ')) + '</span>' : '') +
       (oltre.length ? ' <span class="text-red-700">⚠ oltre la capacità: ' + esc(oltre.join(', ')) + ' gg</span>' : '') + '</div>';
   });
   box.innerHTML = '<div class="text-xs text-slate-500">Su ' + esc(_sta.commessa) + ' ' + esc(periodo) + ' ' + ANNO + ' — totale <b class="text-slate-900">' + (ggFmt(totale) || '0') + ' gg-uomo</b></div>' + frasi.join('');
@@ -943,7 +975,8 @@ function _staInput(ev) {
     const i = parseInt(p[1], 10);
     x.mesi[i] = Math.min(31, _staNum(t.value));
     x.mano[i] = true;
-    t.classList.toggle('oltre', _staOltre(x, i));
+    t.classList.toggle('oltre', _staOltre(x, i) || _staFuoriContratto(x, i));
+    t.classList.toggle('fuori', _staFuoriContratto(x, i));
     const tot = document.querySelector('#sta-box [data-sta-tot="' + CSS.escape(x.id) + '"]');
     if (tot) tot.textContent = ggFmt(_staMesi().reduce((s, m) => s + (Number(x.mesi[m]) || 0), 0)) || '0';
     _staRenderRiep();

@@ -105,6 +105,10 @@ function _cmInfo(k, ass) {
     const ff = staFabbisognoCommessa(k, meta);
     if (ff && ff.mancano > 0) avvisi.push({ t: ff.livello === 'ko' ? 'r' : 'a', txt: 'mancano ' + ff.mancano + '/' + ff.tot + ' da staffare' });
   }
+  if (!isONL) {
+    const oltre = [...new Set(ass.map(a => a.risorsa))].filter(n => opStaffatoOltreUscita(n, ANNO, ass).length);
+    if (oltre.length) avvisi.push({ t: 'r', txt: '⛔ ' + (oltre.length === 1 ? oltre[0] + ' staffato' : oltre.length + ' persone staffate') + ' dopo la fine del contratto' });
+  }
   if (!isONL && !meta.email_referente) avvisi.push({ t: 'a', txt: 'Referente non impostato' });
   if (!isONL && ass.length) {
     const conf = calcolaConfrontoCommessa(k, mc);
@@ -115,6 +119,29 @@ function _cmInfo(k, ass) {
   }
   if (f && f.completata) avvisi.push({ t: 'g', txt: 'Valuta la chiusura' });
   return { k: k, meta: meta, ass: ass, isONL: isONL, risorse: risorse, ggMese: ggMese, ggAnno: ggAnno, fabb: fabb, avvisi: avvisi, carenza: fabb.ord === 0 };
+}
+
+/* Fine del rapporto nelle caselle dello staffing (v18.382.0). 'cm-fuori' = mese dopo la
+   fine, vuoto; 'cm-fuori-ko' = con giorni (o, nel mese in cui finisce, più giorni di quelli
+   ancora coperti dal contratto). Usate dal pannello e da _commitInlineCell. */
+function cmUscitaCellaCls(usc, i, val) {
+  if (!usc || !usc.mesi[i]) return '';
+  const max = opUscitaMaxGg(usc, i);
+  if (val > (max || 0) + 0.01) return 'cm-fuori-ko';
+  return usc.mesi[i] === 'fuori' ? 'cm-fuori' : 'cm-ultimo';
+}
+
+function cmUscitaCellaTitolo(usc, i) {
+  if (!usc || !usc.mesi[i]) return '';
+  const chi = usc.contratto ? 'Il contratto termina il ' : 'Ex collega dal ';
+  if (usc.mesi[i] === 'fuori') return ' · ⛔ ' + chi + fmtDate(usc.data) + ': mese dopo la fine del rapporto, non staffabile';
+  return ' · ⏳ ' + chi + fmtDate(usc.data) + ': in questo mese al massimo ' + ggFmt(opUscitaMaxGg(usc, i)) + ' gg';
+}
+
+function cmUscitaBadgeHtml(usc, nOltre) {
+  const tit = (usc.contratto ? 'Contratto a termine fino al ' : 'Ex collega dal ') + fmtDate(usc.data) +
+    (nOltre ? ': ha giorni staffati in ' + nOltre + (nOltre === 1 ? ' mese' : ' mesi') + ' dopo la fine del rapporto' : ': i mesi dopo sono tratteggiati');
+  return '<span class="cm-usc-badge' + (nOltre ? ' ko' : '') + '" title="' + esc(tit) + '">' + (nOltre ? '⛔ ' : '⏳ ') + 'fino al ' + esc(fmtDate(usc.data)) + '</span>';
 }
 
 function _cmPeriodo(meta) {
@@ -354,26 +381,36 @@ function _cmRenderDrawer() {
     const nomeHtml = n => opDi[n]
       ? '<button type="button" class="cm-op-link" data-db-apri-op="' + esc(opDi[n].id) + '" title="Apri la scheda di ' + esc(n) + '">' + esc(n) + '</button>'
       : esc(n);
+    let conUscita = false;
     const riga = a => {
       const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
+      // fine del rapporto: mesi dopo tratteggiati, in rosso se hanno giorni (v18.382.0)
+      const usc = isONL ? null : opUscitaStaffing(a.risorsa);
+      if (usc) conUscita = true;
+      let oltreUsc = 0;
       const mesiHtml = a.mesi.map((v, i) => {
         const val = Number(v) || 0;
         const gl = stfGiorniLavorativi(i);
         const isPast = i < mc;
+        const uscCls = cmUscitaCellaCls(usc, i, val);
+        if (uscCls === 'cm-fuori-ko') oltreUsc++;
         const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
         const inputCls = val > gl
           ? 'border-red-400 text-red-700 font-bold'
           : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
         const ferieTit = stfFerieCellaTitolo(state.staffing[a._idx], i);
         const esatto = val && ggInputVal(val) !== String(val) ? ' · valore esatto ' + String(val).replace('.', ',') + ' gg' : '';
-        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + esatto + ferieTit;
-        return '<td class="p-0.5 ' + bgCls + '" title="' + esc(title) + '"' + (ferieTit ? ' style="box-shadow:inset 0 -2px 0 #38bdf8;"' : '') + '>' +
+        const uscTit = cmUscitaCellaTitolo(usc, i);
+        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + esatto + ferieTit + uscTit;
+        return '<td class="p-0.5 ' + bgCls + (uscCls ? ' ' + uscCls : '') + '" title="' + esc(title) + '"' + (ferieTit ? ' style="box-shadow:inset 0 -2px 0 #38bdf8;"' : '') + '>' +
           '<input type="number" min="0" max="99" step="0.5" class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ' + inputCls + (isPast ? ' opacity-50' : '') + '"' +
           ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + ggInputVal(val) + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
         '</td>';
       }).join('');
+      const ex = isOperatoreLicenziato(a.risorsa);
       return '<tr class="border-b border-slate-100 staffing-row" data-idx="' + a._idx + '">' +
-        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(a.risorsa) + (ex ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') +
+          (usc && (!ex || oltreUsc) ? cmUscitaBadgeHtml(usc, oltreUsc) : '') + '</td>' +
         mesiHtml +
         '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggFmt(ggTot) || '—') + '</td>' +
         '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
@@ -401,7 +438,8 @@ function _cmRenderDrawer() {
         MESI.map((m, i) => '<th data-mese="' + i + '" class="text-center text-[9px] font-medium ' + (i < mc ? 'text-slate-400' : 'text-slate-600') + ' px-0.5">' + m + '</th>').join('') +
         '<th class="text-center text-[9px] font-medium text-slate-600 px-1">TOT</th><th></th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="text-[11px] text-slate-500 mt-1">Clic su un numero per cambiarlo (Invio per salvare, Esc per annullare). In rosso i mesi oltre i giorni lavorativi.</div>';
+      '<div class="text-[11px] text-slate-500 mt-1">Clic su un numero per cambiarlo (Invio per salvare, Esc per annullare). In rosso i mesi oltre i giorni lavorativi.' +
+        (conUscita ? ' <span class="cm-usc-legenda"><i></i> tratteggiati i mesi dopo la fine del contratto: <b class="text-red-700">pieni di rosso se hanno giorni staffati</b>.</span>' : '') + '</div>';
   }
   const meseSel = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
 

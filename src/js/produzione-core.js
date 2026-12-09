@@ -797,6 +797,59 @@ async function _cpEdgeErr(error, fnName) {
 
 HELP_TEXTS['cp-sync-jira'] = 'Aggiorna le colonne "Ore Jira" e "Ticket/Epic" di TUTTE le squadre pianificate questa settimana, prendendo i worklog reali da Jira. Sovrascrive i valori già presenti in quelle colonne; non tocca "Ore Report Prod.".\n\nKm/Cad: per i ticket che qui non hanno ancora un valore lo legge da Jira e lo segna "👁 da verificare". Dopo una seconda conferma SCRIVE SU JIRA i Km/Cad verificati (da report o confermati a mano), solo per la differenza rispetto all\'ultimo invio e nel campo scelto per la commessa; i valori da verificare non vengono inviati.\n\nOgni squadra ha anche un bottone "🔄 Sincronizza squadra" per farlo solo su quella riga invece che su tutta la settimana.';
 
+// v18.383.0: la sync su tutta la settimana con molti operatori in un'unica chiamata
+// a jira-sync-worklogs superava le risorse della funzione (WORKER_RESOURCE_LIMIT) e i giorni
+// più recenti restavano vuoti. Qui le email vanno a gruppi piccoli, due chiamate alla volta;
+// un gruppo che fallisce per risorse viene diviso a metà e riprovato. Stesso formato di
+// risposta di jira-sync-worklogs: { results, errors } unite per email.
+const CP_SYNC_GRUPPO = 5;
+const CP_SYNC_PARALLELE = 2;
+async function cpLeggiWorklogGruppi(emails, startDate, endDate, status, etichetta) {
+  const results = {};
+  const errors = {};
+  const gruppi = [];
+  for (let i = 0; i < emails.length; i += CP_SYNC_GRUPPO) gruppi.push(emails.slice(i, i + CP_SYNC_GRUPPO));
+  let fatti = 0;
+  const totale = gruppi.length;
+
+  async function cpLeggiGruppo(gruppo, tentativo) {
+    const { data, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
+      body: { emails: gruppo, startDate, endDate },
+    });
+    if (error) {
+      const msg = await _cpEdgeErr(error, 'jira-sync-worklogs');
+      if (/WORKER_RESOURCE_LIMIT|compute resources/i.test(msg)) {
+        if (gruppo.length > 1) {
+          const meta = Math.ceil(gruppo.length / 2);
+          await cpLeggiGruppo(gruppo.slice(0, meta), 0);
+          await cpLeggiGruppo(gruppo.slice(meta), 0);
+          return;
+        }
+        if (tentativo < 2) {
+          await new Promise(r => setTimeout(r, 4000 * (tentativo + 1)));
+          return cpLeggiGruppo(gruppo, tentativo + 1);
+        }
+      }
+      throw new Error(msg);
+    }
+    Object.assign(results, (data && data.results) || {});
+    Object.assign(errors, (data && data.errors) || {});
+  }
+
+  let prossimo = 0;
+  async function cpOperaioSync() {
+    while (prossimo < gruppi.length) {
+      const g = gruppi[prossimo++];
+      await cpLeggiGruppo(g, 0);
+      fatti++;
+      if (status) status.textContent = `⏳ Lettura Jira${etichetta} ${fatti}/${totale}…`;
+    }
+  }
+  const n = Math.min(CP_SYNC_PARALLELE, totale);
+  await Promise.all(Array.from({ length: n }, cpOperaioSync));
+  return { results, errors };
+}
+
 // scopeCommessa/scopeSquadra: se entrambi valorizzati, la sync (worklog + KM) si limita
 // a quella squadra invece che a tutta la settimana. btnEl: bottone da disabilitare durante
 // la sync (default il bottone globale in header, per compatibilità con la chiamata senza argomenti).
@@ -888,14 +941,12 @@ async function pwControlloSyncJira(scopeCommessa, scopeSquadra, btnEl, opts) {
     const fornMsg = await cpFornWlPrimaDellaSync(anno, week, status);
     if (status) status.textContent = `⏳ Sincronizzazione${scopeLabel} in corso…`;
 
-    // Chiamata Edge Function
-    const { data: fnData, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails, startDate, endDate },
-    });
-    if (error) throw new Error(await _cpEdgeErr(error, 'jira-sync-worklogs'));
+    // Lettura worklog da Jira, a gruppi (v18.383.0)
+    const lettura = await cpLeggiWorklogGruppi(emails, startDate, endDate, status, scoped ? ' squadra' : '');
+    if (status) status.textContent = `⏳ Sincronizzazione${scopeLabel} in corso…`;
 
-    const results = (fnData && fnData.results) || {};
-    const errs    = (fnData && fnData.errors)  || {};
+    const results = lettura.results;
+    const errs    = lettura.errors;
 
     // Costruisci i record da upsertare (Decisione B: operatori senza email saltati)
     const records = [];

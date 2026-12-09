@@ -563,6 +563,15 @@
   .db-drawer.db-espanso table { font-size: 12px; }
   .db-drawer.db-espanso th { font-size: 12px !important; padding: 6px 4px; }
   .db-drawer.db-espanso .cm-staff-table td:first-child { font-size: 13px; padding: 6px 10px; }
+  /* Fine del contratto nello staffing (v18.382.0): mesi dopo tratteggiati, rossi se staffati */
+  .cm-staff-table td.cm-fuori { background: repeating-linear-gradient(135deg, #f1f5f9 0 4px, #e2e8f0 4px 8px) !important; }
+  .cm-staff-table td.cm-fuori input { background: transparent; }
+  .cm-staff-table td.cm-ultimo { box-shadow: inset 0 -3px 0 #f59e0b; }
+  .cm-staff-table td.cm-fuori-ko { background: repeating-linear-gradient(135deg, #fecaca 0 4px, #fca5a5 4px 8px) !important; }
+  .cm-staff-table td.cm-fuori-ko input { border-color: #b91c1c !important; border-width: 2px; color: #991b1b !important; font-weight: 700; background: #fff; opacity: 1 !important; }
+  .cm-usc-badge { display: inline-block; margin-left: 4px; font-size: 9px; font-weight: 600; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 4px; padding: 0 4px; }
+  .cm-usc-badge.ko { color: #fff; background: #dc2626; border-color: #b91c1c; }
+  .cm-usc-legenda i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; border: 1px solid #cbd5e1; background: repeating-linear-gradient(135deg, #f1f5f9 0 3px, #cbd5e1 3px 6px); }
   .db-drawer.db-espanso .inline-cell-input { width: 3.4rem; font-size: 13px; padding: 4px 0; }
   .db-drawer.db-espanso .confronto-box, .db-drawer.db-espanso .confronto-box * { font-size: 12.5px; }
   /* Nome cliccabile: operatore nello staffing della commessa, commessa negli Impegni. */
@@ -755,6 +764,13 @@
   .sta-barre { display: inline-flex; align-items: flex-end; gap: 1px; height: 18px; width: 64px; }
   .sta-barre i { flex: 1; background: #cbd5e1; border-radius: 1px; min-width: 2px; }
   .sta-barre i.meta { background: #fbbf24; } .sta-barre i.pieno { background: #f97316; } .sta-barre i.ko { background: #dc2626; }
+  .sta-barre i.fuori { background: repeating-linear-gradient(135deg, #e2e8f0 0 2px, #94a3b8 2px 4px); }
+  .sta-tab td.sta-usc-fuori { background: repeating-linear-gradient(135deg, #f8fafc 0 4px, #e2e8f0 4px 8px); }
+  .sta-tab td.sta-usc-ultimo { box-shadow: inset 0 -3px 0 #f59e0b; }
+  .sta-cella.fuori { border: 2px solid #b91c1c; background: #fecaca; color: #7f1d1d; font-weight: 700; }
+  .sta-cap-fuori { color: #b91c1c; font-weight: 700; }
+  .sta-usc-tag { display: inline-block; margin-top: 2px; font-size: 10px; font-weight: 600; color: #fff; background: #dc2626; border-radius: 4px; padding: 0 5px; }
+  .sta-riep-fuori { color: #fff; background: #dc2626; border-radius: 4px; padding: 0 5px; font-weight: 600; }
   .sta-sq { border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; padding: 8px 10px; }
   .sta-sq-titolo { font-size: 12px; color: #334155; margin-bottom: 4px; }
   .sta-sq-req { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
@@ -3903,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.381.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.383.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -8507,6 +8523,8 @@ function opAvvisi(op) {
       out.push({ t: gg < 0 ? 'r' : 'g', txt: (gg < 0 ? 'Contratto scaduto il ' : 'Contratto fino al ') + fmtDate(op.data_fine_rapporto), scad: true });
     }
   }
+  const oltreUsc = opStaffatoOltreUscita(op.nome_esteso);
+  if (oltreUsc.length) out.push({ t: 'r', txt: '⛔ Staffato dopo la fine del rapporto', tip: 'Giorni allocati dopo il ' + fmtDate(opDataUscita(op)) + ': ' + oltreUsc.map(o => MESI[o.i] + ' ' + ggFmt(o.gg) + ' gg').join(', ') });
   if (op.orphan) out.push({ t: 'g', txt: 'no skill matrix', tip: 'Non presente nel foglio OPERATORI' });
   return out;
 }
@@ -10834,6 +10852,10 @@ function _cmInfo(k, ass) {
     const ff = staFabbisognoCommessa(k, meta);
     if (ff && ff.mancano > 0) avvisi.push({ t: ff.livello === 'ko' ? 'r' : 'a', txt: 'mancano ' + ff.mancano + '/' + ff.tot + ' da staffare' });
   }
+  if (!isONL) {
+    const oltre = [...new Set(ass.map(a => a.risorsa))].filter(n => opStaffatoOltreUscita(n, ANNO, ass).length);
+    if (oltre.length) avvisi.push({ t: 'r', txt: '⛔ ' + (oltre.length === 1 ? oltre[0] + ' staffato' : oltre.length + ' persone staffate') + ' dopo la fine del contratto' });
+  }
   if (!isONL && !meta.email_referente) avvisi.push({ t: 'a', txt: 'Referente non impostato' });
   if (!isONL && ass.length) {
     const conf = calcolaConfrontoCommessa(k, mc);
@@ -10844,6 +10866,29 @@ function _cmInfo(k, ass) {
   }
   if (f && f.completata) avvisi.push({ t: 'g', txt: 'Valuta la chiusura' });
   return { k: k, meta: meta, ass: ass, isONL: isONL, risorse: risorse, ggMese: ggMese, ggAnno: ggAnno, fabb: fabb, avvisi: avvisi, carenza: fabb.ord === 0 };
+}
+
+/* Fine del rapporto nelle caselle dello staffing (v18.382.0). 'cm-fuori' = mese dopo la
+   fine, vuoto; 'cm-fuori-ko' = con giorni (o, nel mese in cui finisce, più giorni di quelli
+   ancora coperti dal contratto). Usate dal pannello e da _commitInlineCell. */
+function cmUscitaCellaCls(usc, i, val) {
+  if (!usc || !usc.mesi[i]) return '';
+  const max = opUscitaMaxGg(usc, i);
+  if (val > (max || 0) + 0.01) return 'cm-fuori-ko';
+  return usc.mesi[i] === 'fuori' ? 'cm-fuori' : 'cm-ultimo';
+}
+
+function cmUscitaCellaTitolo(usc, i) {
+  if (!usc || !usc.mesi[i]) return '';
+  const chi = usc.contratto ? 'Il contratto termina il ' : 'Ex collega dal ';
+  if (usc.mesi[i] === 'fuori') return ' · ⛔ ' + chi + fmtDate(usc.data) + ': mese dopo la fine del rapporto, non staffabile';
+  return ' · ⏳ ' + chi + fmtDate(usc.data) + ': in questo mese al massimo ' + ggFmt(opUscitaMaxGg(usc, i)) + ' gg';
+}
+
+function cmUscitaBadgeHtml(usc, nOltre) {
+  const tit = (usc.contratto ? 'Contratto a termine fino al ' : 'Ex collega dal ') + fmtDate(usc.data) +
+    (nOltre ? ': ha giorni staffati in ' + nOltre + (nOltre === 1 ? ' mese' : ' mesi') + ' dopo la fine del rapporto' : ': i mesi dopo sono tratteggiati');
+  return '<span class="cm-usc-badge' + (nOltre ? ' ko' : '') + '" title="' + esc(tit) + '">' + (nOltre ? '⛔ ' : '⏳ ') + 'fino al ' + esc(fmtDate(usc.data)) + '</span>';
 }
 
 function _cmPeriodo(meta) {
@@ -11083,26 +11128,36 @@ function _cmRenderDrawer() {
     const nomeHtml = n => opDi[n]
       ? '<button type="button" class="cm-op-link" data-db-apri-op="' + esc(opDi[n].id) + '" title="Apri la scheda di ' + esc(n) + '">' + esc(n) + '</button>'
       : esc(n);
+    let conUscita = false;
     const riga = a => {
       const ggTot = a.mesi.reduce((s, v) => s + (Number(v) || 0), 0);
+      // fine del rapporto: mesi dopo tratteggiati, in rosso se hanno giorni (v18.382.0)
+      const usc = isONL ? null : opUscitaStaffing(a.risorsa);
+      if (usc) conUscita = true;
+      let oltreUsc = 0;
       const mesiHtml = a.mesi.map((v, i) => {
         const val = Number(v) || 0;
         const gl = stfGiorniLavorativi(i);
         const isPast = i < mc;
+        const uscCls = cmUscitaCellaCls(usc, i, val);
+        if (uscCls === 'cm-fuori-ko') oltreUsc++;
         const bgCls = isPast ? 'bg-slate-50' : (val > gl ? 'bg-red-50' : 'bg-white');
         const inputCls = val > gl
           ? 'border-red-400 text-red-700 font-bold'
           : (val > 0 ? 'border-slate-300 text-slate-800 font-medium' : 'border-slate-200 text-slate-400');
         const ferieTit = stfFerieCellaTitolo(state.staffing[a._idx], i);
         const esatto = val && ggInputVal(val) !== String(val) ? ' · valore esatto ' + String(val).replace('.', ',') + ' gg' : '';
-        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + esatto + ferieTit;
-        return '<td class="p-0.5 ' + bgCls + '" title="' + esc(title) + '"' + (ferieTit ? ' style="box-shadow:inset 0 -2px 0 #38bdf8;"' : '') + '>' +
+        const uscTit = cmUscitaCellaTitolo(usc, i);
+        const title = (isPast ? MESI_LONG[i] + ' (mese storico) · ' + gl + ' gg lavorativi' : MESI_LONG[i] + ' · ' + gl + ' gg lavorativi disponibili') + esatto + ferieTit + uscTit;
+        return '<td class="p-0.5 ' + bgCls + (uscCls ? ' ' + uscCls : '') + '" title="' + esc(title) + '"' + (ferieTit ? ' style="box-shadow:inset 0 -2px 0 #38bdf8;"' : '') + '>' +
           '<input type="number" min="0" max="99" step="0.5" class="inline-cell-input w-10 text-center text-[11px] border rounded py-0.5 ' + inputCls + (isPast ? ' opacity-50' : '') + '"' +
           ' data-idx="' + a._idx + '" data-mese="' + i + '" data-gl="' + gl + '" value="' + ggInputVal(val) + '" placeholder="·" aria-label="' + esc(a.risorsa) + ', ' + MESI_LONG[i] + '">' +
         '</td>';
       }).join('');
+      const ex = isOperatoreLicenziato(a.risorsa);
       return '<tr class="border-b border-slate-100 staffing-row" data-idx="' + a._idx + '">' +
-        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(a.risorsa) + (isOperatoreLicenziato(a.risorsa) ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') + '</td>' +
+        '<td class="p-1 text-xs font-medium text-slate-800 sticky left-0 bg-white whitespace-nowrap" style="z-index:2;box-shadow:1px 0 0 #e2e8f0;">' + nomeHtml(a.risorsa) + (ex ? '<span class="text-[9px] font-semibold bg-red-100 text-red-500 rounded px-1 ml-1">ex</span>' : '') +
+          (usc && (!ex || oltreUsc) ? cmUscitaBadgeHtml(usc, oltreUsc) : '') + '</td>' +
         mesiHtml +
         '<td class="text-center text-xs font-semibold text-slate-700 px-1 row-total" data-idx="' + a._idx + '">' + (ggFmt(ggTot) || '—') + '</td>' +
         '<td class="p-1 text-right"><button type="button" class="del-staffing text-xs text-slate-400 hover:text-red-600" data-idx="' + a._idx + '" title="Rimuovi tutta questa riga" aria-label="Rimuovi la riga di ' + esc(a.risorsa) + '">🗑</button></td>' +
@@ -11130,7 +11185,8 @@ function _cmRenderDrawer() {
         MESI.map((m, i) => '<th data-mese="' + i + '" class="text-center text-[9px] font-medium ' + (i < mc ? 'text-slate-400' : 'text-slate-600') + ' px-0.5">' + m + '</th>').join('') +
         '<th class="text-center text-[9px] font-medium text-slate-600 px-1">TOT</th><th></th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="text-[11px] text-slate-500 mt-1">Clic su un numero per cambiarlo (Invio per salvare, Esc per annullare). In rosso i mesi oltre i giorni lavorativi.</div>';
+      '<div class="text-[11px] text-slate-500 mt-1">Clic su un numero per cambiarlo (Invio per salvare, Esc per annullare). In rosso i mesi oltre i giorni lavorativi.' +
+        (conUscita ? ' <span class="cm-usc-legenda"><i></i> tratteggiati i mesi dopo la fine del contratto: <b class="text-red-700">pieni di rosso se hanno giorni staffati</b>.</span>' : '') + '</div>';
   }
   const meseSel = _confrontoMeseSel[k] !== undefined ? _confrontoMeseSel[k] : mc;
 
@@ -12612,12 +12668,26 @@ function _staCarico(nome, commessa) {
     const dest = r.commessa === STF_ONL ? onl : (r.commessa === commessa ? qui : altrove);
     for (let i = 0; i < 12; i++) dest[i] += Number(r.mesi[i]) || 0;
   });
-  return { onl: onl, qui: qui, altrove: altrove };
+  // uscita = fine del rapporto mese per mese (v18.382.0): dopo non c'è capacità
+  return { onl: onl, qui: qui, altrove: altrove, uscita: opUscitaStaffing(nome) };
 }
 
-// Giorni che l'operatore può dare a questa commessa nel mese i (ferie e altre commesse tolte).
+// Giorni lavorativi del mese i ancora coperti dal rapporto (tutti, se non esce nell'anno).
+function _staGgRapporto(car, i) {
+  const max = opUscitaMaxGg(car.uscita, i);
+  return max === null ? stfGiorniLavorativi(i) : max;
+}
+
+// Giorni che l'operatore può dare a questa commessa nel mese i (ferie, altre commesse e
+// mesi dopo la fine del contratto tolti).
 function _staCapacita(car, i) {
-  return Math.max(0, stfGiorniLavorativi(i) - car.onl[i] - car.altrove[i]);
+  return Math.max(0, _staGgRapporto(car, i) - car.onl[i] - car.altrove[i]);
+}
+
+// Vero se nel mese i i giorni scelti vanno oltre la fine del rapporto
+function _staFuoriContratto(x, i) {
+  const max = opUscitaMaxGg(x.car.uscita, i);
+  return max !== null && (Number(x.mesi[i]) || 0) > max + 0.01;
 }
 
 // Giornate in Griglia sulla commessa, per operatore (tutti gli anni).
@@ -12868,11 +12938,17 @@ function _staValuta(op, bis) {
   const mesiLib = fut.length ? fut : mesi;
   const car = _staCarico(nome, _sta.commessa);
   let gl = 0, lib = 0;
-  mesiLib.forEach(i => { const g = stfGiorniLavorativi(i); gl += g; lib += Math.max(0, g - car.onl[i] - car.altrove[i] - car.qui[i]); });
+  mesiLib.forEach(i => { gl += stfGiorniLavorativi(i); lib += Math.max(0, _staGgRapporto(car, i) - car.onl[i] - car.altrove[i] - car.qui[i]); });
   const libero = gl ? lib / gl : 0;
   const inSquadra = bis.sq.base.some(o => o.id === op.id);
   const motivi = [];
   let punti = STA_PESI.libero * libero + (libero < 0.1 ? STA_PESI.pieno : 0);
+  // fine del contratto dentro il periodo: in evidenza, prima degli altri motivi
+  if (car.uscita && mesi.some(i => car.uscita.mesi[i])) {
+    const fuori = mesi.filter(i => car.uscita.mesi[i] === 'fuori');
+    motivi.push({ cls: 'ko', t: '⛔ ' + car.uscita.breve, tit: 'Il rapporto finisce prima della fine del periodo scelto' +
+      (fuori.length ? ': ' + fuori.map(i => MESI[i]).join(', ') + ' non sono staffabili' : '') + '. I giorni proposti si fermano alla fine del contratto.' });
+  }
 
   // requisiti: premia chi copre ciò che manca (squadra senza di lui, se ne fa già parte)
   bis.cop.forEach(c => {
@@ -12942,6 +13018,7 @@ function _staValuta(op, bis) {
 function _staBarreHtml(car) {
   return '<span class="sta-barre" title="Occupazione mese per mese nel periodo (ferie, altre commesse e questa)">' + _staMesi().map(i => {
     const gl = stfGiorniLavorativi(i) || 1;
+    if (car.uscita && car.uscita.mesi[i] === 'fuori') return '<i class="fuori" style="height:100%" title="' + MESI[i] + ': dopo la fine del rapporto (' + esc(car.uscita.breve) + ')"></i>';
     const occ = car.onl[i] + car.altrove[i] + car.qui[i];
     const f = Math.min(1, occ / gl);
     const cls = occ > gl + 0.01 ? 'ko' : f >= 0.95 ? 'pieno' : f > 0.5 ? 'meta' : '';
@@ -13158,6 +13235,7 @@ function _staRegola(x, i) {
   else if (s.modo === 'gg') v = Number(s.valGg) || 0;
   else return x.mesi[i];
   if (s.cap) v = Math.min(v, _staCapacita(x.car, i));
+  else v = Math.min(v, Math.max(0, _staGgRapporto(x.car, i) - x.car.onl[i]));
   return Math.max(0, Math.round(v * 2) / 2);
 }
 
@@ -13188,6 +13266,10 @@ function _staOltre(x, i) {
   return (Number(x.mesi[i]) || 0) > _staCapacita(x.car, i) + 0.01;
 }
 
+function _staCellaCls(x, i) {
+  return _staFuoriContratto(x, i) ? ' oltre fuori' : _staOltre(x, i) ? ' oltre' : '';
+}
+
 function _staRenderSel() {
   const box = document.getElementById('sta-sel');
   if (!box) return;
@@ -13202,17 +13284,21 @@ function _staRenderSel() {
     const celle = mesi.map(i => {
       const cap = _staCapacita(x.car, i);
       const gl = stfGiorniLavorativi(i);
+      const usc = x.car.uscita && x.car.uscita.mesi[i];
       const tit = MESI_LONG[i] + ': ' + gl + ' gg lavorativi · ferie/non lavorate ' + ggFmt(x.car.onl[i] || 0) + ' · altre commesse ' + ggFmt(x.car.altrove[i] || 0) + ' → liberi per ' + _sta.commessa + ': ' + ggFmt(cap) +
-        (x.esiste ? ' · ora su questa commessa: ' + ggFmt(x.car.qui[i] || 0) : '');
-      return '<td><input type="text" inputmode="decimal" class="sta-cella' + (_staOltre(x, i) ? ' oltre' : '') + '" data-sta-cella="' + esc(x.id) + '|' + i + '" value="' + esc(ggFmt(x.mesi[i])) + '" placeholder="0" title="' + esc(tit) + '">' +
-        '<div class="sta-cap" title="' + esc(tit) + '">lib ' + (ggFmt(cap) || '0') + '</div></td>';
+        (x.esiste ? ' · ora su questa commessa: ' + ggFmt(x.car.qui[i] || 0) : '') +
+        (usc === 'fuori' ? ' · ⛔ dopo la fine del rapporto (' + x.car.uscita.breve + ')' : usc ? ' · ⏳ ' + x.car.uscita.breve + ': al massimo ' + ggFmt(_staGgRapporto(x.car, i)) + ' gg' : '');
+      return '<td' + (usc ? ' class="sta-usc-' + usc + '"' : '') + '><input type="text" inputmode="decimal" class="sta-cella' + _staCellaCls(x, i) + '" data-sta-cella="' + esc(x.id) + '|' + i + '" value="' + esc(ggFmt(x.mesi[i])) + '" placeholder="0" title="' + esc(tit) + '">' +
+        '<div class="sta-cap" title="' + esc(tit) + '">' + (usc === 'fuori' ? '<b class="sta-cap-fuori">fuori contr.</b>' : 'lib ' + (ggFmt(cap) || '0')) + '</div></td>';
     }).join('');
-    return '<tr><td class="sta-sel-nome">' + esc(x.nome) + (x.esiste ? '<div class="sta-tag" title="I valori mostrati sono quelli attuali su questa commessa: quelli che salvi li sostituiscono nei mesi del periodo">già in squadra · valori attuali</div>' : '') + '</td>' +
+    const uscNel = x.car.uscita && mesi.some(i => x.car.uscita.mesi[i]);
+    return '<tr><td class="sta-sel-nome">' + esc(x.nome) +
+      (uscNel ? '<div class="sta-usc-tag" title="Il rapporto finisce dentro il periodo: i mesi dopo sono tratteggiati e non staffabili">⛔ ' + esc(x.car.uscita.breve) + '</div>' : '') + (x.esiste ? '<div class="sta-tag" title="I valori mostrati sono quelli attuali su questa commessa: quelli che salvi li sostituiscono nei mesi del periodo">già in squadra · valori attuali</div>' : '') + '</td>' +
       celle + '<td class="sta-tot" data-sta-tot="' + esc(x.id) + '">' + (ggFmt(tot) || '0') + '</td>' +
       '<td><button type="button" class="sta-togli" data-sta-op="' + esc(x.id) + '" title="Togli dalla selezione">✕</button></td></tr>';
   }).join('');
   box.innerHTML = '<div class="sta-sel-wrap"><table class="sta-tab"><thead>' + testa + '</thead><tbody>' + righe + '</tbody></table></div>' +
-    '<div class="sta-nota">«lib» = giorni ancora liberi della persona in quel mese. In rosso i mesi oltre la sua capacità. Puoi correggere ogni casella a mano.</div>';
+    '<div class="sta-nota">«lib» = giorni ancora liberi della persona in quel mese. In rosso i mesi oltre la sua capacità; tratteggiati i mesi dopo la fine del contratto. Puoi correggere ogni casella a mano.</div>';
 }
 
 function _staRenderRiep() {
@@ -13226,8 +13312,10 @@ function _staRenderRiep() {
   const frasi = _sta.sel.map(x => {
     const tot = mesi.reduce((t, i) => t + (Number(x.mesi[i]) || 0), 0);
     totale += tot;
-    const oltre = mesi.filter(i => _staOltre(x, i)).map(i => MESI[i] + ' +' + ggFmt(x.mesi[i] - _staCapacita(x.car, i)));
+    const fuori = mesi.filter(i => _staFuoriContratto(x, i)).map(i => MESI[i]);
+    const oltre = mesi.filter(i => _staOltre(x, i) && !_staFuoriContratto(x, i)).map(i => MESI[i] + ' +' + ggFmt(x.mesi[i] - _staCapacita(x.car, i)));
     return '<div>' + esc(x.nome) + ': <b>' + (ggFmt(tot) || '0') + ' gg-uomo</b>' +
+      (fuori.length ? ' <span class="sta-riep-fuori">⛔ oltre la fine del contratto (' + esc(fmtDate(x.car.uscita.data)) + '): ' + esc(fuori.join(', ')) + '</span>' : '') +
       (oltre.length ? ' <span class="text-red-700">⚠ oltre la capacità: ' + esc(oltre.join(', ')) + ' gg</span>' : '') + '</div>';
   });
   box.innerHTML = '<div class="text-xs text-slate-500">Su ' + esc(_sta.commessa) + ' ' + esc(periodo) + ' ' + ANNO + ' — totale <b class="text-slate-900">' + (ggFmt(totale) || '0') + ' gg-uomo</b></div>' + frasi.join('');
@@ -13277,7 +13365,8 @@ function _staInput(ev) {
     const i = parseInt(p[1], 10);
     x.mesi[i] = Math.min(31, _staNum(t.value));
     x.mano[i] = true;
-    t.classList.toggle('oltre', _staOltre(x, i));
+    t.classList.toggle('oltre', _staOltre(x, i) || _staFuoriContratto(x, i));
+    t.classList.toggle('fuori', _staFuoriContratto(x, i));
     const tot = document.querySelector('#sta-box [data-sta-tot="' + CSS.escape(x.id) + '"]');
     if (tot) tot.textContent = ggFmt(_staMesi().reduce((s, m) => s + (Number(x.mesi[m]) || 0), 0)) || '0';
     _staRenderRiep();
@@ -14175,6 +14264,64 @@ function opDataUscita(op) {
   if (op.contratto_tipo === 'determinato' && op.data_fine_rapporto) date.push(op.data_fine_rapporto);
   if (op.licenziato) date.push(op.licenziato_il || '0000-00-00');
   return date.length ? date.sort()[0] : '';
+}
+
+/* Fine del rapporto sui mesi dello staffing (v18.382.0): per ogni mese dell'anno
+   '' = in forza, 'ultimo' = il rapporto finisce a metà mese (quota = parte dei giorni
+   feriali ancora coperta), 'fuori' = mese tutto dopo la fine. null se l'operatore non
+   esce entro l'anno (o è un ex collega senza data registrata). La data è opDataUscita:
+   fine del contratto a termine o «Segna come Ex Collega», la prima delle due. */
+function _opFerialiFino(anno, mese, giorno) {
+  let n = 0;
+  const ultimo = new Date(Date.UTC(anno, mese + 1, 0)).getUTCDate();
+  for (let d = 1; d <= Math.min(giorno, ultimo); d++) {
+    const g = new Date(Date.UTC(anno, mese, d)).getUTCDay();
+    if (g !== 0 && g !== 6) n++;
+  }
+  return n;
+}
+
+function opUscitaStaffing(nome, anno) {
+  if (!nome) return null;
+  if (anno == null) anno = ANNO;
+  const op = (state.operatori || []).find(o => (o.nome_esteso || o.nome) === nome);
+  const data = opDataUscita(op);
+  if (!data || data === '0000-00-00' || !/^\d{4}-\d{2}-\d{2}/.test(data)) return null;
+  const y = +data.slice(0, 4), m = +data.slice(5, 7) - 1, d = +data.slice(8, 10);
+  if (y > anno) return null;
+  const mesi = new Array(12).fill(''), quota = new Array(12).fill(1);
+  for (let i = 0; i < 12; i++) {
+    if (y < anno || i > m) { mesi[i] = 'fuori'; quota[i] = 0; }
+    else if (i === m) {
+      const tot = _opFerialiFino(anno, i, 31), fino = _opFerialiFino(anno, i, d);
+      if (fino < tot) { mesi[i] = 'ultimo'; quota[i] = tot ? fino / tot : 0; }
+    }
+  }
+  if (!mesi.some(Boolean)) return null;
+  const contratto = op.contratto_tipo === 'determinato' && op.data_fine_rapporto === data;
+  return { data: data, contratto: contratto, mesi: mesi, quota: quota,
+    breve: (contratto ? 'contratto fino al ' : 'ex collega dal ') + fmtDate(data) };
+}
+
+// Giorni massimi staffabili nel mese i dato il rapporto (null = nessun limite)
+function opUscitaMaxGg(usc, i, anno) {
+  if (!usc || usc.quota[i] >= 1) return null;
+  return Math.floor(stfGiorniLavorativi(i, anno) * usc.quota[i] * 2) / 2;
+}
+
+/* Mesi con giorni staffati dopo la fine del rapporto (solo mesi 'fuori', ore non lavorate
+   escluse). righe = righe di staffing da guardare (default: tutte quelle dell'anno). */
+function opStaffatoOltreUscita(nome, anno, righe) {
+  const usc = opUscitaStaffing(nome, anno);
+  if (!usc) return [];
+  const rr = (righe || stfRighe(anno == null ? ANNO : anno)).filter(r => r.risorsa === nome && r.commessa !== 'ORE NON LAVORATE');
+  const out = [];
+  for (let i = 0; i < 12; i++) {
+    if (usc.mesi[i] !== 'fuori') continue;
+    const gg = rr.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
+    if (gg > 0) out.push({ i: i, gg: gg });
+  }
+  return out;
 }
 
 // anno/week ISO; senza argomenti la settimana mostrata in Pianificazione (pwAnno/pwWeek)
@@ -17099,6 +17246,23 @@ async function _commitInlineCell(inp) {
     }
   }
 
+  // Oltre la fine del contratto: si può forzare, ma va confermato (v18.382.0)
+  const rUsc = state.staffing[staffingIdx];
+  const usc = rUsc && rUsc.commessa !== 'ORE NON LAVORATE' ? opUscitaStaffing(rUsc.risorsa, stfAnnoDi(rUsc)) : null;
+  const maxUsc = opUscitaMaxGg(usc, meseIdx, stfAnnoDi(rUsc));
+  if (usc && usc.mesi[meseIdx] && nuovoValore > (maxUsc || 0) + 0.01 && nuovoValore > vecchio) {
+    const chi = usc.contratto ? 'Il contratto a termine di ' + rUsc.risorsa + ' finisce il ' : rUsc.risorsa + ' è ex collega dal ';
+    const dove = usc.mesi[meseIdx] === 'fuori'
+      ? MESI_LONG[meseIdx] + ' è tutto dopo la fine del rapporto.'
+      : 'In ' + MESI_LONG[meseIdx] + ' il rapporto copre al massimo ' + ggFmt(maxUsc) + ' gg.';
+    const ok = await showConfirmAsync('⛔ Oltre la fine del contratto\n' + chi + fmtDate(usc.data) + '.\n' + dove + '\nStaffare comunque ' + ggFmt(nuovoValore) + ' gg?', 'Staffa comunque');
+    if (!ok) {
+      inp.value = ggInputVal(vecchio);
+      inp.classList.remove('over-limit', 'modified');
+      return;
+    }
+  }
+
   // Applico la modifica allo stato
   const r = state.staffing[staffingIdx];
   if (!r) return;
@@ -17137,6 +17301,21 @@ async function _commitInlineCell(inp) {
   } else {
     inp.style.fontWeight = '';
     inp.style.color = '#94a3b8';
+  }
+  // Fine del rapporto: colore della casella e del nome
+  if (usc) {
+    const td = inp.closest('td');
+    if (td) {
+      td.classList.remove('cm-fuori', 'cm-fuori-ko', 'cm-ultimo');
+      const c = cmUscitaCellaCls(usc, meseIdx, nuovoValore);
+      if (c) td.classList.add(c);
+      const tr = td.closest('tr');
+      const badge = tr && tr.querySelector('.cm-usc-badge');
+      if (badge) {
+        const n = tr.querySelectorAll('td.cm-fuori-ko').length;
+        badge.outerHTML = cmUscitaBadgeHtml(usc, n);
+      }
+    }
   }
   // Aggiorna il totale di riga
   const totCell = document.querySelector(`.row-total[data-idx="${staffingIdx}"]`);
@@ -18225,21 +18404,19 @@ function renderAlerts() {
     if (mesiKO.length) errori.push({ tipo: 'carenza', testo: '<b>' + k + '</b>: carenza FTE in ' + mesiKO.join(', ') });
   });
 
-  // Operatori con contratto a termine scaduto ma ancora impiegati su commesse
-  // nei mesi successivi alla fine rapporto (probabile errore di pianificazione/anagrafica)
+  // Operatori staffati nei mesi dopo la fine del rapporto (contratto a termine o ex
+  // collega con data): già usciti = «Ex colleghi ancora impiegati», in uscita più avanti
+  // = «Staffati dopo la fine del contratto» (v18.382.0; prima solo i contratti già scaduti).
   const oggiStr = new Date().toISOString().slice(0, 10);
   (state.operatori || []).forEach(op => {
-    if (op.contratto_tipo !== 'determinato' || !op.data_fine_rapporto) return;
-    if (op.data_fine_rapporto >= oggiStr) return;
-    const meseFine = meseFineRapportoInAnno(op);
-    if (meseFine === null || meseFine >= 12) return;
-    const righeOp = stfRighe().filter(r => r.risorsa === op.nome_esteso && r.commessa !== 'ORE NON LAVORATE');
-    const mesiKO = [];
-    for (let i = Math.max(0, meseFine + 1); i < 12; i++) {
-      const gg = righeOp.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
-      if (gg > 0) mesiKO.push(MESI[i] + ' (' + gg + 'gg)');
-    }
-    if (mesiKO.length) errori.push({ tipo: 'exImpiegato', testo: '<b>' + op.nome_esteso + '</b> (rapporto terminato il ' + fmtDate(op.data_fine_rapporto) + '): ancora impiegato in ' + mesiKO.join(', ') });
+    const nome = op.nome_esteso;
+    const usc = opUscitaStaffing(nome);
+    if (!usc) return;
+    const oltre = opStaffatoOltreUscita(nome);
+    if (!oltre.length) return;
+    const mesiKO = oltre.map(o => MESI[o.i] + ' (' + ggFmt(o.gg) + 'gg)').join(', ');
+    if (usc.data < oggiStr) errori.push({ tipo: 'exImpiegato', testo: '<b>' + esc(nome) + '</b> (rapporto terminato il ' + fmtDate(usc.data) + '): ancora impiegato in ' + mesiKO });
+    else errori.push({ tipo: 'oltreContratto', testo: '<b>' + esc(nome) + '</b> (' + esc(usc.breve) + '): staffato in ' + mesiKO });
   });
 
   // Attestati scaduti o in scadenza entro il preavviso (solo operatori del pool).
@@ -18272,6 +18449,7 @@ function renderAlerts() {
     { tipo: 'sovra', titolo: 'Operatori sovra-allocati', sub: 'più giorni dei lavorativi in un mese futuro', liv: 'r', vai: ['operatori'], dove: 'Operatori' },
     { tipo: 'carenza', titolo: 'Commesse con carenza di FTE', sub: 'meno FTE di quelli dichiarati', liv: 'r', vai: ['commesse', 'carenza'], dove: 'Commesse' },
     { tipo: 'exImpiegato', titolo: 'Ex colleghi ancora impiegati', sub: 'rapporto terminato, giorni ancora allocati', liv: 'r', vai: ['operatori', 'ex'], dove: 'Operatori' },
+    { tipo: 'oltreContratto', titolo: 'Staffati dopo la fine del contratto', sub: 'giorni allocati nei mesi dopo la scadenza del contratto a termine', liv: 'r', vai: ['commesse'], dove: 'Commesse' },
     { tipo: 'attestato', titolo: 'Attestati scaduti o in scadenza', sub: nAttScaduti + ' scaduti, ' + (scadenzeAtt.length - nAttScaduti) + ' in scadenza', liv: nAttScaduti ? 'r' : 'a', vai: ['conformita', 'attestati'], dove: 'Conformità', n: scadenzeAtt.length },
     { tipo: 'referente', titolo: 'Commesse senza referente tecnico', sub: 'da impostare nella scheda della commessa', liv: 'a', vai: ['commesse', 'avvisi'], dove: 'Commesse' },
   ];
@@ -27378,6 +27556,59 @@ async function _cpEdgeErr(error, fnName) {
 
 HELP_TEXTS['cp-sync-jira'] = 'Aggiorna le colonne "Ore Jira" e "Ticket/Epic" di TUTTE le squadre pianificate questa settimana, prendendo i worklog reali da Jira. Sovrascrive i valori già presenti in quelle colonne; non tocca "Ore Report Prod.".\n\nKm/Cad: per i ticket che qui non hanno ancora un valore lo legge da Jira e lo segna "👁 da verificare". Dopo una seconda conferma SCRIVE SU JIRA i Km/Cad verificati (da report o confermati a mano), solo per la differenza rispetto all\'ultimo invio e nel campo scelto per la commessa; i valori da verificare non vengono inviati.\n\nOgni squadra ha anche un bottone "🔄 Sincronizza squadra" per farlo solo su quella riga invece che su tutta la settimana.';
 
+// v18.383.0: la sync su tutta la settimana con molti operatori in un'unica chiamata
+// a jira-sync-worklogs superava le risorse della funzione (WORKER_RESOURCE_LIMIT) e i giorni
+// più recenti restavano vuoti. Qui le email vanno a gruppi piccoli, due chiamate alla volta;
+// un gruppo che fallisce per risorse viene diviso a metà e riprovato. Stesso formato di
+// risposta di jira-sync-worklogs: { results, errors } unite per email.
+const CP_SYNC_GRUPPO = 5;
+const CP_SYNC_PARALLELE = 2;
+async function cpLeggiWorklogGruppi(emails, startDate, endDate, status, etichetta) {
+  const results = {};
+  const errors = {};
+  const gruppi = [];
+  for (let i = 0; i < emails.length; i += CP_SYNC_GRUPPO) gruppi.push(emails.slice(i, i + CP_SYNC_GRUPPO));
+  let fatti = 0;
+  const totale = gruppi.length;
+
+  async function cpLeggiGruppo(gruppo, tentativo) {
+    const { data, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
+      body: { emails: gruppo, startDate, endDate },
+    });
+    if (error) {
+      const msg = await _cpEdgeErr(error, 'jira-sync-worklogs');
+      if (/WORKER_RESOURCE_LIMIT|compute resources/i.test(msg)) {
+        if (gruppo.length > 1) {
+          const meta = Math.ceil(gruppo.length / 2);
+          await cpLeggiGruppo(gruppo.slice(0, meta), 0);
+          await cpLeggiGruppo(gruppo.slice(meta), 0);
+          return;
+        }
+        if (tentativo < 2) {
+          await new Promise(r => setTimeout(r, 4000 * (tentativo + 1)));
+          return cpLeggiGruppo(gruppo, tentativo + 1);
+        }
+      }
+      throw new Error(msg);
+    }
+    Object.assign(results, (data && data.results) || {});
+    Object.assign(errors, (data && data.errors) || {});
+  }
+
+  let prossimo = 0;
+  async function cpOperaioSync() {
+    while (prossimo < gruppi.length) {
+      const g = gruppi[prossimo++];
+      await cpLeggiGruppo(g, 0);
+      fatti++;
+      if (status) status.textContent = `⏳ Lettura Jira${etichetta} ${fatti}/${totale}…`;
+    }
+  }
+  const n = Math.min(CP_SYNC_PARALLELE, totale);
+  await Promise.all(Array.from({ length: n }, cpOperaioSync));
+  return { results, errors };
+}
+
 // scopeCommessa/scopeSquadra: se entrambi valorizzati, la sync (worklog + KM) si limita
 // a quella squadra invece che a tutta la settimana. btnEl: bottone da disabilitare durante
 // la sync (default il bottone globale in header, per compatibilità con la chiamata senza argomenti).
@@ -27469,14 +27700,12 @@ async function pwControlloSyncJira(scopeCommessa, scopeSquadra, btnEl, opts) {
     const fornMsg = await cpFornWlPrimaDellaSync(anno, week, status);
     if (status) status.textContent = `⏳ Sincronizzazione${scopeLabel} in corso…`;
 
-    // Chiamata Edge Function
-    const { data: fnData, error } = await _sbClient.functions.invoke('jira-sync-worklogs', {
-      body: { emails, startDate, endDate },
-    });
-    if (error) throw new Error(await _cpEdgeErr(error, 'jira-sync-worklogs'));
+    // Lettura worklog da Jira, a gruppi (v18.383.0)
+    const lettura = await cpLeggiWorklogGruppi(emails, startDate, endDate, status, scoped ? ' squadra' : '');
+    if (status) status.textContent = `⏳ Sincronizzazione${scopeLabel} in corso…`;
 
-    const results = (fnData && fnData.results) || {};
-    const errs    = (fnData && fnData.errors)  || {};
+    const results = lettura.results;
+    const errs    = lettura.errors;
 
     // Costruisci i record da upsertare (Decisione B: operatori senza email saltati)
     const records = [];

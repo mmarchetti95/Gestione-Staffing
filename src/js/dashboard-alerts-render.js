@@ -35,21 +35,19 @@ function renderAlerts() {
     if (mesiKO.length) errori.push({ tipo: 'carenza', testo: '<b>' + k + '</b>: carenza FTE in ' + mesiKO.join(', ') });
   });
 
-  // Operatori con contratto a termine scaduto ma ancora impiegati su commesse
-  // nei mesi successivi alla fine rapporto (probabile errore di pianificazione/anagrafica)
+  // Operatori staffati nei mesi dopo la fine del rapporto (contratto a termine o ex
+  // collega con data): già usciti = «Ex colleghi ancora impiegati», in uscita più avanti
+  // = «Staffati dopo la fine del contratto» (v18.382.0; prima solo i contratti già scaduti).
   const oggiStr = new Date().toISOString().slice(0, 10);
   (state.operatori || []).forEach(op => {
-    if (op.contratto_tipo !== 'determinato' || !op.data_fine_rapporto) return;
-    if (op.data_fine_rapporto >= oggiStr) return;
-    const meseFine = meseFineRapportoInAnno(op);
-    if (meseFine === null || meseFine >= 12) return;
-    const righeOp = stfRighe().filter(r => r.risorsa === op.nome_esteso && r.commessa !== 'ORE NON LAVORATE');
-    const mesiKO = [];
-    for (let i = Math.max(0, meseFine + 1); i < 12; i++) {
-      const gg = righeOp.reduce((s, r) => s + (Number(r.mesi[i]) || 0), 0);
-      if (gg > 0) mesiKO.push(MESI[i] + ' (' + gg + 'gg)');
-    }
-    if (mesiKO.length) errori.push({ tipo: 'exImpiegato', testo: '<b>' + op.nome_esteso + '</b> (rapporto terminato il ' + fmtDate(op.data_fine_rapporto) + '): ancora impiegato in ' + mesiKO.join(', ') });
+    const nome = op.nome_esteso;
+    const usc = opUscitaStaffing(nome);
+    if (!usc) return;
+    const oltre = opStaffatoOltreUscita(nome);
+    if (!oltre.length) return;
+    const mesiKO = oltre.map(o => MESI[o.i] + ' (' + ggFmt(o.gg) + 'gg)').join(', ');
+    if (usc.data < oggiStr) errori.push({ tipo: 'exImpiegato', testo: '<b>' + esc(nome) + '</b> (rapporto terminato il ' + fmtDate(usc.data) + '): ancora impiegato in ' + mesiKO });
+    else errori.push({ tipo: 'oltreContratto', testo: '<b>' + esc(nome) + '</b> (' + esc(usc.breve) + '): staffato in ' + mesiKO });
   });
 
   // Attestati scaduti o in scadenza entro il preavviso (solo operatori del pool).
@@ -82,6 +80,7 @@ function renderAlerts() {
     { tipo: 'sovra', titolo: 'Operatori sovra-allocati', sub: 'più giorni dei lavorativi in un mese futuro', liv: 'r', vai: ['operatori'], dove: 'Operatori' },
     { tipo: 'carenza', titolo: 'Commesse con carenza di FTE', sub: 'meno FTE di quelli dichiarati', liv: 'r', vai: ['commesse', 'carenza'], dove: 'Commesse' },
     { tipo: 'exImpiegato', titolo: 'Ex colleghi ancora impiegati', sub: 'rapporto terminato, giorni ancora allocati', liv: 'r', vai: ['operatori', 'ex'], dove: 'Operatori' },
+    { tipo: 'oltreContratto', titolo: 'Staffati dopo la fine del contratto', sub: 'giorni allocati nei mesi dopo la scadenza del contratto a termine', liv: 'r', vai: ['commesse'], dove: 'Commesse' },
     { tipo: 'attestato', titolo: 'Attestati scaduti o in scadenza', sub: nAttScaduti + ' scaduti, ' + (scadenzeAtt.length - nAttScaduti) + ' in scadenza', liv: nAttScaduti ? 'r' : 'a', vai: ['conformita', 'attestati'], dove: 'Conformità', n: scadenzeAtt.length },
     { tipo: 'referente', titolo: 'Commesse senza referente tecnico', sub: 'da impostare nella scheda della commessa', liv: 'a', vai: ['commesse', 'avvisi'], dove: 'Commesse' },
   ];

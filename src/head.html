@@ -563,6 +563,15 @@
   .db-drawer.db-espanso table { font-size: 12px; }
   .db-drawer.db-espanso th { font-size: 12px !important; padding: 6px 4px; }
   .db-drawer.db-espanso .cm-staff-table td:first-child { font-size: 13px; padding: 6px 10px; }
+  /* Fine del contratto nello staffing (v18.382.0): mesi dopo tratteggiati, rossi se staffati */
+  .cm-staff-table td.cm-fuori { background: repeating-linear-gradient(135deg, #f1f5f9 0 4px, #e2e8f0 4px 8px) !important; }
+  .cm-staff-table td.cm-fuori input { background: transparent; }
+  .cm-staff-table td.cm-ultimo { box-shadow: inset 0 -3px 0 #f59e0b; }
+  .cm-staff-table td.cm-fuori-ko { background: repeating-linear-gradient(135deg, #fecaca 0 4px, #fca5a5 4px 8px) !important; }
+  .cm-staff-table td.cm-fuori-ko input { border-color: #b91c1c !important; border-width: 2px; color: #991b1b !important; font-weight: 700; background: #fff; opacity: 1 !important; }
+  .cm-usc-badge { display: inline-block; margin-left: 4px; font-size: 9px; font-weight: 600; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 4px; padding: 0 4px; }
+  .cm-usc-badge.ko { color: #fff; background: #dc2626; border-color: #b91c1c; }
+  .cm-usc-legenda i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; border: 1px solid #cbd5e1; background: repeating-linear-gradient(135deg, #f1f5f9 0 3px, #cbd5e1 3px 6px); }
   .db-drawer.db-espanso .inline-cell-input { width: 3.4rem; font-size: 13px; padding: 4px 0; }
   .db-drawer.db-espanso .confronto-box, .db-drawer.db-espanso .confronto-box * { font-size: 12.5px; }
   /* Nome cliccabile: operatore nello staffing della commessa, commessa negli Impegni. */
@@ -755,6 +764,13 @@
   .sta-barre { display: inline-flex; align-items: flex-end; gap: 1px; height: 18px; width: 64px; }
   .sta-barre i { flex: 1; background: #cbd5e1; border-radius: 1px; min-width: 2px; }
   .sta-barre i.meta { background: #fbbf24; } .sta-barre i.pieno { background: #f97316; } .sta-barre i.ko { background: #dc2626; }
+  .sta-barre i.fuori { background: repeating-linear-gradient(135deg, #e2e8f0 0 2px, #94a3b8 2px 4px); }
+  .sta-tab td.sta-usc-fuori { background: repeating-linear-gradient(135deg, #f8fafc 0 4px, #e2e8f0 4px 8px); }
+  .sta-tab td.sta-usc-ultimo { box-shadow: inset 0 -3px 0 #f59e0b; }
+  .sta-cella.fuori { border: 2px solid #b91c1c; background: #fecaca; color: #7f1d1d; font-weight: 700; }
+  .sta-cap-fuori { color: #b91c1c; font-weight: 700; }
+  .sta-usc-tag { display: inline-block; margin-top: 2px; font-size: 10px; font-weight: 600; color: #fff; background: #dc2626; border-radius: 4px; padding: 0 5px; }
+  .sta-riep-fuori { color: #fff; background: #dc2626; border-radius: 4px; padding: 0 5px; font-weight: 600; }
   .sta-sq { border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; padding: 8px 10px; }
   .sta-sq-titolo { font-size: 12px; color: #334155; margin-bottom: 4px; }
   .sta-sq-req { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
@@ -3903,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.381.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.383.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
