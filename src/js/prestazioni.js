@@ -115,21 +115,9 @@ async function _prfCaricaRighe(forza) {
   if (_prf.caricando) return _prf.caricando;
   _prf.caricando = (async () => {
     if (!_sbClient || !_sbUser) return { rows: [], ts: Date.now(), troncato: false };
-    const rows = [];
-    let troncato = false;
-    for (let p = 0; p < PRF_MAX_PAGES; p++) {
-      const { data, error } = await _sbClient
-        .from('controllo_produzione')
-        .select('commessa,' + AV_COLONNE)
-        .order('commessa').order('anno').order('week').order('giorno').order('squadra').order('operatore').order('id')
-        .range(p * PRF_PAGE, p * PRF_PAGE + PRF_PAGE - 1);
-      if (error) throw error;
-      const blocco = data || [];
-      blocco.forEach(r => rows.push(r));
-      if (blocco.length < PRF_PAGE) break;
-      if (p === PRF_MAX_PAGES - 1) troncato = true;
-    }
-    _prf.righe = { rows, ts: Date.now(), troncato };
+    // Dati dalla cache condivisa (controllo-cache.js): solo le modifiche dall'ultima lettura.
+    const d = await cpcCarica(!!forza);
+    _prf.righe = { rows: d.rows, ts: d.ts, troncato: d.troncato };
     _prf.griglia = null;
     return _prf.righe;
   })();

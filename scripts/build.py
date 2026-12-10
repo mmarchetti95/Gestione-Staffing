@@ -106,6 +106,7 @@ JS_FILES = [
     'meteo-storico.js',
     'mappa-live.js',
     'avanzamento-comuni.js',
+    'controllo-cache.js',   # dopo avanzamento-comuni.js: usa AV_COLONNE al caricamento
     'prestazioni-core.js',
     'prestazioni.js',
     'programmazione.js',

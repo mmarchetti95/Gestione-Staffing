@@ -194,22 +194,9 @@ function _avInPeriodo(iso, r) { return (!r.dal || iso >= r.dal) && (!r.al || iso
 async function _avCaricaRighe(commessa, forza) {
   if (!forza && _av.righe[commessa]) return _av.righe[commessa];
   if (!_sbClient || !_sbUser) return { rows: [], ts: Date.now(), troncato: false };
-  const rows = [];
-  let troncato = false;
-  for (let p = 0; p < AV_MAX_PAGES; p++) {
-    const { data, error } = await _sbClient
-      .from('controllo_produzione')
-      .select(AV_COLONNE)
-      .eq('commessa', commessa)
-      .order('anno').order('week').order('giorno').order('squadra').order('operatore')
-      .range(p * AV_PAGE, p * AV_PAGE + AV_PAGE - 1);
-    if (error) throw error;
-    const blocco = data || [];
-    blocco.forEach(r => rows.push(r));
-    if (blocco.length < AV_PAGE) break;
-    if (p === AV_MAX_PAGES - 1) troncato = true;
-  }
-  const out = { rows, ts: Date.now(), troncato };
+  // Righe della commessa dalla cache condivisa (controllo-cache.js), non più una lettura per commessa.
+  const d = await cpcCarica(!!forza);
+  const out = { rows: d.rows.filter(r => r.commessa === commessa), ts: d.ts, troncato: d.troncato };
   _av.righe[commessa] = out;
   return out;
 }

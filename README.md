@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.386.0
+
+- **Consumo di egress ridotto (Supabase piano Free).** Prestazioni operatori e Avanzamento comuni leggevano l'intera tabella Controllo Produzione (~2,6 MB) a ogni ricaricamento della pagina e ogni 6 ore. Ora i dati stanno in una cache per utente (IndexedDB): lettura completa al massimo una volta al giorno, poi solo le righe modificate. Nessun cambio visibile né di schema né di dati; le cancellazioni si vedono alla lettura completa del giorno.
+
 ## v18.385.0
 
 - **Rework nella creazione dei sottotask Jira.** Nella finestra dei campi extra di «🎫 Sottotask Jira» compare «Rework» (True/False), preimpostato su **False** come il default di Jira; scegliendo True tutti i sottotask del batch vengono creati con Rework = True. Il valore è riportato nel riepilogo prima della creazione e non viene ricordato fra una creazione e l'altra. **Richiede il redeploy dell'Edge Function `jira-create-subtask`** (campo `customfield_13308`, opzioni lette da createmeta); finché non è deployata la tendina non compare e i sottotask restano a False.
