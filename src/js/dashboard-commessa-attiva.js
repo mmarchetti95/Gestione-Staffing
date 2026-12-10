@@ -45,8 +45,11 @@ function openCommessaAttivaModal(nome) {
   let modDraft = m.jira_modello ? JSON.parse(JSON.stringify(m.jira_modello)) : null;
   const root = document.getElementById('modal-root');
   root.innerHTML = `<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 my-8 p-5 max-h-[90vh] overflow-y-auto">
-    <h3 class="font-semibold text-slate-900 mb-1">Modifica commessa attiva</h3>
-    <p class="text-xs text-slate-500 mb-3">${nome} · ${nRis} risorse${m._dedotto?' · <span class=\'text-amber-600\'>dati dedotti dallo staffing — compilali per salvarli</span>':''}</p>
+    <div class="flex items-start justify-between gap-2 mb-1">
+      <h3 class="font-semibold text-slate-900">Modifica commessa attiva</h3>
+      <button type="button" id="ma-rinomina" class="px-2 py-1 text-xs bg-white text-slate-700 border border-slate-300 rounded hover:bg-slate-50 whitespace-nowrap" title="Correggi il nome della commessa (refusi): si aggiorna ovunque">✏️ Rinomina</button>
+    </div>
+    <p class="text-xs text-slate-500 mb-3">${esc(nome)} · ${nRis} risorse${m._dedotto?' · <span class=\'text-amber-600\'>dati dedotti dallo staffing — compilali per salvarli</span>':''}</p>
     <div class="space-y-2">
       <div class="grid grid-cols-2 gap-2">
         <label class="block text-xs"><span class="text-slate-600">Cliente</span>
@@ -253,6 +256,7 @@ function openCommessaAttivaModal(nome) {
     });
   };
   document.getElementById('ma-btn-strutture').onclick = () => jstOpenCreaModal(nome, modDraft);
+  document.getElementById('ma-rinomina').onclick = () => cmRinominaApri(nome);
   document.getElementById('ma-reset').onclick = async () => {
     if (!sbGuardWrite()) return;
     const nDocs = (state.commesse_attive_meta[nome]?.documenti || []).length;
@@ -298,6 +302,136 @@ function openCommessaAttivaModal(nome) {
     };
     await saveState('Modifica commessa attiva', {commessa: nome}, true); renderAll(); closeModal();
   };
+}
+
+/* ===================== RINOMINA COMMESSA ATTIVA (v18.387.0) =====================
+   Per correggere i refusi nel nome. Il nome è la chiave che lega staffing, Griglia e le
+   tabelle Supabase: si cambia ovunque in un colpo solo.
+   - Tabelle con colonna commessa (controllo_produzione, pw_jira_subtask, jira_struttura_comune,
+     cp_campo_produzione, prg_board, lg_pernotto, lg_mezzo_settimana): RPC rinomina_commessa,
+     un'unica transazione (migrazione 20261210_rinomina_commessa.sql). Si chiama PER PRIMA: se
+     fallisce non è stato toccato niente.
+   - Dominio core: righe staffing (tutti gli anni), commesse_attive, commesse_attive_extra, meta.
+   - Dominio planning: blocchi della Griglia (pwData[anno][settimana][].commessa) di tutte le settimane.
+   Rifiuta un nome già in uso (sarebbe una fusione di due commesse). Alla fine ricarica la pagina:
+   le cache in memoria (programmazione, logistica, produzione) hanno ancora il nome vecchio. */
+function _cmNomeInUso(nuovo, vecchio) {
+  const k = s => (s || '').trim().toLowerCase();
+  const n = k(nuovo);
+  const altri = new Set();
+  getNomiCommesseAttive().forEach(x => { if (x !== vecchio) altri.add(k(x)); });
+  (state.commesse_escluse || []).forEach(x => altri.add(k(x)));
+  (state.commesse_chiuse || []).forEach(x => altri.add(k(x.progetto)));
+  altri.add('ore non lavorate');
+  return altri.has(n);
+}
+
+function _cmBlocchiGriglia(nome) {
+  let settimane = 0;
+  Object.keys(pwData || {}).forEach(a => {
+    if (!/^\d+$/.test(a) || !pwData[a] || typeof pwData[a] !== 'object') return;
+    Object.keys(pwData[a]).forEach(w => {
+      const blocchi = pwData[a][w];
+      if (Array.isArray(blocchi) && blocchi.some(b => b && b.commessa === nome)) settimane++;
+    });
+  });
+  return settimane;
+}
+
+function cmRinominaApri(nome) {
+  if (!sbGuardWrite()) return;
+  const nRighe = state.staffing.filter(r => r.commessa === nome).length;
+  const nSett = _cmBlocchiGriglia(nome);
+  const root = document.getElementById('modal-root');
+  root.innerHTML = '<div class="modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 my-8 p-5">' +
+    '<h3 class="font-semibold text-slate-900 mb-1">Rinomina commessa</h3>' +
+    '<p class="text-xs text-slate-500 mb-3">Il nuovo nome sostituisce quello attuale ovunque: staffing (' + nRighe + ' righe), Griglia (' + nSett + ' settimane), ' +
+    'Controllo Produzione, sottotask Jira, Programmazione, Logistica.</p>' +
+    '<label class="block text-xs"><span class="text-slate-600">Nome attuale</span>' +
+    '<div class="mt-0.5 px-2 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded">' + esc(nome) + '</div></label>' +
+    '<label class="block text-xs mt-2"><span class="text-slate-600">Nuovo nome</span>' +
+    '<input id="mr-nuovo" class="mt-0.5 w-full border border-slate-300 rounded px-2 py-1.5 text-sm" value="' + esc(nome) + '"></label>' +
+    '<div id="mr-errore" class="text-xs text-red-600 mt-2 hidden"></div>' +
+    '<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded p-2 mt-3">Non rinomina nulla su Jira (progetto, Epic, Task): cambia solo il nome nell\'app. ' +
+    'Al termine la pagina si ricarica; gli altri utenti ricevono il cambio al prossimo aggiornamento.</div>' +
+    '<div class="flex justify-end gap-2 mt-4">' +
+    '<button id="mr-annulla" class="px-3 py-1.5 text-sm border border-slate-300 rounded">Annulla</button>' +
+    '<button id="mr-ok" class="px-3 py-1.5 text-sm bg-teal-600 text-white rounded hover:bg-teal-700">Rinomina</button>' +
+    '</div></div></div>';
+  const inp = document.getElementById('mr-nuovo');
+  inp.focus(); inp.select();
+  const errore = txt => { const e = document.getElementById('mr-errore'); e.textContent = txt; e.classList.toggle('hidden', !txt); };
+  document.getElementById('mr-annulla').onclick = () => openCommessaAttivaModal(nome);
+  const vai = async () => {
+    const nuovo = inp.value.trim().replace(/\s+/g, ' ');
+    if (!nuovo) return errore('Inserisci il nuovo nome.');
+    if (nuovo === nome) return errore('Il nome è uguale a quello attuale.');
+    if (_cmNomeInUso(nuovo, nome)) return errore('Esiste già una commessa con questo nome (o è riservato).');
+    errore('');
+    const ok = document.getElementById('mr-ok');
+    ok.disabled = true; ok.textContent = 'Rinomino…';
+    await cmRinominaEsegui(nome, nuovo, errore);
+    ok.disabled = false; ok.textContent = 'Rinomina';
+  };
+  document.getElementById('mr-ok').onclick = vai;
+  inp.onkeydown = ev => { if (ev.key === 'Enter') vai(); };
+}
+
+async function cmRinominaEsegui(vecchio, nuovo, errore) {
+  if (!sbGuardWrite()) return;
+  if (!_sbClient || !_sbUser) { errore('Non connesso: il rinomino richiede la connessione a Supabase.'); return; }
+  // Il cambio non deve diventare un passo di Indietro/Avanti: le tabelle Supabase non si annullano.
+  await dbUndoFlush();
+  await pwUndoFlush();
+
+  const { error } = await _sbClient.rpc('rinomina_commessa', { p_vecchio: vecchio, p_nuovo: nuovo });
+  if (error) {
+    if (error.code === 'PGRST202') errore('Manca la funzione rinomina_commessa su Supabase: va eseguita la migrazione 20261210_rinomina_commessa.sql.');
+    else errore('Rinomino non riuscito, nessuna modifica fatta: ' + (error.message || error.code));
+    return;
+  }
+
+  // Dominio core
+  state.staffing.forEach(r => { if (r.commessa === vecchio) r.commessa = nuovo; });
+  (state.commesse_attive || []).forEach(ca => {
+    if (ca.progetto === vecchio) ca.progetto = nuovo;
+    if (ca.nome === vecchio) ca.nome = nuovo;
+  });
+  if (state.commesse_attive_meta && state.commesse_attive_meta[vecchio]) {
+    state.commesse_attive_meta[nuovo] = state.commesse_attive_meta[vecchio];
+    delete state.commesse_attive_meta[vecchio];
+  }
+  const extra = (await sget('commesse_attive_extra')) || [];
+  let extraCambiato = false;
+  extra.forEach(e => {
+    if (e.progetto === vecchio) { e.progetto = nuovo; extraCambiato = true; }
+    if (e.nome === vecchio) { e.nome = nuovo; extraCambiato = true; }
+  });
+  if (extraCambiato) await sset('commesse_attive_extra', extra);
+  if (typeof _cmSel !== 'undefined' && _cmSel === vecchio) _cmSel = nuovo;
+
+  // Dominio planning: i blocchi della Griglia di tutte le settimane
+  Object.keys(pwData || {}).forEach(a => {
+    if (!/^\d+$/.test(a) || !pwData[a] || typeof pwData[a] !== 'object') return;
+    Object.keys(pwData[a]).forEach(w => {
+      const blocchi = pwData[a][w];
+      if (Array.isArray(blocchi)) blocchi.forEach(b => { if (b && b.commessa === vecchio) b.commessa = nuovo; });
+    });
+  });
+  await pwSave();
+  await saveState('Rinomina commessa', { da: vecchio, a: nuovo }, true);
+  await dbUndoRebase();
+  await pwUndoRebase();
+
+  if (_sbDirty.core || _sbDirty.planning) {
+    // Il push è fallito (conflitto o rete): ricaricare farebbe perdere il cambio locale.
+    renderAll();
+    showAlertModal('La commessa è stata rinominata nelle tabelle Supabase ma il salvataggio dello staffing/della Griglia non è ancora arrivato sul server (conflitto o rete). Non ricaricare la pagina: attendi la sincronizzazione o riprova a salvare.');
+    return;
+  }
+  showAlertModal('Commessa rinominata in "' + nuovo + '". La pagina si ricarica per aggiornare tutte le schermate.');
+  const okBtn = document.getElementById('sa-ok');
+  if (okBtn) okBtn.onclick = () => location.reload();
 }
 
 /* ===================== DOCUMENTI COMMESSA (Supabase Storage, bucket "commesse-docs") =====================

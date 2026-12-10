@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.387.0
+
+- **Rinomina commessa attiva** (per correggere i refusi). Nel modal «Modifica commessa attiva» c'è il bottone «✏️ Rinomina»: il nuovo nome sostituisce il vecchio ovunque, cioè staffing (tutti gli anni), Griglia di tutte le settimane, metadati della commessa, Controllo Produzione, sottotask Jira, struttura Jira per comune, campo produzione, Programmazione e Logistica (pernotti e parco auto). Rifiuta un nome già usato da un'altra commessa (sarebbe una fusione). Non rinomina nulla su Jira. Al termine la pagina si ricarica. **Richiede la migrazione Supabase `20261210_rinomina_commessa.sql`** (funzione `rinomina_commessa`, un'unica transazione, solo admin/responsabile): senza, il bottone avvisa che manca e non cambia nulla.
+
 ## v18.386.0
 
 - **Consumo di egress ridotto (Supabase piano Free).** Prestazioni operatori e Avanzamento comuni leggevano l'intera tabella Controllo Produzione (~2,6 MB) a ogni ricaricamento della pagina e ogni 6 ore. Ora i dati stanno in una cache per utente (IndexedDB): lettura completa al massimo una volta al giorno, poi solo le righe modificate. Nessun cambio visibile né di schema né di dati; le cancellazioni si vedono alla lettura completa del giorno.
