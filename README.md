@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.389.0
+
+- **Meno egress nella sincronizzazione** (nessun cambio visibile, nessuna migrazione): `sbPull` ora legge prima solo `id` + `updated_at` delle 4 righe di `staffing_state` e scarica il payload (~800 kB in tutto) solo di quelle cambiate dall'ultimo sync; prima ne scaricava sempre tutte e 4, anche senza novità (misurato: 13 MB in 16 pull durante una Sincronizzazione da Jira generale). L'evento Realtime ignora anche l'aggiornamento il cui `updated_at` è quello del nostro stesso push, anche se il payload non è nell'evento.
+
 ## v18.388.0
 
 - **Contatore egress** (Amministrazione → Manutenzione → 📊 Egress): per questo browser, i byte che Supabase invia all'app, per tabella, funzione SQL ed Edge Function, con chiamate e quota per giorno (ultimi 7 giorni, conservati 30). Serve a capire dove va l'egress del piano Free (quota 5 GB) prima di ottimizzare. Non conta il Realtime né i servizi esterni (GitHub, Open-Meteo, Nominatim, OSRM); ogni utente ha il suo contatore. Nessuna migrazione Supabase, nessuna richiesta in più.

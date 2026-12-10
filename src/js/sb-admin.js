@@ -405,6 +405,9 @@ function sbSubscribeRealtime() {
           // Ignora i propri salvataggi (stesso utente)
           const changedRow = payload.new;
           if (changedRow && changedRow.payload && changedRow.payload._savedBy === _sbUser?.email) return;
+          // Il payload può mancare nell'evento (righe grandi): il nostro push ha già registrato
+          // quel timestamp in _sbRemoteTs, quindi non c'è niente da rileggere.
+          if (changedRow && changedRow.updated_at && _sbRemoteTs[changedRow.id] === changedRow.updated_at) return;
           console.log('Realtime: aggiornamento da altro utente, pull…');
           sbPullDaRealtime();
         }
@@ -505,15 +508,30 @@ async function sbPull() {
   _sbSyncing = true;
   sbUpdateUI('syncing', 'Sync: caricamento…');
   try {
-    const { data, error } = await _sbClient
+    // Due passi (v18.389.0): prima solo id + updated_at (pochi byte), poi il payload — che pesa
+    // ~800 kB in tutto — solo delle righe cambiate dall'ultimo sync. Prima ogni pull scaricava
+    // sempre tutte e 4 le righe anche quando non era cambiato nulla (13 MB in 16 pull misurati).
+    const idDomini = [SB_ROW_CORE, SB_ROW_PLANNING, SB_ROW_FERIE, SB_ROW_DW];
+    const { data: leggeri, error: errLeggeri } = await _sbClient
       .from(SB_TABLE)
-      .select('id, payload, updated_at')
-      .in('id', [SB_ROW_CORE, SB_ROW_PLANNING, SB_ROW_FERIE, SB_ROW_DW]);
-
-    if (error) throw error;
+      .select('id, updated_at')
+      .in('id', idDomini);
+    if (errLeggeri) throw errLeggeri;
 
     const rows = {};
-    (data || []).forEach(r => { rows[r.id] = r; });
+    (leggeri || []).forEach(r => { rows[r.id] = r; });
+    // Da scaricare: primo pull (nessun timestamp noto), timestamp diverso o mancante.
+    const daScaricare = idDomini.filter(id => rows[id] && (!_sbRemoteTs[id] || !rows[id].updated_at || rows[id].updated_at !== _sbRemoteTs[id]));
+    if (daScaricare.length) {
+      const { data: pieni, error: errPieni } = await _sbClient
+        .from(SB_TABLE)
+        .select('id, payload, updated_at')
+        .in('id', daScaricare);
+      if (errPieni) throw errPieni;
+      // Si usa l'updated_at della lettura completa: se la riga è cambiata fra i due passi, il
+      // timestamp salvato resta quello del payload realmente applicato.
+      (pieni || []).forEach(r => { rows[r.id] = r; });
+    }
 
     // Migrazione: se row 1 contiene ancora pw_data/pw_ferie (formato pre-v18.15)
     let needsMigration = false;
