@@ -498,10 +498,21 @@ let _sbPullTimer = null;
 // Un evento arrivato mentre un pull è già in corso non va perso: si rifà il pull alla fine.
 let _sbPullAncora = false;
 let _sbPrimoPullFatto = false;
+// Scheda in background (minimizzata, altra scheda): non si scarica nulla finché non torna in
+// primo piano. Un browser lasciato aperto scaricava ogni salvataggio dei colleghi (payload
+// intero del dominio) senza che nessuno guardasse; ora un solo pull al ritorno.
+let _sbPullSospeso = false;
 function sbPullDaRealtime() {
+  if (document.visibilityState === 'hidden') { _sbPullSospeso = true; return; }
   clearTimeout(_sbPullTimer);
   _sbPullTimer = setTimeout(() => sbPull(), 400);
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && _sbPullSospeso) {
+    _sbPullSospeso = false;
+    sbPullDaRealtime();
+  }
+});
 
 async function sbPull() {
   if (_sbSyncing) { _sbPullAncora = true; return; }

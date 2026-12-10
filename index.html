@@ -3919,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.392.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.393.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -6723,10 +6723,21 @@ let _sbPullTimer = null;
 // Un evento arrivato mentre un pull è già in corso non va perso: si rifà il pull alla fine.
 let _sbPullAncora = false;
 let _sbPrimoPullFatto = false;
+// Scheda in background (minimizzata, altra scheda): non si scarica nulla finché non torna in
+// primo piano. Un browser lasciato aperto scaricava ogni salvataggio dei colleghi (payload
+// intero del dominio) senza che nessuno guardasse; ora un solo pull al ritorno.
+let _sbPullSospeso = false;
 function sbPullDaRealtime() {
+  if (document.visibilityState === 'hidden') { _sbPullSospeso = true; return; }
   clearTimeout(_sbPullTimer);
   _sbPullTimer = setTimeout(() => sbPull(), 400);
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && _sbPullSospeso) {
+    _sbPullSospeso = false;
+    sbPullDaRealtime();
+  }
+});
 
 async function sbPull() {
   if (_sbSyncing) { _sbPullAncora = true; return; }

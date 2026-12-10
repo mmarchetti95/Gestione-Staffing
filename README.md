@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.393.0
+
+- **Sincronizzazione meno pesante nelle schede in background** (nessuna migrazione): una scheda minimizzata o non in primo piano non scarica più a ogni salvataggio dei colleghi. Al ritorno in primo piano si aggiorna con un solo pull. La scheda in uso e le finestre visibili restano in tempo reale come prima.
+
 ## v18.392.0
 
 - **Registro egress di tutti gli utenti** (migrazione `supabase/migrations/20261210_egress_log.sql` da applicare su Supabase prima dell'uso): il contatore di Amministrazione → Manutenzione → 📊 Egress non è più solo del proprio browser. Ogni browser invia ogni 5 minuti i byte delle sue chiamate a `egress_log`, con utente, voce (tabella, funzione SQL, Edge Function), schermata e funzione dell'app che l'ha eseguita. L'admin vede tutti gli utenti, filtra per periodo e per utente, e clicca una voce per vedere chi la usa, quale attività la esegue e quando. Senza migrazione il pannello mostra il messaggio che la richiede; il contatore locale continua a funzionare.
