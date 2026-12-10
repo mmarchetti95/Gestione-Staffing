@@ -153,3 +153,55 @@ async function cpcCarica(forza) {
   try { return await _cpc.caricando; }
   finally { _cpc.caricando = null; }
 }
+
+
+/* =====================================================================
+   CACHE PER SETTIMANA (v18.390.0) — Griglia e Controllo Produzione
+   Prima ogni disegno della Griglia (pwSyncCpDataForGrid) e ogni apertura/ridisegno del
+   Controllo Produzione (pwControlloLoad) rileggevano TUTTA la settimana con jira_tickets e
+   i km per ticket (~150 kB ogni volta), anche solo per colorare le celle verdi.
+   Ora: lettura completa la prima volta (e al massimo ogni CPW_COMPLETA_MS, per vedere
+   cancellazioni e scritture senza updated_at, es. rinomina commessa/squadra), poi solo le
+   righe con updated_at oltre il cursore (margine CPW_MARGINE_MS, l'upsert è idempotente).
+   Solo memoria, per utente; «completa» forza la rilettura intera. Solo lettura.
+   ===================================================================== */
+const CPW_COLONNE = 'commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket,updated_at';
+const CPW_COMPLETA_MS = 15 * 60 * 1000;
+const CPW_MARGINE_MS = 5 * 60 * 1000;
+const CPW_MAX_SETTIMANE = 8;
+let _cpw = { utente: null, sett: {} };
+
+function _cpwChiaveRiga(r) { return r.commessa + '|||' + r.squadra + '|||' + r.operatore + '|||' + r.giorno; }
+
+/* Righe di controllo_produzione della settimana (stessa forma della vecchia select). */
+async function cpwLeggiSettimana(anno, week, completa) {
+  const email = (_sbUser && _sbUser.email) || '';
+  if (_cpw.utente !== email) _cpw = { utente: email, sett: {} };
+  const k = anno + '|' + week;
+  let S = _cpw.sett[k];
+  const serveCompleta = !!completa || !S || !S.cursore || (Date.now() - S.fullTs > CPW_COMPLETA_MS);
+  if (S && S.caricando) return S.caricando;
+  const lavoro = (async () => {
+    let q = _sbClient.from('controllo_produzione').select(CPW_COLONNE).eq('anno', anno).eq('week', week);
+    if (!serveCompleta) q = q.gt('updated_at', S.cursore);
+    const { data, error } = await q;
+    if (error) throw error;
+    const righe = data || [];
+    if (serveCompleta) {
+      S = _cpw.sett[k] = { mappa: new Map(), cursore: null, fullTs: Date.now(), caricando: null, uso: Date.now() };
+    }
+    righe.forEach(r => S.mappa.set(_cpwChiaveRiga(r), r));
+    S.cursore = cpcCursoreDa(righe, S.cursore);
+    if (serveCompleta && !S.cursore) S.cursore = new Date(Date.now() - CPW_MARGINE_MS).toISOString();
+    S.uso = Date.now();
+    // poche settimane in memoria
+    const chiavi = Object.keys(_cpw.sett);
+    if (chiavi.length > CPW_MAX_SETTIMANE) {
+      chiavi.sort((a, b) => _cpw.sett[a].uso - _cpw.sett[b].uso).slice(0, chiavi.length - CPW_MAX_SETTIMANE).forEach(x => delete _cpw.sett[x]);
+    }
+    return Array.from(S.mappa.values());
+  })();
+  if (S) S.caricando = lavoro;
+  try { return await lavoro; }
+  finally { if (_cpw.sett[k]) _cpw.sett[k].caricando = null; }
+}

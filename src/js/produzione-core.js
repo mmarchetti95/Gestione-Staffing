@@ -30,12 +30,7 @@ function pwApplyProduzioneColors() {
 async function pwSyncCpDataForGrid() {
   if (!_sbClient || !_sbUser) { pwApplyProduzioneColors(); return; }
   try {
-    const { data, error } = await _sbClient
-      .from('controllo_produzione')
-      .select('commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket')
-      .eq('anno', pwAnno)
-      .eq('week', pwWeek);
-    if (error) throw error;
+    const data = await cpwLeggiSettimana(pwAnno, pwWeek);
     _cpData = {};
     (data || []).forEach(r => {
       const k = `${r.commessa}|||${r.squadra}|||${r.operatore}|||${r.giorno}`;
@@ -169,12 +164,7 @@ async function pwControlloLoad(opts) {
 
   try {
     if (_sbClient && _sbUser) {
-      const { data, error } = await _sbClient
-        .from('controllo_produzione')
-        .select('commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket')
-        .eq('anno', anno)
-        .eq('week', week);
-      if (error) throw error;
+      const data = await cpwLeggiSettimana(anno, week, !!(opts && opts.completa));
       _cpData = {};
       (data || []).forEach(r => {
         const k = `${r.commessa}|||${r.squadra}|||${r.operatore}|||${r.giorno}`;

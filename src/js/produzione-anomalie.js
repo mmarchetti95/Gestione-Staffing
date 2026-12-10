@@ -44,6 +44,7 @@ let _cpa = {
   risultato: null,            // output di cpaRileva + contesto (giorniLabel, avvisi)
   filtro: '',                 // tipo mostrato ('' = tutti)
   mostraIgnorate: false,
+  ambito: '',                 // ambito della lettura: '' tutta la settimana, 'c:Commessa', 's:Commessa|||Squadra'
   tuttoIlPool: false,         // legge i worklog anche di chi non è in Griglia questa settimana
   risolte: new Set(),         // id corretti con un bottone in questa sessione
   proposte: {},               // id -> voci della cella proposta, modificabili dall'utente
@@ -190,8 +191,8 @@ function cpaApri() {
   _cpaAllinea();
   _cpaRicalcola();   // la Griglia può essere cambiata mentre il modal era chiuso
   cpaRender();
-  /* Lettura automatica solo la prima volta per la settimana: poi si aggiorna con Ricontrolla */
-  if (!_cpa.base && !_cpa.inCorso) cpaAvvia();
+  /* Nessuna lettura automatica (v18.390.0, egress/carico Jira): la lettura parte solo da
+     «▶ Avvia controllo» / «↻ Ricontrolla», con l'ambito scelto nell'intestazione. */
 }
 
 function cpaChiudi() {
@@ -361,22 +362,23 @@ async function cpaAvvia() {
     const giorniValutabili = [0, 1, 2, 3, 4, 5].filter(g => date.iso[g] < oggi);
     const { celle, operatori } = _cpaCelleSettimana();
 
-    let nomi = [...operatori];
-    if (_cpa.tuttoIlPool) {
+    const amb = _cpaAmbitoFiltro();
+    let nomi = amb ? [...new Set(celle.filter(amb.ok).map(c => c.operatore))] : [...operatori];
+    if (_cpa.tuttoIlPool && !amb) {
       (state.operatori || []).forEach(o => {
         const n = o.nome_esteso || o.nome_breve || o.nome;
         if (n && !isOperatoreExInSettimana(n)) nomi.push(n);
       });
       nomi = [...new Set(nomi)];
     }
-    if (!nomi.length) { _cpa.msg = 'Nessun operatore da controllare in questa settimana.'; return; }
+    if (!nomi.length) { _cpa.msg = 'Nessun operatore da controllare' + (amb ? ' per «' + amb.etichetta + '»' : ' in questa settimana') + '.'; return; }
 
     const { worklog, verificati } = await _cpaLeggiWorklog(nomi, date, avvisi);
     let epicDiSottotask = {};
-    try { epicDiSottotask = await _cpaEpicDeiSottotask(celle, avvisi); }
+    try { epicDiSottotask = await _cpaEpicDeiSottotask(amb ? celle.filter(amb.ok) : celle, avvisi); }
     catch (e) { console.error('cpa epic', e); avvisi.push('Epic dei sottotask non letti (' + (e.message || e) + '): confronto Epic saltato.'); }
 
-    _cpaMemorizza(anno, week, { date, giorniValutabili, worklog, verificati, epicDiSottotask, avvisi, quando: new Date() });
+    _cpaMemorizza(anno, week, { date, giorniValutabili, worklog, verificati, epicDiSottotask, avvisi, quando: new Date(), ambito: amb ? amb.etichetta : '' });
     _cpaMeteoCarica(true);
     _cpaRicalcola();
     _cpa.msg = '';
@@ -414,6 +416,7 @@ function _cpaRicalcola() {
   r.nOperatori = B.verificati.length;
   r.giorniValutabili = B.giorniValutabili;
   r.quando = B.quando;
+  r.ambito = B.ambito || '';
   _cpa.risultato = r;
 }
 
@@ -489,6 +492,25 @@ function cpaFiltro(tipo) {
 /* Linguetta «🗄 Ignorate»: un secondo clic torna alla linguetta di prima */
 function cpaToggleIgnorate() { _cpa.mostraIgnorate = !_cpa.mostraIgnorate; _cpa.esito = null; cpaRender(); }
 function cpaTogglePool(el) { _cpa.tuttoIlPool = !!el.checked; }
+
+/* Ambito della lettura (v18.390.0): '' = tutta la settimana, 'c:Commessa', 's:Commessa|||Squadra'.
+   Leggere solo la commessa/squadra che interessa evita di interrogare Jira per tutti. */
+function _cpaAmbitoFiltro() {
+  const v = _cpa.ambito || '';
+  if (v.startsWith('c:')) { const c = v.slice(2); return { etichetta: c, ok: x => x.commessa === c }; }
+  if (v.startsWith('s:')) { const [c, q] = v.slice(2).split('|||'); return { etichetta: c + ' · ' + q, ok: x => x.commessa === c && x.squadra === q }; }
+  return null;
+}
+function _cpaAmbitoOpzioni() {
+  const o = [];
+  pwGetWeekData().forEach(bc => {
+    if (!bc.commessa) return;
+    o.push({ v: 'c:' + bc.commessa, t: bc.commessa });
+    (bc.squadre || []).forEach(sq => o.push({ v: 's:' + bc.commessa + '|||' + (sq.nome || 'Squadra'), t: '   ↳ ' + (sq.nome || 'Squadra') }));
+  });
+  return o;
+}
+function cpaSetAmbito(el) { _cpa.ambito = el.value || ''; cpaRender(); }
 
 function cpaSetSogliaOre(el) {
   const p = _cpaPref();
@@ -1036,6 +1058,11 @@ function _cpaIntestazione(r) {
           '</div>' + _cpaLetturaHtml(r) +
       '</div>' +
       '<div class="flex-1"></div>' +
+      '<label class="text-xs text-slate-600 flex items-center gap-1 mt-1" title="Quali operatori leggere da Jira: tutta la settimana, una commessa o una squadra">Ambito ' +
+        '<select onchange="cpaSetAmbito(this)" class="border border-slate-300 rounded px-1 py-0.5 text-xs bg-white"' + (_cpa.inCorso ? ' disabled' : '') + '>' +
+        '<option value="">Tutta la settimana</option>' +
+        _cpaAmbitoOpzioni().map(o => '<option value="' + _cpaS(o.v) + '"' + (o.v === (_cpa.ambito || '') ? ' selected' : '') + '>' + _cpaS(o.t) + '</option>').join('') +
+      '</select></label>' +
       '<label data-help-key="cpaTogglePool" class="text-xs text-slate-600 flex items-center gap-1 mt-1" title="Legge i worklog anche degli operatori del pool che non compaiono in Griglia questa settimana (più lento)">' +
         '<input type="checkbox" onchange="cpaTogglePool(this)"' + (_cpa.tuttoIlPool ? ' checked' : '') + '> anche chi non è in Griglia</label>' +
       '<button type="button" onclick="cpaRegistroApri()" class="' + btn + '" style="color:#047857;border-color:#6ee7b7;" title="Chi è già stato sollecitato: resta salvato anche dopo aver chiuso la dashboard">📒 Registro solleciti' + (_cpaRegistroConta() ? ' (' + _cpaRegistroConta() + ')' : '') + '</button>' +
@@ -1046,6 +1073,19 @@ function _cpaIntestazione(r) {
   '</div>';
 }
 
+/* Riquadro iniziale: il controllo non parte da solo, legge Jira per ogni operatore scelto. */
+function _cpaAvvioHtml() {
+  const amb = _cpaAmbitoFiltro();
+  const { celle, operatori } = _cpaCelleSettimana();
+  const n = amb ? new Set(celle.filter(amb.ok).map(c => c.operatore)).size : operatori.size;
+  return '<div style="max-width:560px;margin:36px auto;text-align:center;">' +
+    '<div class="text-sm text-slate-700" style="font-weight:600;">Controllo non ancora eseguito per la settimana ' + pwWeek + '</div>' +
+    '<div class="text-xs text-slate-500 mt-2">Leggerà da Jira i worklog di <b>' + n + '</b> operator' + (n === 1 ? 'e' : 'i') + (amb ? ' («' + _cpaS(amb.etichetta) + '»)' : ' in Griglia') + '. ' +
+    'Per ridurre letture e carico: scegli <b>Ambito</b> in alto (una commessa o una squadra) invece di tutta la settimana.</div>' +
+    '<button type="button" onclick="cpaAvvia()" class="text-sm px-4 py-2 rounded font-semibold text-white mt-4" style="background:#b45309;">▶ Avvia controllo</button>' +
+  '</div>';
+}
+
 /* Quando sono stati letti i dati Jira: in evidenza se non oggi (vanno aggiornati con Ricontrolla) */
 function _cpaLetturaHtml(r) {
   if (_cpa.inCorso && _cpa.inCorsoDi !== pwWeek) return '<div class="text-[11px] mt-0.5" style="color:#b45309;">⏳ È in corso il controllo della settimana ' + _cpaS(_cpa.inCorsoDi) + ': attendi che finisca.</div>';
@@ -1053,8 +1093,8 @@ function _cpaLetturaHtml(r) {
   const q = r.quando;
   const oggi = q.toDateString() === new Date().toDateString();
   const ora = q.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-  const testo = oggi ? 'Ore Jira lette oggi alle ' + ora
-    : 'Ore Jira lette il ' + q.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) + ' alle ' + ora + ': premi ↻ Ricontrolla per aggiornarle';
+  const testo = (r.ambito ? 'Ambito «' + r.ambito + '» · ' : '') + (oggi ? 'Ore Jira lette oggi alle ' + ora
+    : 'Ore Jira lette il ' + q.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) + ' alle ' + ora + ': premi ↻ Ricontrolla per aggiornarle');
   return '<div class="text-[11px] mt-0.5 ' + (oggi ? 'text-slate-500' : 'font-semibold') + '" style="' + (oggi ? '' : 'color:#b45309;') + '">🕘 ' + _cpaS(testo) + '.</div>';
 }
 
@@ -1188,6 +1228,7 @@ function cpaRender() {
   else {
     let h = '';
     if (_cpa.msg) h += '<div class="text-sm mt-6 text-center ' + (_cpa.msg.startsWith('⚠') ? 'text-rose-700' : 'text-slate-600') + '">' + _cpaS(_cpa.msg) + '</div>';
+    if (!r && !_cpa.inCorso && !_cpa.msg) h += _cpaAvvioHtml();
     if (r && !_cpa.inCorso) h += _cpaListaHtml(r, attive, ign);
     root.innerHTML = _cpaIntestazione(r) + (r && !_cpa.inCorso ? _cpaBarra(r, attive, ign) : '') + corpo(h) + _cpaDatalists();
   }

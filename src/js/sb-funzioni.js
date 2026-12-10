@@ -47,7 +47,6 @@ const SB_FN_FUNZIONI = [
   // Chiave del vecchio tab (righe già salvate restano valide): dal v18.339.0 è un modal.
   { gruppo: 'Controllo produzione', chiave: 'weekly:meteo-storico', label: '🌦️ Storico meteo (anche dalla Mappa e da Ctrl+K)', sel: '#ms-btn, #ms-modal, #ms-dett-tab, [data-ml-storico]' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:fornitori-worklog', label: '🏢 Worklog fornitori', sel: '#cpfw-toggle, #cpfw-modal' },
-  { gruppo: 'Controllo produzione', chiave: 'controllo:sync-jira', label: '🔄 Sincronizza da Jira', sel: '#cp-sync-jira' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:board-import', label: '📡 Importa da board QField (per squadra) e 🔄 Aggiorna board', sel: '.cp-brd-btn, .cp-brd-agg-btn, #cpbrd-modal' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:mysond', label: '📥 Carica MySond', sel: '#cp-mysond-btn' },
   { gruppo: 'Auto-pianifica', chiave: 'autoplan:assistente', label: '✦ Assistente pianificazione', sel: '.apc-toggle, #apc-panel' },

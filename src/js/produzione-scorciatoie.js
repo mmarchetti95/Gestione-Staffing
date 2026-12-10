@@ -22,8 +22,7 @@ const CP_SC_VISTE = [
       { tasto: 'M', desc: 'Storico meteo', btn: 'ms-btn' },
       { tasto: 'F', desc: 'Worklog fornitori', btn: 'cpfw-toggle' },
       { tasto: 'C', desc: 'Chiusura settimana', btn: 'cp-chs-btn' },
-      { tasto: 'E', desc: 'Collassa / espandi tutto', btn: 'cp-collapse-all' },
-      { tasto: 'Maiusc+S', desc: 'Sincronizza da Jira (chiede conferma)', btn: 'cp-sync-jira' }
+      { tasto: 'E', desc: 'Collassa / espandi tutto', btn: 'cp-collapse-all' }
     ]
   },
   {

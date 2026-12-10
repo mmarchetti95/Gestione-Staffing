@@ -116,6 +116,9 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.390.0
+
+- **Meno egress e meno carico su Jira** (nessuna migrazione): (1) la Griglia e il Controllo Produzione non rileggono più ogni volta l'intera settimana di `controllo_produzione`: lettura completa la prima volta e ogni 15 minuti, poi solo le righe modificate (`cpwLeggiSettimana` in `controllo-cache.js`); la Griglia la rileggeva a ogni disegno solo per colorare le celle verdi. Anche la rinomina squadra ora imposta `updated_at`. (2) Le ore MySond della settimana restano in memoria 10 minuti (dopo un caricamento del file si rileggono subito). (3) **Controllo anomalie**: non parte più da solo all'apertura; riquadro «Avvia controllo» e nuovo selettore **Ambito** (tutta la settimana / una commessa / una squadra) che limita gli operatori letti da Jira. (4) **Timeline worklog**: non rilegge più Jira da sola all'apertura (si vedono i dati salvati, «↻ Rileggi da Jira» per aggiornare); resta automatica solo dal click destro su una riga, che filtra su un operatore. (5) Tolto il tasto generico **🔄 Sincronizza da Jira** (e la scorciatoia Maiusc+S e la voce in «Funzioni»): restano «🔄 Sincronizza squadra» per riga; il passo «Ore lette da Jira» della Chiusura settimana rimanda alle squadre.
 ## v18.389.0
 
 - **Meno egress nella sincronizzazione** (nessun cambio visibile, nessuna migrazione): `sbPull` ora legge prima solo `id` + `updated_at` delle 4 righe di `staffing_state` e scarica il payload (~800 kB in tutto) solo di quelle cambiate dall'ultimo sync; prima ne scaricava sempre tutte e 4, anche senza novità (misurato: 13 MB in 16 pull durante una Sincronizzazione da Jira generale). L'evento Realtime ignora anche l'aggiornamento il cui `updated_at` è quello del nostro stesso push, anche se il payload non è nell'evento.

@@ -446,8 +446,10 @@ const CHS_AZIONI = {
   sottotask: { label: '🎫 Apri controllo sottotask', tab: 'griglia', fn: 'griglia:controllo-sottotask', vai: () => pwOpenJiraCheck() },
   bonifica:  { label: '🧹 Apri bonifica', tab: 'griglia', fn: 'griglia:controllo-sottotask', scrive: true,
     quando: () => _chsSettimanaFinita(), vai: () => pwJbonApri() },
-  sync:      { label: '🔄 Sincronizza da Jira', tab: 'controllo', fn: 'controllo:sync-jira', scrive: true,
-    vai: () => _chsDopoCaricamento(() => pwControlloSyncJira()) },
+  /* v18.390.0: niente più sincronizzazione generale (leggeva Jira per tutti): si apre il Controllo
+     Produzione e si sincronizzano le squadre che servono con «🔄 Sincronizza squadra». */
+  sync:      { label: '🔄 Vai alle squadre', tab: 'controllo', scrive: true,
+    vai: () => _chsDopoCaricamento(() => showAlertModal('Sincronizza le squadre che servono con «🔄 Sincronizza squadra» sulla riga di ogni squadra: legge Jira solo per loro.')) },
   fornitori: { label: '🏢 Apri worklog fornitori', tab: 'controllo', fn: 'controllo:fornitori-worklog',
     quando: () => cpFornWlSettimanaHa(pwAnno, pwWeek), vai: () => cpFornWlApri() },
   mysond:    { label: '📥 Carica MySond', tab: 'controllo', fn: 'controllo:mysond', scrive: true,

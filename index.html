@@ -3919,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.389.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.390.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -5033,9 +5033,6 @@
         <button id="cptl-toggle" onclick="cpTlApri()" class="px-3 py-1.5 text-sm font-medium btn-sec rounded-lg flex items-center gap-1.5 no-print" title="Barra oraria dei worklog Jira di ogni operatore: inizio, fine, pause e totale (click destro per la guida; click destro su una riga della tabella apre la timeline di quell'operatore e giorno)">🕘 Timeline worklog</button>
         <button id="ms-btn" onclick="msApri()" class="px-3 py-1.5 text-sm font-medium btn-sec rounded-lg flex items-center gap-1.5 no-print" title="Meteo osservato dei giorni passati sui cantieri pianificati, con periodo, filtri ed export (click destro per la guida)">🌦️ Storico meteo</button>
         <button id="cpfw-toggle" onclick="cpFornWlApri()" class="px-3 py-1.5 text-sm font-medium btn-sec rounded-lg flex items-center gap-1.5 no-print" title="Worklog dei dipendenti dei fornitori, copiati dal collega Eagle in squadra (click destro per la guida)">🏢 Worklog fornitori</button>
-        <button id="cp-sync-jira" data-help-key="cp-sync-jira" onclick="pwControlloSyncJira()" class="px-3 py-1.5 text-sm font-medium btn-jira rounded-lg flex items-center gap-1.5 no-print pw-write-action" title="Click destro per la guida">
-          🔄 Sincronizza da Jira
-        </button>
         <button id="cp-mysond-btn" data-help-key="cp-mysond" onclick="document.getElementById('cp-mysond-file').click()" class="px-3 py-1.5 text-sm font-medium btn-sec rounded-lg flex items-center gap-1.5 no-print pw-write-action" title="Carica l'export Excel delle ore MySond (click destro per la guida)">
           📥 Carica MySond
         </button>
@@ -6843,7 +6840,6 @@ const SB_FN_FUNZIONI = [
   // Chiave del vecchio tab (righe già salvate restano valide): dal v18.339.0 è un modal.
   { gruppo: 'Controllo produzione', chiave: 'weekly:meteo-storico', label: '🌦️ Storico meteo (anche dalla Mappa e da Ctrl+K)', sel: '#ms-btn, #ms-modal, #ms-dett-tab, [data-ml-storico]' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:fornitori-worklog', label: '🏢 Worklog fornitori', sel: '#cpfw-toggle, #cpfw-modal' },
-  { gruppo: 'Controllo produzione', chiave: 'controllo:sync-jira', label: '🔄 Sincronizza da Jira', sel: '#cp-sync-jira' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:board-import', label: '📡 Importa da board QField (per squadra) e 🔄 Aggiorna board', sel: '.cp-brd-btn, .cp-brd-agg-btn, #cpbrd-modal' },
   { gruppo: 'Controllo produzione', chiave: 'controllo:mysond', label: '📥 Carica MySond', sel: '#cp-mysond-btn' },
   { gruppo: 'Auto-pianifica', chiave: 'autoplan:assistente', label: '✦ Assistente pianificazione', sel: '.apc-toggle, #apc-panel' },
@@ -22859,12 +22855,12 @@ async function pwSqPropagaRinomine(anno, week, commessa, rinomine) {
   try {
     const tmp = rinomine.map((r, i) => '__rin' + i + '__');
     for (let i = 0; i < rinomine.length; i++) {
-      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: tmp[i] })
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: tmp[i], updated_at: new Date().toISOString() })
         .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', rinomine[i].da);
       if (error) throw error;
     }
     for (let i = 0; i < rinomine.length; i++) {
-      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: rinomine[i].a })
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: rinomine[i].a, updated_at: new Date().toISOString() })
         .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', tmp[i]);
       if (error) throw error;
     }
@@ -27224,12 +27220,7 @@ function pwApplyProduzioneColors() {
 async function pwSyncCpDataForGrid() {
   if (!_sbClient || !_sbUser) { pwApplyProduzioneColors(); return; }
   try {
-    const { data, error } = await _sbClient
-      .from('controllo_produzione')
-      .select('commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket')
-      .eq('anno', pwAnno)
-      .eq('week', pwWeek);
-    if (error) throw error;
+    const data = await cpwLeggiSettimana(pwAnno, pwWeek);
     _cpData = {};
     (data || []).forEach(r => {
       const k = `${r.commessa}|||${r.squadra}|||${r.operatore}|||${r.giorno}`;
@@ -27363,12 +27354,7 @@ async function pwControlloLoad(opts) {
 
   try {
     if (_sbClient && _sbUser) {
-      const { data, error } = await _sbClient
-        .from('controllo_produzione')
-        .select('commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket')
-        .eq('anno', anno)
-        .eq('week', week);
-      if (error) throw error;
+      const data = await cpwLeggiSettimana(anno, week, !!(opts && opts.completa));
       _cpData = {};
       (data || []).forEach(r => {
         const k = `${r.commessa}|||${r.squadra}|||${r.operatore}|||${r.giorno}`;
@@ -31105,7 +31091,13 @@ function _cpMysondDataGiorno(anno, week, g) {
    qui, dopo un await, prendeva la settimana su cui l'utente era passato nel frattempo e la
    tabella mostrava ore MySond di un'altra settimana. Una tabella mancante o un errore lasciano
    la colonna vuota senza bloccare il Controllo produzione. */
+/* v18.390.0: la settimana letta si tiene in memoria CP_MYSOND_TTL_MS (ogni apertura/ridisegno del
+   Controllo Produzione la rileggeva). Chiamata senza argomenti (dopo un caricamento del file) =
+   sempre rilettura; un caricamento fatto da un collega si vede alla scadenza o al cambio pagina. */
+const CP_MYSOND_TTL_MS = 10 * 60 * 1000;
+const _cpMysondCache = {};   // 'anno|week' -> { ts, nuovo }
 async function cpMysondLoad(anno, week) {
+  const forza = (anno == null);
   if (anno == null) anno = pwAnno;
   if (week == null) week = pwWeek;
   const di = anno + '|' + week;
@@ -31113,6 +31105,11 @@ async function cpMysondLoad(anno, week) {
   _cpMysondDi = '';
   if (!_sbClient || !_sbUser) return;
   const lun = _cpMysondDataGiorno(anno, week, 0);
+  const c = _cpMysondCache[di];
+  if (!forza && c && Date.now() - c.ts < CP_MYSOND_TTL_MS) {
+    if (anno === pwAnno && week === pwWeek) { _cpMysond = c.nuovo; _cpMysondDi = di; }
+    return;
+  }
   try {
     const { data, error } = await _sbClient
       .from('mysond_ore')
@@ -31131,6 +31128,7 @@ async function cpMysondLoad(anno, week) {
         caricato_at: r.caricato_at, caricato_da: r.caricato_da,
       };
     });
+    _cpMysondCache[di] = { ts: Date.now(), nuovo };
     // Due letture sovrapposte: vince solo quella della settimana ancora mostrata.
     if (anno !== pwAnno || week !== pwWeek) return;
     _cpMysond = nuovo;
@@ -31726,8 +31724,7 @@ const CP_SC_VISTE = [
       { tasto: 'M', desc: 'Storico meteo', btn: 'ms-btn' },
       { tasto: 'F', desc: 'Worklog fornitori', btn: 'cpfw-toggle' },
       { tasto: 'C', desc: 'Chiusura settimana', btn: 'cp-chs-btn' },
-      { tasto: 'E', desc: 'Collassa / espandi tutto', btn: 'cp-collapse-all' },
-      { tasto: 'Maiusc+S', desc: 'Sincronizza da Jira (chiede conferma)', btn: 'cp-sync-jira' }
+      { tasto: 'E', desc: 'Collassa / espandi tutto', btn: 'cp-collapse-all' }
     ]
   },
   {
@@ -32597,6 +32594,7 @@ let _cpa = {
   risultato: null,            // output di cpaRileva + contesto (giorniLabel, avvisi)
   filtro: '',                 // tipo mostrato ('' = tutti)
   mostraIgnorate: false,
+  ambito: '',                 // ambito della lettura: '' tutta la settimana, 'c:Commessa', 's:Commessa|||Squadra'
   tuttoIlPool: false,         // legge i worklog anche di chi non è in Griglia questa settimana
   risolte: new Set(),         // id corretti con un bottone in questa sessione
   proposte: {},               // id -> voci della cella proposta, modificabili dall'utente
@@ -32743,8 +32741,8 @@ function cpaApri() {
   _cpaAllinea();
   _cpaRicalcola();   // la Griglia può essere cambiata mentre il modal era chiuso
   cpaRender();
-  /* Lettura automatica solo la prima volta per la settimana: poi si aggiorna con Ricontrolla */
-  if (!_cpa.base && !_cpa.inCorso) cpaAvvia();
+  /* Nessuna lettura automatica (v18.390.0, egress/carico Jira): la lettura parte solo da
+     «▶ Avvia controllo» / «↻ Ricontrolla», con l'ambito scelto nell'intestazione. */
 }
 
 function cpaChiudi() {
@@ -32914,22 +32912,23 @@ async function cpaAvvia() {
     const giorniValutabili = [0, 1, 2, 3, 4, 5].filter(g => date.iso[g] < oggi);
     const { celle, operatori } = _cpaCelleSettimana();
 
-    let nomi = [...operatori];
-    if (_cpa.tuttoIlPool) {
+    const amb = _cpaAmbitoFiltro();
+    let nomi = amb ? [...new Set(celle.filter(amb.ok).map(c => c.operatore))] : [...operatori];
+    if (_cpa.tuttoIlPool && !amb) {
       (state.operatori || []).forEach(o => {
         const n = o.nome_esteso || o.nome_breve || o.nome;
         if (n && !isOperatoreExInSettimana(n)) nomi.push(n);
       });
       nomi = [...new Set(nomi)];
     }
-    if (!nomi.length) { _cpa.msg = 'Nessun operatore da controllare in questa settimana.'; return; }
+    if (!nomi.length) { _cpa.msg = 'Nessun operatore da controllare' + (amb ? ' per «' + amb.etichetta + '»' : ' in questa settimana') + '.'; return; }
 
     const { worklog, verificati } = await _cpaLeggiWorklog(nomi, date, avvisi);
     let epicDiSottotask = {};
-    try { epicDiSottotask = await _cpaEpicDeiSottotask(celle, avvisi); }
+    try { epicDiSottotask = await _cpaEpicDeiSottotask(amb ? celle.filter(amb.ok) : celle, avvisi); }
     catch (e) { console.error('cpa epic', e); avvisi.push('Epic dei sottotask non letti (' + (e.message || e) + '): confronto Epic saltato.'); }
 
-    _cpaMemorizza(anno, week, { date, giorniValutabili, worklog, verificati, epicDiSottotask, avvisi, quando: new Date() });
+    _cpaMemorizza(anno, week, { date, giorniValutabili, worklog, verificati, epicDiSottotask, avvisi, quando: new Date(), ambito: amb ? amb.etichetta : '' });
     _cpaMeteoCarica(true);
     _cpaRicalcola();
     _cpa.msg = '';
@@ -32967,6 +32966,7 @@ function _cpaRicalcola() {
   r.nOperatori = B.verificati.length;
   r.giorniValutabili = B.giorniValutabili;
   r.quando = B.quando;
+  r.ambito = B.ambito || '';
   _cpa.risultato = r;
 }
 
@@ -33042,6 +33042,25 @@ function cpaFiltro(tipo) {
 /* Linguetta «🗄 Ignorate»: un secondo clic torna alla linguetta di prima */
 function cpaToggleIgnorate() { _cpa.mostraIgnorate = !_cpa.mostraIgnorate; _cpa.esito = null; cpaRender(); }
 function cpaTogglePool(el) { _cpa.tuttoIlPool = !!el.checked; }
+
+/* Ambito della lettura (v18.390.0): '' = tutta la settimana, 'c:Commessa', 's:Commessa|||Squadra'.
+   Leggere solo la commessa/squadra che interessa evita di interrogare Jira per tutti. */
+function _cpaAmbitoFiltro() {
+  const v = _cpa.ambito || '';
+  if (v.startsWith('c:')) { const c = v.slice(2); return { etichetta: c, ok: x => x.commessa === c }; }
+  if (v.startsWith('s:')) { const [c, q] = v.slice(2).split('|||'); return { etichetta: c + ' · ' + q, ok: x => x.commessa === c && x.squadra === q }; }
+  return null;
+}
+function _cpaAmbitoOpzioni() {
+  const o = [];
+  pwGetWeekData().forEach(bc => {
+    if (!bc.commessa) return;
+    o.push({ v: 'c:' + bc.commessa, t: bc.commessa });
+    (bc.squadre || []).forEach(sq => o.push({ v: 's:' + bc.commessa + '|||' + (sq.nome || 'Squadra'), t: '   ↳ ' + (sq.nome || 'Squadra') }));
+  });
+  return o;
+}
+function cpaSetAmbito(el) { _cpa.ambito = el.value || ''; cpaRender(); }
 
 function cpaSetSogliaOre(el) {
   const p = _cpaPref();
@@ -33589,6 +33608,11 @@ function _cpaIntestazione(r) {
           '</div>' + _cpaLetturaHtml(r) +
       '</div>' +
       '<div class="flex-1"></div>' +
+      '<label class="text-xs text-slate-600 flex items-center gap-1 mt-1" title="Quali operatori leggere da Jira: tutta la settimana, una commessa o una squadra">Ambito ' +
+        '<select onchange="cpaSetAmbito(this)" class="border border-slate-300 rounded px-1 py-0.5 text-xs bg-white"' + (_cpa.inCorso ? ' disabled' : '') + '>' +
+        '<option value="">Tutta la settimana</option>' +
+        _cpaAmbitoOpzioni().map(o => '<option value="' + _cpaS(o.v) + '"' + (o.v === (_cpa.ambito || '') ? ' selected' : '') + '>' + _cpaS(o.t) + '</option>').join('') +
+      '</select></label>' +
       '<label data-help-key="cpaTogglePool" class="text-xs text-slate-600 flex items-center gap-1 mt-1" title="Legge i worklog anche degli operatori del pool che non compaiono in Griglia questa settimana (più lento)">' +
         '<input type="checkbox" onchange="cpaTogglePool(this)"' + (_cpa.tuttoIlPool ? ' checked' : '') + '> anche chi non è in Griglia</label>' +
       '<button type="button" onclick="cpaRegistroApri()" class="' + btn + '" style="color:#047857;border-color:#6ee7b7;" title="Chi è già stato sollecitato: resta salvato anche dopo aver chiuso la dashboard">📒 Registro solleciti' + (_cpaRegistroConta() ? ' (' + _cpaRegistroConta() + ')' : '') + '</button>' +
@@ -33599,6 +33623,19 @@ function _cpaIntestazione(r) {
   '</div>';
 }
 
+/* Riquadro iniziale: il controllo non parte da solo, legge Jira per ogni operatore scelto. */
+function _cpaAvvioHtml() {
+  const amb = _cpaAmbitoFiltro();
+  const { celle, operatori } = _cpaCelleSettimana();
+  const n = amb ? new Set(celle.filter(amb.ok).map(c => c.operatore)).size : operatori.size;
+  return '<div style="max-width:560px;margin:36px auto;text-align:center;">' +
+    '<div class="text-sm text-slate-700" style="font-weight:600;">Controllo non ancora eseguito per la settimana ' + pwWeek + '</div>' +
+    '<div class="text-xs text-slate-500 mt-2">Leggerà da Jira i worklog di <b>' + n + '</b> operator' + (n === 1 ? 'e' : 'i') + (amb ? ' («' + _cpaS(amb.etichetta) + '»)' : ' in Griglia') + '. ' +
+    'Per ridurre letture e carico: scegli <b>Ambito</b> in alto (una commessa o una squadra) invece di tutta la settimana.</div>' +
+    '<button type="button" onclick="cpaAvvia()" class="text-sm px-4 py-2 rounded font-semibold text-white mt-4" style="background:#b45309;">▶ Avvia controllo</button>' +
+  '</div>';
+}
+
 /* Quando sono stati letti i dati Jira: in evidenza se non oggi (vanno aggiornati con Ricontrolla) */
 function _cpaLetturaHtml(r) {
   if (_cpa.inCorso && _cpa.inCorsoDi !== pwWeek) return '<div class="text-[11px] mt-0.5" style="color:#b45309;">⏳ È in corso il controllo della settimana ' + _cpaS(_cpa.inCorsoDi) + ': attendi che finisca.</div>';
@@ -33606,8 +33643,8 @@ function _cpaLetturaHtml(r) {
   const q = r.quando;
   const oggi = q.toDateString() === new Date().toDateString();
   const ora = q.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-  const testo = oggi ? 'Ore Jira lette oggi alle ' + ora
-    : 'Ore Jira lette il ' + q.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) + ' alle ' + ora + ': premi ↻ Ricontrolla per aggiornarle';
+  const testo = (r.ambito ? 'Ambito «' + r.ambito + '» · ' : '') + (oggi ? 'Ore Jira lette oggi alle ' + ora
+    : 'Ore Jira lette il ' + q.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) + ' alle ' + ora + ': premi ↻ Ricontrolla per aggiornarle');
   return '<div class="text-[11px] mt-0.5 ' + (oggi ? 'text-slate-500' : 'font-semibold') + '" style="' + (oggi ? '' : 'color:#b45309;') + '">🕘 ' + _cpaS(testo) + '.</div>';
 }
 
@@ -33741,6 +33778,7 @@ function cpaRender() {
   else {
     let h = '';
     if (_cpa.msg) h += '<div class="text-sm mt-6 text-center ' + (_cpa.msg.startsWith('⚠') ? 'text-rose-700' : 'text-slate-600') + '">' + _cpaS(_cpa.msg) + '</div>';
+    if (!r && !_cpa.inCorso && !_cpa.msg) h += _cpaAvvioHtml();
     if (r && !_cpa.inCorso) h += _cpaListaHtml(r, attive, ign);
     root.innerHTML = _cpaIntestazione(r) + (r && !_cpa.inCorso ? _cpaBarra(r, attive, ign) : '') + corpo(h) + _cpaDatalists();
   }
@@ -34748,8 +34786,9 @@ let _cpTl = {
   msg: '',
 };
 
-function cpTlApri() {
+function cpTlApri(leggiDaSola) {
   _cpTl.aperto = true;
+  _cpTl.leggiDaSola = leggiDaSola === true;
   const k = _cpaKey(pwAnno, pwWeek);
   if (_cpTl.settimana !== k) {
     _cpTl.settimana = k;
@@ -34782,7 +34821,7 @@ function cpTlDaRiga(ev, tr) {
   _cpTl.cerca = tr.dataset.operatore;
   const body = document.getElementById('cptl-body');
   if (body) body.scrollTop = 0;
-  cpTlApri();
+  cpTlApri(true);   // un solo operatore: la lettura automatica è piccola e voluta
   return false;
 }
 
@@ -34794,6 +34833,10 @@ function cpTlDaRiga(ev, tr) {
    CPTL_LETTURA_VECCHIA_MIN minuti. Al massimo un tentativo automatico ogni
    CPTL_LETTURA_VECCHIA_MIN minuti per settimana e operatore, anche se fallisce. */
 function _cpTlAutoLettura() {
+  /* v18.390.0: la lettura generale non parte più da sola all'apertura (carico su Jira e Supabase):
+     si legge con «↻ Rileggi da Jira». Resta automatica solo dal click destro su una riga, che
+     filtra su un operatore. Nel frattempo si vedono i dati salvati. */
+  if (!_cpTl.leggiDaSola) return;
   if (!_cpTl.aperto || _cpTl.inCorso) return;
   if (!_sbClient || !_sbUser || !_cpaCelleSettimana().operatori.size) return;
   cpTlRileggi(true);
@@ -50038,8 +50081,10 @@ const CHS_AZIONI = {
   sottotask: { label: '🎫 Apri controllo sottotask', tab: 'griglia', fn: 'griglia:controllo-sottotask', vai: () => pwOpenJiraCheck() },
   bonifica:  { label: '🧹 Apri bonifica', tab: 'griglia', fn: 'griglia:controllo-sottotask', scrive: true,
     quando: () => _chsSettimanaFinita(), vai: () => pwJbonApri() },
-  sync:      { label: '🔄 Sincronizza da Jira', tab: 'controllo', fn: 'controllo:sync-jira', scrive: true,
-    vai: () => _chsDopoCaricamento(() => pwControlloSyncJira()) },
+  /* v18.390.0: niente più sincronizzazione generale (leggeva Jira per tutti): si apre il Controllo
+     Produzione e si sincronizzano le squadre che servono con «🔄 Sincronizza squadra». */
+  sync:      { label: '🔄 Vai alle squadre', tab: 'controllo', scrive: true,
+    vai: () => _chsDopoCaricamento(() => showAlertModal('Sincronizza le squadre che servono con «🔄 Sincronizza squadra» sulla riga di ogni squadra: legge Jira solo per loro.')) },
   fornitori: { label: '🏢 Apri worklog fornitori', tab: 'controllo', fn: 'controllo:fornitori-worklog',
     quando: () => cpFornWlSettimanaHa(pwAnno, pwWeek), vai: () => cpFornWlApri() },
   mysond:    { label: '📥 Carica MySond', tab: 'controllo', fn: 'controllo:mysond', scrive: true,
@@ -56460,6 +56505,58 @@ async function cpcCarica(forza) {
   _cpc.caricando = cpcSincronizza(!!forza);
   try { return await _cpc.caricando; }
   finally { _cpc.caricando = null; }
+}
+
+
+/* =====================================================================
+   CACHE PER SETTIMANA (v18.390.0) — Griglia e Controllo Produzione
+   Prima ogni disegno della Griglia (pwSyncCpDataForGrid) e ogni apertura/ridisegno del
+   Controllo Produzione (pwControlloLoad) rileggevano TUTTA la settimana con jira_tickets e
+   i km per ticket (~150 kB ogni volta), anche solo per colorare le celle verdi.
+   Ora: lettura completa la prima volta (e al massimo ogni CPW_COMPLETA_MS, per vedere
+   cancellazioni e scritture senza updated_at, es. rinomina commessa/squadra), poi solo le
+   righe con updated_at oltre il cursore (margine CPW_MARGINE_MS, l'upsert è idempotente).
+   Solo memoria, per utente; «completa» forza la rilettura intera. Solo lettura.
+   ===================================================================== */
+const CPW_COLONNE = 'commessa,squadra,operatore,giorno,ore_jira,ore_report,km_cad,note,jira_tickets,verificato,km_jira_uploaded,km_jira_last,km_by_ticket,km_last_by_ticket,km_meta_by_ticket,updated_at';
+const CPW_COMPLETA_MS = 15 * 60 * 1000;
+const CPW_MARGINE_MS = 5 * 60 * 1000;
+const CPW_MAX_SETTIMANE = 8;
+let _cpw = { utente: null, sett: {} };
+
+function _cpwChiaveRiga(r) { return r.commessa + '|||' + r.squadra + '|||' + r.operatore + '|||' + r.giorno; }
+
+/* Righe di controllo_produzione della settimana (stessa forma della vecchia select). */
+async function cpwLeggiSettimana(anno, week, completa) {
+  const email = (_sbUser && _sbUser.email) || '';
+  if (_cpw.utente !== email) _cpw = { utente: email, sett: {} };
+  const k = anno + '|' + week;
+  let S = _cpw.sett[k];
+  const serveCompleta = !!completa || !S || !S.cursore || (Date.now() - S.fullTs > CPW_COMPLETA_MS);
+  if (S && S.caricando) return S.caricando;
+  const lavoro = (async () => {
+    let q = _sbClient.from('controllo_produzione').select(CPW_COLONNE).eq('anno', anno).eq('week', week);
+    if (!serveCompleta) q = q.gt('updated_at', S.cursore);
+    const { data, error } = await q;
+    if (error) throw error;
+    const righe = data || [];
+    if (serveCompleta) {
+      S = _cpw.sett[k] = { mappa: new Map(), cursore: null, fullTs: Date.now(), caricando: null, uso: Date.now() };
+    }
+    righe.forEach(r => S.mappa.set(_cpwChiaveRiga(r), r));
+    S.cursore = cpcCursoreDa(righe, S.cursore);
+    if (serveCompleta && !S.cursore) S.cursore = new Date(Date.now() - CPW_MARGINE_MS).toISOString();
+    S.uso = Date.now();
+    // poche settimane in memoria
+    const chiavi = Object.keys(_cpw.sett);
+    if (chiavi.length > CPW_MAX_SETTIMANE) {
+      chiavi.sort((a, b) => _cpw.sett[a].uso - _cpw.sett[b].uso).slice(0, chiavi.length - CPW_MAX_SETTIMANE).forEach(x => delete _cpw.sett[x]);
+    }
+    return Array.from(S.mappa.values());
+  })();
+  if (S) S.caricando = lavoro;
+  try { return await lavoro; }
+  finally { if (_cpw.sett[k]) _cpw.sett[k].caricando = null; }
 }
 /* ==================== PRESTAZIONI OPERATORI · MOTORE (prf*) ==================== */
 /* Modulo PURO (niente DOM, niente variabili globali dell'app): riceve le giornate di lavoro

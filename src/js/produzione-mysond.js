@@ -39,7 +39,13 @@ function _cpMysondDataGiorno(anno, week, g) {
    qui, dopo un await, prendeva la settimana su cui l'utente era passato nel frattempo e la
    tabella mostrava ore MySond di un'altra settimana. Una tabella mancante o un errore lasciano
    la colonna vuota senza bloccare il Controllo produzione. */
+/* v18.390.0: la settimana letta si tiene in memoria CP_MYSOND_TTL_MS (ogni apertura/ridisegno del
+   Controllo Produzione la rileggeva). Chiamata senza argomenti (dopo un caricamento del file) =
+   sempre rilettura; un caricamento fatto da un collega si vede alla scadenza o al cambio pagina. */
+const CP_MYSOND_TTL_MS = 10 * 60 * 1000;
+const _cpMysondCache = {};   // 'anno|week' -> { ts, nuovo }
 async function cpMysondLoad(anno, week) {
+  const forza = (anno == null);
   if (anno == null) anno = pwAnno;
   if (week == null) week = pwWeek;
   const di = anno + '|' + week;
@@ -47,6 +53,11 @@ async function cpMysondLoad(anno, week) {
   _cpMysondDi = '';
   if (!_sbClient || !_sbUser) return;
   const lun = _cpMysondDataGiorno(anno, week, 0);
+  const c = _cpMysondCache[di];
+  if (!forza && c && Date.now() - c.ts < CP_MYSOND_TTL_MS) {
+    if (anno === pwAnno && week === pwWeek) { _cpMysond = c.nuovo; _cpMysondDi = di; }
+    return;
+  }
   try {
     const { data, error } = await _sbClient
       .from('mysond_ore')
@@ -65,6 +76,7 @@ async function cpMysondLoad(anno, week) {
         caricato_at: r.caricato_at, caricato_da: r.caricato_da,
       };
     });
+    _cpMysondCache[di] = { ts: Date.now(), nuovo };
     // Due letture sovrapposte: vince solo quella della settimana ancora mostrata.
     if (anno !== pwAnno || week !== pwWeek) return;
     _cpMysond = nuovo;

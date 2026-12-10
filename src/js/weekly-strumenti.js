@@ -241,12 +241,12 @@ async function pwSqPropagaRinomine(anno, week, commessa, rinomine) {
   try {
     const tmp = rinomine.map((r, i) => '__rin' + i + '__');
     for (let i = 0; i < rinomine.length; i++) {
-      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: tmp[i] })
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: tmp[i], updated_at: new Date().toISOString() })
         .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', rinomine[i].da);
       if (error) throw error;
     }
     for (let i = 0; i < rinomine.length; i++) {
-      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: rinomine[i].a })
+      const { error } = await _sbClient.from('controllo_produzione').update({ squadra: rinomine[i].a, updated_at: new Date().toISOString() })
         .eq('anno', anno).eq('week', week).eq('commessa', commessa).eq('squadra', tmp[i]);
       if (error) throw error;
     }

@@ -59,8 +59,9 @@ let _cpTl = {
   msg: '',
 };
 
-function cpTlApri() {
+function cpTlApri(leggiDaSola) {
   _cpTl.aperto = true;
+  _cpTl.leggiDaSola = leggiDaSola === true;
   const k = _cpaKey(pwAnno, pwWeek);
   if (_cpTl.settimana !== k) {
     _cpTl.settimana = k;
@@ -93,7 +94,7 @@ function cpTlDaRiga(ev, tr) {
   _cpTl.cerca = tr.dataset.operatore;
   const body = document.getElementById('cptl-body');
   if (body) body.scrollTop = 0;
-  cpTlApri();
+  cpTlApri(true);   // un solo operatore: la lettura automatica è piccola e voluta
   return false;
 }
 
@@ -105,6 +106,10 @@ function cpTlDaRiga(ev, tr) {
    CPTL_LETTURA_VECCHIA_MIN minuti. Al massimo un tentativo automatico ogni
    CPTL_LETTURA_VECCHIA_MIN minuti per settimana e operatore, anche se fallisce. */
 function _cpTlAutoLettura() {
+  /* v18.390.0: la lettura generale non parte più da sola all'apertura (carico su Jira e Supabase):
+     si legge con «↻ Rileggi da Jira». Resta automatica solo dal click destro su una riga, che
+     filtra su un operatore. Nel frattempo si vedono i dati salvati. */
+  if (!_cpTl.leggiDaSola) return;
   if (!_cpTl.aperto || _cpTl.inCorso) return;
   if (!_sbClient || !_sbUser || !_cpaCelleSettimana().operatori.size) return;
   cpTlRileggi(true);
