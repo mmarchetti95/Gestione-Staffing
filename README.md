@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.388.0
+
+- **Contatore egress** (Amministrazione → Manutenzione → 📊 Egress): per questo browser, i byte che Supabase invia all'app, per tabella, funzione SQL ed Edge Function, con chiamate e quota per giorno (ultimi 7 giorni, conservati 30). Serve a capire dove va l'egress del piano Free (quota 5 GB) prima di ottimizzare. Non conta il Realtime né i servizi esterni (GitHub, Open-Meteo, Nominatim, OSRM); ogni utente ha il suo contatore. Nessuna migrazione Supabase, nessuna richiesta in più.
+
 ## v18.387.0
 
 - **Rinomina commessa attiva** (per correggere i refusi). Nel modal «Modifica commessa attiva» c'è il bottone «✏️ Rinomina»: il nuovo nome sostituisce il vecchio ovunque, cioè staffing (tutti gli anni), Griglia di tutte le settimane, metadati della commessa, Controllo Produzione, sottotask Jira, struttura Jira per comune, campo produzione, Programmazione e Logistica (pernotti e parco auto). Rifiuta un nome già usato da un'altra commessa (sarebbe una fusione). Non rinomina nulla su Jira. Al termine la pagina si ricarica. **Richiede la migrazione Supabase `20261210_rinomina_commessa.sql`** (funzione `rinomina_commessa`, un'unica transazione, solo admin/responsabile): senza, il bottone avvisa che manca e non cambia nulla.

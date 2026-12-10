@@ -21,12 +21,13 @@ const _admMan = {
 function admManApri() { admManSub(_admMan.sub); }
 
 function admManSub(sub) {
-  _admMan.sub = ['comuni', 'tempo', 'ignorate', 'riconciliazione'].includes(sub) ? sub : 'comuni';
+  _admMan.sub = ['comuni', 'tempo', 'ignorate', 'egress', 'riconciliazione'].includes(sub) ? sub : 'comuni';
   document.querySelectorAll('#screen-admin [data-adm-man]').forEach(b => b.classList.toggle('on', b.dataset.admMan === _admMan.sub));
   document.querySelectorAll('#screen-admin [data-adm-man-sub]').forEach(p => { p.style.display = p.dataset.admManSub === _admMan.sub ? '' : 'none'; });
   if (_admMan.sub === 'comuni') { admGeoRender(); if (!_admMan.geo) admGeoCarica(); }
   else if (_admMan.sub === 'tempo') admTempoRender();
   else if (_admMan.sub === 'ignorate') admIgnRender();
+  else if (_admMan.sub === 'egress') egRenderPannello();
   else if (typeof renderRiconciliazione === 'function') renderRiconciliazione();
   if (typeof fitRichiedi === 'function') fitRichiedi();
 }
@@ -130,6 +131,7 @@ function admGeoRender() {
     }).join('') + '</tbody></table>';
 }
 
+ADM_AZIONI['eg-azzera'] = () => egAzzeraConferma();
 ADM_AZIONI['geo-cerca'] = el => { _admMan.cerca = el.value; admGeoRender(); };
 ADM_AZIONI['geo-usati'] = el => { _admMan.soloUsati = el.checked; admGeoRender(); };
 ADM_AZIONI['geo-ricarica'] = () => { _admMan.geo = null; admGeoCarica(); };

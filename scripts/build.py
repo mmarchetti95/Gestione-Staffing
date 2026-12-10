@@ -19,6 +19,7 @@ JS_DIR = os.path.join(SRC, 'js')
 
 JS_FILES = [
     'config.js',
+    'egress-contatore.js',
     'sb-admin.js',
     'sb-funzioni.js',
     'sb-aree.js',

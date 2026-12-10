@@ -3919,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.387.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.388.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -5426,11 +5426,13 @@
       <button type="button" class="db-seg-btn on" data-adm-az="man-sub" data-adm-man="comuni" data-v="comuni">📍 Comuni non localizzati <span class="db-seg-n"></span></button>
       <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="tempo" data-v="tempo">⏱ Pulizia Tempo</button>
       <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="ignorate" data-v="ignorate">🗄 Anomalie ignorate</button>
+      <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="egress" data-v="egress">📊 Egress</button>
       <button type="button" class="db-seg-btn" data-adm-az="man-sub" data-adm-man="riconciliazione" data-v="riconciliazione">🔤 Riconciliazione nomi</button>
     </div>
     <div data-adm-man-sub="comuni" id="adm-man-comuni"></div>
     <div data-adm-man-sub="tempo" id="adm-man-tempo" style="display:none;"></div>
     <div data-adm-man-sub="ignorate" id="adm-man-ignorate" style="display:none;"></div>
+    <div data-adm-man-sub="egress" id="adm-man-egress" style="display:none;"></div>
     <div data-adm-man-sub="riconciliazione" style="display:none;">
     <!-- Riconciliazione nomi (dashboard-gap-riconc.js, renderRiconciliazione): prima in fondo alla
          Dashboard, si riempie con l'import Excel della Dashboard. -->

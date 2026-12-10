@@ -553,7 +553,7 @@ async function aiChiediStream(body, onEvento) {
   const { data: { session } } = await _sbClient.auth.getSession();
   const token = session && session.access_token;
   if (!token) throw new Error('Sessione scaduta: ricarica la pagina e rientra.');
-  const res = await fetch(SB_URL + '/functions/v1/ai-assistant', {
+  const res = await egFetch(SB_URL + '/functions/v1/ai-assistant', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: SB_ANON_KEY },
     body: JSON.stringify(Object.assign({}, body, { stream: true })),
