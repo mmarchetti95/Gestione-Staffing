@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.392.0
+
+- **Registro egress di tutti gli utenti** (migrazione `supabase/migrations/20261210_egress_log.sql` da applicare su Supabase prima dell'uso): il contatore di Amministrazione → Manutenzione → 📊 Egress non è più solo del proprio browser. Ogni browser invia ogni 5 minuti i byte delle sue chiamate a `egress_log`, con utente, voce (tabella, funzione SQL, Edge Function), schermata e funzione dell'app che l'ha eseguita. L'admin vede tutti gli utenti, filtra per periodo e per utente, e clicca una voce per vedere chi la usa, quale attività la esegue e quando. Senza migrazione il pannello mostra il messaggio che la richiede; il contatore locale continua a funzionare.
+
 ## v18.391.0
 
 - **Meno egress da Programmazione e Storico meteo** (nessuna migrazione): (1) la Programmazione non scarica più `monday_valori` (copia dei valori del file Monday, circa metà del peso di ogni scheda) nelle letture normali; lo carica solo quando si importa un file Monday, dove serve per l'unione a tre vie. (2) Lo storico meteo non scarica più tutta la storia di `meteo_storico` e `pc_storico` a ogni sessione: ogni settimana si legge da sola, e una settimana già recuperata non si rilegge per 24 ore (per sempre se più vecchia di 14 giorni). Griglia, Controllo Produzione, Mappa e Storico caricano comunque il proprio intervallo quando lo mostrano, quindi la visualizzazione non cambia.

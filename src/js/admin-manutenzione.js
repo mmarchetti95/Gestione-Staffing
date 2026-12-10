@@ -27,7 +27,7 @@ function admManSub(sub) {
   if (_admMan.sub === 'comuni') { admGeoRender(); if (!_admMan.geo) admGeoCarica(); }
   else if (_admMan.sub === 'tempo') admTempoRender();
   else if (_admMan.sub === 'ignorate') admIgnRender();
-  else if (_admMan.sub === 'egress') egRenderPannello();
+  else if (_admMan.sub === 'egress') egApri();
   else if (typeof renderRiconciliazione === 'function') renderRiconciliazione();
   if (typeof fitRichiedi === 'function') fitRichiedi();
 }
@@ -131,7 +131,11 @@ function admGeoRender() {
     }).join('') + '</tbody></table>';
 }
 
-ADM_AZIONI['eg-azzera'] = () => egAzzeraConferma();
+ADM_AZIONI['eg-periodo'] = el => egImpostaFiltri(Number(el.value), undefined);
+ADM_AZIONI['eg-utente'] = el => egImpostaFiltri(undefined, el.value);
+ADM_AZIONI['eg-ricarica'] = () => { _egUi.dati = null; _egUi.det = null; _egUi.detCache = {}; egCaricaDati(); };
+ADM_AZIONI['eg-riga'] = el => egSelezionaVoce(el.dataset.k);
+ADM_AZIONI['eg-utente-filtra'] = el => egImpostaFiltri(undefined, _egUi.utente === el.dataset.u ? '' : el.dataset.u);
 ADM_AZIONI['geo-cerca'] = el => { _admMan.cerca = el.value; admGeoRender(); };
 ADM_AZIONI['geo-usati'] = el => { _admMan.soloUsati = el.checked; admGeoRender(); };
 ADM_AZIONI['geo-ricarica'] = () => { _admMan.geo = null; admGeoCarica(); };

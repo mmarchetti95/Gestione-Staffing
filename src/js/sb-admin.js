@@ -289,7 +289,7 @@ const _sbDirty = { core: false, planning: false, ferie: false, dw: false };
 function sbInit() {
   try {
     // egFetch (egress-contatore.js) = fetch che conta i byte di risposta per tabella/funzione
-    _sbClient = supabase.createClient(SB_URL, SB_ANON_KEY, { global: { fetch: egFetch } });
+    _sbClient = egStrumenta(supabase.createClient(SB_URL, SB_ANON_KEY, { global: { fetch: egFetch } }));
   } catch(e) {
     console.error('Supabase init error:', e);
   }
