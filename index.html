@@ -3919,7 +3919,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.390.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.391.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -51496,6 +51496,15 @@ function msPrimaData() {
 /* ----- Recupero in background dal primo inserimento ----- */
 
 let _msBackfillStarted = false;
+const MS_BACKFILL_KEY = 'ms_backfill_v1';   // { 'lunedì ISO': timestamp } per browser
+function msBackfillFatteLeggi() {
+  try { return JSON.parse(localStorage.getItem(MS_BACKFILL_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+function msBackfillFatteScrivi(m) {
+  const limite = Date.now() - 400 * 24 * 3600 * 1000;
+  Object.keys(m).forEach(k => { if (m[k] < limite) delete m[k]; });
+  try { localStorage.setItem(MS_BACKFILL_KEY, JSON.stringify(m)); } catch (_) {}
+}
 let _msProgress = { running: false, done: 0, total: 0 };
 async function msStartBackfill(tentativo) {
   if (_msBackfillStarted) return;
@@ -51513,10 +51522,13 @@ async function msStartBackfill(tentativo) {
   if (_msBackfillStarted) return;
   _msBackfillStarted = true;
   if (typeof _geoCacheLoading !== 'undefined' && _geoCacheLoading) { try { await _geoCacheLoading; } catch (_) {} }
-  const prima = righe.reduce((m, r) => (r.dateISO < m ? r.dateISO : m), ieri);
-  await msLoadRange(prima, ieri, { hourly: false });
 
   // Una settimana (lunedì ISO) alla volta, dalla più recente alla prima pianificata.
+  // v18.391.0: prima si scaricava TUTTA la storia di meteo_storico e pc_storico a ogni sessione
+  // (migliaia di righe). Ora ogni settimana si legge da sola, e una settimana già recuperata
+  // non si rilegge: ✓ entro 24 h (le più recenti possono ancora cambiare), per sempre se è
+  // più vecchia di 14 giorni (già definitiva). La Griglia, il Controllo e lo Storico caricano
+  // comunque il proprio intervallo quando lo mostrano.
   const perSettimana = new Map();
   msPairsOf(righe).forEach(p => {
     const d = new Date(p.dateISO + 'T00:00:00Z');
@@ -51524,11 +51536,26 @@ async function msStartBackfill(tentativo) {
     if (!perSettimana.has(lun)) perSettimana.set(lun, []);
     perSettimana.get(lun).push(p);
   });
-  const settimane = [...perSettimana.keys()].sort().reverse();
-  _msProgress = { running: true, done: 0, total: settimane.length };
+  const oggi = meteoTodayISO();
+  const fatte = msBackfillFatteLeggi();
+  const ora = Date.now();
+  const daFare = [...perSettimana.keys()].sort().reverse().filter(lun => {
+    const t = fatte[lun];
+    if (!t) return true;
+    if (lun < msAddDays(oggi, -14)) return false;
+    return ora - t > 24 * 3600 * 1000;
+  });
+  _msProgress = { running: true, done: 0, total: daFare.length };
   msUpdateStatus();
-  for (const lun of settimane) {
-    const changed = await msRun(() => msEnsurePast(perSettimana.get(lun), { pcBudget: true }));
+  for (const lun of daFare) {
+    const dom = msAddDays(lun, 5);
+    const changed = await msRun(async () => {
+      await msLoadRange(lun, dom, { hourly: false });
+      const c = await msEnsurePast(perSettimana.get(lun), { pcBudget: true });
+      return c;
+    });
+    fatte[lun] = Date.now();
+    msBackfillFatteScrivi(fatte);
     _msProgress.done++;
     msUpdateStatus();
     if (changed) msOnStoricoChanged();
@@ -57572,6 +57599,7 @@ const _prg = {
   boards: [],
   elementi: {},       // boardId -> [elemento]
   caricate: {},       // boardId -> true quando gli elementi sono in memoria
+  caricateMonday: {}, // boardId -> true se gli elementi in memoria includono monday_valori (solo import)
   commenti: {},       // boardId -> Map(idCommento -> elemento_id), per il contatore 💬
   boardId: null,
   pronto: false,
@@ -57690,7 +57718,7 @@ async function prgCarica(forza) {
       if (error) throw error;
       _prg.boards = data || [];
       _prg.errore = null;
-      if (forza) { _prg.elementi = {}; _prg.caricate = {}; _prg.commenti = {}; }
+      if (forza) { _prg.elementi = {}; _prg.caricate = {}; _prg.caricateMonday = {}; _prg.commenti = {}; }
       const pref = _prg.pref.board;
       _prg.boardId = _prg.boards.some(b => b.id === pref) ? pref : (_prg.boards[0] ? _prg.boards[0].id : null);
       if (_prg.boardId) await prgCaricaBoard(_prg.boardId);
@@ -57717,13 +57745,19 @@ async function _prgLeggiTutto(tabella, colonne, filtro) {
   return out;
 }
 
-async function prgCaricaBoard(id, forza) {
-  if (_prg.caricate[id] && !forza) return;
-  const els = await _prgLeggiTutto(PRG_T.el, '*', q => q.eq('board_id', id).order('ordine').order('id'));
+/* v18.391.0: monday_valori (copia dei valori del file Monday all'ultimo import) pesa quanto
+   il resto della board e serve solo all'import (unione a tre vie). Le letture normali non lo
+   scaricano; conMonday = true (solo dall'import) lo include e rilegge la board se serve. */
+const PRG_EL_COLONNE = 'id,board_id,nome,valori,ordine,monday_id,created_at,updated_at,updated_by';
+const PRG_EL_COLONNE_IMPORT = PRG_EL_COLONNE + ',monday_valori';
+async function prgCaricaBoard(id, forza, conMonday) {
+  if (_prg.caricate[id] && !forza && (!conMonday || _prg.caricateMonday[id])) return;
+  const els = await _prgLeggiTutto(PRG_T.el, conMonday ? PRG_EL_COLONNE_IMPORT : PRG_EL_COLONNE, q => q.eq('board_id', id).order('ordine').order('id'));
   _prg.elementi[id] = els;
   const com = await _prgLeggiTutto(PRG_T.com, 'id,elemento_id', q => q.eq('board_id', id).order('id'));
   _prg.commenti[id] = new Map(com.map(c => [c.id, c.elemento_id]));
   _prg.caricate[id] = true;
+  _prg.caricateMonday[id] = !!conMonday;
 }
 
 function prgNumCommenti(boardId, elId) {
@@ -59935,7 +59969,7 @@ async function prgImpRenderAbbinamento() {
   if (_prgImp.scelteBoard !== b.id) { _prgImp.scelte = null; _prgImp.scelteBoard = b.id; }
   const gen = ++_prgImp.gen;
   box.innerHTML = avviso + '<div class="text-xs text-slate-500 mb-3">Confronto con la board…</div>';
-  try { await prgCaricaBoard(b.id); } catch (e) {
+  try { await prgCaricaBoard(b.id, false, true); } catch (e) {
     if (gen === _prgImp.gen) box.innerHTML = avviso + '<div class="text-xs text-red-600 mb-3">Board non leggibile: ' + prgEsc(e.message || String(e)) + '</div>';
     return;
   }
@@ -60080,7 +60114,7 @@ async function prgImpEsegui() {
 
     // 3. Elementi: abbinamento (Item ID, nome, rinomine scelte) e unione a tre vie
     passo('Lettura elementi esistenti…');
-    await prgCaricaBoard(b.id, true);
+    await prgCaricaBoard(b.id, true, true);
     const els = prgEls(b.id);
     const ris = prgImpAbbina(an, els, _prgImp.scelteBoard === b.id ? _prgImp.scelte : null);
     const vinceMonday = _prgImp.vince !== 'app';
@@ -60125,7 +60159,7 @@ async function prgImpEsegui() {
       const { error } = await _sbClient.from(PRG_T.el).insert(nuoveRighe.slice(i, i + 200));
       if (error) throw error;
     }
-    await prgCaricaBoard(b.id, true);
+    await prgCaricaBoard(b.id, true, true);
 
     // 4. Aggiornamenti come commenti (senza doppioni per Post ID)
     let commenti = 0, commentiSaltati = 0;
@@ -60146,7 +60180,7 @@ async function prgImpEsegui() {
         if (error) throw error;
         commenti += (data || []).length;
       }
-      await prgCaricaBoard(b.id, true);
+      await prgCaricaBoard(b.id, true, true);
     }
     const mancanti = ris.mancanti;
     const colDi = id => prgCols(b).find(c => c.id === id);

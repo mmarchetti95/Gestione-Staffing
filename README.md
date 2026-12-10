@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.391.0
+
+- **Meno egress da Programmazione e Storico meteo** (nessuna migrazione): (1) la Programmazione non scarica più `monday_valori` (copia dei valori del file Monday, circa metà del peso di ogni scheda) nelle letture normali; lo carica solo quando si importa un file Monday, dove serve per l'unione a tre vie. (2) Lo storico meteo non scarica più tutta la storia di `meteo_storico` e `pc_storico` a ogni sessione: ogni settimana si legge da sola, e una settimana già recuperata non si rilegge per 24 ore (per sempre se più vecchia di 14 giorni). Griglia, Controllo Produzione, Mappa e Storico caricano comunque il proprio intervallo quando lo mostrano, quindi la visualizzazione non cambia.
+
 ## v18.390.0
 
 - **Meno egress e meno carico su Jira** (nessuna migrazione): (1) la Griglia e il Controllo Produzione non rileggono più ogni volta l'intera settimana di `controllo_produzione`: lettura completa la prima volta e ogni 15 minuti, poi solo le righe modificate (`cpwLeggiSettimana` in `controllo-cache.js`); la Griglia la rileggeva a ogni disegno solo per colorare le celle verdi. Anche la rinomina squadra ora imposta `updated_at`. (2) Le ore MySond della settimana restano in memoria 10 minuti (dopo un caricamento del file si rileggono subito). (3) **Controllo anomalie**: non parte più da solo all'apertura; riquadro «Avvia controllo» e nuovo selettore **Ambito** (tutta la settimana / una commessa / una squadra) che limita gli operatori letti da Jira. (4) **Timeline worklog**: non rilegge più Jira da sola all'apertura (si vedono i dati salvati, «↻ Rileggi da Jira» per aggiornare); resta automatica solo dal click destro su una riga, che filtra su un operatore. (5) Tolto il tasto generico **🔄 Sincronizza da Jira** (e la scorciatoia Maiusc+S e la voce in «Funzioni»): restano «🔄 Sincronizza squadra» per riga; il passo «Ore lette da Jira» della Chiusura settimana rimanda alle squadre.

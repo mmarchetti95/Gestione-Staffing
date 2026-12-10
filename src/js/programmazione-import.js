@@ -421,7 +421,7 @@ async function prgImpRenderAbbinamento() {
   if (_prgImp.scelteBoard !== b.id) { _prgImp.scelte = null; _prgImp.scelteBoard = b.id; }
   const gen = ++_prgImp.gen;
   box.innerHTML = avviso + '<div class="text-xs text-slate-500 mb-3">Confronto con la board…</div>';
-  try { await prgCaricaBoard(b.id); } catch (e) {
+  try { await prgCaricaBoard(b.id, false, true); } catch (e) {
     if (gen === _prgImp.gen) box.innerHTML = avviso + '<div class="text-xs text-red-600 mb-3">Board non leggibile: ' + prgEsc(e.message || String(e)) + '</div>';
     return;
   }
@@ -566,7 +566,7 @@ async function prgImpEsegui() {
 
     // 3. Elementi: abbinamento (Item ID, nome, rinomine scelte) e unione a tre vie
     passo('Lettura elementi esistenti…');
-    await prgCaricaBoard(b.id, true);
+    await prgCaricaBoard(b.id, true, true);
     const els = prgEls(b.id);
     const ris = prgImpAbbina(an, els, _prgImp.scelteBoard === b.id ? _prgImp.scelte : null);
     const vinceMonday = _prgImp.vince !== 'app';
@@ -611,7 +611,7 @@ async function prgImpEsegui() {
       const { error } = await _sbClient.from(PRG_T.el).insert(nuoveRighe.slice(i, i + 200));
       if (error) throw error;
     }
-    await prgCaricaBoard(b.id, true);
+    await prgCaricaBoard(b.id, true, true);
 
     // 4. Aggiornamenti come commenti (senza doppioni per Post ID)
     let commenti = 0, commentiSaltati = 0;
@@ -632,7 +632,7 @@ async function prgImpEsegui() {
         if (error) throw error;
         commenti += (data || []).length;
       }
-      await prgCaricaBoard(b.id, true);
+      await prgCaricaBoard(b.id, true, true);
     }
     const mancanti = ris.mancanti;
     const colDi = id => prgCols(b).find(c => c.id === id);

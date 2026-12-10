@@ -362,6 +362,15 @@ function msPrimaData() {
 /* ----- Recupero in background dal primo inserimento ----- */
 
 let _msBackfillStarted = false;
+const MS_BACKFILL_KEY = 'ms_backfill_v1';   // { 'lunedì ISO': timestamp } per browser
+function msBackfillFatteLeggi() {
+  try { return JSON.parse(localStorage.getItem(MS_BACKFILL_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+function msBackfillFatteScrivi(m) {
+  const limite = Date.now() - 400 * 24 * 3600 * 1000;
+  Object.keys(m).forEach(k => { if (m[k] < limite) delete m[k]; });
+  try { localStorage.setItem(MS_BACKFILL_KEY, JSON.stringify(m)); } catch (_) {}
+}
 let _msProgress = { running: false, done: 0, total: 0 };
 async function msStartBackfill(tentativo) {
   if (_msBackfillStarted) return;
@@ -379,10 +388,13 @@ async function msStartBackfill(tentativo) {
   if (_msBackfillStarted) return;
   _msBackfillStarted = true;
   if (typeof _geoCacheLoading !== 'undefined' && _geoCacheLoading) { try { await _geoCacheLoading; } catch (_) {} }
-  const prima = righe.reduce((m, r) => (r.dateISO < m ? r.dateISO : m), ieri);
-  await msLoadRange(prima, ieri, { hourly: false });
 
   // Una settimana (lunedì ISO) alla volta, dalla più recente alla prima pianificata.
+  // v18.391.0: prima si scaricava TUTTA la storia di meteo_storico e pc_storico a ogni sessione
+  // (migliaia di righe). Ora ogni settimana si legge da sola, e una settimana già recuperata
+  // non si rilegge: ✓ entro 24 h (le più recenti possono ancora cambiare), per sempre se è
+  // più vecchia di 14 giorni (già definitiva). La Griglia, il Controllo e lo Storico caricano
+  // comunque il proprio intervallo quando lo mostrano.
   const perSettimana = new Map();
   msPairsOf(righe).forEach(p => {
     const d = new Date(p.dateISO + 'T00:00:00Z');
@@ -390,11 +402,26 @@ async function msStartBackfill(tentativo) {
     if (!perSettimana.has(lun)) perSettimana.set(lun, []);
     perSettimana.get(lun).push(p);
   });
-  const settimane = [...perSettimana.keys()].sort().reverse();
-  _msProgress = { running: true, done: 0, total: settimane.length };
+  const oggi = meteoTodayISO();
+  const fatte = msBackfillFatteLeggi();
+  const ora = Date.now();
+  const daFare = [...perSettimana.keys()].sort().reverse().filter(lun => {
+    const t = fatte[lun];
+    if (!t) return true;
+    if (lun < msAddDays(oggi, -14)) return false;
+    return ora - t > 24 * 3600 * 1000;
+  });
+  _msProgress = { running: true, done: 0, total: daFare.length };
   msUpdateStatus();
-  for (const lun of settimane) {
-    const changed = await msRun(() => msEnsurePast(perSettimana.get(lun), { pcBudget: true }));
+  for (const lun of daFare) {
+    const dom = msAddDays(lun, 5);
+    const changed = await msRun(async () => {
+      await msLoadRange(lun, dom, { hourly: false });
+      const c = await msEnsurePast(perSettimana.get(lun), { pcBudget: true });
+      return c;
+    });
+    fatte[lun] = Date.now();
+    msBackfillFatteScrivi(fatte);
     _msProgress.done++;
     msUpdateStatus();
     if (changed) msOnStoricoChanged();

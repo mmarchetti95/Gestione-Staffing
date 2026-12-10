@@ -32,6 +32,7 @@ const _prg = {
   boards: [],
   elementi: {},       // boardId -> [elemento]
   caricate: {},       // boardId -> true quando gli elementi sono in memoria
+  caricateMonday: {}, // boardId -> true se gli elementi in memoria includono monday_valori (solo import)
   commenti: {},       // boardId -> Map(idCommento -> elemento_id), per il contatore 💬
   boardId: null,
   pronto: false,
@@ -150,7 +151,7 @@ async function prgCarica(forza) {
       if (error) throw error;
       _prg.boards = data || [];
       _prg.errore = null;
-      if (forza) { _prg.elementi = {}; _prg.caricate = {}; _prg.commenti = {}; }
+      if (forza) { _prg.elementi = {}; _prg.caricate = {}; _prg.caricateMonday = {}; _prg.commenti = {}; }
       const pref = _prg.pref.board;
       _prg.boardId = _prg.boards.some(b => b.id === pref) ? pref : (_prg.boards[0] ? _prg.boards[0].id : null);
       if (_prg.boardId) await prgCaricaBoard(_prg.boardId);
@@ -177,13 +178,19 @@ async function _prgLeggiTutto(tabella, colonne, filtro) {
   return out;
 }
 
-async function prgCaricaBoard(id, forza) {
-  if (_prg.caricate[id] && !forza) return;
-  const els = await _prgLeggiTutto(PRG_T.el, '*', q => q.eq('board_id', id).order('ordine').order('id'));
+/* v18.391.0: monday_valori (copia dei valori del file Monday all'ultimo import) pesa quanto
+   il resto della board e serve solo all'import (unione a tre vie). Le letture normali non lo
+   scaricano; conMonday = true (solo dall'import) lo include e rilegge la board se serve. */
+const PRG_EL_COLONNE = 'id,board_id,nome,valori,ordine,monday_id,created_at,updated_at,updated_by';
+const PRG_EL_COLONNE_IMPORT = PRG_EL_COLONNE + ',monday_valori';
+async function prgCaricaBoard(id, forza, conMonday) {
+  if (_prg.caricate[id] && !forza && (!conMonday || _prg.caricateMonday[id])) return;
+  const els = await _prgLeggiTutto(PRG_T.el, conMonday ? PRG_EL_COLONNE_IMPORT : PRG_EL_COLONNE, q => q.eq('board_id', id).order('ordine').order('id'));
   _prg.elementi[id] = els;
   const com = await _prgLeggiTutto(PRG_T.com, 'id,elemento_id', q => q.eq('board_id', id).order('id'));
   _prg.commenti[id] = new Map(com.map(c => [c.id, c.elemento_id]));
   _prg.caricate[id] = true;
+  _prg.caricateMonday[id] = !!conMonday;
 }
 
 function prgNumCommenti(boardId, elId) {
