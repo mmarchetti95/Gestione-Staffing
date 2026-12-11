@@ -120,6 +120,7 @@ function cpSearchOp(term) {
 
   if (!_cpSearchTerm) {
     tbody.querySelectorAll('tr').forEach(tr => tr.classList.remove('cp-search-match', 'cp-search-dim', 'cp-search-no-match'));
+    tbody.querySelectorAll('.cp-sq-op-hit').forEach(el => el.classList.remove('cp-sq-op-hit'));
     if (infoEl) {
       infoEl.textContent = '';
       infoEl.classList.add('hidden');
@@ -160,6 +161,7 @@ function cpSearchOp(term) {
     tr.style.display = '';
     tr.classList.toggle('cp-search-no-match', !matchedSq.has(tr.dataset.sqIdx));
   });
+  tbody.querySelectorAll('.cp-sq-op').forEach(el => el.classList.toggle('cp-sq-op-hit', (el.dataset.n || '').includes(_cpSearchTerm)));
   tbody.querySelectorAll('tr.cp-tr-day').forEach(tr => { tr.style.display = ''; });
 
   if (infoEl) {

@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.394.0
+
+- **Controllo Produzione: operatori sulla riga della squadra** (nessuna migrazione): accanto al nome di ogni squadra compaiono i nomi degli operatori pianificati nella settimana (in ordine alfabetico, senza doppioni), visibili anche con la squadra chiusa. Con la ricerca operatore/cantiere i nomi che corrispondono si evidenziano in giallo.
+
 ## v18.393.0
 
 - **Sincronizzazione meno pesante nelle schede in background** (nessuna migrazione): una scheda minimizzata o non in primo piano non scarica più a ogni salvataggio dei colleghi. Al ritorno in primo piano si aggiorna con un solo pull. La scheda in uso e le finestre visibili restano in tempo reale come prima.
