@@ -1905,14 +1905,15 @@
   .cp-tr-commessa td { background:var(--grp-forte) !important; border-top:1px solid var(--border-strong); font-weight:700; color:var(--grp-ink); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
   .cp-tr-squadra  td { background:var(--grp) !important; font-weight:600; color:var(--grp-ink); font-size:11px; }
   /* Riga squadra: nome e pulsanti in colonne a larghezza fissa, così i pulsanti restano allineati fra squadre */
-  .cp-sq-nome { display:inline-block; vertical-align:middle; width:330px; white-space:normal; }
+  .cp-sq-nome { display:inline-block; vertical-align:middle; width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cp-sq-ops-col { display:inline-block; vertical-align:middle; width:330px; white-space:nowrap; overflow:hidden; }
   .cp-sq-b { display:inline-block; vertical-align:middle; text-align:left; white-space:nowrap; }
   .cp-sq-b1 { width:160px; }
   .cp-sq-b2 { width:130px; }
   .cp-sq-b3 { width:140px; }
   .cp-sq-b button { margin-left:0 !important; }
   .cp-sq-b1 button { margin-left:10px !important; }
-  .cp-sq-ops { margin-left:8px; display:inline-flex; flex-wrap:wrap; gap:3px; vertical-align:middle; }
+  .cp-sq-ops { margin-left:0; display:inline-flex; flex-wrap:nowrap; gap:3px; vertical-align:middle; }
   .cp-sq-op { font-size:10px; font-weight:600; line-height:15px; padding:0 6px; border-radius:9px; background:#fff; border:1px solid var(--border-strong); color:var(--grp-ink); white-space:nowrap; }
   .cp-sq-op.cp-sq-op-hit { background:#fde68a; border-color:#f59e0b; color:#78350f; }
   .cp-tr-day      td { background:var(--head-bg) !important; color:#475569; font-size:11px; font-style:italic; }
@@ -3930,7 +3931,7 @@
       <button id="dio-btn" type="button" onclick="dioApri()" data-help-key="dio-btn" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="display:none;border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Diario: dove è stato un operatore giorno per giorno, o chi c'era su un cantiere">📜 Diario</button>
       <button id="cg-btn" type="button" onclick="cgApri()" class="px-3 py-1.5 text-sm rounded hover:bg-white/10 whitespace-nowrap" style="border:1px solid var(--dark-border-strong);color:var(--dark-text);" title="Cerca un operatore, una commessa, un fornitore o una sezione (Ctrl+K)">🔍 Cerca <kbd style="font-size:10.5px;opacity:.75;border:1px solid var(--dark-border-strong);border-radius:4px;padding:0 4px;margin-left:4px;">Ctrl K</kbd></button>
       <div class="text-xs pl-2" style="border-left:1px solid var(--dark-border-strong);color:var(--dark-text-muted);">
-        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.395.0</span> · Michele Marchetti
+        <span id="app-version" class="font-medium" style="color:var(--accent);">v18.396.0</span> · Michele Marchetti
         <span id="sb-role-badge" style="margin-left:8px;padding:1px 8px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--dark-text);font-weight:600;"></span>
       </div>
     </div>
@@ -27743,7 +27744,7 @@ function pwControlloRender() {
     html += `<tr class="cp-tr-commessa" data-comm-idx="${blIdx}"><td colspan="${nCol}"><span class="cp-carr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleComm(${blIdx})">▼</span>📁 ${esc(bl.commessa)}${cpCampoSelectHtml(bl.commessa)}${cpBrdAggBtnHtml(bl.commessa)}</td></tr>`;
     bl.squadre.forEach((sq, sqIdx) => {
       const sqKey = blIdx + '-' + sqIdx;
-      html += `<tr class="cp-tr-squadra" data-comm-idx="${blIdx}" data-sq-idx="${sqKey}"><td colspan="${nCol}">&nbsp;&nbsp;&nbsp;<span class="cp-sarr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleSq('${jsAttr(sqKey)}')">▼</span><span class="cp-sq-nome">👥 ${esc(sq.nome)}${cpSqOperatoriHtml(sq)}</span><span class="cp-sq-b cp-sq-b1"><button class="no-print pw-write-action btn-jira" style="font-size:11px;font-weight:600;border-radius:5px;padding:2px 8px;cursor:pointer;" onclick="event.stopPropagation();pwControlloSyncJira('${jsesc(bl.commessa)}','${jsesc(sq.nome)}',this)">🔄 Sincronizza squadra</button></span><span class="cp-sq-b cp-sq-b2"><button class="no-print pw-write-action cp-sq-sec" style="font-size:11px;font-weight:600;padding:2px 8px;cursor:pointer;" data-help-key="cp-carica-report" title="Click destro per la guida" onclick="event.stopPropagation();cpCaricaReportSquadra('${jsesc(bl.commessa)}','${jsesc(sq.nome)}')">📄 Carica Report</button></span><span class="cp-sq-b cp-sq-b3">${cpBrdBtnHtml(bl.commessa, sq.nome)}</span><span class="cp-kmj-sum no-print" data-sq-idx="${sqKey}" onclick="event.stopPropagation();cpKmJiraVaiPrimo('${jsAttr(sqKey)}')"></span></td></tr>`;
+      html += `<tr class="cp-tr-squadra" data-comm-idx="${blIdx}" data-sq-idx="${sqKey}"><td colspan="${nCol}">&nbsp;&nbsp;&nbsp;<span class="cp-sarr" style="cursor:pointer;user-select:none;margin-right:5px;font-size:11px;display:inline-block;width:10px;text-align:center;" onclick="cpToggleSq('${jsAttr(sqKey)}')">▼</span><span class="cp-sq-nome" title="${esc(sq.nome)}">👥 ${esc(sq.nome)}</span><span class="cp-sq-ops-col">${cpSqOperatoriHtml(sq)}</span><span class="cp-sq-b cp-sq-b1"><button class="no-print pw-write-action btn-jira" style="font-size:11px;font-weight:600;border-radius:5px;padding:2px 8px;cursor:pointer;" onclick="event.stopPropagation();pwControlloSyncJira('${jsesc(bl.commessa)}','${jsesc(sq.nome)}',this)">🔄 Sincronizza squadra</button></span><span class="cp-sq-b cp-sq-b2"><button class="no-print pw-write-action cp-sq-sec" style="font-size:11px;font-weight:600;padding:2px 8px;cursor:pointer;" data-help-key="cp-carica-report" title="Click destro per la guida" onclick="event.stopPropagation();cpCaricaReportSquadra('${jsesc(bl.commessa)}','${jsesc(sq.nome)}')">📄 Carica Report</button></span><span class="cp-sq-b cp-sq-b3">${cpBrdBtnHtml(bl.commessa, sq.nome)}</span><span class="cp-kmj-sum no-print" data-sq-idx="${sqKey}" onclick="event.stopPropagation();cpKmJiraVaiPrimo('${jsAttr(sqKey)}')"></span></td></tr>`;
       sq.giorni.forEach((gBlock, gIdx) => {
         const g   = gBlock.giornoIdx;
         const sep = gIdx > 0 ? ' cp-day-sep' : '';

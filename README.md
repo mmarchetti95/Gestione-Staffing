@@ -116,6 +116,10 @@ Limite noto: il progetto Supabase è sul piano **Free**, che non include backup 
 
 ## Changelog
 
+## v18.396.0
+
+- **Controllo Produzione: operatori su una riga** (nessuna migrazione): i nomi degli operatori di ogni squadra stanno in una colonna fissa e restano su una sola riga, allineati come i pulsanti. Se sono troppi, il resto si vede passando il mouse.
+
 ## v18.395.0
 
 - **Controllo Produzione: pulsanti delle squadre allineati** (nessuna migrazione): nella riga di ogni squadra il nome (con gli operatori) e i pulsanti «Sincronizza squadra», «Carica Report» e «Importa da board» stanno in colonne a larghezza fissa, così non si spostano più da una squadra all'altra.
